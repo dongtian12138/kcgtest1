@@ -1,0 +1,30 @@
+文件、已执行阶段的输入和结论核对通过。重新求解动力学和净空请从头运行。
+SEATED_AND_LOADED
+地面带线装配仿真 {'id': 1693, 'mode': 'earth_uniform_dress', 'condition': 'standard', 'rule': 'sweep'} 
+写入 ./test/soft26
+校验并接续同一持件状态
+3  柔顺交接，真实牙面接触、游隙和棘齿，换抓旋进与撤手
+从已核对的动作起点继续 181
+stage 181 elapsed 350.891 body 14.6051 play 0.500436 spin 233.03 wall 0.499362
+stage 182 elapsed 352.09 body 14.6052 play 0.500381 spin 233.042 wall 4.45007
+stage 183 elapsed 353.09 body 14.6052 play 0.500371 spin 233.042 wall 8.41421
+stage 184 elapsed 353.21 body 14.6052 play 0.50037 spin 233.042 wall 8.79076
+stage 185 elapsed 354.41 body 14.6051 play 0.500366 spin 233.043 wall 12.4851
+stage 186 elapsed 355.11 body 14.6051 play 0.500363 spin 233.043 wall 14.2689
+stage 187 elapsed 355.46 body 14.6051 play 0.500362 spin 233.043 wall 15.1291
+stage 188 elapsed 357.26 body 14.6051 play 0.500354 spin 233.043 wall 20.0946
+stage 189 elapsed 361.26 body 14.6052 play 0.500338 spin 233.044 wall 30.244
+stage 190 elapsed 364.46 body 14.6051 play 0.500331 spin 233.045 wall 38.6484
+mesh calls 52336 rebuild 1 pair 0.024954 calc 9.45591 count 91426284
+4  回放检查，逐步覆盖手与法兰、线缆位置，另核机械臂采样路径
+已有几何检查覆盖前 33177 个相同位姿，重新核算分岔后的路径
+已核指节与法兰 3.3259444336080985
+其余机械臂干涉记录 {'first': '', 'hits': 0, 'events': '{}'}
+结论 SEATED_AND_LOADED 
+结果目录 ./test/soft26
+重新测量导向 0 次，解卡 1 次，交接 7.82 mm，旋进 10 段
+螺母净转 424.94°，撤手后深度 14.6051 mm，末三秒止口最小合力 19.746 N
+
+real	1m0.476s
+user	0m54.148s
+sys	0m1.092s
