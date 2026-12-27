@@ -1,0 +1,12 @@
+<mujoco model="free_ring">
+ <option gravity="0 0 -9810" cone="elliptic" integrator="implicitfast" solver="Newton" iterations="90" tolerance="1e-12" impratio="50"/>
+ <worldbody>
+   <geom name="fixed_surface" type="sphere" contype="0" conaffinity="0" size="1"/>
+   <body name="ring">
+     <inertial pos="0 0 12.861117570927052" mass="0.0184459293741442" diaginertia="4.857698898698669 4.85769481160636 8.746796612925841"/>
+     <joint name="depth" type="slide" axis="0 0 -1"/>
+     <joint name="clockwise" type="hinge" axis="0 0 -1"/>
+     <geom type="sphere" name="moving_surface" contype="0" conaffinity="0" size="1"/>
+   </body>
+ </worldbody>
+</mujoco>

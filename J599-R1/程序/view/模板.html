@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>J599 · 25-35 结构与接触检具</title>
+<style>
+:root{color-scheme:light dark;--page:#f5f6f5;--paper:#fff;--ink:#1b2c34;--quiet:#576b73;--line:#d6e0e1;--mesh:#dee7e8;--ghost:#ecf2f2;--teal:#08665e;--soft:#d8eeea;--brass:#ad6422;--bg:#edf2f2;--sole:#dce4e6;--body:#8796a5;--grey:#bbc9ce;--gold:#bd7b20;--blue:#3156a6;--accent:#be463b;--note:#42606d;--band:#304b56}
+@media(prefers-color-scheme:dark){:root{--page:#111b20;--paper:#1a262c;--ink:#edf4f5;--quiet:#b0c2c7;--line:#344951;--mesh:#30414b;--ghost:#253a3f;--teal:#7bd2c7;--soft:#1e4644;--brass:#ffba73;--bg:#1d2d36;--sole:#142129;--body:#899daa;--grey:#425965;--gold:#f1b457;--blue:#8db4ff;--accent:#ff8b79;--note:#b9cfd7;--band:#d0e4e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.58;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main{max-width:1540px;margin:auto;padding:30px 4vw 24px}
+.top,.brand,.viewport-top,.rail,.meta,.parts,.actions,.strip,.value,.tabs,footer,.readout{display:flex;align-items:center}
+.top{justify-content:space-between;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.brand{gap:15px}.mark{width:47px;height:47px;flex:none}
+h1,h2,h3,p{margin:0}h1{font-size:25px;line-height:1.45;letter-spacing:-.025em;font-weight:650}
+.brand p,.meta,.readout,footer{font-size:12px;color:var(--quiet)}
+.brand p{letter-spacing:.04em;margin-top:3px}.brand strong{letter-spacing:.035em}
+.meta{gap:10px}.dot{width:6px;height:6px;border-radius:100%;background:var(--teal)}
+.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:.025em}
+button,select{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation}
+button{padding:8px 14px;font-size:13px;border-radius:7px;white-space:nowrap;transition:background .12s ease}
+button:hover{background:var(--ghost)}button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.tabs{border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px var(--line);padding:4px;gap:3px}
+.frame{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(296px,25%);box-shadow:0 10px 35px #23394305}
+.visual{display:flex;flex-direction:column;position:relative;min-width:0;background:radial-gradient(ellipse at 50% 34%,var(--bg) 20%,var(--sole) 126%);isolation:isolate}
+.visual:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(var(--quiet) .75px,transparent .8px);background-size:21px 21px;opacity:.095;z-index:-1}
+.viewport-top{padding:19px 23px 8px;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.actions{gap:3px;padding:3px;border:1px solid var(--line);background:var(--paper);border-radius:9px;flex-wrap:wrap}
+.actions button{padding:6px 11px;font-size:12px}
+.actions button[aria-pressed="true"]{background:var(--soft);color:var(--teal);font-weight:600}
+.tag{font-size:12px;letter-spacing:.035em;color:var(--note)}
+#stage{width:100%;position:relative;flex:1;min-height:clamp(430px,42vw,700px)}
+#stage canvas,#fallback{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:contain}
+#stage canvas{touch-action:none}#stage #mesh{cursor:grab}#stage #mesh:active{cursor:grabbing}
+.rail{justify-content:space-between;align-items:flex-end;padding:10px 24px 18px;font-size:12px;color:var(--quiet);gap:16px;min-height:54px}
+#focus{font-weight:600;color:var(--ink);max-width:56%}
+.side{border-left:1px solid var(--line);padding:30px 25px 26px;display:flex;flex-direction:column;gap:22px}
+.kicker{color:var(--teal);font-size:12px;font-weight:650;letter-spacing:.09em}
+h2{font-size:22px;line-height:1.4;margin:8px 0 11px;letter-spacing:-.01em}
+.detail{line-height:1.83;color:var(--quiet);font-size:13.2px}
+dl,dt,dd{margin:0}
+.value{justify-content:space-between;align-items:baseline;gap:5px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.value:first-child{border-top:1px solid var(--line)}
+.value dt{font-size:12.5px;color:var(--quiet)}.value dd{font-size:14px;font-weight:600;white-space:nowrap}
+.value small{color:var(--quiet);font-weight:400;margin-left:4px}
+#note{font-size:12.5px;color:var(--quiet);line-height:1.8}
+#note strong{font-weight:600;color:var(--ink);display:block;margin-bottom:3px}
+#control{display:grid;grid-template-columns:1fr;gap:10px}
+#control label{display:flex;justify-content:space-between;font-size:12.5px;align-items:center}
+#control output{font-family:Consolas,monospace;color:var(--teal);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.legend{margin-top:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px;font-size:12px;color:var(--quiet)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:9px;height:9px;border-radius:3px}
+code{font-family:Consolas,"Liberation Mono",monospace;font-size:.95em}
+footer{justify-content:space-between;align-items:flex-start;line-height:1.7;gap:18px;padding:18px 2px 0}
+footer span:first-child{max-width:780px}
+[hidden]{display:none!important}
+#status{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--quiet)}
+#iplus{color:var(--teal);font-weight:600}.mini{font-size:12px}
+@media(max-width:1000px){main{padding:23px 22px}.frame{grid-template-columns:minmax(0,1fr) 262px}.side{padding:24px 18px;gap:17px}.value dd{font-size:13px}.brand{gap:10px}h1{font-size:21px}.mark{width:41px;height:41px}.tabs button{padding:8px 11px}.top{gap:14px}#stage{min-height:370px}.rail,.viewport-top{padding-left:16px;padding-right:16px}}
+@media(max-width:820px){.frame{display:block}.visual{min-height:0}.side{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px 28px}.legend{margin-top:0}.value{padding:8px 0}.value dd{font-size:14px}.top{margin-bottom:15px}.tabs{flex-wrap:wrap}#stage{height:clamp(300px,58vw,500px);flex:none;min-height:0}.rail{padding-bottom:15px}.viewport-top{padding-top:14px}#control{grid-column:1}#data{grid-row:1/3;grid-column:2}h2{font-size:20px}footer{display:block}footer span{display:block;margin-bottom:8px}}
+@media(max-width:555px){main{padding:16px 10px 14px}.top{justify-content:flex-start}.tabs{width:100%;gap:0;justify-content:space-between}.tabs button{font-size:12px;padding:8px 6px;flex:1}.brand p{font-size:10.5px}.side{display:flex;gap:16px;align-items:stretch;padding:18px}.rail{flex-wrap:wrap;gap:6px;padding-top:0;font-size:11px}.viewport-top{padding:12px;gap:9px}.actions button{padding:7px 9px;font-size:12px}.value{padding:8px 0}.detail{font-size:13px}#stage{height:78vw;min-height:240px}.tag{font-size:11px}#focus{max-width:100%}.side h2{margin:4px 0 7px}.mark{width:35px;height:35px}h1{font-size:19px}footer{font-size:11px}}
+@media(pointer:coarse){button,.tabs button,.actions button{min-height:43px}input[type=range]{min-height:38px}}
+</style></head>
+<body><main>
+<header class="top">
+<div class="brand">
+<svg class="mark" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="var(--teal)" stroke-width="2.4"><circle cx="26" cy="26" r="22.5"/><path d="M22 9.5h8v4.4a13 13 0 1 1-8 0Z"/></g><g fill="var(--teal)"><circle cx="26" cy="26" r="2.1"/><circle cx="26" cy="19.5" r="2"/><circle cx="26" cy="32.5" r="2"/><circle cx="20.5" cy="23" r="2"/><circle cx="31.5" cy="23" r="2"/><circle cx="20.5" cy="29" r="2"/><circle cx="31.5" cy="29" r="2"/></g></svg>
+<div><h1><strong>J599</strong>　结构与接触</h1><p class="mono">SERIES III　/　25-35 N　·　R1</p></div>
+</div>
+<nav class="tabs" aria-label="检查对象">
+<button data-page="pair" aria-pressed="true">整件</button><button data-page="thread">三头螺纹</button><button data-page="pin">单针单孔</button><button data-page="seal">密封变形</button>
+</nav></header>
+<section class="frame">
+<div class="visual">
+<div class="viewport-top"><div class="tag" id="tag"></div><div class="actions" id="modes" aria-label="视图选择"></div></div>
+<div id="stage"><canvas id="mesh" aria-label="可旋转的连接器实体模型"></canvas><canvas id="profile" hidden aria-label="弹性件受压的有限元剖面"></canvas><img id="fallback" alt="连接器模型预览" hidden><div id="status">正在准备几何模型…</div></div>
+<div class="rail"><div id="focus"></div><div id="hint">拖动旋转　滚轮缩放　点选零件</div></div>
+</div>
+<aside class="side">
+<div><div class="kicker" id="type"></div><h2 id="title"></h2><p class="detail" id="desc"></p></div>
+<div id="control" hidden><label for="slide"><span id="slideLabel"></span><output id="current" aria-live="polite"></output></label><input id="slide" type="range" value="0"></div>
+<dl id="data"></dl>
+<div id="note"></div><div class="legend" id="legend"></div>
+</aside></section>
+<footer><span>参考郑州航天电子 J599 说明书、MIL-DTL-38999 系列 III 接口图及工程几何。切面用于结构检查，颜色用于分件。尺寸以 STEP 为准。</span><span>仅连接器零件检具　·　未经过实物标定</span></footer>
+</main>
+<script id="atlas" type="application/octet-stream">__BYTES__</script>
+<script>window.JDATA=__METADATA__</script>
+<script>__CODE__</script>
+</body></html>

@@ -1,0 +1,7 @@
+<mujoco model="ring_normal_only">
+<option gravity="0 0 -9810" cone="elliptic" integrator="implicitfast" iterations="40" solver="Newton" tolerance="1e-10" impratio="10"/>
+<worldbody>
+ <geom type="sphere" size="1" contype="0" conaffinity="0"/>
+ <body name="ring"><inertial pos="0 0 0" mass="0.034911051392555237" diaginertia="1 1 1"/>
+ <joint type="slide" axis="0 0 1"/><geom type="sphere" size="1" contype="0" conaffinity="0"/></body>
+</worldbody></mujoco>

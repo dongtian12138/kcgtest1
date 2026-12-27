@@ -1,0 +1,96 @@
+{
+  "guides": {
+    "BB_D_mm": [
+      39.1414,
+      40.2336,
+      41.0718
+    ],
+    "DD_D_mm": [
+      39.9288,
+      40.5638,
+      41.6306
+    ],
+    "independent_diameters_mm": {
+      "axial_backlash": [
+        0.02932939367483438,
+        0.35195272409799616
+      ],
+      "root_BB": [
+        0.1778000000000013,
+        0.5588000000000015
+      ],
+      "root_DD": [
+        0.07620000000000005,
+        0.4826000000000015
+      ],
+      "flank_span": [
+        0.4317999999999991,
+        0.7365999999999993
+      ]
+    },
+    "master_yaw_deg": 1.0081371369453558,
+    "limit_yaw_deg": 0.42681217830625506,
+    "yaw_worst_size_only_deg": 0.3332754922287391,
+    "yaw_best_size_only_deg": 0.8241516518584443,
+    "nominal_guide_gap_mm": 0.13335000000000008,
+    "guide_bounds_mm": [
+      0.03500000000000014,
+      0.19000000000000128
+    ],
+    "nominal_height_gap_mm": 0.22860000000000014,
+    "key_height_bounds_mm": [
+      0.03500000000000014,
+      0.3150000000000013
+    ],
+    "key_length_mm": 7.27,
+    "seal_to_shoulder_mm": 0.40639999999999965,
+    "mounting_land_min_mm": 1.9955404050710683
+  },
+  "bearing": {
+    "detent_period_deg": 3.7499999999999996,
+    "work_gradient_error_Nmm": 1.2924047609885747e-06,
+    "dry_resistance_min_max_Nm": [
+      0.294854888299818,
+      0.5364244592889142
+    ],
+    "mean_sliding_resistance_Nm": 0.3971917452955283,
+    "first_contact_range_mm": [
+      7.370706579046567,
+      8.379861511447663
+    ],
+    "unloaded_total_stroke_mm": 1.0,
+    "axial_backlash_mm": 0.19064105888641322,
+    "angular_backlash_deg": 9.006664199358104,
+    "shoulder_projection_mm": 13.462,
+    "red_coverage_at_seal_contact_mm": 0.3805999999999994,
+    "red_coverage_margin_end_mm": 0.786999999999999,
+    "old_forward_if_midpoint_anchored_mm": 13.962
+  },
+  "loads": {
+    "shield": {
+      "nominal_compression_mm": 0.2494999999999976,
+      "levels": [
+        {
+          "CCX_N": 3.932831215546557,
+          "linear_N": 4.0290438498843075,
+          "base_N": 0.9660209895580363
+        },
+        {
+          "CCX_N": 3.939838962756334,
+          "linear_N": 3.9970621073729737,
+          "base_N": 0.9665827910036927
+        },
+        {
+          "CCX_N": 3.916114277248643,
+          "linear_N": 4.002050131964148,
+          "base_N": 0.9660380353526641
+        }
+      ],
+      "axial_running_mu_023_N": 32.42542621561877
+    },
+    "aligned_128_slider_friction_N": 30.451455779339092,
+    "perimeter_final_N_per_MPa": 141.28204011015453,
+    "face_128_final_N_per_MPa": 30.796535373287043,
+    "note": "These are separate component gauges. The detent geometry, friction, support and shear modulus have no hardware calibration."
+  }
+}
