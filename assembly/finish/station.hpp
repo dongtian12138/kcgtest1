@@ -16,6 +16,7 @@ struct Memory {
     bool lifted=false;
     bool last_climb=false;
     double loss_angle=0.;
+    across::Feed history{};
 };
 struct Station {
     std::fstream stream;
@@ -77,7 +78,7 @@ struct Station {
         }
     }
     void visit(int action,Plant& p,Memory& seq,Act& a,Sensor& samples,Digitizer& wrist,double* out){
-        expect(0x4b434701);expect(action);expect(p.sys.hz);
+        expect(0x4b434704);expect(action);expect(p.sys.hz);
         dynamics(p.m,p.d);
         auto& arm=p.servo;
         dynamics(arm.m,arm.enc);
@@ -88,6 +89,10 @@ struct Station {
         fields(seq.step,seq.torqued,seq.engaged,seq.largest,seq.recover,seq.grasp_pose,seq.gain_z,
                seq.z_origin,seq.z_reference,seq.sweep,seq.return_z,seq.tests,seq.sample_height,
                seq.recent,seq.recorded,seq.open_twist,seq.lifted,seq.last_climb,seq.loss_angle);
+        auto& history=seq.history;
+        fields(history.mean,history.var,history.anchor,history.span,history.elastic,history.last_angle,
+               history.last_sd,history.probe_radius,history.at_stop.z,history.at_stop.roll,
+               history.at_stop.force,history.at_stop.moment,history.pending,history.forward,history.path,history.path_var);
         fields(a.dt,a.goal,a.digits,a.carried,a.low,a.bias,a.zero,a.origin);
         random(samples);random(wrist);
         fields(samples.heading,samples.first,samples.bias,samples.q,samples.measured,samples.sum,

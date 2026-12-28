@@ -29,16 +29,16 @@ struct Patch {
         else plane(point,{0.,0.,1.},in);
     }
 };
-// Aggregate normals per orientation and quadrant. A single contact per bin
-// reproduces the resultant elastic normal force and its perpendicular moment.
-// The residual couple and tangential velocities inside each bin are approximations.
+// Quadrature in the socket frame. A group has a common contact family,
+// and all seal normals have identical axial components. The positions
+// below are equivalent application points, not additional physical pins.
 struct Bin {
     V3 F{},M{},weighted{};
     double pressure=0.,rate=0.,damping=0.;
     std::array<uint64_t,2> positions{};
     int count=0;
     void take(const Patch& p,double k,double b) {
-        double f=k*p.depth;
+        const double f=k*p.depth;
         auto N=scale(f,p.n);
         F=plus(F,N);M=plus(M,cross(p.p,N));
         weighted=plus(weighted,scale(f,p.p));
@@ -53,28 +53,151 @@ struct Pack {
     UnitStats stats[COUNT];
     int wet=0;
     int slots[128]{};
-    std::array<std::array<Bin,48>,COUNT> bins;
+    static constexpr int stride=48;
+    std::array<std::array<Bin,3*stride>,COUNT> bins;
+    static int group(int sector,const Patch& p) {
+        return sector+stride*(p.n[2]==0. ? 0 : (p.n[2]==1. ? 2 : 1));
+    }
+    // The stiff pin-to-bore contacts are few and can be kept individually.
+    struct Site { V3 p,n; double depth,k,b; int next; };
+    struct List {
+        int first=-1;
+        V3 origin{},s1{};
+        double s2=0.,r2=0.;
+        V3 low{},hi{};
+        void extend(const V3& p,bool init){
+            for(int i=0;i<3;i++){
+                low[i]=init?p[i]:std::min(p[i],low[i]);
+                hi [i]=init?p[i]:std::max(p[i],hi[i]);
+            }
+            r2=std::max(r2,p[0]*p[0]+p[1]*p[1]);
+        }
+        bool inside(const V3& p)const{
+            for(int i=0;i<3;i++) if(!(p[i]>=low[i]-1e-10 && p[i]<=hi[i]+1e-10))return false;
+            return p[0]*p[0]+p[1]*p[1]<=r2+1.e-9;
+        }
+    };
+    std::array<Site,128+6*128> sites;
+    std::array<List,3*stride> seals;
+    int used=0,bores=-1;
+    // Sparse clearing never changes accumulation or solver order.
+    std::array<std::array<uint64_t,3>,COUNT> occupied{};
+    template<class Action>void for_active(int s, Action act){
+        for(int k=0;k<3;k++){
+            uint64_t v=occupied[s][k];
+            while(v){
+                int j=64*k+__builtin_ctzll(v);
+                act(j);
+                v&=v-1;
+            }
+        }
+    }
+    void reset(){
+        for(int t=0;t<COUNT;t++){
+            for_active(t,[&](int i){
+                bins[t][i]=Bin{};
+                if(t==SEAL)seals[i]=List{};
+            });
+            occupied[t].fill(0);
+            stats[t]=UnitStats{};
+        }
+        wet=used=0;bores=-1;
+        std::fill_n(slots,128,0);
+    }
     void take(Source s,int j,const Patch& p,double k,double b=0.){
         if(!(p.depth>0.))return;
-        bins[s][j].take(p,k,b);
+        const int idx=group(j,p);
+        if(idx<0||idx>=3*stride||!std::isfinite(p.depth))throw std::runtime_error("invalid point");
+        auto& bin=bins[s][idx];
+        occupied[s][idx>>6]|=uint64_t(1)<<(idx&63);
+        if(s==BORE||s==SEAL){
+            if(used>=int(sites.size()))throw std::runtime_error("contact samples overflow");
+            int& head=s==BORE?bores:seals[idx].first;
+            sites[used]={p.p,p.n,p.depth,k,b,head};head=used++;
+            if(s==SEAL){
+                auto& u=seals[idx];
+                u.extend(p.p,!bin.count);
+                if(!bin.count)u.origin=p.n;
+                auto delta=minus(p.n,u.origin);
+                double w=k*p.depth;
+                u.s1=plus(u.s1,scale(w,delta));
+                u.s2+=w*dot(delta,delta);
+            }
+        }
+        bin.take(p,k,b);
         auto& q=stats[s];q.active++;q.pressure+=p.depth*k*.001;
         q.max_mm=std::max(q.max_mm,p.depth);
     }
     template<class Put> void submit(Put emit){
         for(int s=0;s<COUNT;s++){
-          for(auto& q:bins[s])if(q.count){
-            double mag=mju_norm3(q.F.data());
-            double align=mag/q.pressure;
-            if(align<.1)throw std::runtime_error("opposing pressures in one interface group");
-            auto n=scale(1./mag,q.F);
-            auto p=scale(1./q.pressure,q.weighted);
-            auto dif=minus(q.M,cross(p,q.F));
-            p=plus(p,scale(1./mag,cross(n,dif)));
-            auto& t=stats[s];t.blocks++;
-            t.loss+=(q.pressure-mag)*.001;
-            t.couple+=std::abs(dot(n,dif))*.001;
-            emit(Source(s),p,n,-q.pressure/q.rate,align*q.rate,align*q.damping,q.positions);
-          }
+            auto& stat=stats[s];
+            auto individual=[&](int head){
+                for(int j=head;j>=0;j=sites[j].next){
+                    auto& v=sites[j];
+                    emit(Source(s),v.p,v.n,-v.depth,v.k,v.b,std::array<uint64_t,2>{});
+                    stat.blocks++;
+                }
+            };
+            if(s==BORE){ individual(bores); continue; }
+            for_active(s,[&](int j){
+                auto& q=bins[s][j];
+                if(q.count==0)return;
+                double mag=mju_norm3(q.F.data());
+                double align=mag/q.pressure;
+                const auto n=scale(1./q.pressure,q.F);
+                const auto center=scale(1./q.pressure,q.weighted);
+                const auto D=minus(scale(1./q.pressure,q.M),cross(center,n));
+                if(s==SEAL&&q.count>1){
+                    auto& h=seals[j];
+                    const auto d0=scale(1./q.pressure,h.s1);
+                    const double variance=std::max(0.,h.s2/q.pressure-dot(d0,d0));
+                    const double beta=std::sqrt(variance);
+                    const double radial=std::hypot(n[0],n[1]);
+                    if(q.count==2||align<.75||(beta>1.e-10&&radial<1.e-5)){
+                        individual(h.first);return;
+                    }
+                    if(beta>1.e-10){
+                        // The two unit normals lie on the original cone.
+                        // u x n + beta v x tangent must reproduce D.
+                        const V3 tangent={-n[1]/radial,n[0]/radial,0.};
+                        V3 u{},v{};
+                        if(n[2]>.25){
+                            // Keep both points at the mean axial depth.
+                            u={-D[1]/n[2],D[0]/n[2],0.};
+                            const double r=(D[2]-cross(u,n)[2])/beta;
+                            v={r*tangent[1],-r*tangent[0],0.};
+                        }else{
+                            const double nn=dot(n,n);
+                            u=scale(1./nn,cross(n,D));
+                            v=scale(dot(n,D)/(nn*beta),cross(tangent,n));
+                        }
+                        const V3 midpoint=plus(center,u),p0=plus(midpoint,v),p1=minus(midpoint,v);
+                        const V3 offset=scale(beta,tangent),n0=plus(n,offset),n1=minus(n,offset);
+                        // Use the actual patch bounds. Revert to its individual elements
+                        // when either equivalent arm leaves the sampled box or radial range.
+                        if(!h.inside(p0)||!h.inside(p1)){
+                            individual(h.first);return;
+                        }
+                        const double h0=-q.pressure/q.rate;
+                        emit(Source(s),p0,n0,h0,.5*q.rate,.5*q.damping,q.positions);
+                        emit(Source(s),p1,n1,h0,.5*q.rate,.5*q.damping,q.positions);
+                        stat.blocks+=2;
+                        auto restored=scale(.5*q.pressure,plus(cross(p0,n0),cross(p1,n1)));
+                        stat.loss+=.001*std::abs(q.pressure*(1.-.5*(mju_norm3(n0.data())+mju_norm3(n1.data()))));
+                        stat.couple+=.001*mju_norm3(minus(restored,q.M).data());
+                        return;
+                    }
+                }
+                if(align<.1)throw std::runtime_error("opposing pressures in one interface group");
+                const auto normal=scale(1./mag,q.F);
+                auto p=center;
+                auto dif=minus(q.M,cross(p,q.F));
+                p=plus(p,scale(1./mag,cross(normal,dif)));
+                stat.blocks++;
+                stat.loss+=std::abs(q.pressure-mag)*.001;
+                stat.couple+=.001*mju_norm3(minus(cross(p,q.F),q.M).data());
+                emit(Source(s),p,normal,-q.pressure/q.rate,align*q.rate,align*q.damping,q.positions);
+            });
         }
     }
 };
@@ -182,9 +305,13 @@ void contacts(const Pose& b,Pack& w) const {
                     press(at(s),r);
                 }
                 if(leaf.depth>0.){
-                    w.take(CLIP,j+6*a.side,leaf,k_clip);
+                    // On a straight leaf, the signed tangential velocity from
+                    // unit spin changes sign at x*nx + y*ny = 0. Keep both sides separate.
+                    const bool back = leaf.n[2]==0. && leaf.p[0]*leaf.n[0]+leaf.p[1]*leaf.n[1]<0.;
+                    const int cell=j+6*a.side+(back ? 24 : 0);
+                    w.take(CLIP,cell,leaf,k_clip);
                     w.slots[i]++;
-                    w.bins[CLIP][j+6*a.side].positions[i/64]|=(uint64_t(1)<<(i%64));
+                    w.bins[CLIP][Pack::group(cell,leaf)].positions[i/64]|=(uint64_t(1)<<(i%64));
                 }
                 // Each annular seal boss has its stiffness distributed around
                 // six azimuths. The current model has no elastomer hysteresis.

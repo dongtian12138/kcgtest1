@@ -4,6 +4,7 @@
 #include "plant.hpp"
 #include "ledger.hpp"
 #include "check.hpp"
+#include "retention.hpp"
 #include <fstream>
 #include <sstream>
 namespace mating {
@@ -107,7 +108,7 @@ struct Record {
 };
 #include "station.hpp"
 void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const double* table,int count,
-    double* out,int stride,const char* log,int fast,int at,const char* source,const char* mesh){
+    double* out,int stride,const char* log,int fast,int at,const char* source,const char* mesh,int options){
     auto* d=p.d;
     Record rec(log);
     separating::Cylinder::Scoped scope(p.filter,p.m,d,!std::getenv("KCG_ORIGINAL"));
@@ -125,9 +126,29 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
     if(!intersections)throw std::runtime_error("mesh log unavailable");
     auto begin=std::chrono::steady_clock::now();
     const bool verbose=std::getenv("CONNECTOR_TRACE")!=nullptr;
+    if(options!=5)throw std::runtime_error("invalid policy");
+    const bool use_feed=true, use_proof=false;
+    const double* last_unload=nullptr;
+    double nominal_clamp=0.;
+    for(int i=0;i<count;i++){
+        const auto* row=table+COL*i;
+        if(row[0]==11.)last_unload=row;
+        if(row[0]==4.)nominal_clamp=row[2];
+    }
+    if(use_proof&&(!last_unload||nominal_clamp<=0.))throw std::runtime_error("missing proof limits");
+    // Each record is complete when issued. These data are outputs only.
+    std::ofstream decision_log(std::string(log)+".policy");
+    decision_log.exceptions(std::ios::failbit|std::ios::badbit);
+    decision_log<<"index,record,flags,step,turn_samples,wrist_deg,axial_mm,Favg_N,Mavg_Nm,"
+        "est_turn_deg,unc_turn_deg,gap_deg,est_total_deg,unc_total_deg,anchor_deg,old_cmd_deg,"
+        "ref_adv_mm,command_deg,proposal,probe_from,probe_to,probe_code,probe_cmd_deg,probe_wrist_deg,"
+        "proof_half_range_deg,force_before_N,force_light_N,force_back_N,force_after_N,"
+        "moment_light_Nm,moment_back_Nm,moment_after_Nm,moment_peak_Nm,opposition_s,"
+        "residual_mm,active_wrist_deg,stop,zone_estimate,zone_original,grip_relief_rad,probe_nominal_s,"
+        "height_feed_mm,height_sd_mm,reverse_state,reverse_ratio,r_left,r_right,power_share,runner,ripple_Nm,reverse_z_mm,reverse_zwidth_mm\n"<<std::setprecision(16);
     Memory memory{};
     auto& [step,torqued,engaged,largest,recover,grasp_pose,gain_z,z_origin,z_reference,
-           sweep,return_z,tests,sample_height,recent,recorded,open_twist,lifted,last_climb,loss_angle]=memory;
+           sweep,return_z,tests,sample_height,recent,recorded,open_twist,lifted,last_climb,loss_angle,history]=memory;
     auto twist_mean=[&](){
         double x=0.;for(double a:recent)x+=a;
         return x/recent.size();
@@ -203,7 +224,12 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
         Vec start=a.goal;
         auto old=a.digits;
         double load=a.carried;
-        bool guided=false;
+        across::TurnSummary inputs{};
+        across::Proof check{};
+        rewind_sense::History backoff;
+        rewind_sense::Estimate reverse;
+        bool guided=false, zone_estimate=false,zone_original=false;
+        const int operation=int(r[0]);
         double stable=0.,loss=0.,back_push=0.;
         double initial_resistance=0.,early_resistance=0.;
         bool early_peak=false,early_retreat=false;
@@ -233,6 +259,12 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
             double age=(i+1)*dt,ramp=smooth(age/r[1]);
             const auto& f=a.low;
             bool stop=false;
+            const auto packet=across::Packet::from(sensor.q,f);
+            const bool delivered=(step%(8*subdiv)==0);
+            if(mode==6&&delivered&&!check.active){
+                inputs.sample(packet);
+                if(r[2]<0.)backoff.sample(packet.roll,sensor.measured[5]*.001);
+            }
             if(mode==1){
                 // Follow the free stroke up to nominal handoff. A persistent
                 // rise in reaction, even earlier, requests transfer of the grasp.
@@ -316,6 +348,11 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
                 }
             }else if(mode==8){
                 a.goal[5]=start[5]*(1.-ramp);
+            }else if(mode==6&&check.active){
+                if(check.update(step,dt,delivered,packet,a.goal,a.digits,rotation)){
+                    stop=true;torqued=check.decision==1;
+                    if(!torqued){recover=true;m[0]=6.;}
+                }
             }else if(mode==6){
                 // Inward speed is a compliant servo on wrist reaction.
                 // The screw lead supplies a feed-forward velocity, never a position constraint.
@@ -329,7 +366,8 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
                 if(sample_height){
                     // A short stroke of axial compliance is possible around a
                     // coarse grasp. No accumulated feed-through on slipping turns.
-                    const double expected=std::min(r[16],(sweep+rotation)*7.62/360.);
+                    const double expected=use_feed?history.prediction(rotation,r[16]):
+                        std::min(r[16],(sweep+rotation)*7.62/360.);
                     const double center=z_reference-expected;
                     a.goal[2]=std::clamp(a.goal[2],center-r[17],center+r[17]);
                 }
@@ -348,7 +386,9 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
                     // An episode of sustained resistance before axial travel is
                     // just a regrasp. Near the expected end, confirm on another
                     // stroke with the same finger preload. Exclude unladen rewinds.
-                    const bool zone=(z_origin-held_start+advance>=r[11] || tests>0);
+                    zone_original=z_origin-held_start+advance>=r[11];
+                    zone_estimate=use_feed && history.lower()>=r[11];
+                    const bool zone=zone_original || zone_estimate || tests>0;
                     if(f[5]>r[7] && f[2]>r[13] && speed>r[20])jam+=dt;
                     else jam=std::max(0.,jam-2.*dt);
                     // A sustained climb under torsion can be more informative than
@@ -408,7 +448,7 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
                             // The climb interrupted the ordinary jam timer. Use
                             // only two consecutive independently gripped, loaded
                             // strokes with no resolved advance and similar roll.
-                            const bool qualified=z_origin-held_start+advance>=r[11] &&
+                            const bool qualified=(zone_original||zone_estimate) &&
                                 early_peak && early_retreat && advance<=r[14]+1.e-8 &&
                                 moved<=-r[21]+1.e-8;
                             stop=true;
@@ -428,6 +468,19 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
                     if(largest<r[11]){recover=true;m[0]=5.;}
                     else {torqued=true;m[0]=3.;}
                 }
+                if(stop&&torqued){
+                    // A measurement suggesting a substantial turn is grounds to re-grasp,
+                    // never permission to let go. B tests only an otherwise eligible release.
+                    check.candidate=int(m[0]);
+                    if(use_feed && rotation>0. && inputs.unresolved_motion()){
+                        check.decision=-6;torqued=false;recover=true;m[0]=6.;
+                    }else if(use_proof){
+                        torqued=false;
+                        if(check.begin(step,N-i-1,dt,r,last_unload,nominal_clamp,rotation,int(m[0]),packet,a.goal,a.digits))
+                            stop=false;
+                        else{recover=true;m[0]=6.;}
+                    }
+                }
             }else if(mode==5){
                 // Unload while the jaws still surround the nut. If the measured
                 // thrust falls through the free-hand level do not pull on it.
@@ -446,7 +499,7 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
             }else if(mode!=0)throw std::runtime_error("unknown action");
             ledger.observe(p,f,j==count-1&&i>=N-3*p.sys.hz);
             if(step%(8*subdiv)==0)ledger.tick(j,d->time,sensor.q,sensor.measured,f,a.goal,a.digits);
-            if(mode==2||mode==4)for(int k=0;k<3;k++)d->ctrl[8+k]=a.digits[k];
+            if(mode==2||mode==4||check.ran)for(int k=0;k<3;k++)d->ctrl[8+k]=a.digits[k];
             if(mode!=0 && !p.servo.update(d->ctrl,a.goal))throw std::runtime_error("arm travel");
             m[2]=age;m[3]=-((p.socket_inv*p.body).p[2]);m[4]=d->qpos[22];m[5]=d->qpos[23]/rad;
             m[6]=max(m[6],p.row[THREAD].normal);m[7]=max(m[7],p.row[STOP].normal);
@@ -474,10 +527,44 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
             if(m[0]!=4.)last_climb=false;
             if(!recover && rotation>=0.)gain_z+=held_start-sensor.q[2];
             if(m[0]!=4. && rotation>=0.)sweep+=rotation;
-            if(sample_height)return_z=z_reference-std::min(r[16],sweep*7.62/360.);
+            if(check.active || (check.ran && a.digits!=check.grip))throw std::runtime_error("proof incomplete");
+            const auto endpoint=across::Packet::from(sensor.q,a.low);
+            const double proof_angle=check.ran?inputs.last.roll-endpoint.roll:0.;
+            if(use_feed){
+                if(rotation<0.)reverse=backoff.resolve(inputs.feed(),.001*trial.white_moment,trial.quant);
+                history.close_turn(inputs,rotation,m[0]!=4.&&rotation>=0.,r[16],r[17],proof_angle,reverse);
+                history.at_stop=endpoint;
+            }
+            if(sample_height)return_z=z_reference-(use_feed?history.center(0.):std::min(r[16],sweep*7.62/360.));
             if(!recover&&!torqued)tests=0;
             m[16]=rotation;m[17]=sweep;m[18]=advance;m[19]=held_start-sensor.q[2];
             m[20]=z_origin-held_start+advance;m[21]=jam;m[22]=tests;m[23]=return_z;
+        }
+        // Update the coast estimate BEFORE any opening or rewind. Only the
+        // post-turn 0.25 s wait of an ordinary regrasp is admissible here.
+        double gap_angle=0.;
+        bool coasting=use_feed&&history.pending&&operation==0&&j>0&&table[COL*(j-1)]==6.;
+        if(coasting){
+            gap_angle=history.coast(across::Packet::from(sensor.q,a.low));
+            if(sample_height)return_z=z_reference-history.center(0.);
+        }
+        if(mode==6||coasting){
+            const auto endpoint=across::Packet::from(sensor.q,a.low);
+            const double extra=check.ran?inputs.last.roll-endpoint.roll:0.;
+            decision_log<<j<<','<<(coasting?"coast":"turn")<<','<<options<<','<<step<<','<<inputs.n
+             <<','<<inputs.wrist()<<','<<inputs.feed()<<','<<inputs.force<<','<<inputs.moment
+             <<','<<(coasting?0.:history.last_angle)<<','<<(coasting?0.:history.last_sd)<<','<<gap_angle
+             <<','<<history.mean<<','<<history.spread()<<','<<history.anchor<<','<<sweep<<','<<z_reference-return_z
+             <<','<<rotation<<','<<check.candidate<<','<<check.start_step<<','<<check.end_step<<','<<check.decision
+             <<','<<check.pulse<<','<<extra<<','<<(coasting?0.:history.probe_radius)
+             <<','<<check.initial.force<<','<<check.loose.p.force<<','<<check.recovered.p.force<<','<<check.after.p.force
+             <<','<<check.loose.p.moment<<','<<check.recovered.p.moment<<','<<check.after.p.moment
+             <<','<<(check.ran?check.peak:0.)<<','<<check.best_against<<','<<check.remain<<','<<check.motion
+             <<','<<m[0]<<','<<zone_estimate<<','<<zone_original<<','<<(check.ran?.25*check.level:0.)<<','<<check.clock
+             <<','<<history.path*across::lead<<','<<history.path_sd()*across::lead
+             <<','<<reverse.mode<<','<<reverse.all.ratio<<','<<reverse.left.ratio<<','<<reverse.right.ratio<<','<<reverse.all.reduction
+             <<','<<reverse.all.runner<<','<<reverse.all.rms<<','<<reverse.z<<','<<reverse.zu<<'\n';
+            decision_log.flush();
         }
         if(mode==1&&m[0]==0.)throw std::runtime_error("no handoff");
         if(!verbose && (mode==1 || mode==6)){
@@ -496,13 +583,13 @@ void execute(Plant& p,Trial& trial,const std::vector<float>& residual,const doub
 }
 extern "C" int screw(mjModel* m,mjData* d,mjModel* k,mjData* enc,double* wire,const char* line,
     const float* noise,int number,const double* seq,int count,double* output,int stride,const char* trace,
-    const char* mesh,int fast,int insert,int at,const char* source,char* message){
+    const char* mesh,int fast,int insert,int at,const char* source,int options,char* message){
     try{
       using namespace mating;
       Plant p(m,d,k,enc,wire,mesh);p.insert=insert;
       Trial item(line);
       std::vector<float> residual(noise,noise+number);
-      execute(p,item,residual,seq,count,output,stride,trace,fast,at,source,mesh);
+      execute(p,item,residual,seq,count,output,stride,trace,fast,at,source,mesh,options);
       return 0;
     }catch(std::exception& e){
       std::snprintf(message,512,"%s",e.what());return -1;

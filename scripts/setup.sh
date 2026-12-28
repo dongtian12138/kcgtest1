@@ -17,4 +17,5 @@ venv="$root/assembly/.venv/bin/python"
 "$venv" -B -c 'import sys, mujoco,numpy,scipy,cv2,fcl,igl,embreex;print("Python",sys.version.split()[0],"MuJoCo",mujoco.__version__,"NumPy",numpy.__version__,"SciPy",scipy.__version__)'
 (cd assembly && sha256sum -c --quiet sources.sha256)
 bash assembly/run.sh --help >/dev/null
+python3 -B scripts/check.py
 echo '运行环境和模拟程序核对完成。可执行 python3 scripts/reproduce.py run 1864_uniform'

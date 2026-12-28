@@ -11,3 +11,6 @@
 *.bin binary
 *.f32 binary
 assembly/** -text
+
+# Preserve exact distributed Three.js bundles, including shader whitespace.
+scripts/viewer.js -text -diff linguist-generated=true

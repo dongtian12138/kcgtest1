@@ -3,6 +3,7 @@
 #pragma once
 #include "surface.hpp"
 #include "axis_filter.hpp"
+#include <cstdlib>
 #include "transit.cpp"
 #include "empty.hpp"
 #include "wrist.hpp"
@@ -34,6 +35,12 @@ struct Readout {
     int unknown=0;
     const Meter& operator[](Group g)const{return group[g];}
 };
+// Keep the two B4 reporting symbols. M2 retains its own 0.020 mm guard
+// in contact(), ahead of the independent B4 check. Neither is a command.
+struct ModelScene : threaded::Scene {
+    static constexpr double legacy_depth=.020;
+    static constexpr double lookup_depth=.080;
+};
 struct Plant {
     separating::Cylinder filter;
     mjModel *m; mjData *d;
@@ -43,25 +50,29 @@ struct Plant {
     Pose sock,socket_inv,body,ring,hand;
     int shell_id,ring_id,plug_id;
     int first=-1;coupling::Inside inside;
-    std::array<int,256> kind;
-    threaded::Scene mesh;
+    // Capacity only. No contacts bypass the checks inside add().
+    static constexpr size_t capacity=1280;
+    std::array<int,capacity> kind;
+    ModelScene mesh;
+    // Optional write-only diagnostics, recorded outside all controllers.
+    std::ofstream m2log;
     Readout row;
     double mu=.45;
     int insert=0,elastic_start=0;
     bearing::Profile interface;
     bearing::Pack pack;
-    double spring[256]{},damper[256]{};
-    std::array<std::array<uint64_t,2>,256> pins;
+    double spring[capacity]{},damper[capacity]{};
+    std::array<std::array<uint64_t,2>,capacity> pins;
     int loaded=0;
     double pawl_error=0.;
     void detail(const Pose& rel){
         elastic_start=d->ncon;
         if(!insert)return;
-        pack=bearing::Pack{};
+        pack.reset();
         interface.contacts(rel,pack);
         pack.submit([&](bearing::Source s,V3 p,V3 n,double gap,double k,double c,std::array<uint64_t,2> mask){
             if(!(insert & (1<<int(s))))return;
-            if(d->ncon>=256)throw std::runtime_error("too many contact groups");
+            if(d->ncon>=int(kind.size()))throw std::runtime_error("too many contact groups");
             auto type=s==bearing::BAND?BAND:s==bearing::BORE?BORE:s==bearing::CLIP?CLIP:SEAL;
             pins[d->ncon]=mask;
             spring[d->ncon]=k;
@@ -75,7 +86,15 @@ struct Plant {
             for(int k=elastic_start;k<d->ncon;k++){
                 auto& z=d->contact[k];int j=z.efc_address;
                 if(j<0 || d->efc_type[j]!=mjCNSTR_CONTACT_ELLIPTIC)throw std::runtime_error("interface contact missing");
-                constexpr double rn=10000.,rt=.001;
+                // Quadrature weight of the condensed contact, relative to
+                // an individual point. For coincident contacts with the same
+                // normal and gap, the quadratic cost sum R*|f_i|^2 is exactly
+                // R/weight * |sum f_i|^2. Separated positions are approximate.
+                double weight=1.;
+                if(kind[k]==CLIP)weight=spring[k]/interface.k_clip;
+                if(kind[k]==SEAL)weight=spring[k]/(interface.k_seal/6.);
+                if(!std::isfinite(weight)||weight<.99)throw std::runtime_error("invalid contact quadrature");
+                const double rn=10000./weight,rt=.001/weight;
                 for(int l=0;l<3;l++){
                     double r=l?rt:rn;
                     d->efc_R[j+l]=r; d->efc_D[j+l]=1./r;
@@ -94,6 +113,10 @@ struct Plant {
         m(model),d(live),sys(model),wire(line),servo(fk,dd,live) {
         if(sys.hz%1920!=0||m->nq!=24||m->nv!=23||sys.ring<0)throw std::runtime_error("topology");
         mesh.init(asset);mesh.timed=true;
+        if(const char* path=std::getenv("B4_M2_TRACE")){
+            m2log.exceptions(std::ios::badbit|std::ios::failbit);
+            m2log.open(path,std::ios::binary);
+        }
         auto find=[&](const char* s){return mj_name2id(m,mjOBJ_GEOM,s);};
         shell_id=find("wall0");ring_id=find("nut_bound");plug_id=find("pilot");
         if(std::min({shell_id,ring_id,plug_id})<0)throw std::runtime_error("contacts");
@@ -123,12 +146,32 @@ struct Plant {
         c.solref[0]=tc;c.solref[1]=1.;
         if(mj_addContact(m,d,&c))throw std::runtime_error("MuJoCo contact buffer full");
     }
+    // Numerical relaxation of the stiff metal thread contact only.
+    static constexpr double thread_time_s=.0004;
+    // These are solver diagnostics. The physical model alone sees the mesh.
+    int nthread=0,nsheet=0;
+    double normal_error=0.;
     void contact(){
         auto A=tf(ring.inverse()*sock);
         mesh.scan(A);
+        nthread=nsheet=0;normal_error=0.;
         const auto nut_frame=tf(ring);
         for(const auto& c:mesh.contacts)if(c.d<mesh.skin){
-           add(THREAD,ring_id,to3(nut_frame.map(c.p)),to3(nut_frame.rot(c.n)),c.d,mu,mesh.skin);
+           ++nthread;nsheet+=c.h.kind==3;
+           const double unit=std::abs(c.n.norm2()-1.);
+           if(unit>=1.e-8||!std::isfinite(unit)||!std::isfinite(c.d)||!std::isfinite(c.p.norm2()))
+               throw std::runtime_error("thread normal or location invalid");
+           normal_error=std::max(normal_error,unit);
+           add(THREAD,ring_id,to3(nut_frame.map(c.p)),to3(nut_frame.rot(c.n)),c.d,mu,mesh.skin,thread_time_s);
+        }
+        if(mesh.cross.orphan||mesh.cross.active!=mesh.cross.projected||mesh.cross.active!=mesh.cross.covered ||
+           (mesh.cross.active && (!nthread || mesh.min_d>0.)))
+            throw std::runtime_error("unresolved triangle crossing");
+        if(mesh.min_d < -mesh.penetration){
+            std::fprintf(stderr,"M2 pre-step t=%.15g min_d_mm=%.16g bound_mm=%.16g depth=%.16g play=%.16g spin=%.16g active=%d covered=%d filled=%d\n",
+                d->time,mesh.min_d,mesh.penetration,-(socket_inv*body).p[2],d->qpos[22],d->qpos[23],
+                mesh.cross.active,mesh.cross.covered,mesh.cross.filled);
+            throw std::runtime_error("unresolved thread penetration");
         }
         // Stop face origins from the 32 opposed metal boxes on the 17.5 mm circle.
         const auto rel=socket_inv*body;
@@ -161,6 +204,21 @@ struct Plant {
         if(std::abs(d->time-before-sys.dt)>1.e-8)throw std::runtime_error("physics restart");
         for(int j=0;j<mjNWARNING;j++)if(d->warning[j].number)throw std::runtime_error("physics warning");
         readout();
+        if(m2log.is_open()){
+            // All contacts are at the pre-integration pose, as in B4's ledger.
+            double damping=0.;
+            for(int k=inside.end;k<elastic_start;k++){
+                if(kind[k]!=THREAD)continue;
+                int j=d->contact[k].efc_address;
+                if(j>=0){damping=d->efc_KBIP[4*j+1];break;}
+            }
+            const auto& c=mesh.cross;
+            const double v[]={double(c.active),double(c.projected),double(c.covered),double(c.filled),
+                double(nthread),double(nsheet),c.depth,normal_error,damping,row[THREAD].normal,
+                row[STOP].normal,row[ITEM].normal,row[NUT].normal,double(loaded),row[SEAL].normal,
+                double(d->ncon),-(socket_inv*body).p[2],mesh.min_d};
+            m2log.write(reinterpret_cast<const char*>(v),sizeof(v));
+        }
     }
     void readout(){
         row=Readout{};

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import os
 
 sys.dont_write_bytecode = True
 from assets import CASES, DEFAULT, ROOT, digest, inventory, verify_case
@@ -18,8 +19,11 @@ def load(file):
     return json.loads(file.read_text(encoding="utf8"))
 
 
-def run(*args):
-    subprocess.run(["bash", *map(str, args)], cwd=SIM, check=True)
+def run(*args,trace=None):
+    env=os.environ.copy()
+    for k in ('B4_M2_TRACE','KCG_ORIGINAL','CONNECTOR_TRACE'):env.pop(k,None)
+    if trace:env['B4_M2_TRACE']=str(trace)
+    subprocess.run(["bash", *map(str, args)], cwd=SIM, check=True, env=env)
 
 
 def ensure_sources(sample):
@@ -35,14 +39,14 @@ def compare(folder, case, original, recorded):
     meta = load(folder / "input.json")
     expected = load(original / "result.json")
     config = load(original / "input.json")
-    keys = ("source", "scene", "settings", "sub", "reuse", "branch", "entry_only", "from_grasp")
+    keys = ("policy", "source", "scene", "settings", "sub", "reuse", "branch", "entry_only", "from_grasp")
     unequal = [key for key in keys if meta[key] != config[key]]
     if unequal:
         raise ValueError("输入不同，请检查 " + ", ".join(unequal))
     fields = ["pickup/depth.npz", "pickup/coordinates.npz", "start/packets.npz",
               "start/poses.npy", "start/carry.npz", "finish/trajectory.csv.poses",
               "finish/trajectory.csv.ticks", "finish/trajectory.csv.forces",
-              "finish/trajectory.csv.mesh", "finish/phases.csv", "path.npz"]
+              "finish/trajectory.csv.mesh", "finish/m2_steps.f64", "finish/trajectory.csv.policy", "finish/phases.csv", "path.npz"]
     tests = {k: (folder / k).is_file() and digest(folder / k) == recorded[k][1] for k in fields}
     print(f"\n{case}    归档 → 本次")
     for key in ("outcome", "steps", "handoff_mm", "n_turns", "net_nut_deg", "final_depth_mm"):
@@ -91,7 +95,7 @@ def main():
                 html.parent.mkdir(parents=True, exist_ok=True)
                 if html.exists():
                     raise FileExistsError(f"回放已存在，请选择其他 --views 目录 {html}")
-                run("replay.sh", case, html)
+                subprocess.run([str(SIM / ".venv/bin/python") if (SIM/".venv/bin/python").is_file() else sys.executable, "-B", str(ROOT/"scripts/replay.py"), str(case), str(html)], check=True)
             else:
                 run("run.sh", "--verify", case)
             continue
@@ -101,8 +105,8 @@ def main():
             if fresh.exists():
                 raise FileExistsError(f"已有结果不覆盖，请选择新的 --runs 目录 {fresh}")
             ensure_sources(load(reference / "input.json"))
-            run("run.sh", "--id", entry["id"], "--supply", entry["supply"],
-                "--settings", SIM / entry["profile"], "--out", fresh)
+            run("run.sh", "--sub", "4", "--policy", "D", "--id", entry["id"], "--supply", entry["supply"],
+                "--settings", SIM / entry["profile"], "--out", fresh,trace=fresh/"finish/m2_steps.f64")
         run("run.sh", "--verify", fresh)
         if not compare(fresh, name, reference, files[name]):
             different.append(name)

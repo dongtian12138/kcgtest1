@@ -1,0 +1,17 @@
+<script>
+(()=>{
+const d=JSON.parse(document.getElementById('meta').textContent), bar=document.getElementById('extsteps')
+const text=document.createElement('output')
+function go(item){if(!window.inspectReplay)return;window.inspectReplay.show(item.t,item.view,item.tab);text.textContent=item.info}
+for(const e of d.review){
+ const b=document.createElement('button');b.textContent=e.label;b.title=e.t.toFixed(3)+' s　'+e.info;b.onclick=()=>go(e);bar.appendChild(b)
+}
+bar.append(text)
+text.textContent='选择事件跳转到这次仿真的实际时刻。'
+const selected=new URLSearchParams(location.hash.slice(1)).get('t')
+if(selected!=null && isFinite(+selected)){
+ const timer=setInterval(()=>{if(window.inspectReplay){clearInterval(timer);go({t:Math.max(0,Math.min(d.end,+selected)),view:'hand',tab:'twist',info:'正在查看从对照页选择的时刻。'})}},100)
+ setTimeout(()=>clearInterval(timer),25000)
+}
+})()
+</script>

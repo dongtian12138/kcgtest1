@@ -20,7 +20,7 @@ def unpack(m,d):
     mj.mj_getState(m,d,a,STATE)
     return a
 
-def drive(source,dest,actions,mesh='socket',stride=24,fast=1,sub=1,insert=15,branch=None):
+def drive(source,dest,actions,mesh='socket',stride=24,fast=1,sub=1,insert=15,branch=None,policy='D'):
     with np.load(source/'carry.npz')as s:
         m,d=read(source,'live',s)
         k,enc=read(source,'arm',s)
@@ -33,7 +33,7 @@ def drive(source,dest,actions,mesh='socket',stride=24,fast=1,sub=1,insert=15,bra
     code=build()
     F=c.CDLL(str(code)).screw
     P,I,S=c.c_void_p,c.c_int,c.c_char_p
-    F.argtypes=[P]*5+[S,P,I,P,I,P,I,S,S,I,I,I,S,S];F.restype=I
+    F.argtypes=[P]*5+[S,P,I,P,I,P,I,S,S,I,I,I,S,I,S];F.restype=I
     trace=dest/'trajectory.csv'
     dest.mkdir(parents=True,exist_ok=False)
     y=np.zeros((len(actions),24))
@@ -43,7 +43,7 @@ def drive(source,dest,actions,mesh='socket',stride=24,fast=1,sub=1,insert=15,bra
     noise=residual()
     p=work/(mesh+'.bin')
     request=dict(model=sha(p),initial=sha(source/'carry.npz'),actions=actions,lib=sha(code),
-                 fast=fast,stride=stride,sub=sub,insert=insert)
+                 fast=fast,stride=stride,sub=sub,insert=insert,policy=policy)
     at,station=0,''
     if branch:
         at,station=checkpoint(branch,request)
@@ -53,7 +53,7 @@ def drive(source,dest,actions,mesh='socket',stride=24,fast=1,sub=1,insert=15,bra
     t=time.perf_counter()
     rc=F(m._address,d._address,k._address,enc._address,wire.ctypes.data,line,
          noise.ctypes.data,len(noise),y.ctypes.data,len(y),out.ctypes.data,stride,os.fsencode(trace),
-         os.fsencode(p),fast,insert,at,os.fsencode(station),msg)
+         os.fsencode(p),fast,insert,at,os.fsencode(station),{'D':5}[policy],msg)
     elapsed=time.perf_counter()-t
     if branch:
         prepend(branch,dest,at,sub)
@@ -64,7 +64,7 @@ def drive(source,dest,actions,mesh='socket',stride=24,fast=1,sub=1,insert=15,bra
     return out
 def checkpoint(folder,request):
     old=read_record(folder/'request.json')
-    for key in ('model','initial','lib','fast','stride','sub','insert'):
+    for key in ('model','initial','lib','fast','stride','sub','insert','policy'):
         require(old.get(key)==request[key],f'接续的 {key} 与原运行不一致，请从取件或入键后复跑')
     n=0
     for prev,new in zip(old['actions'],request['actions']):
@@ -108,6 +108,7 @@ def prepend(folder,dest,at,sub):
     combine('.poses',steps*25*8)
     combine('.mesh',steps*4*8)
     combine('.ticks',(steps//(8*sub))*29*8)
+    combine('.policy')
     for f in folder.glob('trajectory.csv.at_*'):
         if int(f.name.split('_')[-1])<at:
             shutil.copyfile(f,dest/f.name)

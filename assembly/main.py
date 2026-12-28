@@ -132,7 +132,7 @@ def launch(args):
     if args.id is None:args.id=1864
     if args.condition is None:args.condition='standard'
     if args.supply is None:args.supply='uniform'
-    if args.sub is None:args.sub=2
+    if args.sub is None:args.sub=4
     if args.settings is None and resume:
         cfg=previous['settings']
         actions=adaptive(**cfg['turn'])
@@ -165,7 +165,7 @@ def launch(args):
     if args.reuse:
         require(all(previous['source'].get(k)==v for k,v in ids.items()
             if not k.startswith('finish/') or k=='finish/start.py'),'取件或寻键源码与原始记录不一致')
-    save(p/'input.json',dict(scene=scene,settings=cfg,source=ids,sub=args.sub,reuse=bool(args.reuse),
+    save(p/'input.json',dict(scene=scene,settings=cfg,source=ids,sub=args.sub,policy=args.policy,reuse=bool(args.reuse),
         branch=bool(branch),entry_only=args.entry_only,pickup_only=args.pickup_only,
         from_grasp=source_key,parent=digest(src/'manifest.json') if resume else None))
     setup=time.perf_counter()-t
@@ -197,7 +197,7 @@ def launch(args):
         if args.entry_only:
             return done(p,dict(outcome='CHECKPOINT',reason='用户选择只生成可接续状态'))
         print('3  柔顺交接，真实牙面接触、游隙和棘齿，换抓旋进与撤手')
-        drive(p/'start',p/'finish',actions,fast=2,sub=args.sub,branch=branch/'finish' if branch else None)
+        drive(p/'start',p/'finish',actions,fast=2,sub=args.sub,policy=args.policy,branch=branch/'finish' if branch else None)
         computed=time.perf_counter()-t
         print('4  回放检查，逐步覆盖手与法兰、线缆位置，另核机械臂采样路径')
         np.savez_compressed(p/'path.npz',**summarize(p))
@@ -220,6 +220,7 @@ def launch(args):
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
+    cli.add_argument('--policy',choices=('D',),default='D',help='D 仅将 R 的反转辨识与换抓轴向参考移入 A')
     cli.add_argument('--id',type=int,help='来料与扰动编号 0–2047，默认 1864')
     cli.add_argument('--settings',type=Path,help='配置文件，默认 settings.toml')
     cli.add_argument('--out',type=Path,default=HOME/'runs'/datetime.now().strftime('%Y%m%d_%H%M%S_%f'),help='新目录，已有档案不会被覆盖')

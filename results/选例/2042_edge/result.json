@@ -1,7 +1,7 @@
 {
   "at_switch_mm": 6.1641395543962,
   "cable_budget_deg": 45.0,
-  "cable_peak_deg": 18.16883199069894,
+  "cable_peak_deg": 18.173261882478872,
   "checks": {
     "crossed_shoulder": true,
     "early_clear": true,
@@ -18,8 +18,8 @@
     "thread_loaded": true,
     "unexpected_pair_free": true
   },
-  "commanded_path_deg": 523.6834773055988,
-  "commanded_turns_deg": 523.6834773055988,
+  "commanded_path_deg": 536.1684419944794,
+  "commanded_turns_deg": 424.1684419944794,
   "contact_history": {
     "bypass_attempts": 0,
     "events": [
@@ -113,53 +113,53 @@
     "thread_samples": 0,
     "within_mesh_spheres": 121086
   },
-  "end_play_mm": 0.50054524252,
+  "end_play_mm": 0.50041210902,
   "entry_packets": 14361,
-  "final_depth_mm": 14.60529847984,
-  "final_nut_mm": 15.105843723,
-  "finish_packets": 48190,
-  "finish_wall_s": 283.0480323419906,
+  "final_depth_mm": 14.602532224782,
+  "final_nut_mm": 15.102944325,
+  "finish_packets": 51679,
+  "finish_wall_s": 567.3054445040179,
   "first_sample_thread": {
-    "body_mm": 7.5393347888,
-    "nut_mm": 7.3410303132,
-    "s": 112.43645833
+    "body_mm": 7.5576465106,
+    "nut_mm": 7.3593163212,
+    "s": 112.54895833
   },
   "first_seat": {
-    "body_mm": 14.548463224,
-    "nut_mm": 15.048656086,
-    "s": 281.68645833
+    "body_mm": 14.601285144,
+    "nut_mm": 15.101386689,
+    "s": 298.29895834
   },
   "geometry": {
-    "anchors": 34015,
-    "cable_reserve_mm": 1.4099020383937155,
-    "min_gap_mm": 1.2273183677027144,
+    "anchors": 34800,
+    "cable_reserve_mm": 1.2343885053639188,
+    "min_gap_mm": 1.5918897489112727,
     "robot_pair_events": 0
   },
   "gravity_m_s2": -9.81,
-  "handoff_mm": 7.588076012465534,
-  "handoff_play_mm": -0.19831212411077967,
+  "handoff_mm": 7.5935055975093055,
+  "handoff_play_mm": -0.19833621085641567,
   "handoff_reason": "reaction",
   "hold": {
-    "band_sum_N": 16.60539621493361,
+    "band_sum_N": 16.59581795046058,
     "depth_mm": [
-      14.60529847984,
-      14.605301866808
+      14.602521885329,
+      14.602532224782
     ],
     "duration_s": 3.0,
     "hand_contact_steps": 0,
-    "leaf_sum_N": 24.54460553513278,
-    "nut_span_deg": 0.0002518543704710983,
+    "leaf_sum_N": 25.412935963751035,
+    "nut_span_deg": 0.0005657567985543596,
     "pin_sites_in_loaded_groups_min": 128,
-    "seal_sum_N": 28.31089504793361,
-    "speed_peak_mm_s": 3.0093430436662e-05,
-    "steps": 11520,
+    "seal_sum_N": 30.229757916224063,
+    "speed_peak_mm_s": 0.0019123721660233,
+    "steps": 23040,
     "stop_normal_sum_N": [
-      39.676359159101,
-      40.128364169933
+      16.932954462829,
+      18.090556780394
     ],
     "thread_normal_sum_N": [
-      58.12432242398,
-      58.683476832204
+      43.678534536704,
+      44.174203451242
     ]
   },
   "id": 2042,
@@ -170,64 +170,64 @@
     "proof1"
   ],
   "mesh_ledger": {
-    "crossing_steps": 4751,
-    "max_intersection_segment_mm": 0.24620416648108545,
-    "min_gap_mm": -0.021574975548261988,
+    "crossing_steps": 1,
+    "max_intersection_segment_mm": 0.010074606659344454,
+    "min_gap_mm": -8.933305022044069e-05,
     "missed": 0,
-    "steps": 771055,
-    "unloaded_crossings": 86
+    "steps": 1653753,
+    "unloaded_crossings": 0
   },
   "milestone_s": 108.94895833386,
   "motion": {
-    "digit_penetration_mm": 0.088751068276109,
-    "guide_penetration_mm": 0.029725452619022,
-    "max_clamp_N": 155.13536702459,
-    "max_equivalent_load_loss_N": 2.3834549919992,
-    "max_equivalent_lost_couple_Nmm": 29.171929601577,
-    "max_play_mm": 0.50441528467508,
+    "digit_penetration_mm": 0.040432162140624,
+    "guide_penetration_mm": 0.0046504549903325,
+    "max_clamp_N": 110.61505780372,
+    "max_equivalent_load_loss_N": 1.2165731776462e-14,
+    "max_equivalent_lost_couple_Nmm": 5.3269864258243e-14,
+    "max_play_mm": 0.50314403391218,
     "no_ring_during_rotation_steps": 0,
-    "only_one_or_fewer_steps": 23,
-    "original_lookup_first_s": 132.06093750019,
-    "original_lookup_longest_within_action": 4,
-    "original_lookup_over_steps": 7,
-    "peak_body_speed_mm_s": 88.966078684154,
-    "peak_filtered_axial_N": 44.874787715766,
-    "peak_filtered_twist_Nmm": 870.9085391164,
-    "peak_later_sensor_N": 64.136754253999,
-    "peak_later_sensor_Nm": 6.8471357035437,
+    "only_one_or_fewer_steps": 41,
+    "original_lookup_first_s": null,
+    "original_lookup_longest_within_action": 0,
+    "original_lookup_over_steps": 0,
+    "peak_body_speed_mm_s": 28.667283159889,
+    "peak_filtered_axial_N": 26.308940815214,
+    "peak_filtered_twist_Nmm": 833.9068107138,
+    "peak_later_sensor_N": 35.193400568268,
+    "peak_later_sensor_Nm": 6.5992381125029,
     "peak_post_handoff_drive_Nm": 4.0,
-    "peak_stop_N": 91.774205669218,
-    "solver_hz": 3840,
-    "thread_penetration_mm": 0.021574975548262,
-    "twist_deg": 18.16882065533789
+    "peak_stop_N": 85.161426286262,
+    "solver_hz": 7680,
+    "thread_penetration_mm": 8.9333050220441e-05,
+    "twist_deg": 18.17324372163966
   },
-  "n_turns": 13,
-  "net_nut_deg": 451.48644678337183,
+  "n_turns": 14,
+  "net_nut_deg": 331.2086405871333,
   "nominal_handoff_mm": 7.85,
   "outcome": "SEATED_AND_LOADED",
   "pickup_s": 48.611458333299396,
   "release_trace": {
-    "depth_after_open_mm": 7.6545382148244,
-    "depth_before_open_mm": 7.5899982903251,
-    "first_free_mm": 7.6288105585302,
-    "first_free_s_from_open": 0.3411458333333333,
-    "first_thread_s_from_open": -0.6333333333333333,
-    "first_thread_step": 13385,
-    "longest_neither_s": 0.0,
-    "neither_s": 0.0,
-    "overlap_s": 0.35520833333333335,
-    "peak_guide_N": 2.3665953797721
+    "depth_after_open_mm": 7.9147793633545,
+    "depth_before_open_mm": 7.5946740620791,
+    "first_free_mm": 7.6228193971377,
+    "first_free_s_from_open": 0.3391927083333333,
+    "first_thread_s_from_open": -0.683203125,
+    "first_thread_step": 26772,
+    "longest_neither_s": 0.0015625,
+    "neither_s": 0.016015625,
+    "overlap_s": 0.3514322916666667,
+    "peak_guide_N": 10.090218582182
   },
   "resisted_turns": [
-    96,
-    110,
-    124,
     138,
     152,
     166,
-    180
+    180,
+    194
   ],
-  "reverse_strokes": [],
+  "reverse_strokes": [
+    54
+  ],
   "scene": "earth_edge_dress",
   "seat_force_all_hold": true,
   "seek_clock_s": {
@@ -238,7 +238,7 @@
     "scan": 23.02083333333,
     "three_bins": 40.0
   },
-  "simulated_s": 309.7445312476025,
+  "simulated_s": 324.2813802206286,
   "start_yaw_deg_diagnostic": -17.87167407297,
-  "steps": 980237
+  "steps": 1862935
 }

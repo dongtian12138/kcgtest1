@@ -49,13 +49,12 @@ struct Box {
   }
 };
 struct Face {
-  int i[3];V n;Box box;int crease[3]={-1,-1,-1};
+  int i[3];V n;Box box;
 };
 struct Edge {
   int a,b;
   V normal,side[2];
-  bool ok=true,paired=false;
-  V face[2]{};
+  bool ok=true;
 };
 struct Node {
   Box b;int first=0,n=0,l=-1,r=-1;
@@ -66,7 +65,6 @@ struct Mesh {
   std::vector<Edge> e;
   std::vector<std::vector<V>> neighbours;
   std::vector<int> owner;
-  std::vector<std::vector<int>> incident;
   double radius=0.;
   void read(std::istream& file){
     int n,m;
@@ -94,19 +92,10 @@ struct Mesh {
         }else{
           auto& item=e[it.first->second];
           item.side[1]=side;
-          item.paired=true;item.face[0]=item.normal;item.face[1]=q.n;
-          // Store the shared crease only on its second face to avoid
-          // duplicates. Never infer another face across a cut boundary.
-          if(item.normal.dot(side)>1.e-10)q.crease[k]=it.first->second;
           item.ok=item.normal.dot(side)<-1.e-9 && item.normal.dot(q.n)<1.-1.e-14;
           item.normal=(item.normal+q.n).unit();
         }
       }
-    }
-    incident.resize(n);
-    for(int i=0;i<int(e.size());i++){
-      const auto& q=e[i];
-      if(q.ok && q.paired){incident[q.a].push_back(i);incident[q.b].push_back(i);}
     }
   }
   bool support(int id,V n,double slack)const{
@@ -148,58 +137,19 @@ struct Scene {
   // of B moves in the coordinates of A for relevant local witnesses.
   // Use an explicit angular allowance for support cones on both surfaces.
   // Only a narrow phase evaluation is allowed to generate contact forces.
-  // Bounds for complete feature enumeration only. Neither value changes
-  // the contact onset, gap, elastic law, or physical success criterion.
-  static constexpr double legacy_depth=.020;
-  static constexpr double lookup_depth=.080;
+  double penetration=.020;
   struct Lane {
     std::vector<Near> ids;
     Xform at;
     long updates=0;
   };
   Lane middle,shortlist,sleeping;
-  // Point versus the inward crease between two faces. Behind a concave
-  // ridge the foot of a point can be just outside BOTH triangles. Require
-  // a projection on the shared finite edge, outside both face interiors,
-  // behind both oriented half-planes and supported by the opposing vertex.
-  bool fold(Near h,double travel,Point* hit)const{
-    bool from_a=h.kind==5;
-    auto& target=from_a?B:A;
-    auto& e=target.e[from_a?h.b:h.a];
-    const V x=from_a?frame.map(A.p[h.a]):frame.unmap(B.p[h.b]);
-    const V a=target.p[e.a],v=target.p[e.b]-a;
-    const double l=v.norm2(),s=v.dot(x-a);
-    const double dr=hit?0.:travel*(1.+lookup_depth/A.radius)+1.e-8;
-    if(!(s>=0. && s<=l)){
-        if(hit)return false;
-        double excess=s<0.?-s:s-l;
-        if(excess*excess>dr*dr*l)return false;
-    }
-    const V p=a+v*(s/l),w=x-p;
-    const double reach=lookup_depth+dr;
-    const double g=w.norm2();
-    if(g>reach*reach)return false;
-    if(e.face[0].dot(w)>dr||e.face[1].dot(w)>dr||
-       e.side[0].dot(w)>dr ||e.side[1].dot(w)>dr)return false;
-    const V relative=from_a?frame.back(w):frame.rot(w);
-    auto& source=from_a?A:B;
-    const int index=from_a?h.a:h.b;
-    if(!hit)return source.support(index,relative,dr+travel*lookup_depth/A.radius+1.e-8);
-    if(g<1.e-24)return false;
-    const double depth=std::sqrt(g);
-    if(!source.support(index,relative*(1./depth),5.e-8))return false;
-    const V mid=p+w*.5;
-    if(from_a)*hit={-depth,mid,w*(1./depth),h};
-    else *hit={-depth,frame.map(mid),relative*(-1./depth),h};
-    return true;
-  }
   bool possible(Near h,double travel) const {
-    if(h.kind>=5)return fold(h,travel,nullptr);
-    const double reach=travel+std::max(skin,lookup_depth);
+    const double reach=travel+std::max(skin,penetration);
     const double turn=travel/A.radius;
     auto point=[&](const Mesh& m,int j,V p){
       auto& t=m.f[j];double g=t.n.dot(p-m.p[t.i[0]]);
-      return g<=skin+travel && g>=-lookup_depth-travel && inside(m,t,p,travel+1.e-8);
+      return g<=skin+travel && g>=-penetration-travel && inside(m,t,p,travel+1.e-8);
     };
     if(h.kind==0){
       if(!point(B,h.b,frame.map(A.p[h.a])))return false;
@@ -208,11 +158,11 @@ struct Scene {
     if(h.kind==1){
       // Inverting the motion can move a B vertex through the same chord,
       // plus the small rotation of the witness gap. A valid contact is at
-      // most max(skin,lookup_depth) away from a point of A.
+      // most max(skin,penetration) away from a point of A.
       auto& f=A.f[h.a];
       auto x=frame.unmap(B.p[h.b]);
       double g=f.n.dot(x-A.p[f.i[0]]);
-      const double dr=travel+turn*std::max(skin,lookup_depth)+1.e-8;
+      const double dr=travel+turn*std::max(skin,penetration)+1.e-8;
       if(g>skin+dr||g< -reach||!inside(A,f,x,dr))return false;
       return B.support(h.b,-frame.rot(f.n),turn+1.e-7);
     }
@@ -229,10 +179,7 @@ struct Scene {
     // rotated moving edge. The projection of that normal onto today's edge
     // plane is bounded by min(1, turn/sin(angle)). Use this only to cull.
     const double axis_len=std::sqrt(l),swing=turn*std::sqrt(ab);
-    // A ridge junction can stop at an endpoint without either
-    // infinite-line projection being on its finite edge. Its Euclidean
-    // neighbourhood gives a conservative projected allowance.
-    const double pad=(reach+1.e-8)*axis_len;
+    const double pad=travel*axis_len+std::max(skin,penetration)*min(swing,axis_len)+1.e-8*axis_len;
     auto outside=[&](double t,double edge){
        auto delta=t<0.?t:(t>l?t-l:0.);
        return delta*delta>pad*pad*edge;
@@ -298,24 +245,18 @@ struct Scene {
   }
   void build(){
     center=frame;builds++;list.clear();
-    const double t=radius+1.e-8,w=t+max(skin,lookup_depth);
+    const double t=radius+1.e-8,w=t+max(skin,penetration);
     const V d{w,w,w};
     auto consider=[&](Near h){examined++;if(possible(h,t))list.push_back(h);};
     if(mapped.empty()){mapped.resize(A.p.size());index();}
     for(int i=0;i<int(A.p.size());i++){
       const auto p=mapped[i]=frame.map(A.p[i]);
       if(A.owner[i]>=0)
-        faces.query({p-d,p+d},0,[&](int j){
-          consider({i,j,0});
-          for(int e:B.f[j].crease)if(e>=0)consider({i,e,5});
-        });
+        faces.query({p-d,p+d},0,[&](int j){consider({i,j,0});});
     }
     for(int i=0;i<int(A.f.size());i++) {
       Box q;for(int k:A.f[i].i)q.add(mapped[k]);
-      vertices.query({q.lo-d,q.hi+d},0,[&](int j){
-         consider({i,j,1});
-         for(int e:A.f[i].crease)if(e>=0)consider({e,j,6});
-      });
+      vertices.query({q.lo-d,q.hi+d},0,[&](int j){consider({i,j,1});});
     }
     for(int i=0;i<int(A.e.size());i++) {
       auto& e=A.e[i];if(!e.ok)continue;
@@ -327,53 +268,7 @@ struct Scene {
   static bool side(const Edge&e,V n){
     return e.normal.dot(n)>=0. && e.side[0].dot(n)<=5e-8 && e.side[1].dot(n)<=5e-8;
   }
-  // Contact of a ridge with a junction of two other ridges. The
-  // infinite-line feet can fall just beyond BOTH incident segments.
-  // The projected joint is then a local minimum of the separation
-  // from the other segment, even if not a support vertex of its mesh.
-  // Work in the frame of the single edge. Test only the penetrating
-  // case: never attract isolated endpoints separated in free space.
-  Point junction(Near h,bool fixed_a,int j)const{
-    const Mesh& m=fixed_a?A:B;
-    const Mesh& o=fixed_a?B:A;
-    const auto& a=m.e[fixed_a?h.a:h.b];
-    if(!a.paired||o.incident[j].size()<2)return {};
-    const V p=m.p[a.a],u=m.p[a.b]-p;
-    const V q=fixed_a?frame.unmap(o.p[j]):frame.map(o.p[j]);
-    const double l=u.norm2(),r=(q-p).dot(u);
-    if(r<=0.||r>=l)return {};
-    const V foot=p+u*(r/l),w=foot-q;
-    const double d2=w.norm2();
-    if(d2<1.e-24||d2>lookup_depth*lookup_depth)return {};
-    const double depth=std::sqrt(d2);
-    const V n=w*(1./depth);
-    // The joint must lie behind both incident faces of the single
-    // convex ridge. Its normal must lie inside the normal wedge.
-    if(!side(a,n)||a.face[0].dot(n)<=0.||a.face[1].dot(n)<=0.)return {};
-    // Both opposing ridges must be convex and admit their common
-    // line normals in the original normal cones. Their continuations
-    // must bracket the joint on opposite sides in the projection.
-    int found=0;
-    for(int i:o.incident[j]){
-      const auto& b=o.e[i];if(!b.paired)continue;
-      const auto z=o.p[b.a==j?b.b:b.a]-o.p[j];
-      const V v=fixed_a?frame.back(z):frame.rot(z);
-      if(w.dot(v)>=0.)continue; // closest point would lie on the segment
-      V h0=u.cross(v);
-      const double s=h0.dot(n);
-      if(h0.norm2()<1.e-18*l*v.norm2()||s==0.)continue;
-      const V f=(s>0.?h0:-h0).unit();
-      const V k=fixed_a?frame.rot(-f):frame.back(-f);
-      if(!side(a,f)||!side(b,k))continue;
-      found|=s>0.?1:2;
-    }
-    if(found!=3)return {};
-    V mid=q+w*.5;
-    if(fixed_a)return {-depth,frame.map(mid),frame.rot(n),{h.a,j,3}};
-    return {-depth,mid,-n,{j,h.b,4}};
-  }
   Point test(Near h)const{
-    if(h.kind>=5){ Point v;fold(h,0.,&v);return v; }
     if(h.kind==0){
       auto v=frame.map(A.p[h.a]);auto& t=B.f[h.b];
       auto n=t.n;double gap=n.dot(v-B.p[t.i[0]]);
@@ -393,16 +288,9 @@ struct Scene {
     V n=u.cross(v),d=q-p;
     double l=n.norm2();if(l<1.e-18*u.norm2()*v.norm2())return {};
     double r=(d.cross(v)).dot(n);
+    if(r<0.||r>l)return {};
     double s=(d.cross(u)).dot(n);
-    if(r<0.||r>l||s<0.||s>l){
-      Point vtx;
-      if(s<0.||s>l)vtx=junction(h,true,s<0.?b.a:b.b);
-      if(r<0.||r>l){
-         Point u0=junction(h,false,r<0.?a.a:a.b);
-         if(u0.d<vtx.d)vtx=u0;
-      }
-      return vtx;
-    }
+    if(s<0.||s>l)return {};
     n=n*(1./std::sqrt(l));
     if(n.dot(b.normal)>0.)n=-n;
     if(!side(b,-n)||!side(a,frame.back(n)))return {};
@@ -410,13 +298,20 @@ struct Scene {
     return {gap,p+u*(r/l)+n*(.5*gap),n,h};
   }
   // Retain spatially separated patches with distinct normal directions.
-  std::array<Point,36> contacts;
+  std::vector<Point> contacts=std::vector<Point>(36);
+  static int slot(const Point& u){
+     int side=u.n.z>.40?0:(u.n.z<-.40?1:2);
+     int idx=int((std::atan2(u.p.y,u.p.x)+3.141592653589793)*(12./(2.*3.141592653589793)));
+     return 12*side+min(11,idx);
+  }
+  #include "crossing.hpp"
   void scan(const Xform& pose){
     auto begin=std::chrono::steady_clock::now();
     auto motion=frame.bound(pose,A.radius);
     samples++; frame=pose;
+    contacts.resize(36);
     for(auto& p:contacts)p.d=1e9;
-    min_d=1e9;
+    min_d=1e9;cross=CrossStats{};
     // In A coordinates the ring front is z<=-1.5494 locally and the first
     // crest starts behind it. Skip only with a positive, conservative bound.
     V inv=frame.unmap({});
@@ -448,6 +343,7 @@ struct Scene {
       auto& p=contacts[12*side+min(11,idx)];
       if(u.d<p.d || (u.d==p.d && u.h<p.h))p=u;
     }
+    monitor(motion);
     if(timed){
       pair_time+=std::chrono::duration<double>(mid-begin).count();
       scan_time+=std::chrono::duration<double>(std::chrono::steady_clock::now()-mid).count();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download, verify and unpack isolated Baseline 4 records. Python standard library + zstd."""
+"""Download, verify and unpack isolated Baseline D records. Python standard library + zstd."""
 from __future__ import annotations
 
 import argparse
@@ -78,7 +78,7 @@ def fetch(item, cache, from_dir):
         start = part.stat().st_size if part.exists() else 0
         if start >= size:
             break
-        head = {"User-Agent": "kcgtest1-baseline4", "Accept-Encoding": "identity"}
+        head = {"User-Agent": "kcgtest1-baseline-d", "Accept-Encoding": "identity"}
         if start:
             head["Range"] = f"bytes={start}-"
         print(f"下载 {name}   {start / 1e6:.1f}/{size / 1e6:.1f} MB", flush=True)
@@ -165,8 +165,8 @@ def unpack(source, path, items):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("names", nargs="*", help="案例名，例如 1864_uniform 或 2034_edge")
-    parser.add_argument("--all", action="store_true", help="八例、十份回放、视频和独立程序")
-    parser.add_argument("--media", action="store_true", help="下载当版和早期回放，以及 MP4")
+    parser.add_argument("--all", action="store_true", help="下载并核验 D 版八例与所有附件")
+    parser.add_argument("--media", action="store_true", help="下载 D 版交互回放")
     parser.add_argument("--from-dir", type=Path, help="直接使用目录内的附件，不访问网络")
     parser.add_argument("--out", type=Path, default=ROOT / "data", help="默认写入仓库下 data/")
     parser.add_argument("--verify-only", action="store_true", help="只核对已解开的案例，不下载")
@@ -195,7 +195,7 @@ def main():
         print(f"记录校验通过 {name}，共 {len(files[name])} 个文件  {target}", flush=True)
     if not args.verify_only and (args.all or args.media):
         for name, item in INDEX["extras"].items():
-            if args.all or name.endswith((".mp4", ".html")) or name == "replays-seven.zip":
+            if args.all or name.endswith((".mp4", ".html")) or name == "D-replays.zip":
                 src = fetch(item, cache, args.from_dir)
                 print("附件校验通过", src)
 
