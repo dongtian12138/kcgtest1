@@ -13,7 +13,7 @@ def swap(f,a,b,count=1):
 def section(f,a,b,repl):
     t=f.read_text();i=t.index(a);j=t.index(b,i+len(a))
     f.write_text(t[:i]+repl+t[j:])
-def prepare(src,dest,variant='TE',step=.5,properties=None):
+def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False):
     src=Path(src).resolve(strict=True);dest=Path(dest).resolve()
     if dest.exists()or dest.is_relative_to(src):raise ValueError('choose a new destination outside the original program')
     dest.parent.mkdir(exist_ok=True,parents=True)
@@ -44,6 +44,12 @@ def prepare(src,dest,variant='TE',step=.5,properties=None):
         from 导向 import audit
         audit(d,material.keys,material.S)
         V['guide_and_flange']=material.face_stats
+        # A fixed path of unit gradient is a second generalized-force row.
+        # It adds neither a body nor an actuator. No external sensor reads it.
+        both=(both or fine) and not material.te
+        if both:
+            swap(front,'</tendon>','  <fixed name="j599_face_phase"><joint joint="spin" coef="1"/></fixed>\n  </tendon>')
+            V['valley']='implicit two-flank'
         fresh=MjModel.from_xml_path(str(front))
         assert fresh.nq==base.nq and fresh.nv==base.nv
         assert all(np.allclose(fresh.body(k).mass,[v['mass_g']*.001])for k,v in [('instrumented_tool',material.core),('ring',material.ring)])
@@ -57,6 +63,22 @@ def prepare(src,dest,variant='TE',step=.5,properties=None):
         swap(fn,'#include "robot.hpp"','#include "robot.hpp"\n#include "mate_tables.hpp"')
         swap(fn,'z.dist=gap;z.dim=3;','z.dist=gap;z.dim=mu>0.?3:1;')
         gear=(root/'模型/止退.hpp').read_text().replace('m->nq!=24',f'm->nq!={base.nq}').replace('d->qpos[22]','d->qpos[m->nq-2]').replace('d->qpos[23]','d->qpos[m->nq-1]')
+        if both:
+            gear=(root/'模型/齿谷.hpp').read_text()+gear
+            def edit(a,b):
+                nonlocal gear
+                if gear.count(a)!=1:raise ValueError(a)
+                gear=gear.replace(a,b)
+            if fine:
+                edit('const double R=1.e-5;\n            d->efc_R[j]', 'const double R=1.e-8;\n            d->efc_R[j]')
+                edit('const double Rt=.001;', 'const double Rt=.0001;')
+                V['valley']='two-flank low drift'
+            edit('struct Inside {','struct Inside {\n    Valley valley;')
+            edit('return loss<0?0.:.001*d->efc_force[loss];','return loss<0?0.:.001*d->efc_force[loss]+valley.moment(d);')
+            edit('dh=dh*(1.+','valley.begin(m,d,u,F,cap_Nmm);\n            dh=dh*(1.+')
+            edit('if(cap_Nmm>0.){','valley.tune(m,d);\n        if(cap_Nmm>0.){')
+            swap(fn,'mj_step2(m,d);','mj_step2(m,d);valley.restore(m,d);')
+            swap(d/'finish/plant.hpp','mj_step2(m,d);','mj_step2(m,d);inside.valley.restore(m,d);')
         section(fn,'struct Inside {','    void solve(',gear)
         fn=d/'physics/empty.hpp'
         if 'model->ngeom != 190' in fn.read_text():
@@ -86,6 +108,15 @@ def prepare(src,dest,variant='TE',step=.5,properties=None):
         swap(fn,'    t.m.geom("nut_bound").friction[0] = cell[\'ring_grip_mu\']','    for i in range(t.m.ngeom):\n        if t.m.geom(i).name.startswith(("nut_bound","m3_grip_")):t.m.geom(i).friction[0]=cell["ring_grip_mu"]')
         if (d/'inspection.py').exists():
             f=d/'inspection.py';f.write_text(f.read_text().replace("model.geom('nut_bound').friction[0]==mu",'all(model.geom(k).friction[0]==mu for k in range(model.ngeom) if model.geom(k).name.startswith(("nut_bound","m3_grip_")))'))
+        # Verify a purported thread crossing only when the original projected
+        # witness failed. Negative clearance checks are unchanged.
+        cross=d/'finish/crossing.hpp'
+        if sha(cross)!='e7e963b7be0ce57cdeec779e7d674b2d5890443d944bf21df4344cda3c777e5e':
+            raise ValueError('unrecognized thread intersection code')
+        swap(cross,'void monitor(double motion){',(root/'模型/分离证据.hpp').read_text()+'\nvoid monitor(double motion){')
+        swap(cross,'           cross.orphan++;continue;',
+                   '           if(certified_disjoint(a,b)){--cross.active;continue;}\n           cross.orphan++;continue;')
+        V['crossing_recheck']='strict separated projection intervals only'
         fn=d/'finish/insert_load.hpp'
         prefix=fn.read_text().split('struct Profile {')[0].replace('#include "points.hpp"','#include "points.hpp"\n#include "mate_tables.hpp"')
         fn.write_text(prefix+(root/'模型/插芯.hpp').read_text())
@@ -150,5 +181,7 @@ if __name__=='__main__':
     p.add_argument('--model',choices=['TE','A','B','C'],default='TE')
     p.add_argument('--step',choices=[1.,.5,.25],type=float,default=.5)
     p.add_argument('--materials',type=Path,help='Optional material sensitivities, JSON. Default uses the published reference case.')
+    p.add_argument('--both',action='store_true',help='Use the implicit two-flank valley reaction for J599 only.')
+    p.add_argument('--fine',action='store_true',help='J599 only. Two flanks with reduced numerical slip at rest.')
     opts=p.parse_args()
-    prepare(opts.source,opts.destination,opts.model,opts.step,read(opts.materials)if opts.materials else None)
+    prepare(opts.source,opts.destination,opts.model,opts.step,read(opts.materials)if opts.materials else None,opts.both,opts.fine)

@@ -69,7 +69,7 @@ def pack(dest,quick):
         for d,f in manifest:
             key='J35/'+f;b=z.read(key)
             assert sha(b)==d
-            if f.endswith('.html'):
+            if f.endswith('.html') and '/程序/' not in f:  # unexpanded templates live under 程序
                 v=Verify(key,z.namelist())
                 v.feed(b.decode());v.close()
     if name.exists()and not quick:raise FileExistsError(name)
