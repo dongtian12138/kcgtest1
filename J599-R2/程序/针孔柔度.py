@@ -18,7 +18,7 @@ rules={
 'pin':('Pin_free',+1,B['pin_support'],[.30,.215,.16,.114],
       [B['pin_z'],9.56,9.67,9.80,10.0,10.24,10.6,11.,11.4,11.8,12.2,12.6,13.,13.4,13.8,14.2,14.55]),
 'leaf':('Leaf_free',-1,B['leaf_end'],[.17,.126,.093,.072],
-      [B['leaf_start'],1.98,2.075,2.16,2.24,2.32,2.50,2.85,3.45,4.30,5.0]),
+      [B['leaf_start'],1.98,2.075,2.16,2.24,2.32,2.50,2.85,3.45,4.0,4.52]),
 'shield':('Shield_tab',+1,13.488,[.26,.19,.14,.103],
        [8.12,8.232,8.52,8.805,9.09,9.363,9.65,9.932,10.22,10.505,10.80,11.078,11.36,11.649,11.93,12.21,12.5,12.76,13.05,13.319])
 }
@@ -51,6 +51,9 @@ def bandweights(part,pos,F,s0,nodes):
     w/=w.sum()
     assert abs(w@pos-s0)<2.e-7
     return w
+from 双槽形状 import line_load
+bandweights=line_load(B,bandweights,B['leaf_patch_sigma'])
+
 def make(part,level):
     step,sign,rootz,dx,s=rules[part]
     name=part+'_L'+str(level)

@@ -36,6 +36,7 @@ footer{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:28px}foote
 <header><h1>J599 <span>旋紧与旋松的启停对照</span></h1><aside>25-35　/　1 g 同轴试算　/　未标定的 68 齿构型</aside></header>
 <div class="fields"><div class="group">
 <label>插头 <select id="variant" aria-label="接触件状态"><option value="A">无针 · A 或 B</option><option value="C">满针 · C</option></select></label>
+<label>初始插深 <select id="pose" aria-label="初始插深"><option value="">12.35 mm · 中段</option><option value="近照_">13.62 mm · 照片估计</option></select></label>
 <label>驱动阻尼 <select id="damping" aria-label="驱动阻尼，牛米秒每弧度"><option value="30">0.030</option><option value="10">0.010</option></select> N·m·s/rad</label>
 </div><small>驱动速度 1.55 rad/s　·　刚度 3.5 N·m/rad</small></div>
 <div class="dual">
@@ -45,12 +46,12 @@ footer{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:28px}foote
 <section id="graph">
 <div class="top"><h2 id="ylabel">实际角速度</h2><div class="legend"><span>旋紧</span><span>旋松</span></div>
 <div class="switch" role="group" aria-label="曲线类型"><button data-index="1" class="on">角速度</button><button data-index="0">转角</button><button data-index="2">力矩</button></div></div>
-<canvas id="chart" aria-label="两向记录，阴影对应旋松近停段"></canvas>
+<canvas id="chart" aria-label="两向记录，阴影对应两向持续近停段"></canvas>
 <div class="transport">
 <button id="play" class="pri">播放</button><select id="speed" aria-label="回放倍速"><option value=".05">1/20 倍</option><option value=".1">1/10 倍</option><option value=".25">1/4 倍</option><option value="1">原速</option></select>
 <input type="range" id="scrub" min="0" step="1" aria-label="记录时间"><output id="stamp" for="scrub"></output></div>
 </section>
-<footer><p><b>怎么看</b>　灰色是固定齿，彩色是运动齿。沿平均半径展开，位置来自计算记录。按各自转动方向取正。阴影标出旋松时的近停段。曲线可拖动。</p>
+<footer><p><b>怎么看</b>　灰色是固定齿，彩色是运动齿。沿平均半径展开，位置来自计算记录。按各自转动方向取正。浅色带标出近停段。13.62 mm 来自侧照拟合，未量测。曲线可拖动。</p>
 <p><b>统计口径</b>　角速度绝对值低于驱动速度的 5% 且持续至少 10 ms 计一次。最长时长也统计短段。按求解步判定，曲线每 0.25 ms 汇总。未测人手感知阈值。<a href="../力学接口.md">查看计算依据</a></p></footer>
 </main>
 <script type="application/json" id="data">@@DATA@@</script>
@@ -60,7 +61,7 @@ const plates=[el('fwd'),el('rev')],pitch=TAU/spec.count,arc=pitch*spec.radius
 let records=[],frame=143,playing=false,before=0,position=0,index=1
 function metric(k,v,unit){return '<div><small>'+k+'</small><b>'+v+'</b> <span class="unit">'+unit+'</span></div>'}
 function load(){
- records=['tighten','loosen'].map(k=>spec.cases[el('variant').value+'_'+el('damping').value+'_'+k])
+ records=['tighten','loosen'].map(k=>spec.cases[el('pose').value+el('variant').value+'_'+el('damping').value+'_'+k])
  records.forEach((r,i)=>{plates[i].querySelector('.summary').innerHTML=metric('持续近停',r.number,'次')+metric('最长近停',r.duration_max_ms.toFixed(1),'ms')+metric('最低角速度',r.minimum.toFixed(3),'rad/s')})
  el('scrub').max=records[0].frames.length-1;paint()
 }
@@ -105,8 +106,16 @@ function plot(){
  for(let d of records)for(let f of d.frames){const v=read(f);mn=Math.min(mn,v);mx=Math.max(mx,v)}
  const step=[10,2,.1][index];mn=step*Math.floor(mn/step);mx=step*Math.ceil(mx/step)
  const X=j=>l+(r-l)*j/(N-1),Y=v=>b-(v-mn)*(b-t)/(mx-mn)
- g.fillStyle=style('band')
- for(const seg of records[1].stops)g.fillRect(X(seg[0]*4),t,(r-l)*(seg[1]-seg[0])/duration,b-t)
+ g.save()
+ records.forEach((u,i)=>{
+   g.fillStyle=style(i?'hot':'cool')
+   for(const seg of u.stops){
+     const x=X(seg[0]*4),width=(r-l)*(seg[1]-seg[0])/duration
+     g.globalAlpha=.10;g.fillRect(x,t,width,b-t)
+     g.globalAlpha=.65;g.fillRect(x,t+(i?4:0),width,3)
+   }
+ })
+ g.restore()
  g.lineWidth=1;g.font='11.5px system-ui,sans-serif';g.textAlign='right';g.fillStyle=style('muted')
  for(let y=mn;y<=mx+.00001;y+=step){
    g.strokeStyle=Math.abs(y)<1e-7?style('cap'):style('rule');g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke()
@@ -141,7 +150,7 @@ function tick(now){
 }
 el('play').onclick=()=>{if(playing)return pause();playing=true;el('play').textContent='暂停';position=frame>=records[0].frames.length-1?0:frame;before=0;rid=requestAnimationFrame(tick)}
 el('scrub').oninput=e=>{pause();frame=+e.target.value;paint()}
-for(let id of ['variant','damping'])el(id).onchange=()=>{pause();load()}
+for(let id of ['variant','pose','damping'])el(id).onchange=()=>{pause();load()}
 for(const q of document.querySelectorAll('[data-index]'))q.onclick=()=>{index=+q.dataset.index;paint()}
 function select(e){pause();frame=Math.round((records[0].frames.length-1)*(e.offsetX-45)/(el('chart').clientWidth-57));paint()}
 el('chart').addEventListener('pointerdown',e=>{el('chart').setPointerCapture(e.pointerId);select(e)})

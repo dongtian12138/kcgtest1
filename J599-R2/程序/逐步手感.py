@@ -5,12 +5,12 @@ from j599.dynamics import *
 from 整圈台架 import csvfile
 from dataclasses import replace
 out=data.parent/'验证/力学/方向性'
-def experiment_side(sign,hz,damping=30.,rate=1.55,k=3500.,dump=False,teeth=L['count'],height=L['height'],broad=L['broad_fraction'],version='A'):
-    pitch=2*np.pi/teeth;D=12.35
-    theta=(D-(G.intervals(0)[1][1]+G.backlash*.5))/h
+def experiment_side(sign,hz,damping=30.,rate=1.55,k=3500.,dump=False,teeth=L['count'],height=L['height'],broad=L['broad_fraction'],version='A',D=12.35,play=0.,flank=.5,register=None):
+    pitch=2*np.pi/teeth
+    theta=(D-play-(G.intervals(0)[1][1]+G.backlash*flank))/h
     cfg=Setup.for_build(version,teeth=teeth,phase=-(theta%pitch),height=height,broad=broad)
     # Same start in a tooth valley. Use a spring handle without specifying ring motion.
-    q=initial(cfg,D,theta)
+    q=initial(cfg,D,theta,play)
     rig=Rig(cfg,q,interval=1./hz,substeps=1)
     start=.04+1.8*pitch/rate;end=.04+9.8*pitch/rate
     stop=round(hz*(end+.01));parts=[]
@@ -19,16 +19,20 @@ def experiment_side(sign,hz,damping=30.,rate=1.55,k=3500.,dump=False,teeth=L['co
         t=np.arange(first,min(first+stride,stop)+1)/hz
         u=np.zeros((len(t),7));u[:,3]=k;u[:,5]=damping;u[:,4]=theta+sign*np.clip((t-.04)*rate,0.,10.*pitch)
         r=rig.advance(u)
-        parts.append(np.c_[t[1:],r.D,sign*(r.theta-theta),sign*r.omega,sign*r.drive,r.setback,r.compression,r.lip,r.normal_cam])
+        parts.append(np.c_[t[1:],r.D,sign*(r.theta-theta),sign*r.omega,sign*r.drive,r.setback,r.compression,r.lip,r.normal_cam,r.pin_pairs,r.normal_seat])
     points=np.vstack(parts);w=points[(points[:,0]>=start)&(points[:,0]<end)]
-    assert np.max(np.abs(w[:,7]))<1.e-10
+    if register is None:
+        assert np.max(np.abs(w[:,7]))<1.e-10
+    else:
+        register.update(start_mm=D,initial_setback_mm=play,initial_thread_fraction=flank,
+            largest_lip_N=float(np.max(abs(w[:,7]))),min_pairs=int(w[:,9].min()),peak_seat_N=float(w[:,10].max()))
     v=w[:,3]
     rep=dict(version=version,side='tighten'if sign>0 else 'loosen',hz=hz,damping_Nmm_s_per_rad=damping,rate_rad_s=rate,k_Nmm_per_rad=k,
         n=len(w),teeth=teeth,depth_min_mm=w[:,1].min(),depth_max_mm=w[:,1].max(),
         net_periods=(w[-1,2]-w[0,2])/pitch,min_speed_rad_s=v.min(),max_speed_rad_s=v.max(),
         minimum_angle_step_rad=np.min(np.diff(w[:,2])),percent_nonforward=np.mean(v<=0)*100,
         p05_speed=np.percentile(v,5),p95_speed=np.percentile(v,95),moment_p95_p05_Nmm=np.ptp(np.percentile(w[:,4],[5,95])))
-    code=(version+'_'+str(round(damping))+'_')
+    code=(('近照_' if register is not None else '')+version+'_'+str(round(damping))+'_')
     for f in (.02,.05,.10):
         slow=abs(v)<f*rate;edge=np.diff(np.r_[False,slow,False].astype(int))
         ix,ex=np.flatnonzero(edge>0),np.flatnonzero(edge<0)

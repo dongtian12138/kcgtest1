@@ -29,7 +29,7 @@ def paint_document():
         records[obj.ModelCode]=work(obj)
         mesh_count+=len(obj.Shape.Solids)
     assert len(records)==28
-    assert mesh_count==1338
+    assert mesh_count==1082
     doc.recompute();Gui.updateGui()
     cam=Gui.activeDocument().activeView()
     eye=App.Vector(1.0,.19,.42);up=App.Vector(0.,1.,0.)

@@ -57,7 +57,7 @@ def build(code):
             nodes[groups[p['group']]]['children'].append(len(nodes))
             nodes.append(dict(name=label,mesh=len(meshes)-1,translation=(np.array(t)*.001).tolist(),extras={'label':p['label'],'geometry':name,'decoration':p['art']}))
     while len(buf)%4:buf.append(0)
-    result=dict(asset=dict(version='2.0',generator='J599 R2.2 assembly'),scene=0,scenes=[dict(nodes=[0])],
+    result=dict(asset=dict(version='2.0',generator='J599 R2.3 assembly'),scene=0,scenes=[dict(nodes=[0])],
             nodes=nodes,meshes=meshes,materials=mats,accessors=ac,bufferViews=views,buffers=[dict(byteLength=len(buf))])
     a=json.dumps(result,ensure_ascii=False,separators=(',',':')).encode('utf-8');a+=b' '*((-len(a))%4)
     name='J599_pair'+dict(A='',B='_socket_metal',C='_full')[code]+'.glb'

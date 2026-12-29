@@ -173,8 +173,9 @@ function deform(it,depth,psi,dy){
      let h=-v[i+2],k=1
      while(k<z.length-1&&h>z[k])k++
      const x=clamp((h-z[k-1])/(z[k]-z[k-1]),0,1)
-     const r=Math.hypot(v[i],v[i+1]),fac=1+(vals[2+k]*(1-x)+vals[3+k]*x)/r
-     v[i]*=fac;v[i+1]*=fac
+     // Two formed leaves. Displacement is along the slit normal.
+     // The FE ports carry millimetres of Cartesian travel, not strain.
+     v[i]+=Math.sign(v[i])*(vals[2+k]*(1-x)+vals[3+k]*x)
    }
  }else if(field&&depth>field.start){
    const {ix,pts,sel,vec}=field
@@ -300,7 +301,7 @@ function renderPose(){
  if(bench){D=snap.D;psi=snap.theta}
  const frac=((psi*L.count/TAU)%1+1)%1
  const q=bench?snap.compression:L.height*Math.min(frac/L.broad_fraction,(1-frac)/(1-L.broad_fraction))
- root.rotation.z=mode=='pair'||bench?S.grip.registered_roll_deg*rad:0
+ root.rotation.z=mode=='cell'?Math.PI*.5:mode=='pair'||bench?S.grip.registered_roll_deg*rad:0
  const w=assembler||bench?D/2+.25:0
  left.position.set(0,0,assembler||bench?w-D:rear?26:lock?-21:0)
  right.position.set(0,0,assembler||bench?w:rear?-26:-43)
@@ -360,7 +361,7 @@ function renderPose(){
    const j=clamp(Math.round((D-f.start)/(f.end-f.start)*(f.n-1)),0,f.n-1)
    const pr=terminalState(D),fr=(state.out?f.return_force:f.force)[j],R=(state.out?f.return_radius:f.radius)[j]
    let rows=[['胶孔最小半径',R.toFixed(3)+' mm'],['胶件轴向反力',fr.toFixed(3)+' N']]
-   if(metal===2)rows.push(['针孔轴向分量',pr[state.out?2:1].toFixed(3)+' N'],['四瓣法向力之和',pr[0].toFixed(3)+' N'])
+   if(metal===2)rows.push(['针孔轴向分量',pr[state.out?2:1].toFixed(3)+' N'],['两片簧法向力之和',pr[0].toFixed(3)+' N'])
    else rows.push(['金属接触对数','0'])
    metrics(rows)
    el('note').textContent='显示单个孔位。胶件按剪切模量 1 MPa 计算。正号指向插头退出方向。两条路径分别从分离和压到底的状态开始。'
@@ -387,7 +388,7 @@ function renderPose(){
  if(parts){readout(Math.round(spread*100),'%');metrics([])}
  if(rear)metrics([['孔位排列','25-35'],['每端孔数','128'],['插头已装针数',metal===2?'128':'0'],['插座金属插孔',metal?'128':'0']])
  el('fit').textContent=['插头与插座均未安装金属接触件。','仅插座装入 128 组金属插孔，插头无针。','插头与插座装齐 128 对 22D 接触件。'][metal]
- el('badge').textContent='R2.2　·　'+labelKit()
+ el('badge').textContent='R2.3　·　'+labelKit()
  for(const [i,b]of [...el('kit').children].entries()){b.classList.toggle('on',i==metal);b.setAttribute('aria-pressed',String(i==metal))}
 
  el('wind').textContent=state.active==1?'暂停':mode=='cell'?'压合':'旋紧'

@@ -33,7 +33,24 @@ def projection(A,d,tol=2.e-10):
             it+=1
             if it>len(d)*6:raise ValueError('nonconvergent compliance')
             k=np.flatnonzero(active)
-            sol=np.linalg.solve(A[np.ix_(k,k)],d[k])
+            sub=A[np.ix_(k,k)]
+            # Three supporting tangents inside one line element use just
+            # two shape functions. Pivot along the zero-energy direction
+            # to remove a redundant tangent without artificial stiffening.
+            if len(k)>1:
+                eig,Q=np.linalg.eigh(sub)
+                null=Q[:,eig<=eig[-1]*2.e-13]
+                if null.size:
+                    direction=null@(null.T@d[k])
+                    if not np.any(direction<-1.e-17):
+                        raise ValueError('no bounded contact reaction')
+                    leaving=direction<-1.e-17
+                    ratios=np.where(leaving,-f[k]/np.where(leaving,direction,1.),np.inf)
+                    step=np.argmin(ratios)
+                    f[k]=np.maximum(0.,f[k]+ratios[step]*direction)
+                    f[k[step]]=0.;active[k[step]]=False
+                    continue
+            sol=np.linalg.solve(sub,d[k])
             if sol.min()>0.:
                 f[k]=sol
                 break
@@ -72,6 +89,28 @@ def leaf_r(s):
 def leaf_outer(s):
     return np.interp(s,[B['leaf_start'],B['leaf_s']+B['leaf_axial_flat'],B['leaf_end']],
                      [B['leaf_outside_at_lead'],B['leaf_r']+B['leaf_t'],B['leaf_base_r']+B['leaf_t']])
+def transverse(y,R,ri):
+    """Opening of a curved leaf across a transverse eccentricity.
+
+    In a section normal to the pin, the loaded arc keeps its base radius ri.
+    The normal is common to both circles until the edge of the slit is reached.
+    Thereafter, use the rounded pin against the actual slit edge. The affine
+    correction is tangent at y, and goes to zero for an on-axis pair.
+    """
+    a=.5*B['slot_width'];h=np.sqrt(ri*ri-a*a)
+    delta=ri-R;v=np.abs(y);inside=v<=delta*h/ri
+    # Pin outside of both lips is not part of the captured regime.
+    safe=np.sqrt(np.maximum(1.e-18,delta*delta-v*v))
+    edge=np.sqrt(np.maximum(1.e-18,R*R-(h-v)**2))
+    correction=np.where(inside,delta-safe,delta-a+edge)
+    slope=np.where(inside,v/safe,(h-v)/edge)
+    valid=inside|(h-v<R)
+    # Curvature for a damped Newton step. Outside the finite arc the edge
+    # is concave and its negative Hessian contribution is omitted from the
+    # positive approximate metric. Energy and force still use the true edge.
+    curvature=delta**2/np.maximum(safe,1.e-12)**3
+    return np.where(valid,correction,-1.),np.where(valid,np.sign(y)*slope,0.),np.where(inside,curvature,0.)
+
 def cell_geometry(ndiv=1):
     """Include flat, bore throat, metal lip and cup. Additional points in converged checks."""
     d,r=datums()
@@ -80,11 +119,15 @@ def cell_geometry(ndiv=1):
     def finer(z,n):
         return np.r_[*[np.linspace(a,b,num=m*n,endpoint=False) for a,b,m in zip(z,z[1:],[1,5,2,1,3,1,1])],z[-1]]
     d=finer(line,ndiv);r=finer(rad,ndiv)
+    # The pin can enter the unslotted portion before shoulder contact.
+    # Its clearance is smaller than in the protection tube.
+    post=np.linspace(B['leaf_end'],B['cup_depth'],3*ndiv+1)
+    d=np.r_[d,post];r=np.r_[r,np.full_like(post,B['leaf_base_r'])]
     # The discontinuity at the entrance is behind the insert.
     l=np.r_[*[np.linspace(a,b,ndiv,endpoint=False) for a,b in zip(ls,ls[1:])],ls[-1]]
     return d,r,l
 def cell(D,offset=(0.,0.),tilt=(0.,0.),diam=B['pin_d'],scale_pin=1.,scale_leaf=1.,
-         k_wall=1800.,k_hood=4800.,k_patch=6000.,root_spring=None,ndiv=1,mu=None,debug=False,gauge=False):
+         k_wall=1800.,k_hood=4800.,k_patch=6000.,root_spring=None,ndiv=1,mu=None,debug=False,gauge=False,port=False,tangent_mm=None):
     """Isolated #22D pair at a static axial station. Reference offset is at the plug lip.
     Small tilt is d(offset)/d(plug s), radians. Output is a load to maintain
     this pose, not a motion prescription. Conditions: keys registered, no wrong-hole
@@ -95,74 +138,121 @@ def cell(D,offset=(0.,0.),tilt=(0.,0.),diam=B['pin_d'],scale_pin=1.,scale_leaf=1
     tip=B['pin_z'];over=D-tip-B['socket_face']
     if over>=0 and np.linalg.norm(off+tilt*tip)+B['pin_tip_flat_d']/2>=B['entry_d']/2:
         return dict(blocked=True,face_overlap_mm=over)
-    nleaf=B['leaf_count'];L=len(l);K=len(ls)
-    dirs=np.column_stack([np.cos(np.arange(nleaf)*2*math.pi/nleaf),np.sin(np.arange(nleaf)*2*math.pi/nleaf)])
-    contact_z=np.r_[z,np.tile(l,nleaf)]
-    N=len(contact_z);s=D-contact_z
-    pin_pos=off+s[:,None]*tilt
-    R=pin_tip(s,diam,gauge)
-    w=interp(ps,s);C0=Cp*scale_pin*(B['pin_d']/diam)**4
+    if tangent_mm is not None:
+        # Restrict refinement to the portion of the pin nose which can
+        # be the common tangent of the rounded cap and a bending leaf.
+        rad_arc=.5*diam if gauge else B['pin_tip_arc_radius']
+        flat=0. if gauge else .5*B['pin_tip_flat_d']
+        mid=D-tip-math.sqrt(rad_arc**2-(rad_arc-.5*diam+flat)**2)
+        lo=max(l[0],mid-.001);hi=min(l[-1],mid+.17)
+        if hi>=lo:
+            l=np.unique(np.r_[l,np.arange(lo,hi,tangent_mm)])
+        extra=[k for k in (mid,mid+rad_arc*math.sqrt(.5))if z[0]<k<1.804]
+        if extra:
+            zz=np.unique(np.r_[z,extra]);rad=np.interp(zz,z,rad);z=zz
+    assert B['leaf_count']==2
+    n=len(z);L=len(l)
+    s=D-np.r_[z,l];R=pin_tip(s,diam,gauge)
+    centers=off+s[:,None]*tilt
+    C=Cp*scale_pin*(B['pin_d']/diam)**4
     if root_spring:
         kt,kr=root_spring
-        C0=C0+1./kt+np.outer(B['pin_support']-ps,B['pin_support']-ps)/kr
-    if gauge:C0=C0*0.
-    n=len(z); rr=leaf_r(l)
-    # Linear springs for local face compliance, independent of the cantilever.
-    local=np.where(z<=B['cup_entry'],1./k_wall,1./k_hood)
-    dp=np.linalg.norm(pin_pos[:n],axis=1)
-    unit=pin_pos[:n]/np.maximum(1.e-30,dp[:,None])
-    unit[dp<1.e-14]=np.array([1.,0.])
-    proj=np.repeat(dirs,L,axis=0)
-    K0=interp(ls,l)
-    branch=K0@(Cl*scale_leaf)@K0.T
-    # Prebuild leaf and backing operators. Positive f on the inside opens a finger.
-    A0=np.kron(np.eye(nleaf),branch)
-    m0=len(A0)
-    behind=np.tile(leaf_outer(l)-B['cup_shell_inner'],nleaf)
-    ids=np.flatnonzero((s[:n]>=tip)&(R[:n]+dp>=rad-.25))
-    extra=[];cases=[]
-    for count in range(32):
-        loc=np.r_[ids,np.array(extra,dtype=int)]
-        nw=len(loc)
-        axis=np.vstack([unit[ids],np.array(cases).reshape(-1,2),proj])
-        pick=np.r_[loc,np.arange(n,N)]
-        w0=w[pick]
-        block=(w0@C0@w0.T)*(axis@axis.T)
-        if nw:
-            block[:nw,:nw]+=((loc[:,None]==loc[None,:])*local[loc,None])*(axis[:nw]@axis[:nw].T)
-        diag=np.zeros(len(pick));diag[nw:]=1/k_patch
-        block.flat[::len(pick)+1]+=diag
-        G=np.zeros((len(pick)+m0,len(pick)+m0))
-        G[:len(pick),:len(pick)]=block
-        G[nw:,nw:]+=np.block([[A0,-A0],[-A0,A0+np.eye(m0)/k_hood]])
-        demand=np.sum(pin_pos[pick]*axis,axis=1)+R[pick]-np.r_[rad[loc],np.tile(rr,nleaf)]
-        demand[s[pick]<tip]=-1.
-        rhs=np.r_[demand,behind]
-        f,g=projection(G,rhs)
-        # Check circular wall directions after pin motion; add violated supporting planes.
-        F=f[:len(pick)]
-        pn=-(C0@(w0.T@(axis*F[:,None])))
-        effective=pin_pos[:n]+w[:n]@pn
-        if nw:
-            np.add.at(effective,loc,-(axis[:nw]*F[:nw,None])*local[loc,None])
-        misses=np.linalg.norm(effective,axis=1)+R[:n]-rad
-        misses[s[:n]<tip]=-2.
-        j=int(misses.argmax())
-        if misses[j]<5.e-10:break
-        extra.append(j);cases.append(effective[j]/np.linalg.norm(effective[j]))
-    else:raise ValueError('circular contact iteration did not close')
-    fc=F[nw:];u_leaf=(A0@(fc-f[len(pick):])).reshape(nleaf,L)
-    friction=B['leaf_mu'] if mu is None else mu
-    q=dict(blocked=False,energy_Nmm=float(.5*f@rhs),
-        lateral_N=(F@axis).tolist(),moment_gradient_Nmm=(F@(axis*s[pick,None])).tolist(),
-        drag_N=float(friction*fc.sum()+B['bore_mu']*F[:nw].sum()),leaf_sum_N=float(fc.sum()),
-        leaf_peak_N=float(np.max(fc.reshape(nleaf,L).sum(1))),bore_N=float(F[:nw][z[loc]<B['cup_entry']].sum()),
-        hood_N=float(F[:nw][z[loc]>=B['cup_entry']].sum()),backing_N=float(f[len(pick):].sum()),
-        lever_deflection_mm=float(np.linalg.norm(pn[0])),leaf_max_mm=float(np.abs(u_leaf).max()),
-        gap_residual_mm=float(max(0.,misses.max(),-min(g))),duality_Nmm=float(abs(f@g)),
-        pin_support_moment_Nmm=float(np.linalg.norm(F@(axis*(B['pin_support']-s[pick,None])))))
-    if debug:q.update(pin_deflection_mm=pn,leaf_deflection_mm=u_leaf,pressure_N=f,contact_force_per_leaf=fc.reshape(nleaf,L),leaf_stations=l)
-    return q
+        C=C+1./kt+np.outer(B['pin_support']-ps,B['pin_support']-ps)/kr
+    A=np.zeros_like(C)if gauge else np.linalg.cholesky(C)
+    # The small local indentation belongs to the FE stations, not to
+    # each quadrature point. Refining the tangent then preserves compliance.
+    H=np.linalg.cholesky(Cl*scale_leaf+np.eye(len(ls))/k_patch)
+    k_constraint=2.e5   # N/mm, constraint regularisation after local compliance
+    # Coordinates are whitened by the FE port Cholesky factors. The quadratic
+    # strain energy is q.q/2, with one vector per bending direction and jaw.
+    npin,nleaf=len(ps),len(ls);N=2*(npin+nleaf)
+    X=np.zeros((n+L,N));Y=np.zeros_like(X);V=np.zeros((2*L,N))
+    X[:,:npin]=Y[:,npin:2*npin]=interp(ps,s)@A
+    V[:L,2*npin:2*npin+nleaf]=V[L:,2*npin+nleaf:]=interp(ls,l)@H
+    Xjaw=np.vstack((X[n:],-X[n:]));Yjaw=np.vstack((Y[n:],Y[n:]))
+    xbase=np.r_[centers[n:,0],-centers[n:,0]]
+    rfree=leaf_r(l);back=np.tile(leaf_outer(l)-B['cup_shell_inner'],2)
+    ri=B['leaf_base_r']+np.interp(l,[B['leaf_start'],B['leaf_s']],[B['leaf_mouth_r']-B['leaf_r'],0.])
+    kw=np.where(z<=B['cup_entry'],k_wall,k_hood)
+    opening=xbase+np.tile(R[n:]-rfree,2)
+    I=np.eye(N)
+    def eval_state(q,deriv):
+        px=centers[:,0]+X@q;py=centers[:,1]+Y@q
+        size=np.hypot(px[:n],py[:n])
+        gap=np.minimum(0.,rad-R[:n]-size)
+        gap[s[:n]<tip]=0.
+        fw=-kw*gap
+        Ycorr,der,curv=transverse(py[n:],R[n:],ri)
+        u=V@q
+        extension=opening+Xjaw@q+np.tile(Ycorr,2)-u
+        extension[np.tile(s[n:]<tip,2)]=0.
+        fc=k_constraint*np.maximum(extension,0.)
+        fb=k_hood*np.maximum(back+u,0.)
+        E=.5*(q@q-fw@gap+(fc@fc)/k_constraint+(fb@fb)/k_hood)
+        if not deriv:return E
+        r=np.maximum(1.e-16,size)
+        nx,ny=px[:n]/r,py[:n]/r
+        T=np.c_[nx,ny];U=np.c_[np.repeat([1.,-1.],L),np.tile(der,2)]
+        Jw=nx[:,None]*X[:n]+ny[:,None]*Y[:n]
+        Jr=ny[:,None]*X[:n]-nx[:,None]*Y[:n]
+        Jl=Xjaw+np.tile(der,2)[:,None]*Yjaw-V
+        g=q+Jw.T@fw+Jl.T@fc+V.T@fb
+        if np.linalg.norm(g,np.inf)<2.e-8:
+            return E,g,None,fw,fc,fb,T,U,u
+        K=I.copy()
+        for Z,S in ((Jw,kw*(fw>0.)),(Jr,fw/r),(Jl,k_constraint*(fc>0.)),(V,k_hood*(fb>0.)),(Yjaw,fc*np.tile(curv,2))):
+            j=S>0.;M=Z[j]
+            if len(M):K+=M.T@(S[j,None]*M)
+        return E,g,K,fw,fc,fb,T,U,u
+    q=np.zeros(N)
+    for count in range(96):
+        E,g,K,fw,fc,fb,T,U,u=eval_state(q,True)
+        if K is None:break
+        step=np.linalg.solve(K,g)
+        pred=step@g;alpha=1.
+        while eval_state(q-step*alpha,False)>E-.0001*alpha*pred+5.e-15*max(1.,E):
+            alpha*=.5
+            if alpha<2.e-11:raise ValueError(('contact step failed',D,offset))
+        q-=alpha*step
+    else:raise ValueError(('contact iteration failed',D,offset,np.max(abs(g))))
+    # Reaction balance in work-conjugate coordinates and residual mismatch.
+    f=fw@T+fc@U;mom=(fw*s[:n])@T+(fc*np.tile(s[n:],2))@U
+    pn=np.c_[A@q[:npin],A@q[npin:2*npin]]
+    fc_rad=fc*np.linalg.norm(U,axis=1)
+    friction=B['leaf_mu']if mu is None else mu
+    resid=np.max(abs(np.r_[X@g,Y@g,V@g]))
+    result=dict(blocked=False,energy_Nmm=float(E),lateral_N=f.tolist(),moment_gradient_Nmm=mom.tolist(),
+        drag_N=float(friction*fc_rad.sum()+B['bore_mu']*fw.sum()),leaf_sum_N=float(fc_rad.sum()),leaf_opening_N=float(fc.sum()),
+        leaf_peak_N=float(np.max(fc_rad.reshape(2,L).sum(1))),bore_N=float(fw[z<B['cup_entry']].sum()),
+        hood_N=float(fw[(z>=B['cup_entry'])&(z<B['leaf_end'])].sum()),post_N=float(fw[z>=B['leaf_end']].sum()),
+        backing_N=float(fb.sum()),lever_deflection_mm=float(np.linalg.norm(pn[0])),
+        leaf_max_mm=float(np.abs(u).max()),gap_residual_mm=float(resid),duality_Nmm=float(abs(q@g)),
+        pin_support_moment_Nmm=float(np.linalg.norm(f*B['pin_support']-mom)))
+    if port:
+        # Work derivative at the equilibrium. A pin load moves along its
+        # flexible shaft when D changes. Include that term in the axial force.
+        rd=diam/2 if gauge else B['pin_tip_arc_radius']
+        flat=0. if gauge else .5*B['pin_tip_flat_d']
+        land=tip+math.sqrt(rd**2-(rd-.5*diam+flat)**2)
+        t=np.clip(land-s,0.,land-tip)
+        dr=t/np.sqrt(np.maximum(rd*rd-t*t,1.e-20))
+        ix=np.clip(np.searchsorted(ps,s,side='right'),1,len(ps)-1)
+        dpx=(pn[ix]-pn[ix-1])/(ps[ix]-ps[ix-1])[:,None]
+        dpx[(s<=ps[0])|(s>=ps[-1])]=0.
+        dpx+=tilt
+        def load(f,W,zline,slope,delta):
+            radial=f*np.linalg.norm(W,axis=1)
+            vals=f@W
+            axial=radial@slope+f@np.einsum('ij,ij->i',delta,W)
+            return [*vals,axial,float(radial@zline)]
+        groups=[load(fw,T,z,dr[:n],dpx[:n])]
+        for part in (slice(0,L),slice(L,None)):
+            groups.append(load(fc[part],U[part],l,dr[n:],dpx[n:]))
+        result['port']=np.array(groups)
+    if debug:result.update(iterations=count+1,pin_deflection_mm=pn,leaf_deflection_mm=u.reshape(2,L),
+           pressure_N=np.r_[fw,fc,fb],contact_force_per_leaf=fc.reshape(2,L),leaf_stations=l)
+    return result
+
 def axial(D,eps=2.e-5,**kw):
     """Symmetric virtual-work derivative, including the moving load point."""
     q=cell(D,**kw)

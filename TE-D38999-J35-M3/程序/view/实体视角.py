@@ -41,6 +41,7 @@ def prepare():
     sc=bpy.context.scene
     sc.unit_settings.system='METRIC';sc.unit_settings.scale_length=.001;sc.unit_settings.length_unit='MILLIMETERS'
     sc.render.engine='CYCLES';sc.cycles.samples=int(os.getenv('M3_SAMPLES','24'))
+    sc.render.use_stamp_filename=False
     sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.035
     sc.cycles.use_denoising=True;sc.cycles.max_bounces=6;sc.cycles.diffuse_bounces=3;sc.cycles.glossy_bounces=4
     sc.cycles.sample_clamp_indirect=4.;sc.cycles.seed=259935

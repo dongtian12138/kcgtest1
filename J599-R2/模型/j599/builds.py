@@ -17,5 +17,5 @@ def parts_for(code):
     if code=='C':
         parts=[p for p in parts if p['name']not in empty_plug_seal]+read('备选/插针.json')
     assert len({p['name'] for p in parts})==len(parts)
-    assert sum(p['count']*len(p['xyz']) for p in parts)=={'A':441,'B':1209,'C':1337}[code]
+    assert sum(p['count']*len(p['xyz']) for p in parts)=={'A':441,'B':953,'C':1081}[code]
     return parts

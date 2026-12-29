@@ -15,7 +15,7 @@ for k in ('spec','helix','gauge','pair','axial_pin'):cp('模型/j599/'+k+'.py','
 (here/'模型/te38999/__init__.py').write_text('from .spec import data,config,read_axes\n')
 for k in ('几何库','牙体'):source('程序/'+k+'.py')
 cp('模型/contacts.csv')
-for k in ['pin.csv','leaf_deflections.csv','seal_ring.csv']:
+for k in ['pin.csv','pin_arm.csv','leaf_deflections.csv','seal_ring.csv']:
  cp('模型/力学/'+k)
 for k in ('pin','leaf'):
  for ex in ('C.csv','info.json'):cp('模型/力学/FE/'+k+'_'+ex)
@@ -38,7 +38,7 @@ S['grip']=dict(nose_radius=22.1996,arcs=8,cut_width=6.35,cut_plane=22.352,
  relief_r=21.48,flat_line_start=6.10462,finish_text='Reference surface before optional physical knurl. No unresolved knurl added as a collision tooth.')
 for k in ('reference_plug_g','reference_receptacle_g'):d['material'].pop(k)
 d['material']['spring_density_g_cm3']=7.8
-d['version']='TE-D38999-J35-M3.0'
+d['version']='TE-D38999-J35-M3.1'
 d['status']='Full 128-pair operating assembly. The commercial CAD is a static envelope, not a measured force model.'
 d['identity']=dict(plug='D38999/26FJ35PN',plug_source='TE / DEUTSCH DTS26F25-35PN [V001]',source_designation='C-YDTS26F25-35PNV001',
  receptacle='D38999/20FJ35SN',receptacle_source='M2 archive socket_v + /20H',shell=25,insert='25-35',finish='F',key='N',

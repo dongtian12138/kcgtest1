@@ -3,6 +3,11 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pa
 const root=path.resolve(__dirname,'../..'),file=path.join(root,'视图','M3_结构与装配.html')
 const destination=path.join(root,'构建','界面检查')
 fs.mkdirSync(destination,{recursive:true})
+// Independent numerical output at the selected insertion station.
+const dataPIN=fs.readFileSync(path.join(root,'模型/力学/pin.csv'),'utf8').trim().split('\n').slice(1).map(u=>u.split(',').map(Number))
+const lead=dataPIN.find(v=>Math.abs(v[0]-11.89)<1e-7)
+const pushed=(lead[2]+lead[5]).toFixed(3),pulling=(lead[2]-lead[6]).toFixed(3),straight=dataPIN.at(-1)[5].toFixed(3)
+assert(lead[1]>0&&pushed!==pulling&&+straight>0)
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.M3_CHROME||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-networking']})
  try{
@@ -35,8 +40,8 @@ fs.mkdirSync(destination,{recursive:true})
    await snapshot('01-assembly','pair')
    await click('#open');let q=await snapshot('02-loose','pair');assert(q.value.includes('18.00'))
    await click('#seat');await click('cut');await snapshot('03-cut','cut')
-   await click('cell');await click('#photo');q=await snapshot('04-cell','cell');assert(q.metrics.includes('0.339'))
-   await click('#outBranch');q=await snapshot('05-out','cell');assert(q.exitBranch&&!q.metrics.includes('0.339'))
+   await click('cell');await click('#photo');q=await snapshot('04-cell','cell');assert(q.metrics.includes(pushed))
+   await click('#outBranch');q=await snapshot('05-out','cell');assert(q.exitBranch&&q.metrics.includes(pulling)&&!q.metrics.includes(pushed))
    await click('lock');await click('#open');q=await snapshot('06-lock','lock')
    await click('#photo');let z=await snapshot('07-lock','lock');assert(z.value.startsWith('4.00')&&z.metrics!==q.metrics)
    await click('#wind');await p.waitForFunction(()=>document.getElementById('motion').valueAsNumber>5400)

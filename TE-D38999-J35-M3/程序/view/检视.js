@@ -174,8 +174,9 @@ function deform(it,depth,psi,dy){
      let h=-v[i+2],k=1
      while(k<z.length-1&&h>z[k])k++
      const x=clamp((h-z[k-1])/(z[k]-z[k-1]),0,1)
-     const r=Math.hypot(v[i],v[i+1]),fac=1+(vals[2+k]*(1-x)+vals[3+k]*x)/r
-     v[i]*=fac;v[i+1]*=fac
+     // Two formed leaves. Displacement is along the slit normal.
+     // The FE ports carry millimetres of Cartesian travel, not strain.
+     v[i]+=Math.sign(v[i])*(vals[2+k]*(1-x)+vals[3+k]*x)
    }
  }else if(field&&depth>field.start){
    const {ix,pts,sel,vec}=field
@@ -345,7 +346,7 @@ function renderPose(){
  const D=a?(x<d0?x+g*(x+18)/(d0+18):x<sw?Math.min(x+g,sw):x):bench?snap.D:-18
  const theta=bench?snap.theta:lock?state.turn*deg*rad:a?(origin-(S.shoulder-Math.max(d0,x))*360/spec.thread.lead)*rad:0
  const h=gear(theta),bias=bench?snap.setback:0
- root.rotation.z=(k=='pair'||bench)?16*rad:0
+ root.rotation.z=k=='cell'?Math.PI*.5:(k=='pair'||bench)?16*rad:0
  left.position.set(0,0,(a||bench)?.25-D*.5:rear?27:k=='parts'?31+state.spread*8:0)
  right.position.set(0,0,(a||bench)?.25+D*.5:rear?-27:-39)
  left.rotation.y=rear?(state.front?-1.:1.)*Math.PI/2:0;right.rotation.y=-left.rotation.y
@@ -380,7 +381,7 @@ function renderPose(){
  if(local){
     let f=byName.get('cell_lip_pin').regular,pr=terminalState(D),j=clamp(Math.round((D-f.start)/(f.end-f.start)*(f.n-1)),0,f.n-1)
     let vals=state.out?f.return_force:f.force
-    metrics([['胶件反力',vals[j].toFixed(3)+' N'],['针孔轴向分量',pr[state.out?2:1].toFixed(3)+' N'],['四瓣法向力之和',pr[0].toFixed(3)+' N']])
+    metrics([['胶件反力',vals[j].toFixed(3)+' N'],['针孔轴向分量',pr[state.out?2:1].toFixed(3)+' N'],['两片簧法向力之和',pr[0].toFixed(3)+' N']])
     el('stageDesc').textContent=D<10.198?'针尖接近导入口':D<11.771?'进入导向孔':D<12.17?'夹簧张开':D<f.start?'直杆滑动':'端面密封接触段'
     el('outBranch').classList.toggle('on',state.out);el('loadBranch').classList.toggle('on',!state.out)
  }

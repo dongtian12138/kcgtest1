@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>J599 25-35 样件与完全体与验证 · R2.2</title>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>J599 25-35 样件与完全体的建模验证 · R2.3</title>
 <style>
 @page{size:A4 portrait;margin:0}
 *{box-sizing:border-box}
@@ -43,7 +43,7 @@ caption{font-size:13.5px;text-align:left;margin:4px 0;color:#506a73}
 </style></head>
 <body>
 <article class="p1">
-<header><span>电连接器装配研究　 /　样件重建</span><span>J599　·　R2.2</span></header>
+<header><span>电连接器装配研究　 /　样件重建</span><span>J599　·　R2.3</span></header>
 <h1>J599 25-35 样件与完全体</h1>
 <p class="lead">J599/26FJ35PN 插头　 ×　 J599/20FJ35SN 方形法兰插座</p>
 <figure><div class="hero"><img src="../../视图/渲染/R2_profile.png"></div>
@@ -52,15 +52,15 @@ caption{font-size:13.5px;text-align:left;margin:4px 0;color:#506a73}
 <p>样件插头尚未装针。插座照片能看清灰色孔口和编号，无法确认孔深处的金属管。A 和 B 分别保留两种情况，C 展示装齐 128 对接触件后的结构。</p>
 <table><thead><tr><th>分支</th><th>金属插针</th><th>金属插孔</th><th>有效针孔对</th><th>STEP 实体数</th></tr></thead><tbody>
 <tr><td>A　空孔</td><td>0</td><td>0</td><td>0</td><td>441</td></tr>
-<tr><td>B　装孔</td><td>0</td><td>128 组</td><td>0</td><td>1,209</td></tr>
-<tr><td>C　满针</td><td>128 根</td><td>128 组</td><td>128</td><td>1,337</td></tr>
+<tr><td>B　装孔</td><td>0</td><td>128 组</td><td>0</td><td>953</td></tr>
+<tr><td>C　满针</td><td>128 根</td><td>128 组</td><td>128</td><td>1,081</td></tr>
 </tbody></table>
 <p class="tight">离线页中可切换三版。点「单孔」看密封变形，点「防松组件」看端齿与波形垫圈，点「台架」查看同轴驱动与退出记录。</p>
 <div class="call"><strong>适用范围　</strong>几何结合实物照片及接口资料重建。内部细节和材料参数包含假设，尚无该样件的力矩、质量或接触力实测值。图中曲线用于仿真核查，不能直接用作实机限矩或加工依据。</div>
 <footer>单位为毫米，力矩单独标注。仅含连接器本体，不含线束及尾附件。<span>01 / 08</span></footer></article>
 
 <article class="p2">
-<header><span>防松机构　 /　结构依据</span><span>J599　·　R2.2</span></header>
+<header><span>防松机构　 /　结构依据</span><span>J599　·　R2.3</span></header>
 <h1>卡顿来自哪里</h1>
 <p class="lead">公开的 J599 Ⅲ 系列说明列出动棘轮、静棘轮和波形垫圈。该样件外观能核实型号，不能单独证实内部齿数和弹力。</p>
 <div class="flow">
@@ -72,7 +72,7 @@ caption{font-size:13.5px;text-align:left;margin:4px 0;color:#506a73}
 <footer>结构与图例依据见第 8 页。内部齿数可以替换。<span>02 / 08</span></footer></article>
 
 <article class="p3">
-<header><span>接触件　 /　两种插座状态</span><span>J599　·　R2.2</span></header>
+<header><span>接触件　 /　两种插座状态</span><span>J599　·　R2.3</span></header>
 <h1>没有插针，胶件仍会产生阻力</h1>
 <p class="lead">金属插孔是插座里接纳插针的小套管。它藏在绝缘导入口后方。小管即便没有插针与之配合，也可能改变胶唇进入和退出的空间。</p>
 <div class="flow"><img src="空孔.svg"><img src="装孔.svg"></div>
@@ -84,22 +84,22 @@ caption{font-size:13.5px;text-align:left;margin:4px 0;color:#506a73}
 <footer>材料取可压缩 Neo-Hookean 近似，孔口允许自由内缩。为轴对称单元结果。<span>03 / 08</span></footer></article>
 
 <article class="pc">
-<header><span>接触件　 /　C 版完全体</span><span>J599　·　R2.2</span></header>
+<header><span>接触件　 /　C 版完全体</span><span>J599　·　R2.3</span></header>
 <h1>装齐 128 对以后，多了哪些阻力</h1>
 <p class="lead">插针撑开胶孔。对接时圆弧针头先推开夹簧，然后直杆在插孔中滑动。末段还会压缩界面凸台和周边胶圈。</p>
 <div class="flow"><figure><img src="../../视图/渲染/R2_full.png"><figcaption>左侧为装针插头。右侧灰色导入口后是金属插孔。</figcaption></figure>
 <div><h3>装针后的几何变化</h3><p>自由胶孔直径 0.700 mm，取针径 0.770 mm。装针扩孔后，凸台外径从 1.310 mm 变为约 1.357 mm。模型用扩孔后的截面替换原胶件，保持材料质量。</p></div></div>
-<h2>圆弧导入和四瓣张开</h2>
+<h2>圆弧导入和双槽插孔</h2>
 <div class="plot"><img src="单针行程.svg"></div>
 <p class="note">正值为抵抗插入的轴向力。只计单对金属件，摩擦系数取 0.25。导入峰值与滑动值不同，退出时的弹性释放也会改变反力。</p>
 <table><tr><th>计算对象</th><th>开始张簧</th><th>导入力峰值</th><th>直段滑动阻力</th></tr>@@PINROW@@</table>
 <p class="tight">@@PINLIP@@</p>
-<div class="call"><b>仍有偏差　</b>0.7493 mm 小量规的单孔拔出力为 0.1887 N，低于历史表值 0.1946 N。0.75184 mm 时为 0.1947 N。接触件保持力只用于检查轴向固定，不能代替插拔阻力。</div>
-<p class="refs">互配参考　<a href="https://www.glenair.com/as39029-qpl-and-glenair-commercial-high-performance-connector-contacts/pdf/a/850-002.pdf">Glenair /58-360 插针</a>、<a href="https://www.glenair.com/as39029-qpl-and-glenair-commercial-high-performance-connector-contacts/pdf/a/850-001.pdf">/56-348 插孔</a>与<a href="https://www.elimec.co.il/_Uploads/dbsAttachedFiles/MIL-C-39029D.pdf#page=18"> MIL-C-39029D 表 IX</a>。未查明这只样件的接触件供应商。</p>
+<div class="call"><b>双槽依据　</b><a href="https://qikan.cmes.org/jxgcxb/CN/article/downloadArticleFile.do?attachType=PDF&amp;id=19659#page=2">同系列研究</a>描述双开槽。按<a href="https://xuebao.neu.edu.cn/natural/article/html/2018-1-71.htm">22 号接触件研究</a>取簧长 3.00、缝宽 0.43、收口 0.67。筛选 8 种壁厚，5 种通过论文的两条力值比较线。选用 0.12，待实测。</div>
+<p class="refs">互配参考　<a href="https://www.glenair.com/as39029-qpl-and-glenair-commercial-high-performance-connector-contacts/pdf/a/850-002.pdf">Glenair /58-360 插针</a>、<a href="https://www.glenair.com/as39029-qpl-and-glenair-commercial-high-performance-connector-contacts/pdf/a/850-001.pdf">/56-348 插孔</a>与<a href="https://www.elimec.co.il/_Uploads/dbsAttachedFiles/MIL-C-39029D.pdf#page=18"> MIL-C-39029D 表 IX</a>。小量规拔出力约 0.432 N，大量规插入峰值 0.792 N。</p>
 <footer>128 对同步导入只适用于同轴、同高情形。金属针孔轴力不能直接当作手指接触力。<span>04 / 08</span></footer></article>
 
 <article class="p4">
-<header><span>转动手感　 /　同位正反转</span><span>J599　·　R2.2</span></header>
+<header><span>转动手感　 /　同位正反转</span><span>J599　·　R2.3</span></header>
 <h1>对调齿坡，力矩波动也换向</h1>
 <p class="lead">从同一个已对接位置出发，分别正转和反转。模型用同一套接触和摩擦方程计算两个方向，未按方向指定卡顿大小。</p>
 <div class="plot"><img src="力矩差.svg"></div>
@@ -112,7 +112,7 @@ caption{font-size:13.5px;text-align:left;margin:4px 0;color:#506a73}
 <footer>无针 36 组全步统计中 11 组只在旋松时长停顿。该结果仅覆盖螺纹中段。<span>05 / 08</span></footer></article>
 
 <article class="p5">
-<header><span>受力检具　 /　重力和独立自由度</span><span>J599　·　R2.2</span></header>
+<header><span>受力检具　 /　重力和独立自由度</span><span>J599　·　R2.3</span></header>
 <h1>首次碰牙与最终到位是两个位置</h1>
 <p class="lead">螺纹为三头右旋，螺距 2.54 mm，导程 7.62 mm。初始角度与螺套轴向游隙都会改变哪个位置先碰到牙面。</p>
 <div class="plot"><img src="首碰.svg"></div>
@@ -125,7 +125,7 @@ caption{font-size:13.5px;text-align:left;margin:4px 0;color:#506a73}
 <footer>台肩名义深度 15.0114 mm。接触柔度允许微小弹性位移。<span>06 / 08</span></footer></article>
 
 <article class="p6">
-<header><span>三指接触　 /　按历史姿态复核</span><span>J599　·　R2.2</span></header>
+<header><span>三指接触　 /　按历史姿态复核</span><span>J599　·　R2.3</span></header>
 <h1>换上新外形，手指还碰得到原来的位置吗</h1>
 <p class="lead">抓握面的一道宽槽也会改变指尖是否碰到螺套。模型保留实际切出的窄纹与圆底凹槽，接触网格没有填平这些细节。</p>
 <div class="flow"><figure><img src="../../视图/渲染/R2_separate.png"><figcaption>插头在左，插座在右。外径 47.50，法兰边长 46，板厚约 3.09。</figcaption></figure>
@@ -137,12 +137,12 @@ caption{font-size:13.5px;text-align:left;margin:4px 0;color:#506a73}
 <footer>接触网格和 CAD 在 9 个截面的 64,800 条射线中，最大半径差约 0.009 mm。<span>07 / 08</span></footer></article>
 
 <article class="p7">
-<header><span>资料与参数　 /　证据边界</span><span>J599　·　R2.2</span></header>
+<header><span>资料与参数　 /　证据边界</span><span>J599　·　R2.3</span></header>
 <h1>哪些来自资料，哪些还需要实测</h1>
 <div class="ref"><b>型号与外形　</b><a href="https://www.ht693.com/home/a/4/56pspa/resource/2024/08/20/66c40d1e2286b.pdf">郑州航天电子《J599 系列及附件使用说明书》</a><br><small>第 9、10 页列出这对型号。第 11 页说明自锁、五键、三头螺纹及红带到位检查。第 23、25、29 页为尺寸包络和孔位。型号相符，样件厂家仍待确认。</small></div>
 <div class="ref"><b>防松组件　</b><a href="https://www.renrendoc.com/paper/193996873.html">贵州航天电器 J599 Ⅰ、Ⅲ 系列说明书的公开转载</a><br><small>第 2.1 节列出动、静棘轮、波形垫圈及屏蔽簧片。公开转载用于识别组件，不作为具体尺寸图。</small></div>
 <div class="ref"><b>剖面与齿坡　</b><a href="https://patentimages.storage.googleapis.com/a7/a2/57/dd76705f2a91eb/CN116243430A.pdf#page=11">CN116243430A 图 1–3</a>、<a href="https://patentimages.storage.googleapis.com/97/10/7a/3b3477efd3d556/CN106199848A.pdf#page=5">CN106199848A 第 0015 段</a><br><small>前者背景技术展示光纤型已有结构的端齿和装配顺序。后者解释斜率不同的端齿为何产生不同的正反转力矩。两项均非本件的制造图。</small></div>
-<div class="ref"><b>机械互配　</b><a href="https://quicksearch.dla.mil/qaDocDetails.aspx?ident_number=22497">MIL-DTL-38999N</a>、<a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=70615">/20H</a>、<a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=70618">/26G</a> 与 <a href="https://weaponssupportapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf">MIL-STD-1560</a><br><small>图 3、6、10、14 及分规范提供互配包络、键位、后附件和密封尺寸。25-35 孔位表按插座方向统一坐标。美规用于互配参照。</small></div>
+<div class="ref"><b>机械互配　</b><a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=22497">MIL-DTL-38999N</a>、<a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=70615">/20H</a>、<a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=70618">/26G</a> 与 <a href="https://weaponssupportapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf">MIL-STD-1560</a><br><small>图 3、6、10、14 及分规范提供互配包络、键位、后附件和密封尺寸。25-35 孔位表按插座方向统一坐标。美规用于互配参照。</small></div>
 <div class="ref"><b>数值方法　</b><a href="https://orbit.dtu.dk/en/publications/wave-spring-stiffness-and-improved-design/">Pedersen 与 Klit 的波形弹簧研究</a>、<a href="https://aj.xhu.edu.cn/xhdxxbzkb/article/doi/10.12198/j.issn.1673-159x.4376">波形弹簧变形及力学性能研究</a><br><small>波垫使用三维非线性有限元，给定厚度 0.28、四个波峰、预压 0.55。@@WAVE@@</small></div>
 <div class="flow"><img src="../../视图/渲染/R2_face.png"><div><h3>端面视角复核</h3><p>左侧是插头绿色尾端，右侧是插座接收插针的深灰色正面。白圈标出 1 号孔。实物孔内的明暗不足以证明其中装入了金属插孔。</p><p>壳口五条槽的影像角度与 N 位排列相符。外形相合仍不足以识别内部防松件的具体加工尺寸。</p></div></div><h2>待实测的高影响量</h2>
 <p class="tight">优先记录插头质量、连接环外径与自由行程、每圈的卡顿次数，再测相同对接位置的正反转力矩。不同插座状态应分别保存。照片不能校准垫圈预压、胶料硬度、润滑和指腹摩擦。</p>

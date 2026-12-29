@@ -16,7 +16,7 @@ def files():
     pins=read(src/'备选/插针.json')
     c=[p for p in a+extra if p['name']not in ('P26_lip','P26_seal_support')]+pins
     idx={p['name']:p for p in c}
-    check(len(idx)==29 and len(idx['P26_pin']['xyz'])==128 and len(idx['S20_leaf']['xyz'])==128,'C: complete pair set')
+    check(len(idx)==29 and len(idx['P26_pin']['xyz'])==128 and len(idx['S20_leaf']['xyz'])==128 and idx['S20_leaf']['count']==2,'C: complete pair set')
     check('P26_lip_full'in idx and 'P26_lip'not in idx,'C pressed lip')
     mass=read(src/'mass.json')['cad']
     check(abs(mass['plug_total_full']['mass_g']-mass['pins']['mass_g']-mass['plug_total']['mass_g'])<1.e-8,'C mass')
@@ -28,8 +28,8 @@ def files():
             for i,v in enumerate(ob['xyz']):
                 check(math.dist(v,(float(xy[i]['socket_x_mm']),float(xy[i]['socket_y_mm']),0.))<1e-7,'instance position')
     count=lambda arr:sum(len(p['xyz'])*p['count']for p in arr)
-    check(count(a)==441 and count(a+extra)==1209 and count(c)==1337,'solid counts')
-    for tag,N in [('',441),('_socket_metal',1209),('_full',1337)]:
+    check(count(a)==441 and count(a+extra)==953 and count(c)==1081,'solid counts')
+    for tag,N in [('',441),('_socket_metal',953),('_full',1081)]:
         base='J599_pair'+tag
         full=tag=='_full'
         recs=read(root/'验证/几何'/('满针总图回读.json' if full else'总图回读.json'))[base]

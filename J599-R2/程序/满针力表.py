@@ -27,6 +27,9 @@ def generate():
     labels=['D_mm','leaf_N','elastic_N','energy_Nmm','avg_slope','drag_in_N','drag_out_N','max_leaf_mm']
     values=np.array([[k[t]for t in labels] for k in x])
     np.savetxt(out/'pin.csv',values,header=','.join(labels),comments='',delimiter=',',fmt='%.13g')
+    first=np.array([sum(u*v for u,v in zip(a['contact_mm'],a['loads_N'])) for a in x])
+    np.savetxt(out/'pin_arm.csv',np.c_[d,first],header='D_mm,single_leaf_radial_first_moment_Nmm',
+               delimiter=',',comments='',fmt='%.13g')
     k=np.vstack([b['radial_mm']for b in x])
     np.savetxt(out/'leaf_deflections.csv',np.c_[d,k],header='D_mm,'+','.join(map(str,z)),comments='',delimiter=',',fmt='%.10g')
     total=values[:,2]+values[:,5];peak=int(np.argmax(total))
@@ -34,7 +37,7 @@ def generate():
     meta['profile']=dict(note='Individual terminal pair. Working diameter, not a test pin.',count=B['count'],
         D_to_face_mm=B['pin_z']+B['socket_face'],D_first_leaf_sample_mm=float(d[np.nonzero(values[:,1]>0)[0][0]]),
         D_peak_mm=float(d[peak]),max_axial_push_N=float(total[peak]),max_128_at_equal_pose_N=float(total[peak]*B['count']),
-        sliding_N=float(total[-1]),sliding_128_N=float(total[-1]*B['count']),hold_normal_four_fingers_N=float(values[-1,1]),
+        sliding_N=float(total[-1]),sliding_128_N=float(total[-1]*B['count']),hold_normal_both_leaves_N=float(values[-1,1]),
         full_leaf_tip_motion_mm=float(k[-1,0]),max_open_mm=float(k.max()),min_hood_clearance_mm=min(b['min_back_gap_mm']for b in x),
         max_gap_residual_mm=max(b['residual_mm']for b in x),max_integral_error_Nmm=float(max(abs(intg-U[1:]))),
         max_force_on_steady_N=max(b['leaf_N']for b in x))

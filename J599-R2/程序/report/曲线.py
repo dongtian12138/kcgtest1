@@ -67,7 +67,7 @@ def main(keys=('lip_empty10_n400','lip_socket10_n400')):
     u=pair['D_mm']
     curves=[('压入',blue,np.c_[u,pair['elastic_N']+pair['drag_in_N']],'none'),
        ('退出',brick,np.c_[u,pair['elastic_N']-pair['drag_out_N']],'none')]
-    plot('单针行程',(11.28,12.5),(-.28,.37),[11.3,11.5,11.7,11.9,12.1,12.3,12.5],[-.2,-.1,0,.1,.2,.3],curves,'插合深度 / mm','单对的轴向分量 / N',229)
+    plot('单针行程',(11.28,12.5),(-.64,.83),[11.3,11.5,11.7,11.9,12.1,12.3,12.5],[-.6,-.4,-.2,0,.2,.4,.6,.8],curves,'插合深度 / mm','单对的轴向分量 / N',229)
     g=Clearance()
     angles=np.arange(0,120.001,.125)
     y=np.array([g.first(math.radians(p))for p in angles])

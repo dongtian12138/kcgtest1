@@ -1,6 +1,6 @@
 """Continuous on-axis contact of a round-nosed pin with an elastic finger.
 Use the same C3D10 condensed flexibility as the lateral pair test. On axis,
-four radial reactions cancel. Work and slip are computed for all four.
+the opposing radial reactions cancel. Work and slip include both leaves.
 """
 from .pair import np,math,B,Cl,ls,leaf_r,leaf_outer,interp,pin_tip,projection
 # Include the fixed base. There is no clamping force on the free, unloaded lip.

@@ -5,11 +5,11 @@ p=Path(__file__).resolve().parent
 def read(x):return json.loads((p/x).read_text())
 def check():
     bodies=read('parts.json');info=read('spec.json')
-    assert len(bodies)==28 and sum(r['count']*len(r['xyz'])for r in bodies)==1338
+    assert len(bodies)==28 and sum(r['count']*len(r['xyz'])for r in bodies)==1082
     M={r['name']:r for r in bodies}
     for k in ['P26_pin','P26_lip_full','S20_sleeve','S20_hood','S20_leaf']:
         assert len(M[k]['xyz'])==128 and M[k]['xyz']==M['P26_pin']['xyz']
-    assert M['P26_blades']['count']==3 and M['S20_leaf']['count']==4
+    assert M['P26_blades']['count']==3 and M['S20_leaf']['count']==2
     assert read('../验证/几何/STEP轮廓直接对比.json')['max_mm']<.0001
     for k,r in read('../验证/几何/总图回读.json').items():
         with (p/'CAD'/(k+'.step')).open('rb')as fp:
@@ -27,7 +27,7 @@ def check():
         a=json.loads(f.read(n));ids=[q['extras']['geometry']for q in a['nodes']if'mesh'in q]
         assert set(ids)==set(M)and ids.count('P26_pin')==128 and len(ids)==917
     with zipfile.ZipFile(p/'表面/M3_contact.npz')as z:assert not z.testzip()
-    print(info['version'],'STEP / FCStd / GLB / surfaces · 1338 solids · 128 pairs')
+    print(info['version'],'STEP / FCStd / GLB / surfaces · 1082 solids · 128 pairs')
 def motion():
     import numpy as np
     from te38999.dynamics import Setup,experiment,run,Rig,G

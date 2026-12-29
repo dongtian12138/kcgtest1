@@ -5,13 +5,8 @@ def positions():
     xy=read_axes()
     return np.c_[xy,np.zeros(len(xy))]
 def leaf():
-    a=B['leaf_start']; b=B['leaf_s']; c=b+B['leaf_axial_flat']; d=B['leaf_end']
-    r=B['leaf_r']; t=B['leaf_t']
-    line=[(B['leaf_mouth_r'],a),(r,b),(r,c),(B['leaf_base_r'],d)]
-    # A lead-in OUTSIDE the spring had bottomed on the hood in the first prototype.
-    # Chamfer only the inside. The forward land and tip share one OD.
-    shape=prof(line+[(B['leaf_base_r']+t,d),(r+t,c),(B['leaf_outside_at_lead'],a)],-1,angle=B['leaf_arc_deg'])
-    return rotation(shape,-B['leaf_arc_deg']/2)
+    from 双槽形状 import split_leaf
+    return split_leaf(B)
 def hood():
     a=B['cup_entry'];Re=B['cup_opening_d']/2;R=B['cup_throat_d']/2;b=a+Re-R
     return prof([(Re,a),(R,b),(R,b+.09),(B['cup_shell_inner'],1.805),(B['cup_shell_inner'],B['base_hoop_end']),
