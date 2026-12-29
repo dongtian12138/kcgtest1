@@ -3,7 +3,7 @@ import bpy,math,sys,os,json,numpy as np,time
 from pathlib import Path
 from mathutils import Vector,Matrix
 H=Path(__file__).resolve().parents[2];source=H/'构建/mesh'
-algo=json.loads((source/'atlas.json').read_text());spec=algo['config']
+algo=json.loads((source/'design.json').read_text());spec=algo['config']
 src=algo['parts'];C=spec['contact'];L=spec['ratchet'];S=spec['shell']
 cameraPoints=json.loads((H/'验证/图像/侧照拟合.json').read_text())
 pi=math.pi;deg=pi/180.
@@ -84,7 +84,7 @@ def choose(p):
     return key
 def assembly():
     groups={}
-    for n,name in [('housing','01 · 插头本体'),('nut','02 · 螺套'),('washer','03 · 波形垫圈'),('move','04 · 动棘轮'),('fixed','05 · 静棘轮'),('socket','06 · 插座'),('optional','07 · 备选金属插孔')]:
+    for n,name in [('housing','01 · 插头本体'),('nut','02 · 螺套'),('washer','03 · 波形垫圈'),('move','04 · 动棘轮'),('fixed','05 · 静棘轮'),('socket','06 · 插座'),('optional','07 · B C  金属插孔'),('free','08 · A B  空孔密封'),('pins','09 · C  装针密封与插针')]:
         c=bpy.data.collections.new(name);sc.collection.children.link(c)
         m=bpy.data.objects.new(name,None);m.empty_display_type='PLAIN_AXES';m.empty_display_size=2;c.objects.link(m)
         groups[n]=m
@@ -92,7 +92,7 @@ def assembly():
     for p in src:
         if p.get("localCell"):continue
         n=p['name']
-        k='optional' if p['aux'] else 'fixed' if n=='P26_fixed' else {'socket':'socket','plug':'housing','ring':'nut','wave':'washer','drive':'move'}[p['group']]
+        k={'C':'pins','AB':'free','BC':'optional'}.get(p['mask']) or ( 'fixed' if n=='P26_fixed' else {'socket':'socket','plug':'housing','ring':'nut','wave':'washer','drive':'move'}[p['group']])
         parent=groups[k]
         a=np.load(source/(n+'.npz'));v=np.ascontiguousarray(a['v'],dtype='f');f=np.ascontiguousarray(a['f'],dtype='i')
         mesh=bpy.data.meshes.new(n);mesh.vertices.add(len(v));mesh.vertices.foreach_set('co',v.reshape(-1))
@@ -165,6 +165,17 @@ def assembly_pose(name):
         lens((23.,-3.,177.),(0,0,20.),camera_lens=45.)
         sc.render.resolution_x=1960;sc.render.resolution_y=1190
         background(-.075,'#343c41')
+    elif name in ('full','pins','unloaded'):
+        for k in ('housing','fixed','nut','washer','move'):
+            opts[k]=T(0,-28.7,S['plug_length'])@R(6.)@R(180.,'Y')
+        for k in ('socket','optional'):opts[k]=T(0,28.7,S['socket_length'])@R(-4.)
+        if name=='pins':
+            lens((19.,-26.,102.),(0,-28.7,25.),camera_lens=46.5)
+            sc.render.resolution_x=1470;sc.render.resolution_y=1330
+        else:
+            lens((32.,-6.,182.),(0,0,21.),camera_lens=44.5)
+            sc.render.resolution_x=2000;sc.render.resolution_y=1160
+        background(-.045,'#303a41')
     elif name=='lock':
         clock=S['grip']['registered_roll_deg']
         A=R(90,'X')@R(clock)
@@ -175,10 +186,12 @@ def assembly_pose(name):
         background(-22.2,'#45525b')
         sc.render.resolution_x=1800;sc.render.resolution_y=1050
     else:raise ValueError(name)
+    opts['free']=opts['pins']=opts['housing']
+    full=name in ('full','pins')
     for k,g in groups.items():
         g.matrix_world=opts[k]
         c=g.users_collection[0]
-        c.hide_render=c.hide_viewport=(k=='optional' or (name=='lock' and k not in ('fixed','washer','move')))
+        c.hide_render=c.hide_viewport=((name=='pins'and k in ('socket','optional')) or (k=='free'if full else k in ('optional','pins')) or (name=='lock' and k not in ('fixed','washer','move')))
     mesh,v=contents['wave']
     b=v.copy();b[:,2]-=n*.5*(1.+np.cos(L['wave_count']*np.arctan2(v[:,1],v[:,0])))
     mesh.vertices.foreach_set('co',b.reshape(-1));mesh.update()
@@ -204,7 +217,7 @@ for k,name in enumerate(opts):
                 sp.region_3d.view_perspective='CAMERA'
                 sp.overlay.show_overlays=False
                 sp.shading.color_type='MATERIAL'
-        sc['Condition']='Both variants omit plug pins. Toggle collection 07 for optional metal sockets.'
+        sc['Condition']='A 只开 08。B 开 07、08。C 开 07、09，关闭 08。前三种配置都保留 01–06。'
         sc['Evidence']='J599 III assembly reference. Internal dimensions and force are engineering estimates.'
         bpy.context.preferences.filepaths.save_version=0
         bpy.ops.wm.save_as_mainfile(filepath=str(H/'模型/CAD/J599_R2.blend'),compress=True)

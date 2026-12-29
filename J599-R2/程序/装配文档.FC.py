@@ -4,20 +4,23 @@ import traceback,os,sys,json
 import FreeCAD as App,Part
 root=Path(os.environ['J599_MODEL_ROOT'])
 data=root/'模型'
-alternate=os.environ.get('J599_SOCKET_METAL','0')=='1'
-suffix='_socket_metal' if alternate else ''
+state=os.environ.get('J599_SOCKET_METAL','0')
+suffix={'0':'','1':'_socket_metal','full':'_full'}[state]
+alternate=bool(suffix);full=state=='full'
 dest=data/'CAD'/('J599_pair'+suffix+'.FCStd')
 classes={'socket':'01   插座   J599/20FJ35SN','plug':'02   插头本体   J599/26FJ35PN','ring':'03   连接螺套','drive':'04   动棘轮','wave':'05   波形垫圈'}
 def generate():
     rows=json.loads((data/'parts.json').read_text())
     if alternate:rows+=json.loads((data/'备选/插孔.json').read_text())
+    if full:
+        rows=[r for r in rows if r['name'] not in ('P26_lip','P26_seal_support')]+json.loads((data/'备选/插针.json').read_text())
     doc=App.newDocument('J599_R2'+suffix)
-    doc.Label='J599  ·  25-35 N  |  未装插针'+(' · 插座装孔' if alternate else ' · 插座空置')
+    doc.Label='J599  ·  25-35 N  |  '+{'0':'A  ·  两端空置','1':'B  ·  仅插座装孔','full':'C  ·  128 对插针插孔'}[state]
     groups={}
     for code,title in classes.items():
         g=doc.addObject('App::Part',code);g.Label=title
         g.addProperty('App::PropertyString','Datum','J599').Datum='插座口为零。正 Z 指向插头尾部。打开时两壳端面间隔 18 mm。'
-        g.addProperty('App::PropertyString','Scope','J599').Scope='无金属针孔对。防松件的尺寸、材料及齿数为参考配置。'
+        g.addProperty('App::PropertyString','Scope','J599').Scope=('两端装齐 128 对。' if full else '无金属针孔对。')+'防松件的尺寸、材料及齿数为参考配置。'
         if code!='socket':g.Placement=App.Placement(App.Vector(0,0,18),App.Rotation())
         groups[code]=g
     for p in rows:

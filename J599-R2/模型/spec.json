@@ -1,5 +1,5 @@
 {
-  "version": "J599-R2.1",
+  "version": "J599-R2.2",
   "unit": "mm N Nmm rad s kg",
   "identity": {
     "plug": "J599/26FJ35PN",
@@ -291,7 +291,7 @@
     "ink_density_g_cm3": 0.0,
     "polymer_density_g_cm3": 1.3
   },
-  "status": "Photo-registered reconstruction, engineering reference for simulation. Unmeasured dimensions and torques are explicitly flagged.",
+  "status": "A and B are the two alternatives for the photographed unpinned plug. C is a fully populated engineering counterpart. Internal geometry, forces and material properties are not measured on this specimen.",
   "ratchet": {
     "basis": "J599 series component list, J599 III optical sectional example, and reported tactile direction. Hidden sizes and spring forces are hypotheses.",
     "count": 68,
@@ -323,5 +323,28 @@
     "cap_radius": 21.98,
     "cap_start": 23.325,
     "snap_tabs": 4
+  },
+  "assemblies": {
+    "A": {
+      "tag": "empty",
+      "plug_pins": 0,
+      "socket_contacts": 0,
+      "pairs": 0,
+      "possible_sample_state": true
+    },
+    "B": {
+      "tag": "socket",
+      "plug_pins": 0,
+      "socket_contacts": 128,
+      "pairs": 0,
+      "possible_sample_state": true
+    },
+    "C": {
+      "tag": "populated",
+      "plug_pins": 128,
+      "socket_contacts": 128,
+      "pairs": 128,
+      "possible_sample_state": false
+    }
   }
 }

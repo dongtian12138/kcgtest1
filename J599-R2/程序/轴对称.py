@@ -1,4 +1,4 @@
-"""Finite-strain axisymmetric unit cell with a FREE central aperture, and a separate annular seal.
+"""Finite-strain axisymmetric unit cell with an empty or pin-supported central aperture, and a separate annular seal.
 
 Q1 displacement, 3x3 Lobatto distortional quadrature and element-averaged J for
 the bulk energy. All forces per unit shear modulus. Contact is frictionless
@@ -115,6 +115,7 @@ def closest(q,cut,inside,D):
 
 class Solid:
     def __init__(self,part,m=1,kbulk=49.,kp=3000.,unit=1.2725054,edge='fixed',beta=.10,vol_log=False,socket_metal=False):
+        self.pin_radius=0.0
         self.part=part;self.m=m;self.vol_log=vol_log
         self.x,self.q,self.fixed,self.cut,self.inside,self.w,self.begin,self.end,self.boundary=geometry(part,m,unit,edge,socket_metal)
         self.free=np.flatnonzero(~self.fixed.ravel());self.kp=kp;self.bulk=kbulk*(1-beta);self.local_bulk=kbulk*beta;self.unit=unit
@@ -208,14 +209,20 @@ class Solid:
         dep,n,corner=closest(y,self.cut,self.inside,D)
         k=self.kp*self.cw
         E+=.5*np.dot(k,dep**2)
-        # There is no prescribed metal obstacle at the free inner wall.
+        # C only. First expand the free aperture, then retain unilateral
+        # shaft contact. No axial clamp on rubber in the pin direction.
+        if self.pin_radius:
+            wall=np.maximum(0.,self.pin_radius-y[:,0])
+            E+=.5*np.dot(k,wall**2)
         if not hessian:return E,None,None,None
         ext=dep[:,None]*k[:,None]*n
+        if self.pin_radius:ext[:,0]+=wall*k
         grad=np.bincount(self.dofs.ravel(),weights=g.ravel(),minlength=self.ndof)
         grad-=self.TT.T@ext.ravel()
         h=n[:,:,None]*n[:,None,:]
         h[corner]=np.eye(2)
         h*= (k*(dep>0.))[:,None,None]
+        if self.pin_radius:h[:,0,0]+=k*(wall>0.)
         base=coo_matrix((H.ravel(),(self.ii,self.jj)),shape=(self.ndof,)*2).tocsr()
         c=coo_matrix((h.ravel(),(self.bi,self.bj)),shape=(2*len(dep),)*2).tocsr()
         mat=base+self.TT.T@c@self.TT
@@ -224,6 +231,9 @@ class Solid:
         stats=dict(inner_radius_mm=float(np.min(p[:,0])),self_gap_mm=ds,self_energy_Nmm=U,D_mm=D,energy_Nmm=E,force_N=float(ext[:,1].sum()),max_pen_mm=float(max(dep)),
                    mean_J=sum(float(w@j) for (_,w),j in zip(self.points,Js))/self.dv.sum(),min_J=float(Js.min()),max_J=float(Js.max()),
                    reaction_error_N=float(abs(grad[1::2][self.fixed[:,1]].sum()+ext[:,1].sum())),nodes_loaded=int(np.sum(dep>0)))
+        if self.pin_radius:
+            stats['pin_radial_pen_mm']=float(wall.max())
+            stats['pin_radial_N']=float(np.sum(wall*k))
         return E,grad,mat,stats
     def solve(self,p,D,tol=4e-7,maxiter=115):
         p=p.copy();f=self.free;res=[]

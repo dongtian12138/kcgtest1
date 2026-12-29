@@ -6,11 +6,12 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[2]
 src=root/'构建/mesh';target=root/'模型/交换'
 target.mkdir(exist_ok=True,parents=True)
-def build(metal):
-    manifest=json.loads((src/'atlas.json').read_text())
+def build(code):
+    metal=code!="A";full=code=="C"
+    manifest=json.loads((src/'design.json').read_text())
     nodes=[{'name':'J599 25-35 N','rotation':[0.,-2**(-.5),0.,2**(-.5)],'translation':[.00875,0.,0.],
-      'children':[1,2],'extras':{'designation':'J599/26FJ35PN + J599/20FJ35SN','metalPinCount':0,
-      'socketContacts':128 if metal else 0,'state':'18 mm axial separation; free shapes. No pins.'}},
+      'children':[1,2],'extras':{'designation':'J599/26FJ35PN + J599/20FJ35SN','metalPinCount':128 if full else 0,
+      'socketContacts':128 if metal else 0,'state':'18 mm separation, shaft-expanded pin seals'if full else'18 mm separation, unplugged seal apertures'}},
       {'name':'J599/20FJ35SN','children':[]},{'name':'J599/26FJ35PN','translation':[0.,0.,.018],'children':[3,4,5,6]},
       {'name':'Body','children':[]},{'name':'Sleeve','children':[]},{'name':'Rotating face ring','children':[]},{'name':'Wave washer','children':[]}]
     groups={'socket':1,'plug':3,'ring':4,'drive':5,'wave':6}
@@ -37,7 +38,7 @@ def build(metal):
         mats.append(dict(name=k+' · '+c,pbrMetallicRoughness=params,doubleSided=False))
         return len(mats)-1
     for p in manifest['parts']:
-        if p.get('localCell') or (p['aux']and not metal):continue
+        if code not in p['mask']:continue
         name=p['name'];a=np.load(src/(name+'.npz'));v=a['v'].astype(float);f=a['f'].astype(int)
         A=v[f[:,1]]-v[f[:,0]];B=v[f[:,2]]-v[f[:,0]]
         n=np.cross(A,B);ok=np.linalg.norm(n,axis=1)>1.e-15
@@ -56,13 +57,14 @@ def build(metal):
             nodes[groups[p['group']]]['children'].append(len(nodes))
             nodes.append(dict(name=label,mesh=len(meshes)-1,translation=(np.array(t)*.001).tolist(),extras={'label':p['label'],'geometry':name,'decoration':p['art']}))
     while len(buf)%4:buf.append(0)
-    result=dict(asset=dict(version='2.0',generator='J599 R2.1 assembly'),scene=0,scenes=[dict(nodes=[0])],
+    result=dict(asset=dict(version='2.0',generator='J599 R2.2 assembly'),scene=0,scenes=[dict(nodes=[0])],
             nodes=nodes,meshes=meshes,materials=mats,accessors=ac,bufferViews=views,buffers=[dict(byteLength=len(buf))])
     a=json.dumps(result,ensure_ascii=False,separators=(',',':')).encode('utf-8');a+=b' '*((-len(a))%4)
-    name='J599_pair'+('_socket_metal'if metal else '')+'.glb'
+    name='J599_pair'+dict(A='',B='_socket_metal',C='_full')[code]+'.glb'
     file=target/name
     with file.open('wb')as f:
         f.write(struct.pack('<4s4I',b'glTF',2,len(buf)+len(a)+28,len(a),0x4e4f534a));f.write(a)
         f.write(struct.pack('<II',len(buf),0x004e4942));f.write(buf)
     print(name,len(nodes),len(meshes),file.stat().st_size)
-if __name__=='__main__':build(False);build(True)
+if __name__=='__main__':
+    for tag in sys.argv[1:]or 'ABC':build(tag)
