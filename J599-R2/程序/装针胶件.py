@@ -11,11 +11,20 @@ def process(m,n):
     a.begin-=.21
     # Pin installation is a separate radial expansion at free axial clearance.
     x=a.x.copy();press=[]
-    for r in np.linspace(B['lip_hole_unloaded']/2,B['pin_d']/2,11):
-        a.pin_radius=r;x,d=a.solve(x,a.begin,maxiter=180)
-        assert abs(d['force_N'])<1e-7
-        press.append([float(r),d['energy_Nmm'],d['pin_radial_N'],d['pin_radial_pen_mm']])
-    (built/'install.json').write_text(json.dumps(press,indent=2))
+    if (built/'field.npz').exists() and (built/'curve.json').exists() and (built/'install.json').exists():
+        with np.load(built/'field.npz',allow_pickle=False)as z:
+            assert np.array_equal(a.x,z['initial'])and np.array_equal(a.q,z['cells'])
+            x=z['preloaded'].copy()
+        press=json.loads((built/'install.json').read_text())
+        a.pin_radius=B['pin_d']/2
+        x0,d0=a.solve(x,a.begin,maxiter=2)
+        assert np.allclose(x,x0,rtol=0,atol=1.e-10)and abs(press[-1][1]-d0['energy_Nmm'])<1.e-10
+    else:
+        for r in np.linspace(B['lip_hole_unloaded']/2,B['pin_d']/2,11):
+            a.pin_radius=r;x,d=a.solve(x,a.begin,maxiter=180)
+            assert abs(d['force_N'])<1e-7
+            press.append([float(r),d['energy_Nmm'],d['pin_radial_N'],d['pin_radial_pen_mm']])
+        (built/'install.json').write_text(json.dumps(press,indent=2))
     reference=x.copy();U0=press[-1][1]
     sig=hashlib.sha256(a.x.tobytes()+reference.tobytes()+str(n).encode()).hexdigest()
     print(tag,'installed',press[-1],'outer_radius',x[a.x[:,1]<B['lip_b'],0].max(),'nose',x[:,1].min(),flush=True)

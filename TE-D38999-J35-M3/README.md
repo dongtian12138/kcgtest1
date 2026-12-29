@@ -1,6 +1,6 @@
 # TE D38999 · J35 M3 研究装配
 
-[彩色 FreeCAD](模型/CAD/M3_pair.FCStd)　[STEP 总装](模型/CAD/M3_pair.step)　[GLB](模型/交换/M3_pair.glb)　[Blender](模型/CAD/M3_pair.blend)　[尺寸与依据](依据.md)
+[三维检视与台架](视图/M3_结构与装配.html)　[彩色 FreeCAD](模型/CAD/M3_pair.FCStd)　[STEP 总装](模型/CAD/M3_pair.step)　[GLB](模型/交换/M3_pair.glb)　[Blender](模型/CAD/M3_pair.blend)　[尺寸与依据](依据.md)
 
 ![M3 在分离状态下的螺套、三头螺纹与方盘插座](视图/渲染/M3_separated.png)
 

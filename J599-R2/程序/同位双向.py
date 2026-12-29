@@ -50,4 +50,11 @@ def main():
             effort.append(u)
         print('Nmm',T,'teeth',np.round([e['end_travel_teeth']for e in effort[-2:]],3))
     csvfile(out/'同力矩.csv',effort)
+    tests=[]
+    for variant in 'ABC':
+        for direction in [1,-1]:
+            p=probe(Setup.for_build(variant),direction,trace=f"{variant}_{'fwd'if direction>0 else'rev'}.csv")
+            tests.append(dict(variant=variant,**p))
+        print('ripple',variant,tests[-2]['p95_p05_Nmm'],tests[-1]['p95_p05_Nmm'],flush=True)
+    csvfile(out/'配置同程.csv',tests)
 if __name__=='__main__':main()

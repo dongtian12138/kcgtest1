@@ -28,7 +28,7 @@ def study():
     h=np.array([x['ratio']for x in results]);k=np.array([x['ratio_sd']for x in results])
     valid=np.array([min(x['fwd_end_travel_teeth'],x['reverse_end_travel_teeth'])>=4. for x in results])
     stats={'engineering_ranges':box,'tooth_counts':counts,'pairs':len(h),'pairs_at_least_4_teeth':int(valid.sum()),
-       'larger_reverse_interdecile_90':int((h>1).sum()),'larger_reverse_sd':int((k>1).sum()),
+       'larger_reverse_p95_p05':int((h>1).sum()),'larger_reverse_sd':int((k>1).sum()),
        'ratio_p95_p05_min_p05_median_p95_max':np.percentile(h,[0,5,50,95,100]).tolist(),
        'ratio_sd_min_p05_median_p95_max':np.percentile(k,[0,5,50,95,100]).tolist()}
     (out/'范围汇总.json').write_text(json.dumps(stats,indent=2))

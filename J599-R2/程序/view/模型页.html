@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>J599 25-35 · 结构与装配 · R2.1</title>
+<title>J599 25-35 · 结构与装配 · R2.2</title>
 <style>
 :root{font-family:Inter,"Segoe UI","Noto Sans CJK SC","Microsoft Yahei",sans-serif;color:#172e37;background:#f4f6f5;--line:#ced9da;--soft:#e7edec;--blue:#08698b;--text:#172e37;--sub:#526871;--paper:#fff;--rail:#b3c6ca;color-scheme:light}
 *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer;transition:background .15s;border:1px solid var(--line);background:var(--paper);border-radius:7px;min-height:35px;padding:6px 12px;white-space:nowrap;font-size:13px;font-weight:520}button:focus-visible,input:focus-visible{outline:2px solid #15a1d5;outline-offset:3px}button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}button.on,.strong{background:var(--blue);color:#fff;border-color:var(--blue)}button.strong:hover{background:#087a98}button svg{width:17px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -42,13 +42,17 @@ footer{margin-top:auto;font-size:11px;line-height:1.7;color:var(--sub)}footer a{
 @media(max-width:550px){#curveBox{order:0}#app.modeCell #panelExtra,#app.modeRig #panelExtra{order:0}#app.modeCell #panelExtra #fit,#app.modeRig #panelExtra #fit{display:none}#app.modeRig #lines{height:118px}}
 @media(min-width:766px){#app.modeRig .idline,#app.modeLock .idline{display:none}#app.modeLock #metrics,#app.modeRig #fit{display:none}#app.modeLock #parts{grid-template-columns:1fr 1fr}#app.modeLock #parts button{white-space:normal}#app.modeLock #parts i{flex:none}#app.modeLock aside,#app.modeRig aside{gap:12px}#app.modeLock section,#app.modeRig section{gap:7px}#app.modeLock section+section,#app.modeRig section+section{padding-top:10px}#app.modeLock #lines{height:102px}#app.modeLock #law{height:65px}}
 @media(max-width:370px){header nav button{font-size:11px}header nav{gap:1px}}
+#kit button{padding:6px 3px;flex:1;font-size:13px}#kit button.on{font-weight:650}#kit{gap:5px}
+#panelExtra{gap:7px}#panelExtra+#intro{border-top:0;padding-top:0}#fit{line-height:1.45}
+@media(min-width:766px){#app.modeCell #intro .idline,#app.modeCell #fit,#app.modeLock #fit{display:none}#app.modeCell aside{gap:10px}#app.modeCell section+section{padding-top:10px}#app.modeCell #intro p,#app.modeLock #intro p{font-size:12px}#app.modeCell #adjust{gap:7px}}
+@media(max-width:550px){#panelExtra{order:-1!important;gap:4px}#panelExtra #fit{display:none}#panelExtra+#intro{border-top:1px solid var(--line);padding-top:12px}#kit button{min-height:35px}}
 </style>
 </head>
 <body><div id="app">
 <header><strong>J599 <span>25-35</span></strong>
 <nav aria-label="观察方式">
 <button data-mode="pair" aria-pressed="true">对接</button><button data-mode="cut" aria-pressed="false">剖面</button><button data-mode="cell" aria-pressed="false">单孔</button><button data-mode="lock" aria-pressed="false">防松组件</button><button data-mode="rear" aria-pressed="false">端面</button><button data-mode="parts" aria-pressed="false">分解</button><button data-mode="rig" aria-pressed="false">台架</button>
-</nav><small>R2.1　·　未装插针</small></header>
+</nav><small id="badge">R2.2　·　A 空孔</small></header>
 <main>
 <div id="stage">
 <div id="shadow"></div><canvas id="screen" aria-label="可旋转的 J599 插头与插座三维模型"></canvas>
@@ -62,6 +66,7 @@ footer{margin-top:auto;font-size:11px;line-height:1.7;color:var(--sub)}footer a{
 <button id="pick" hidden>取消选择</button><div id="loading" role="status">正在读取总装零件…</div>
 </div>
 <aside>
+<section id="panelExtra"><div class="trio" role="group" id="kit" aria-label="端子配置"><button data-build="A" id="kitA">A 空孔</button><button data-build="B" id="kitB">B 装孔</button><button data-build="C" id="kitC">C 满针</button></div><p id="fit">插头无针。插座暂按空孔显示，可切换比较。</p></section>
 <section id="intro"><h1 id="name">无针插头与方盘插座</h1><div class="idline">插头<span>J599/26FJ35PN</span></div><div class="idline">插座<span>J599/20FJ35SN</span></div><p id="about"></p></section>
 <section id="adjust">
 <div class="read"><h2 id="label">插入深度</h2><output id="value" for="motion"></output></div>
@@ -70,6 +75,7 @@ footer{margin-top:auto;font-size:11px;line-height:1.7;color:var(--sub)}footer a{
 <div class="trio" id="quick"><button id="open">分开</button><button id="photo">照片位置</button><button id="seat">到位</button></div>
 <div class="trio" id="playback"><button id="unwind">旋松</button><button id="wind" class="strong">旋紧</button></div>
 <div id="faceSwitch" class="trio" hidden><button id="frontPanel">对接面</button><button id="backPanel">尾端</button></div>
+<div id="branch" class="trio" role="group" aria-label="密封变形路径" hidden><button id="loadBranch">压入路径</button><button id="outBranch">退出路径</button></div>
 <div id="gapBlock" hidden><div class="read"><label for="gap">零件分开展示</label><output id="gapOut" for="gap"></output></div><input id="gap" type="range" min="0" max="100" value="72"></div>
 <svg viewBox="0 0 270 82" id="law" hidden role="img" aria-label="齿面一个周期内的轴向让位"><path class="plane" d="M12 55H258M12 55V12"/><path class="curve" d="M12 55L206 10L258 55"/><text x="34" y="29">缓坡</text><text x="212" y="10">陡坡</text><text x="10" y="74">0°</text><text x="253" y="74" text-anchor="end">5.29°</text><circle id="dot" cx="12" cy="55" r="4.5"/></svg>
 </section>
@@ -78,10 +84,10 @@ footer{margin-top:auto;font-size:11px;line-height:1.7;color:var(--sub)}footer a{
 <div id="legend"><span>旋紧</span><span>旋松</span></div>
 </section>
 <section id="modeNotes"><div id="metrics"></div><div id="parts"></div><p id="note"></p></section>
-<section id="panelExtra"><label><input type="checkbox" id="kit">插座装入金属插孔</label><p id="fit">插头无针。插座暂按空孔显示，可切换比较。</p></section>
+
 <footer><span id="footerCaption">几何演示 · 旋转与进给按名义牙面定位</span><br>防松件为参考构型，齿数及力矩未经样件标定<br>
 <a target="_blank" rel="noreferrer" href="https://www.ht693.com/home/a/4/56pspa/resource/2024/08/20/66c40d1e2286b.pdf#page=11">系列说明书</a>
-<a target="_blank" rel="noreferrer" href="https://patentimages.storage.googleapis.com/a7/a2/57/dd76705f2a91eb/CN116243430A.pdf#page=11">光纤型参考剖面</a></footer>
+<a target="_blank" rel="noreferrer" href="https://patentimages.storage.googleapis.com/a7/a2/57/dd76705f2a91eb/CN116243430A.pdf#page=11">光纤型参考剖面</a><br><a target="_blank" rel="noreferrer" href="J599_双向启停.html">正反转慢放与启停记录 ↗</a></footer>
 </aside></main></div>
 <script id="meta" type="application/json">@@META@@</script>
 <script id="mesh" type="application/octet-stream">@@MESH@@</script>

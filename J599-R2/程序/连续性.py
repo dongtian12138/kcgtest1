@@ -3,8 +3,8 @@ from j599.dynamics import *
 from time import perf_counter
 out=data.parent/'验证/力学'
 results=[]
-for m in (False,True):
-    c=Setup(socket_metal=m)
+for m in "ABC":
+    c=Setup.for_build(m)
     t,p=experiment(3.,.001)
     a=run(p,c,substeps=64)
     z=Rig(c,substeps=64);first=0;chunks=[]
@@ -15,7 +15,7 @@ for m in (False,True):
     err={k:float(np.max(abs(a[k]-np.concatenate([q[k]for q in chunks])))) for k in columns}
     print(m,max(err.values()),err['D'],err['normal_thread'])
     assert max(err.values())<1.e-10
-    results.append(dict(socket_metal=m,n=len(a),max_error=err))
+    results.append(dict(version=m,socket_metal=c.socket_metal,populated=c.populated,n=len(a),max_error=err))
 z=Rig();tic=perf_counter()
 for j in range(200):z.step(sleeve_N=1.0,drive_k=2000.,angle_rad=start_angle(),drive_damping=8.,axial_damping=.075)
 print('avg wall us/tick (host only)',(perf_counter()-tic)*5000)

@@ -6,7 +6,7 @@ from .pair import np,math,B,Cl,ls,leaf_r,leaf_outer,interp,pin_tip,projection
 # Include the fixed base. There is no clamping force on the free, unloaded lip.
 z=np.r_[ls,B['leaf_end']]
 r=leaf_r(z)
-def station(D,diam=B['pin_d'],gauge=False,k_patch=6000.,mu=B['leaf_mu'],tol=4.e-11):
+def station(D,diam=B['pin_d'],gauge=False,k_patch=6000.,mu=B['leaf_mu'],tol=4.e-11,offset_r=0.):
     if diam>=min(B['bore_d'],B['cup_throat_d'])or diam<=0:raise ValueError('pin outside on-axis model')
     if mu<0 or k_patch<=0:raise ValueError('material')
     R=.5*diam if gauge else B['pin_tip_arc_radius'];flat=0. if gauge else .5*B['pin_tip_flat_d']
@@ -22,13 +22,13 @@ def station(D,diam=B['pin_d'],gauge=False,k_patch=6000.,mu=B['leaf_mu'],tol=4.e-
         where=np.clip(D-sph+R*p/np.hypot(1.,p),z[:-1],z[1:])
         where[slope>=0.]=z[:-1][slope>=0.]
         where=np.minimum(where,D-B['pin_z'])
-        gap=pin_tip(D-where,diam,gauge)-(r+u)[:-1]-slope*(where-z[:-1])
+        gap=pin_tip(D-where,diam,gauge)+offset_r-(r+u)[:-1]-slope*(where-z[:-1])
         gap[where<z[:-1]]=-1.
         i=gap.argmax()
         if gap[i]<=tol:break
         active.append(float(where[i]))
         a=np.array(active);W=interp(z,a)
-        rhs=pin_tip(D-a,diam,gauge)-W@r
+        rhs=pin_tip(D-a,diam,gauge)+offset_r-W@r
         K=W@Ct@W.T
         f,g=projection(K,rhs,tol*.01)
         keep=f>1.e-11

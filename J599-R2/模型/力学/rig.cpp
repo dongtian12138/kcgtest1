@@ -45,7 +45,7 @@ inline V solve(M a,V b){
     return b;
 }
 struct Contact{
-    double gap=1.e5,mu=0,kn=0,kt=0,bn=0,en=0,last=0,N=0,T=0;
+    double gap=1.e5,mu=0,kn=0,kt=0,bn=0,en=0,last=0,N=0,T=0,backlimit=-1.;
     V n{},t{};
     void set(double g,const V&jn,const V&jt,double u,double k,double tangential,double old,const V&mass,double dt,double ratio){
         gap=g;n=jn;t=jt;mu=u;kn=k;kt=tangential;last=old;
@@ -54,7 +54,8 @@ struct Contact{
         // Dissipate only the portion of normal motion after first touch.
         bn=-kn*g-damping*max(g,0.)/dt;en=kn*dt+damping;
     }
-    void friction(double limit,double old,double k){
+    void friction(double limit,double old,double k,double out=-1.){
+        backlimit=out;
         n={};t={1.,0.,0.,0.};bn=limit;mu=1.;kt=k;last=old;
     }
     void apply(V&r,M&A,const V&v,double dt){
@@ -63,7 +64,13 @@ struct Contact{
         add(r,n,-N);outer(A,n,n,en);
         if(mu<=0.||kt<=0.)return;
         T=-kt*(last+dt*dot(t,v));
-        if(abs(T)>mu*N){
+        if(backlimit>=0.){
+            // Sliding bounds are two projections of the same Coulomb cone.
+            // A shoulder on the pin nose changes both normal and tangential load.
+            if(T>backlimit)T=backlimit;
+            else if(T< -N)T= -N;
+            else outer(A,t,t,dt*kt);
+        }else if(abs(T)>mu*N){
             const double sign=copysign(mu,T);
             T=sign*N;
             outer(A,t,n,sign*en);
@@ -74,8 +81,8 @@ struct Contact{
     double moment()const{return n[2]*N+t[2]*T;}
 };
 struct Step{
-    V mass{},b{};M H{};Contact c[7],rim;
-    double wave=0,lip=0,seal=0,shield=0,press=0;
+    V mass{},b{};M H{};Contact c[8],rim;
+    double wave=0,lip=0,seal=0,shield=0,press=0,pin_normal=0,pin_elastic=0;
     void prepare(const double *p,const Curve*curve,const double* planes,int np,int k0,int k1,
                 const double* u,const V&q,const V&v,const double*stretch,double dt,bool returning) {
         const double D=q[0],S=q[1],theta=q[2],B=q[3];
@@ -93,6 +100,17 @@ struct Step{
             H[i][i]=mass[i]/dt;b[i]+=H[i][i]*v[i];
         }
         H[0][0]+=dt*max(0.,kr*p[14]+kl*p[15]*p[20]);
+        if(p[35]>0.){
+            const double nr=p[35],mu=p[36];
+            double ke=0.;
+            pin_normal=nr*curve[4].at(D,1);
+            pin_elastic=nr*curve[4].at(D,2,&ke);
+            const double slope=curve[4].at(D,4);
+            const double drag=pin_normal*mu*(1.+slope*slope);
+            c[7].friction(drag/(1.-mu*slope),stretch[7],nr*p[37],drag/(1.+mu*slope));
+            b[0]-=pin_elastic;
+            H[0][0]+=dt*max(0.,nr*ke);
+        }
         H[2][2]+=u[3]*dt+u[5];H[1][1]+=u[6];
         const V spring{0,-1,0,1};outer(H,spring,spring,max(0.,kw)*dt+p[27]);
         const double x=D-S;
@@ -165,11 +183,12 @@ struct Step{
     }
 };
 struct Body{
-    V q{},v{};double tang[7]{};bool seated=false;
+    V q{},v{};double tang[8]{};bool seated=false;
 };
 struct Interval{
     double N[5]{},M[5]{},peak[5]{},pen[5]{},torqueMax=0,torque=0,wave=0,cell=0,seal=0,friction=0;
     double work=0,vmax=0,wmax=0,cammax=0,mingap=1e6,transfer=0,maxTransfer=0;
+    double pinNormal=0,pinElastic=0,pinFriction=0,pinPeak=0;
     int contacts=0,splits=0,iterations=0;
 };
 struct Engine{
@@ -191,7 +210,7 @@ struct Engine{
         if(!isfinite(q[0]+q[1]+q[2]+q[3]))throw runtime_error("nonfinite pose");
         if(q[0]>=p[3])z.seated=true;
         if(q[0]<curve[2].t[0])z.seated=false;
-        for(int i=0;i<7;i++)z.tang[i]=trial.c[i].stretch();
+        for(int i=0;i<8;i++)z.tang[i]=trial.c[i].stretch();
         for(int i=0;i<5;i++){
             auto& c=trial.c[i];bool cam=i==4;
             const double load=c.N+(cam?trial.c[5].N:0.);
@@ -208,6 +227,10 @@ struct Engine{
         stats.transfer+=dt*trial.rim.N;stats.maxTransfer=max(stats.maxTransfer,trial.rim.N);
         stats.wave+=dt*(trial.wave-trial.rim.n[3]*trial.rim.N);stats.cell+=dt*trial.lip;stats.seal+=dt*trial.seal;
         stats.friction+=dt*trial.shield;
+        stats.pinNormal+=dt*trial.pin_normal;
+        stats.pinElastic+=dt*trial.pin_elastic;
+        stats.pinFriction-=dt*trial.c[7].T;
+        stats.pinPeak=max(stats.pinPeak,abs(trial.pin_elastic-trial.c[7].T));
         stats.work+=dt*(u[0]*next[0]+(u[1]-u[6]*next[1])*next[1]+moment*next[2]);
         stats.vmax=max(stats.vmax,abs(next[0]));stats.wmax=max(stats.wmax,abs(next[2]));
         stats.cammax=max(stats.cammax,abs(next[3]-next[1]));
@@ -216,17 +239,17 @@ struct Engine{
 };
 }
 extern "C" int run_rig(const double*p,const double*planes,int np,int k0,int k1,const int*nt,
-    const double*spring,const double*ringseal,const double*cells,const double*emi,
+    const double*spring,const double*ringseal,const double*cells,const double*emi,const double*pin,
     const double*inputs,int rows,int substeps,double duration,const double* q,const double* v,double*out,char*err,int stop_on_exit,int*produced,double*memory){
     Body b{};int j=0;
     try{
         if(rows<1||substeps<1||duration<=0)throw runtime_error("size");
-        Curve curve[]={{spring,nt[0],nt[1]},{ringseal,nt[2],nt[3]},{cells,nt[4],nt[5]},{emi,nt[6],nt[7]}};
+        Curve curve[]={{spring,nt[0],nt[1]},{ringseal,nt[2],nt[3]},{cells,nt[4],nt[5]},{emi,nt[6],nt[7]},{pin,nt[8],nt[9]}};
         auto coords=[](const double*x)->V{return {x[0],x[0]-x[1],x[2],x[0]-x[1]+x[3]};};
         b.q=coords(q);b.v=coords(v);
         if(memory[16]>0){
             for(int i=0;i<7;i++)b.tang[i]=memory[i];
-            b.seated=memory[7]>0;
+            b.seated=memory[7]>0;b.tang[7]=memory[17];
             for(int i=0;i<4;i++){b.q[i]=memory[8+i];b.v[i]=memory[12+i];}
         }
         Engine engine{p,curve,planes,np,k0,k1,{p[31],p[32],p[33],p[34]}};
@@ -247,6 +270,10 @@ extern "C" int run_rig(const double*p,const double*planes,int np,int k0,int k1,c
             for(double a:stat.peak)*out++=a;
             for(double a:stat.pen)*out++=a*1.e3;
             *out++=stat.splits;*out++=stat.iterations;*out++=stat.transfer/duration;*out++=stat.maxTransfer;
+            *out++=stat.pinNormal/duration;*out++=stat.pinElastic/duration;*out++=stat.pinFriction/duration;
+            *out++=(stat.pinElastic+stat.pinFriction)/duration;
+            *out++=p[35]>0. && curve[4].at(b.q[0],1)>0.?p[35]:0.;
+            *out++=stat.pinPeak;
             *produced=j+1;
             // Open the fixture after both leading rims have cleared. No pose or speed reset.
             if(stop_on_exit && q[0]>0 && b.q[0]<=0. && b.q[1]<=0.)break;
@@ -255,7 +282,7 @@ extern "C" int run_rig(const double*p,const double*planes,int np,int k0,int k1,c
         for(int i=0;i<7;i++)memory[i]=b.tang[i];
         memory[7]=b.seated;
         for(int i=0;i<4;i++){memory[8+i]=b.q[i];memory[12+i]=b.v[i];}
-        memory[16]=1.;
+        memory[16]=1.;memory[17]=b.tang[7];
         return 0;
     }catch(const exception&e){
         snprintf(err,512,"%s t=%.6f D=%.7f x=%.7f psi=%.7f y=%.7f",e.what(),j*duration,b.q[0],b.q[0]-b.q[1],b.q[2],b.q[3]-b.q[1]);return 1;

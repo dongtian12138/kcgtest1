@@ -29,7 +29,9 @@ def evaluate(cfg,n,name='',interval=.001,duration=3.,drive=None,write=False):
     hold=(r.t>=duration+.365)&(r.t<=duration+.60)
     engaged=r.normal_seat>0.
     fwd=branch(r,True);rev=branch(r,False)
-    d=dict(version='socket' if cfg.socket_metal else 'empty',Hz=round(n/interval),
+    cover=r.D-r.setback-S['ring_front']-S['band_red'][1]
+    d=dict(hold_min_red_coverage_mm=float(min(cover[hold])),
+        smallest_nominal_metal_gap_mm=float(S['shoulder']-max(r.D)),version=cfg.variant,Hz=round(n/interval),
         first_shoulder_s=r.t[engaged][0]if engaged.any()else None,deepest_mm=r.D.max(),stop_N=r.peak_seat.max(),held_min_N=r.normal_seat[hold].min(),
         drift_um=np.ptp(r.D[hold])*1.e3,hold_nut_deg=np.rad2deg(np.ptp(r.theta[hold])),
         drive_hold_Nmm=max(abs(r.drive[hold])),last_depth_mm=r.D[-1],time_s=r.t[-1],
@@ -41,18 +43,19 @@ def evaluate(cfg,n,name='',interval=.001,duration=3.,drive=None,write=False):
         peak_tight_drive_Nmm=r.peak_drive[r.t<duration+.5].max(),peak_reverse_drive_Nmm=r.peak_drive[r.t>=duration+.5].max(),
         fwd_mid_Nmm=fwd['mean'],rev_mid_Nmm=rev['mean'],fwd_ripple_Nmm=fwd['p95_p05'],rev_ripple_Nmm=rev['p95_p05'],
         fwd_sd_Nmm=fwd['sd'],rev_sd_Nmm=rev['sd'],fwd_samples=fwd['count'],rev_samples=rev['count'],
+        peak_metal_N=r.peak_pin_axial.max(),hold_min_pairs=int(r.pin_pairs[hold].min()),max_pairs=int(r.pin_pairs.max()),
         peak_body_mm_s=r.peak_abs_speed.max(),peak_rad_s=r.peak_abs_omega.max(),drive_work_Nmm=r.input_work.sum(),
-        turn_released=bool(np.max(r.D)>S['shoulder'] and r.normal_seat[hold].min()>0 and r.D[-1]<=0 and np.max(abs(r.drive[hold]))<1.e-8),
+        turn_released=bool(np.max(r.D)>S['shoulder'] and r.normal_seat[hold].min()>0 and r.D[-1]<=0 and np.max(abs(r.drive[hold]))<1.e-8 and r.pin_pairs[hold].min()==(128 if cfg.populated else 0) and r.pin_pairs[-1]==0),
         substep_refinements=int(r.splits.sum()),maximum_newton_steps=int(r.iterations.max()))
     print(d['version'],n,round(sec,2),'cam,seat,thd,max v,reverse,stdevs,work',np.round([d[k] for k in ('cam_peak_N','stop_N','thread_peak_N','peak_body_mm_s','peak_reverse_drive_Nmm','fwd_sd_Nmm','rev_sd_Nmm','drive_work_Nmm')],4),flush=True)
     return {k:plain(v)for k,v in d.items()}
 def sweep():
     results=[]
-    for cfg in (Setup(),Setup(socket_metal=True)):
-        name='装孔' if cfg.socket_metal else '空孔'
+    for build,name in zip('ABC',('空孔','装孔','满针')):
+        cfg=Setup.for_build(build)
         for n in (32,64,128,256,512,1024,2048,4096):
             results.append(evaluate(cfg,n,name,write=n==1024))
             csvfile(folder/'时间加密.csv',results)
-    (folder/'配置.json').write_text(json.dumps(dict(A=asdict(Setup()),B=asdict(Setup(socket_metal=True)),nominal_initial=initial(Setup()).tolist(),samples_s=.001,nominal_internal_hz=1024000,tightening_s=3.),indent=2))
+    (folder/'配置.json').write_text(json.dumps(dict(A=asdict(Setup()),B=asdict(Setup(socket_metal=True)),C=asdict(Setup.for_build('C')),nominal_initial=initial(Setup()).tolist(),samples_s=.001,nominal_internal_hz=1024000,tightening_s=3.),indent=2))
     assert all(q['turn_released']for q in results)
 if __name__=='__main__':sweep()

@@ -1,4 +1,4 @@
-"""Package independent quasistatic subproblems. No terminal engagement force."""
+"""Package independent quasistatic subproblems. For metal engagement, use 满针力表.py as well."""
 from j599 import config,data
 from pathlib import Path
 import shutil,numpy as np,math,json,sys
@@ -7,7 +7,7 @@ def wave():
     Q={};z=F
     for tag in ('a','b','c','d','stiff'):
         p=z/('wave_'+tag)
-        if not p.exists():continue
+        if not p.exists():raise FileNotFoundError(p)
         q=np.loadtxt(p/'load.csv',delimiter=',',skiprows=1)
         desc=json.loads((p/'params.json').read_text())
         desc['computed_at_mm']=[.55,.80,1.55,1.80]
@@ -61,3 +61,4 @@ if __name__=='__main__':
     wave();support();shield()
     seal('empty',sys.argv[1] if len(sys.argv)>1 else 'empty10_n400')
     seal('socket',sys.argv[2] if len(sys.argv)>2 else 'socket10_n400')
+    seal('populated',sys.argv[3] if len(sys.argv)>3 else 'populated10_n400')

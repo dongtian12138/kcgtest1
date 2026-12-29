@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
+<title>J599 · 螺套双向启停对照</title>
+<style>
+:root{--paper:#f5f7f7;--panel:#fff;--ink:#172e37;--muted:#526772;--rule:#d5dee1;--cool:#046b68;--hot:#b04616;--band:#e6eff0;--cap:#596d77;--cursor:#59747a;color-scheme:light dark}
+*{box-sizing:border-box}body{font:15px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;background:var(--paper);color:var(--ink);margin:0;font-variant-numeric:tabular-nums}
+button,select{font:inherit;font-size:14px;line-height:1.4;color:inherit;border-radius:6px;background:var(--panel);border:1px solid var(--rule);padding:8px 13px;min-height:38px;cursor:pointer}
+button:hover,select:hover{background:var(--band)}button.on,button.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+main{max-width:1130px;margin:auto;padding:26px 32px}h1,h2,p{margin:0}
+header,.fields,.transport,.sideTitle,.switch,.legend,.group{display:flex;align-items:center;gap:10px}
+header,.sideTitle,.fields{justify-content:space-between}header{border-bottom:1px solid var(--rule);padding-bottom:16px}
+h1{font-size:24px;letter-spacing:.02em}h1 span{font-weight:400;margin-left:9px;color:var(--muted);font-size:18px}
+aside,footer,small,label,.legend{font-size:13px;color:var(--muted)}a{color:var(--cool);text-underline-offset:3px}
+.fields{margin:17px 0}.group>label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}select{color:var(--ink);padding:7px}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+section{padding:17px 19px 14px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);min-width:0}
+#fwd{--col:var(--cool)}#rev{--col:var(--hot)}
+h2{font-size:18px}.sideTitle{color:var(--col)}.speed{font-weight:600;font-size:19px}.unit{font-size:13px;color:var(--muted);font-weight:400}
+.speed small{color:inherit}
+canvas{width:100%;display:block}canvas.mechanism{height:122px;margin:13px 0 9px;background:var(--paper);border-radius:6px}
+.summary{display:grid;grid-template-columns:1.08fr 1fr 1fr;gap:6px}
+.summary small{display:block;line-height:1.65}.summary b{font-weight:550;font-size:18px}
+#graph{margin-top:14px}#chart{height:220px;touch-action:none;cursor:crosshair}
+.top{justify-content:space-between;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.legend{gap:15px}.legend span:before{display:inline-block;content:'';width:16px;border-top:3px solid var(--cool);vertical-align:3px;margin-right:6px}
+.legend span:last-child:before{border-color:var(--hot)}.legend span:last-child{color:var(--hot)}.legend span:first-child{color:var(--cool)}
+.switch{gap:3px}.switch button{font-size:13px;padding:5px 10px;min-height:32px}
+.transport{gap:12px;border-top:1px solid var(--rule);padding:13px 0 3px}.transport input{flex:1;min-width:76px;accent-color:var(--cool)}
+#play{width:74px}#stamp{min-width:78px;text-align:right}
+footer{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:28px}footer b{color:var(--ink)}
+@media(prefers-color-scheme:dark){:root{--paper:#131e24;--panel:#1c2c34;--ink:#e7f1f1;--muted:#afc1c8;--rule:#3a5059;--cool:#66cfc8;--hot:#ffc28e;--cap:#93aab2;--cursor:#b4cacf;--band:#29434d}}
+@media(max-width:790px){main{padding:15px}.fields,header{align-items:flex-start;flex-wrap:wrap}.fields{gap:9px}h1{font-size:20px}h1 span{font-size:16px}section{padding:12px}.summary b{font-size:16px}footer{grid-template-columns:1fr;gap:10px}.group{flex-wrap:wrap}button,select{min-height:42px}}
+@media(max-width:655px){.dual{grid-template-columns:1fr;gap:9px}.fields{margin:12px 0}.fields label{min-width:100px}.group{gap:6px}canvas.mechanism{height:86px;margin:7px 0}.legend{order:3;width:100%}#graph{margin-top:9px}#chart{height:188px}.transport{gap:7px;flex-wrap:wrap}.summary small{font-size:11px}.summary b{font-size:15px}header{gap:6px}#speed{width:83px}#stamp{font-size:12px;min-width:61px}#play{width:61px;padding:8px 5px}.switch button{padding:5px 8px}#stamp{order:4}.top{gap:5px}aside{font-size:12px}}
+</style></head>
+<body><main>
+<header><h1>J599 <span>旋紧与旋松的启停对照</span></h1><aside>25-35　/　1 g 同轴试算　/　未标定的 68 齿构型</aside></header>
+<div class="fields"><div class="group">
+<label>插头 <select id="variant" aria-label="接触件状态"><option value="A">无针 · A 或 B</option><option value="C">满针 · C</option></select></label>
+<label>驱动阻尼 <select id="damping" aria-label="驱动阻尼，牛米秒每弧度"><option value="30">0.030</option><option value="10">0.010</option></select> N·m·s/rad</label>
+</div><small>驱动速度 1.55 rad/s　·　刚度 3.5 N·m/rad</small></div>
+<div class="dual">
+<section id="fwd" aria-label="旋紧"><div class="sideTitle"><h2>旋紧　↻</h2><span class="speed"><span data-speed></span> <small>rad/s</small></span></div><canvas class="mechanism" aria-label="旋紧端齿展开运动"></canvas><div class="summary"></div></section>
+<section id="rev" aria-label="旋松"><div class="sideTitle"><h2>旋松　↺</h2><span class="speed"><span data-speed></span> <small>rad/s</small></span></div><canvas class="mechanism" aria-label="旋松端齿展开运动"></canvas><div class="summary"></div></section>
+</div>
+<section id="graph">
+<div class="top"><h2 id="ylabel">实际角速度</h2><div class="legend"><span>旋紧</span><span>旋松</span></div>
+<div class="switch" role="group" aria-label="曲线类型"><button data-index="1" class="on">角速度</button><button data-index="0">转角</button><button data-index="2">力矩</button></div></div>
+<canvas id="chart" aria-label="两向记录，阴影对应旋松近停段"></canvas>
+<div class="transport">
+<button id="play" class="pri">播放</button><select id="speed" aria-label="回放倍速"><option value=".05">1/20 倍</option><option value=".1">1/10 倍</option><option value=".25">1/4 倍</option><option value="1">原速</option></select>
+<input type="range" id="scrub" min="0" step="1" aria-label="记录时间"><output id="stamp" for="scrub"></output></div>
+</section>
+<footer><p><b>怎么看</b>　灰色是固定齿，彩色是运动齿。沿平均半径展开，位置来自计算记录。按各自转动方向取正。阴影标出旋松时的近停段。曲线可拖动。</p>
+<p><b>统计口径</b>　角速度绝对值低于驱动速度的 5% 且持续至少 10 ms 计一次。最长时长也统计短段。按求解步判定，曲线每 0.25 ms 汇总。未测人手感知阈值。<a href="../力学接口.md">查看计算依据</a></p></footer>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+const el=id=>document.getElementById(id),spec=JSON.parse(el('data').textContent),TAU=2*Math.PI
+const plates=[el('fwd'),el('rev')],pitch=TAU/spec.count,arc=pitch*spec.radius
+let records=[],frame=143,playing=false,before=0,position=0,index=1
+function metric(k,v,unit){return '<div><small>'+k+'</small><b>'+v+'</b> <span class="unit">'+unit+'</span></div>'}
+function load(){
+ records=['tighten','loosen'].map(k=>spec.cases[el('variant').value+'_'+el('damping').value+'_'+k])
+ records.forEach((r,i)=>{plates[i].querySelector('.summary').innerHTML=metric('持续近停',r.number,'次')+metric('最长近停',r.duration_max_ms.toFixed(1),'ms')+metric('最低角速度',r.minimum.toFixed(3),'rad/s')})
+ el('scrub').max=records[0].frames.length-1;paint()
+}
+const style=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k)
+function context(c){
+ const g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,p=Math.min(2,devicePixelRatio||1)
+ if(c.width!==Math.round(w*p)||c.height!==Math.round(h*p)){c.width=Math.round(w*p);c.height=Math.round(h*p)}
+ g.setTransform(p,0,0,p,0,0);g.clearRect(0,0,w,h);return [g,w,h]
+}
+function teeth(i){
+ let r=records[i],f=r.frames[frame],card=plates[i],dir=i?-1:1,clr=style(i?'hot':'cool')
+ const [g,w,h]=context(card.querySelector('canvas'))
+ card.querySelector('[data-speed]').textContent=f[1].toFixed(3)
+ const step=w/4.1,amp=step*spec.height/arc,top=h*.48
+ g.save();g.fillStyle=style('cap');g.beginPath();g.moveTo(0,h-25)
+ for(let k=-1;k<6;k++){
+    const x=(k+.50)*step;g.lineTo(x,top);g.lineTo(x+spec.broad*step,top+amp)
+ }
+ g.lineTo(w,h-25);g.closePath();g.fill()
+ const phase=(dir*f[0]/pitch%1+1)%1,offset=step*f[3]/arc
+ g.beginPath();g.moveTo(0,20)
+ for(let k=-1;k<7;k++){
+    const x=(k+.50-phase)*step;g.lineTo(x,top-offset);g.lineTo(x+spec.broad*step,top+amp-offset)
+ }
+ g.lineTo(w,20);g.closePath();g.fillStyle=clr;g.fill()
+ g.beginPath();g.fillStyle=style('paper')
+ for(let k=-1;k<7;k++){
+    const x=(k+.59-phase)*step;g.moveTo(x,20);g.lineTo(x+7,20);g.lineTo(x+3.5,27);g.closePath()
+ }
+ g.fill();g.font='12px system-ui, sans-serif';g.fillStyle=clr;g.fillText('动棘轮',7,14)
+ g.textAlign='right';g.fillText('转过 '+(f[0]*360/TAU).toFixed(2)+'°',w-9,14)
+ g.textAlign='left';g.fillStyle=style('muted');g.fillText('静棘轮',7,h-7)
+ let halted=r.stops.some(s=>frame*.25>=s[0]&&frame*.25<=s[1])
+ g.fillStyle=halted?clr:style('muted');g.textAlign='right'
+ g.fillText(halted?'近停':'插深 '+f[4].toFixed(2)+' mm',w-9,h-7);g.restore()
+}
+function plot(){
+ const [g,w,h]=context(el('chart')),l=45,r=w-12,t=14,b=h-30
+ const N=records[0].frames.length,duration=(N-1)*.25
+ let mn=0,mx=0
+ const read=f=>f[index]*(index==0?360/TAU:1)
+ for(let d of records)for(let f of d.frames){const v=read(f);mn=Math.min(mn,v);mx=Math.max(mx,v)}
+ const step=[10,2,.1][index];mn=step*Math.floor(mn/step);mx=step*Math.ceil(mx/step)
+ const X=j=>l+(r-l)*j/(N-1),Y=v=>b-(v-mn)*(b-t)/(mx-mn)
+ g.fillStyle=style('band')
+ for(const seg of records[1].stops)g.fillRect(X(seg[0]*4),t,(r-l)*(seg[1]-seg[0])/duration,b-t)
+ g.lineWidth=1;g.font='11.5px system-ui,sans-serif';g.textAlign='right';g.fillStyle=style('muted')
+ for(let y=mn;y<=mx+.00001;y+=step){
+   g.strokeStyle=Math.abs(y)<1e-7?style('cap'):style('rule');g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke()
+   g.fillText(String(Math.round(y*10)/10),l-8,Y(y)+4)
+ }
+ g.textAlign='center';for(let x=0;x<=duration;x+=w<480?100:50)g.fillText(x,X(x*4),h-10)
+ g.textAlign='right';g.fillText('ms',r,h-10)
+ for(let k in records){
+   let daily=records[k];g.strokeStyle=style(k==0?'cool':'hot');g.lineWidth=1.65;g.beginPath()
+   daily.frames.forEach((q,i)=>g.lineTo(X(i),Y(read(q))));g.stroke()
+ }
+ g.strokeStyle=style('cursor');g.lineWidth=1.1;g.beginPath();g.moveTo(X(frame),t);g.lineTo(X(frame),b);g.stroke()
+ for(let k=0;k<2;k++){const y=Y(read(records[k].frames[frame]));g.fillStyle=style(k?'hot':'cool');g.beginPath();g.arc(X(frame),y,3.6,0,TAU);g.fill()}
+}
+function paint(){
+ if(!records.length)return
+ frame=Math.min(Math.max(0,frame),records[0].frames.length-1)
+ el('ylabel').textContent=['螺套累计转角 · °','螺套实际角速度 · rad/s','驱动力矩 · N·m'][index]
+ el('stamp').textContent=(frame*spec.period_ms).toFixed(2)+' ms';el('scrub').value=frame
+ for(const q of document.querySelectorAll('[data-index]')){q.classList.toggle('on',+q.dataset.index==index);q.setAttribute('aria-pressed',String(+q.dataset.index==index))}
+ teeth(0);teeth(1);plot()
+}
+let rid=0
+function pause(){playing=false;cancelAnimationFrame(rid);el('play').textContent='播放'}
+function tick(now){
+ if(!playing)return
+ if(!before)before=now
+ position+=Math.min((now-before),100)*Number(el('speed').value)/spec.period_ms
+ frame=Math.round(position);before=now;paint()
+ if(position>=records[0].frames.length-1){pause();return}
+ rid=requestAnimationFrame(tick)
+}
+el('play').onclick=()=>{if(playing)return pause();playing=true;el('play').textContent='暂停';position=frame>=records[0].frames.length-1?0:frame;before=0;rid=requestAnimationFrame(tick)}
+el('scrub').oninput=e=>{pause();frame=+e.target.value;paint()}
+for(let id of ['variant','damping'])el(id).onchange=()=>{pause();load()}
+for(const q of document.querySelectorAll('[data-index]'))q.onclick=()=>{index=+q.dataset.index;paint()}
+function select(e){pause();frame=Math.round((records[0].frames.length-1)*(e.offsetX-45)/(el('chart').clientWidth-57));paint()}
+el('chart').addEventListener('pointerdown',e=>{el('chart').setPointerCapture(e.pointerId);select(e)})
+el('chart').addEventListener('pointermove',e=>{if(el('chart').hasPointerCapture(e.pointerId))select(e)})
+load()
+new ResizeObserver(()=>paint()).observe(document.querySelector('main'))
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint)
+</script></body></html>
