@@ -1,0 +1,14 @@
+--- a/finish/continuous.cpp
++++ b/finish/continuous.cpp
+@@ -687,8 +687,9 @@
+                     // Compensate the unit-rate wrist position correction while
+                     // maintaining the measured support. No true lead or depth.
+                     const double target=thrust*smooth(age/1.5);
+-                    v=std::clamp((7.62/360.)*speed+.26*(target+reference.ref_f-f[2])
+-                            +.65*(a.goal[2]-sensor.q[2]),-r[5],r[5]);
++                    const double drift=a.goal[2]-sensor.q[2];
++                    const double advance=.26*(target+reference.ref_f-f[2]);
++                    v=drift+std::clamp(advance,-2.*r[5],r[5]);
+                 }
+                 a.goal[2]-=dt*v;
+                 sample_height=r[16]>0.;

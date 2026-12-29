@@ -18,7 +18,17 @@ def edit(key):
         c=replace(c,'''v=std::clamp((7.62/360.)*speed+.26*(target+reference.ref_f-f[2])
                             +.65*(a.goal[2]-sensor.q[2]),-r[5],r[5]);''','''v=std::clamp(.26*(target+reference.ref_f-f[2])
                             +(a.goal[2]-sensor.q[2]),-r[5],r[5]);''')
+    from 转速 import rate
+    c=rate(key,c,replace)
+    from 牵引 import limit
+    c,g=limit(key,c,g,replace)
     d={file:text for file,text in [(TURN,c),(GRIP,g)] if text!=(SRC/file).read_text()}
+    if key in ('深握','浅握','平面'):
+        # Bias the nominal support height by the chamfer's radial width,
+        # or deliberately remain on the flat barrel. No new state or signal.
+        k='control/rim.hpp'
+        crown={'深握':'20.1+(23.673-22.669)','浅握':'20.1-(23.673-22.669)','平面':'barrel'}[key]
+        d[k]=replace((SRC/k).read_text(),'crown=20.1;',f'crown={crown};')
     if not d:raise KeyError(key)
     return d
 def build(key):

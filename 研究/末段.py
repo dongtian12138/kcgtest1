@@ -20,12 +20,30 @@ def branch(policy,idx,start=None):
     ref=L/'审查/开发记录'/('弹性原控'+suffix)
     if start is None:assert sha(station)==read(ref/'接触转换.json')['起点状态']
     test.space=lambda: checkspace()
+    factor=int(policy[-1]) if policy.startswith('加密') else 1
+    if factor>1:
+        import inspect
+        assert factor in (2,4)
+        script=inspect.getsource(test.trial)
+        before='m.opt.timestep=arm.opt.timestep=1./7680'
+        assert script.count(before)==1
+        exec(compile(script.replace(before,before+'/'+str(factor)),'<deterministic step audit>','exec'),test.__dict__)
     dest=test.B/tag
     op=argparse.Namespace(tag=tag,case=n,turns=11 if cases[idx][1]==133 else 12,at=at,resume=parent,
          loose=loose,orbit=orbit,policy='L',fault=None,passive=False,diagnostic=None,experiment=None,probe='K')
     if not (dest/'status.json').exists():test.trial(op)
     assert read(dest/'pilot.json')['参数']==vars(op)
-    assert sha(dest/station.name)==sha(station)
+    if factor==1:assert sha(dest/station.name)==sha(station)
+    else:
+        import struct
+        s1=station.read_bytes();s2=(dest/station.name).read_bytes()
+        assert len(s1)==len(s2)
+        src_clock,dst_clock=struct.unpack('<i',s1[8:12])[0],struct.unpack('<i',s2[8:12])[0]
+        assert dst_clock==src_clock*factor
+        # State and random generators are unchanged. Only 3 integer clocks scale.
+        changes=[k for k in range(len(s1)) if s1[k]!=s2[k]]
+        assert len(changes)<=12,changes
+        save(dest/'时钟.json',{'hz':dst_clock,'parent':sha(station),'bytes_changed':changes})
     if policy=='L' and start is None:
         hashes=read(ref/'记录指纹.json')
         diff=[f for f,h in hashes.items() if f not in ['pilot.json','status.json'] and

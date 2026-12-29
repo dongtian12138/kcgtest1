@@ -1,0 +1,11 @@
+--- a/control/rim.hpp
++++ b/control/rim.hpp
+@@ -4,7 +4,7 @@
+ #pragma once
+ #include "wrench.hpp"
+ namespace tripod {
+-constexpr double hover=13.5, barrel=24.6, crown=20.1;
++constexpr double hover=13.5, barrel=24.6, crown=20.1-(23.673-22.669);
+ inline double ramp(double f){
+     f=std::clamp(f,0.,1.); return f*f*f*(10.+f*(6.*f-15.));
+ }

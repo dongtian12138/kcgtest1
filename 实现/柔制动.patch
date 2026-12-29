@@ -1,0 +1,11 @@
+--- a/finish/continuous.cpp
++++ b/finish/continuous.cpp
+@@ -719,7 +719,7 @@
+                     zone_original=mark.advance>=r[11];
+                     zone_estimate=use_feed && history.lower()>=r[11];
+                     const bool zone=zone_original || zone_estimate || tests>0;
+-                    if(support?(f[5]-1000.*reference.ref_m>715. && f[2]-reference.ref_f>16. && moving>0.):
++                    if(support?(f[5]-1000.*reference.ref_m>1000.*(.55+3.*reference.sm) && f[2]-reference.ref_f>16. && moving>0.):
+                         (f[5]>r[7] && f[2]>r[13] && requested_rate>r[20]))jam+=dt*scale_time;
+                     else jam=std::max(0.,jam-2.*dt);
+                     // A sustained climb under torsion can be more informative than

@@ -1,0 +1,30 @@
+--- a/control/load_guard.hpp
++++ b/control/load_guard.hpp
+@@ -117,18 +117,16 @@
+                 for(int k=0;k<3;k++)action[k]=std::min(x.old[k],x.planned[k]);
+             }else if(closing||loaded){
+                 const double F=std::clamp(e.axial_sum,0.,30.);
+-                const double T=std::max(std::abs(e.twist),.55);
+-                // Grip effort from the friction circle, not equal bridge
+-                // readings. The 0.55 Nm design point is inherited from J.
+-                // On the chamfer, part of axial support is supplied by
+-                // the sloping common normal. Charge only the orthogonal
+-                // component to friction. Use the CAD working angle.
+-                const double slope=x.late?.29:0.;
+-                const double axial_residual=std::max(0.,F-3.*22.*slope);
+-                const double normal_plan=std::hypot(1000.*T/radius,axial_residual)/(3.*mu);
+                 const double normal_cap=(limit-2.6)/std::hypot(1.,mu);
+-                double nominal=x.late?std::clamp(normal_plan,21.4,23.1):
+-                    std::min(normal_cap,std::max(1.12*normal_plan,19.6));
++                const double hold=(.55+3.*.005)/(3.*mu*radius*.001);
++                const double common_grip=hold+(.10+.0092*F/3.)/.120;
++                double nominal=common_grip;
++                if(!x.late){
++                    const double torque=std::max(std::abs(e.twist),.55);
++                    const double required=std::hypot(1000.*torque/radius,F)/(3.*mu);
++                    nominal=std::min(normal_cap,std::max(1.12*required,19.6));
++                }
++                else nominal=std::max(common_grip,.715*std::cos(.29)/(3.*mu*radius*.001));
+                 // After braking use only the holding design moment, not
+                 // the breakaway demand. Do not wind up the low-side drive
+                 // to compensate a change in the pressure direction.

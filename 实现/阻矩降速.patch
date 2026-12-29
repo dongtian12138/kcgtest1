@@ -1,0 +1,41 @@
+--- a/finish/continuous.cpp
++++ b/finish/continuous.cpp
+@@ -456,7 +456,7 @@
+ 
+         const double held_start=sensor.q[2], twist_start=sensor.q[5];
+         double advance=0.,rotation=0.,jam=0.;
+-        double brake_start=-1.;
++        double brake_start=-1.,phase_s=0.,pace=1.;
+         // Four time constants of the common wrist filter. Integrate a
+         // smooth decreasing rate over that interval. Its integral is
+         // exactly half the interval, so command distance is preserved.
+@@ -659,7 +659,19 @@
+                 if(building && delivered && f[2]-reference.ref_f>=.5*thrust && age<=build_time){
+                     build_time=age;N=i+1+std::lround(r[1]/dt);building=false;
+                 }
+-                const double moving=std::max(0.,age-build_time);
++                double moving=std::max(0.,age-build_time);
++                if(support && moving>0.){
++                    // Feedback changes only the clock and the matching lead speed.
++                    // Bound the command rate by the reference 3.75 degree proof.
++                    if(brake_start<0. && delivered){
++                        const double demand=(f[5]*.001-reference.ref_m)/.715;
++                        const double floor=std::min(1.,(360./96.)/2.25*r[1]/r[2]);
++                        pace=std::max(floor,1.-smooth(demand));
++                    }
++                    phase_s+=dt*pace;
++                    moving=phase_s;
++                    if(i+1==N && moving<r[1])++N;
++                }
+                 double virtual_time=moving,scale_time=1.;
+                 ramp=smooth(virtual_time/r[1]);
+                 // Reserve the full 5.5 degree transfer sector including
+@@ -679,7 +691,7 @@
+                 }
+                 const double u=std::clamp(virtual_time/r[1],0.,1.);
+                 const double requested_rate=r[2]*30.*u*u*(1.-u)*(1.-u)/r[1];
+-                double speed=requested_rate*scale_time;
++                double speed=requested_rate*scale_time*pace;
+                 a.goal[5]=start[5]-rad*r[2]*ramp;
+                 double v=std::clamp(r[9]*(7.62/360.)*speed+(thrust-f[2])*r[4],-r[5],r[5]);
+                 rotation=r[2]*ramp;

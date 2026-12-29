@@ -1,0 +1,16 @@
+--- a/finish/continuous.cpp
++++ b/finish/continuous.cpp
+@@ -381,6 +381,13 @@
+         }
+         const bool close=clamp.enabled;
+         const bool support=mode==6 && close && r[2]>0.;
++        std::array<double,24> slow{};
++        if(support){
++            std::copy_n(r,24,slow.begin());
++            const double limit=across::tooth/(4.*.045+.010+.5*.180);
++            slow[1]=std::max(r[1],1.875*std::abs(r[2])/limit);
++            r=slow.data();N=std::lround(r[1]/dt);
++        }
+         const double thrust=mode==6?(support?24.:r[3]):0.;
+         double build_time=support?3.:0.;
+         bool building=support;
