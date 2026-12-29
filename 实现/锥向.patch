@@ -1,0 +1,11 @@
+--- a/finish/continuous.cpp
++++ b/finish/continuous.cpp
+@@ -381,7 +381,7 @@
+         }
+         const bool close=clamp.enabled;
+         const bool support=mode==6 && close && r[2]>0.;
+-        const double thrust=mode==6?(support?24.:r[3]):0.;
++        const double thrust=mode==6?(support?3.*21.4*std::tan(.29):r[3]):0.;
+         double build_time=support?3.:0.;
+         bool building=support;
+         N+=int(std::lround(build_time/dt));
