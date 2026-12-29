@@ -71,12 +71,18 @@ def combined(draw,make):
     for d in extra:
         s=piece(d,draw and ('update'not in sys.argv or d['name']in sys.argv),make)
         if make:kit.add(s)
-    if make:kit.export(str(data/'备选'/'S20_optional_contacts.step'))
+    if make:
+        kit.export(str(data/'备选'/'S20_optional_contacts.step'))
+        alt=cq.Assembly(name='J599_25_35_N_R2_female_only')
+        alt.add(rec);alt.add(kit);alt.add(plug,loc=cq.Location((0.,0.,18.)))
+        alt.export(str(data/'CAD/J599_pair_socket_metal.step'))
+        print('export with sockets',flush=True)
 def reread():
     a=json.loads(manifest.read_text())
     report={}
-    for path,group in [('J599_20FJ35SN',{'socket'}),('J599_26FJ35PN',set(groups[1:])),('J599_pair',set(groups)),('S20_optional_contacts',{'socket'})]:
+    for path,group in [('J599_20FJ35SN',{'socket'}),('J599_26FJ35PN',set(groups[1:])),('J599_pair',set(groups)),('J599_pair_socket_metal',set(groups)),('S20_optional_contacts',{'socket'})]:
         dest=data/'CAD'/(path+'.step')
+        if path.endswith('socket_metal'):a=a+json.loads((data/'备选/插孔.json').read_text())
         if path.startswith('S20_'):
             dest=data/'备选'/(path+'.step')
             a=json.loads((data/'备选/插孔.json').read_text())

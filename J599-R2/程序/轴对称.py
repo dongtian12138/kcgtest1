@@ -33,7 +33,7 @@ class Topology:
                 for j in range(n):
                     self.Elements.append([previous[j],previous[j+1],row[j+1],row[j]])
             previous=row
-def geometry(part,m=1,unit=1.2725054,edge='fixed'):
+def geometry(part,m=1,unit=1.2725054,edge='fixed',socket_metal=False):
     t=Topology()
     if part=='lip':
         r=B['lip_hole_unloaded']/2;rf=B['lip_d']/2;ro=B['lip_base_d']/2
@@ -51,10 +51,22 @@ def geometry(part,m=1,unit=1.2725054,edge='fixed'):
         t.block(split,unit,zb,6*m)
         step=B['entry_d']/2; z0=-B['socket_face'];f=B['bore_d']/2
         # Rigid bore lip. The solid lies to the right of this directed path.
-        cut=np.array([[f,-5.],[f,z0-B['land']-step+f],[step,z0-B['land']],[step,z0],[4.,z0]])
+        # The narrow throat ends at the back of the entry plate.
+        # Without the metallic socket it opens into the larger insert bore.
+        # A fitted socket adds a flared hood. The unloaded pin channel stays free.
+        cup=B['cup_entry'];wide=.790;mouth=B['cup_opening_d']/2;throat=B['cup_throat_d']/2
+        front=[[f,-cup],[f,z0-B['land']-step+f],[step,z0-B['land']],[step,z0],[4.,z0]]
+        if socket_metal:
+            start=cup+mouth-throat
+            rear=[[throat,-5.],[throat,-start],[mouth,-cup]]
+        else:
+            rear=[[wide,-5.],[wide,-cup]]
+        cut=np.array(rear+front)
         def inside(p,D):
-            R,Z=p.T
-            return (R>f)&(Z<D+np.where(R>=step,z0,z0-B['land']-step+R))
+            R,Z=p.T;d=D-Z
+            bore=np.maximum(throat,mouth-(d-cup)) if socket_metal else wide
+            front=(R>f)&(Z<D+np.where(R>=step,z0,z0-B['land']-step+R))
+            return np.where(d>cup,R>bore,front)
         pos=np.array(t.nodes)
         support=(pos[:,1]>h-1e-8)
         radial=np.zeros(len(pos),bool)  # The empty aperture can contract and distort.
@@ -102,9 +114,9 @@ def closest(q,cut,inside,D):
     return d*active,chosen/np.maximum(d[:,None],1.e-14),((corners<=0.)|(corners>=1.))
 
 class Solid:
-    def __init__(self,part,m=1,kbulk=49.,kp=3000.,unit=1.2725054,edge='fixed',beta=.10,vol_log=False):
+    def __init__(self,part,m=1,kbulk=49.,kp=3000.,unit=1.2725054,edge='fixed',beta=.10,vol_log=False,socket_metal=False):
         self.part=part;self.m=m;self.vol_log=vol_log
-        self.x,self.q,self.fixed,self.cut,self.inside,self.w,self.begin,self.end,self.boundary=geometry(part,m,unit,edge)
+        self.x,self.q,self.fixed,self.cut,self.inside,self.w,self.begin,self.end,self.boundary=geometry(part,m,unit,edge,socket_metal)
         self.free=np.flatnonzero(~self.fixed.ravel());self.kp=kp;self.bulk=kbulk*(1-beta);self.local_bulk=kbulk*beta;self.unit=unit
         self.X=self.x[self.q]
         self.ndof=self.x.size

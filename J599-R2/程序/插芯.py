@@ -37,9 +37,9 @@ def plastic():
     # Two accessible front/rear regions. All holes are actually cut through the inserts.
     fi=B['socket_face'];z=B['cup_entry'];re=23.30
     insert=mask_part(S['Rinsert'],-fi,-z,tooling())
-    export('S20_face',insert,'socket','insulator','#889a93')
+    export('S20_face',insert,'socket','insulator','#353b42')
     rear=mask_part(S['Rinsert'],-z,-re,cylinder(.790,-z+.01,-re-.01))
-    export('S20_insert',rear,'socket','insulator','#79998f')
+    export('S20_insert',rear,'socket','insulator','#41484b')
     b=B['pin_support']
     p=mask_part(15.86,b,23.20,prof([(0,b-.01),(.395,b-.01),(.395,16.210),(.790,16.210),(.790,23.22),(0,23.22)]))
     export('P26_insert',p,'plug','insulator','#77978b')

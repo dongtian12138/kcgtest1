@@ -4,12 +4,15 @@ import traceback,os,sys,json
 import FreeCAD as App,Part
 root=Path(os.environ['J599_MODEL_ROOT'])
 data=root/'模型'
-dest=data/'CAD/J599_pair.FCStd'
+alternate=os.environ.get('J599_SOCKET_METAL','0')=='1'
+suffix='_socket_metal' if alternate else ''
+dest=data/'CAD'/('J599_pair'+suffix+'.FCStd')
 classes={'socket':'01   插座   J599/20FJ35SN','plug':'02   插头本体   J599/26FJ35PN','ring':'03   连接螺套','drive':'04   动棘轮','wave':'05   波形垫圈'}
 def generate():
     rows=json.loads((data/'parts.json').read_text())
-    doc=App.newDocument('J599_R2')
-    doc.Label='J599  ·  25-35 N  |  未装插针'
+    if alternate:rows+=json.loads((data/'备选/插孔.json').read_text())
+    doc=App.newDocument('J599_R2'+suffix)
+    doc.Label='J599  ·  25-35 N  |  未装插针'+(' · 插座装孔' if alternate else ' · 插座空置')
     groups={}
     for code,title in classes.items():
         g=doc.addObject('App::Part',code);g.Label=title
@@ -37,14 +40,15 @@ def generate():
         obj.addProperty('App::PropertyString','ReferenceColour','J599').ReferenceColour=p['color']
         obj.addProperty('App::PropertyInteger','Instances','J599').Instances=len(xyz)
         if App.GuiUp:obj.ViewObject.ShapeColor=tuple(int(p['color'][x:x+2],16)/255. for x in (1,3,5))
-    doc.recompute();tmp=root/'构建/FCVerify.FCStd'
+    doc.recompute();tmp=root/'构建'/('FCVerify'+suffix+'.FCStd')
     doc.saveAs(str(tmp));App.closeDocument(doc.Name)
     doc=App.openDocument(str(tmp));checks=[]
     for obj in doc.Objects:
         if not hasattr(obj,'ModelCode'):continue
         assert not obj.Shape.isNull() and obj.Shape.isValid()
         n=obj.ModelCode
-        z=obj.getGlobalPlacement().Base.z
+        parent=next(g for g in doc.Objects if g.TypeId=='App::Part' and obj in g.Group)
+        z=parent.Placement.multiply(obj.Placement).Base.z
         expected=next(p for p in rows if p['name']==n)
         assert abs(z-(18 if n.startswith('P26') else 0))<1.e-7
         assert len(obj.Shape.Solids)==len(expected['xyz'])*expected['count']
@@ -52,7 +56,7 @@ def generate():
     assert len(checks)==len(rows)
     App.closeDocument(doc.Name)
     tmp.replace(dest)
-    (root/'验证/几何/FreeCAD回读.json').write_text(json.dumps(dict(version=App.Version()[:3],valid=True,features=len(checks),solids=sum(x[1] for x in checks),parts=checks),indent=2))
+    (root/'验证/几何'/('FreeCAD回读'+suffix+'.json')).write_text(json.dumps(dict(version=App.Version()[:3],valid=True,features=len(checks),solids=sum(x[1] for x in checks),parts=checks),indent=2))
 try:generate()
 except Exception:
     (root/'构建/FC_error.log').write_text(traceback.format_exc())

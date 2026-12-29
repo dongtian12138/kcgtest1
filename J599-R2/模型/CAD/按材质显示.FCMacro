@@ -1,7 +1,7 @@
 # 可选 FreeCAD 显示设置。仅对打开的 J599_R2 文档应用零件颜色和观察方向。
 import FreeCAD as App, FreeCADGui as Gui
 d=App.ActiveDocument
-if d and len([o for o in d.Objects if hasattr(o,'ModelCode') and o.ModelCode.startswith(('S20_','P26_'))])==25:
+if d and len([o for o in d.Objects if hasattr(o,'ModelCode') and o.ModelCode.startswith(('S20_','P26_'))])in (25,28):
     for o in d.Objects:
         if not hasattr(o,'ReferenceColour'):continue
         c=o.ReferenceColour
