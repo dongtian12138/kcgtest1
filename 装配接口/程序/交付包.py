@@ -1,0 +1,83 @@
+"""Build a deterministic local archive from the released research files.
+The quick viewer contains no material supplied privately or remote dependencies.
+The complete package is taken from a committed tree; neither includes run-state caches.
+"""
+import sys,os,argparse,subprocess as sp,hashlib,zipfile,tempfile,io,re
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import unquote,urlsplit
+from pathlib import PurePosixPath
+import posixpath
+ad=Path(__file__).resolve().parents[1];root=ad.parent
+H='J599-R2';M='TE-D38999-J35-M3';I='装配接口'
+list_quick=[f'{I}/三指地面回放.html',f'{H}/J599_模型说明与验证.pdf',f'{H}/视图/J599_结构与装配.html',f'{H}/视图/J599_双向启停.html',
+ f'{M}/视图/M3_结构与装配.html',f'{H}/视图/渲染/R2_profile.png',f'{M}/视图/渲染/M3_separated.png',
+ f'{I}/验证/同驱动/两款同驱动.csv',f'{I}/验证/双向慢转/同轴8秒.csv']
+list_quick+=[f'{g}/视图/{k}-license.txt'for g in [H,M]for k in ['three','fflate']]
+def sha(s):return hashlib.sha256(s).hexdigest()
+class Verify(HTMLParser):
+    def __init__(self,name,members):
+        super().__init__();self.members=members;self.name=name
+    def handle_starttag(self,tag,attrs):
+        for k,source in attrs:
+            if k not in ('href','src')or not source or source.startswith(('#','data:','https://')):continue
+            f=unquote(urlsplit(source).path)
+            full=posixpath.normpath(posixpath.join(posixpath.dirname(self.name),f))
+            assert full in self.members,(self.name,full)
+def index(quick):
+    s=(ad/'打开模型.html').read_text()
+    s=s.replace('href="三指地面回放.html"','href="装配接口/三指地面回放.html"').replace('href="验证/','href="装配接口/验证/').replace('href="../','href="').replace('src="../','src="')
+    if quick:
+        s=re.sub(r'<td><a href="[^"]+\.FCStd".*?</td>','',s)
+        s=s.replace('<th>模型文件</th>','').replace('STEP 和 FreeCAD 使用毫米，GLB 使用米。两端在自由状态下相隔 18 mm，便于分别检查。','此包供查阅，三维几何已嵌入。可编辑的 STEP、FreeCAD、GLB 和计算程序在完整工程包中。')
+        s=s.replace('tr td:last-child{grid-row:3;grid-column:1/-1;margin-top:4px;white-space:normal}','')
+    return s.encode()
+def files(quick):
+    if quick:return list_quick
+    fl=sp.check_output(['git','ls-files','-z','--',H,M,I,'模型核验/数据/牙面截面.csv'],cwd=root).decode().strip('\0').split('\0')
+    assert f'{I}/模型/双槽22D.npz'in fl and all(f in fl for f in list_quick)
+    assert not sp.check_output(['git','diff','HEAD','--name-only','--',H,M,I],cwd=root).strip()
+    return fl
+def pack(dest,quick):
+    paths=files(quick);tag='J35-Viewer'if quick else 'J35-Models'
+    name=dest/(tag+'.zip')
+    dest.mkdir(exist_ok=True,parents=True);temp=dest/(tag+'.part')
+    manifest=[]
+    with zipfile.ZipFile(temp,'w',allowZip64=True)as z:
+        def write(k,u):
+            assert not set(PurePosixPath(k).parts)&{'..','构建','私有比对','管理','临时','样件原图'}
+            assert not k.lower().endswith(('.jpg','.jpeg','.log','.bak','.tmp','.pyc','.f64','.so','.mjb'))
+            assert os.fsencode(str(Path.home())+'/')not in u and not re.search(rb'(?:PN|SN) +[0-9]{8}\b',u),k
+            n=zipfile.ZipInfo('J35/'+k,(2026,12,30,0,0,0));n.external_attr=0o100644<<16
+            mode=zipfile.ZIP_STORED if k.lower().endswith(('.fcstd','.glb.gz','.png','.pdf','.npz','.blend'))else zipfile.ZIP_DEFLATED
+            z.writestr(n,u,compress_type=mode,compresslevel=5)
+            manifest.append((sha(u),k))
+        write('打开模型.html',index(quick))
+        if not quick:
+            rev=sp.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+            write('SOURCE.txt',('https://github.com/dongtian12138/kcgtest1/tree/'+rev+'\n').encode())
+        for f in sorted(paths):
+            x=root/f
+            assert x.is_file() and not x.is_symlink()
+            b=x.read_bytes()
+            if quick and f.endswith('双向启停.html'):
+                b=b.decode().replace('../力学接口.md','../J599_模型说明与验证.pdf#page=5').encode()
+            write(f,b)
+        write('SHA256SUMS.txt',''.join(f'{d}  {p}\n'for d,p in manifest).encode())
+    with zipfile.ZipFile(temp)as z:
+        assert len(z.infolist())==len(manifest)==len(set(z.namelist()))
+        for d,f in manifest:
+            key='J35/'+f;b=z.read(key)
+            assert sha(b)==d
+            if f.endswith('.html'):
+                v=Verify(key,z.namelist())
+                v.feed(b.decode());v.close()
+    if name.exists()and not quick:raise FileExistsError(name)
+    temp.replace(name)
+    with name.open('rb')as f:code=hashlib.file_digest(f,'sha256').hexdigest()
+    print(name.name,len(manifest),name.stat().st_size,code,flush=True)
+    return name
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('dest',type=Path)
+    p.add_argument('--full',action='store_true')
+    a=p.parse_args();pack(a.dest.resolve(),not a.full)

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2042 地面装配 · 三指与连接器</title>
+<style>
+*{box-sizing:border-box}
+:root{--t:#122f38;--ink:#253d48;--shade:#506772;--p:#00655f;--edge:#d2dee1;--paper:#fff;--bg:#edf3f4;--f1:#00766e;--f2:#ad4c15;--f3:#5852ad;--ok:#236948;--bad:#934326}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.56 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;cursor:pointer;accent-color:var(--p)}
+button,select{color:var(--t);border:1px solid #c0d0d6;padding:6px 12px;border-radius:6px;background:var(--paper)}
+button:hover,select:hover,button.on{border-color:var(--p);background:#eaf5f2;color:#00584f}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #cc8b53;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:620;letter-spacing:.01em;color:var(--t)}h1{font-size:20px}h2{font-size:16px}
+main{max-width:1620px;margin:auto;padding:0 22px 22px}a{color:var(--p);text-underline-offset:.2em}
+header,.row,.tools,.actions,.nav,.live{display:flex;align-items:center;gap:8px}header{min-height:71px;justify-content:space-between;flex-wrap:wrap;padding:10px 0;gap:14px}
+.sub,.muted,footer,small{color:var(--shade);font-size:13px}.sub{font-family:ui-monospace,monospace;font-weight:500;letter-spacing:0;margin-left:14px;white-space:nowrap}
+header select{font-weight:600;min-height:38px;max-width:100%}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 335px;background:var(--paper);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+#left{display:flex;flex-direction:column;min-width:0}
+#view{position:relative;flex:1;min-height:400px;height:clamp(405px,calc(100dvh - 386px),800px);background:#dce7ea}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#mode,#badge,.tools,#drag{position:absolute;display:flex;align-items:center;gap:6px}
+#badge{top:15px;left:16px;padding:6px 11px;background:#ffffffed;border:1px solid #d5e3e5;border-radius:6px;font-weight:600}
+.tools{top:15px;right:16px;flex-wrap:wrap;justify-content:flex-end}
+.tools button{font-size:13px;background:#ffffffed;border-color:#c4d5dc}.tools button.on{background:#173b46;color:white;border-color:#173b46}
+#mode{bottom:14px;left:16px;flex-wrap:wrap}#mode button{background:#ffffffef;padding:4px 10px;font-size:13px}#mode button.on{background:var(--p);color:white;border-color:var(--p)}
+#drag{right:12px;bottom:14px;background:#ffffffda;font-size:12px;padding:4px 8px;border-radius:5px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);z-index:5;color:var(--p);padding:20px}#loading[hidden]{display:none}
+aside{padding:18px 20px;border-left:1px solid var(--edge)}
+#outcome{display:inline-block;font-size:13px;font-weight:600;padding:2px 7px;color:var(--bad);background:#f9ebe2;border-radius:4px}
+#outcome.pass{background:#e3f3ea;color:var(--ok)}.row{justify-content:space-between;gap:7px}
+#detail{font-size:13px;line-height:1.65;color:var(--shade);margin-top:10px}
+#nums{padding:13px 0 10px;margin:14px 0;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+#nums>.row{margin-bottom:6px}#nums span,#hold span{font-size:13px;color:var(--shade)}
+#nums b,#hold b{font-size:15px;color:var(--t)}
+#nums .em{font-size:22px;color:var(--p);line-height:1.3}
+.fingers{margin:10px 0 0}.fingers button{display:grid;grid-template-columns:25px 1fr 50px;align-items:center;gap:8px;width:100%;background:transparent;text-align:left;padding:5px 0;border:0;color:var(--col)}
+.fingers b{text-align:right}.rail{display:block;height:6px;background:#eaf0f3;border-radius:4px;overflow:hidden}.rail i{display:block;background:var(--col);height:100%}
+#hold{margin-top:13px;border-top:1px solid var(--edge);padding-top:11px}#hold div{margin-bottom:3px}
+#about{line-height:1.6;margin-top:9px;font-size:12.5px;color:var(--shade)}
+#playline{border-top:1px solid var(--edge);padding:13px 15px 14px}
+.nav{flex-wrap:wrap;margin-bottom:12px}
+.nav button{padding:3px 10px;font-size:13px}.nav span{margin-left:auto}
+.actions{gap:11px}.actions button{padding:5px 13px}
+#play{background:var(--p);color:white;font-weight:600;border-color:var(--p);min-width:64px}
+#scrub{width:100%;min-width:25px;flex:1}#time{white-space:nowrap;color:var(--t);font:13px ui-monospace,monospace}
+#chartArea{margin-top:15px;padding:15px 19px 10px;background:white;border:1px solid var(--edge);border-radius:12px}
+.legend{display:flex;flex-wrap:wrap;gap:13px;font-size:13px}
+.leg{color:var(--col);display:inline-flex;align-items:center;gap:6px}.leg::before{content:'';width:13px;height:3px;background:var(--col)}
+#plot{display:block;width:100%;height:148px;touch-action:none;cursor:crosshair}
+#plotLabel{font-size:12px;color:var(--shade)}
+footer{margin:11px 1px 0;display:flex;gap:24px;line-height:1.68}footer>*{flex:1}#res{min-height:21px}
+@media(max-width:1050px){#stage{grid-template-columns:minmax(0,1fr) 294px}aside{padding:14px}#drag{display:none}.sub{display:none}.tools button{padding:6px 8px}.nav span{display:none}main{padding:0 12px 20px}.actions{gap:6px}#time{font-size:12px}}
+@media(max-width:800px){header{display:block}header select{margin-top:8px;font-size:14px}#stage{display:flex;flex-direction:column}#view{height:clamp(365px,54vh,610px);min-height:0;flex:none}aside{border:0;border-top:1px solid var(--edge)}.sub{display:inline-block;font-size:12px}#badge{top:10px;left:10px;font-size:12px}.tools{top:52px;left:10px;right:auto}.tools button{padding:4px 7px;font-size:12px}#mode{bottom:10px;left:10px}.nav{gap:6px}.actions{flex-wrap:wrap}#scrub{flex-basis:100%;order:-1}#playline{padding:10px}#time{margin-left:auto}.actions button{padding:5px 9px}#play{min-width:56px}#nums{margin:10px 0}#chartArea>.row{flex-wrap:wrap}footer{display:block}footer p{margin-bottom:6px}#chartArea{padding:10px}.legend{gap:9px}#detail,#about{max-width:none}}
+@media(max-width:480px){.sub{margin-left:0;display:block}h1{font-size:19px}main{padding:0 8px 13px}header{padding:10px 2px}#time{font-size:11px}#mode{gap:4px}#mode button{font-size:12px;padding:4px 7px}.actions{gap:5px}#speed{padding:5px}.nav button{padding:3px 7px}#plot{height:130px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>三指地面装配 <span class="sub">基线 4 · 2042 · 局部来料</span></h1>
+<select id="case" aria-label="选择连接器和胶件剪切模量">
+<option>J599　C 满针　·　1.0 MPa</option><option>TE M3.1　满针　·　1.0 MPa</option>
+<option>J599　A 空孔　·　1.0 MPa</option><option>J599　B 装孔　·　1.0 MPa</option>
+<option>J599　A 空孔　·　0.6 MPa 对照</option><option>J599　B 装孔　·　0.6 MPa 对照</option>
+</select></header>
+<div id="stage">
+<div id="left">
+<div id="view"><canvas id="world" aria-label="装配轨迹三维画面"></canvas><div id="loading">正在读取关节姿态和网格…</div>
+<div id="badge"></div>
+<div class="tools"><button data-cam="close">连接器</button><button data-cam="hand">三指</button><button data-cam="room">全景</button><button id="home" title="恢复视角">复位</button></div>
+<div id="mode"><button id="hand">隐藏手爪</button><button id="cord">隐藏线束</button><button id="peak">跳到力峰</button></div>
+<div id="drag">拖动旋转　滚轮缩放</div></div>
+<div id="playline">
+<div class="nav"><button data-pt="pickup">托盘</button><button data-pt="grip">抓持</button><button data-pt="seek">寻键</button><button data-pt="stage">推进</button><button data-pt="rotate">旋进</button><button data-pt="hold">撤手保持</button><span class="muted" id="step"></span></div>
+<div class="actions"><button id="play">播放</button><select id="speed" aria-label="回放速度"><option value=".25">¼ ×</option><option value="1">1 ×</option><option value="4" selected>4 ×</option><option value="12">12 ×</option></select>
+<input aria-label="仿真时刻" type="range" id="scrub" min="0" step=".001" value="0"><output id="time" for="scrub"></output></div>
+</div>
+</div>
+<aside>
+<div class="row"><h2 id="name">J599</h2><span id="outcome"></span></div>
+<p id="detail"></p>
+<div id="nums">
+<div class="row"><span>本体插深</span><b id="depth" class="em"></b></div>
+<div class="row"><span>距金属台肩</span><b id="gap"></b></div>
+<div class="row"><span>交接段起螺套净转角</span><b id="spin"></b></div>
+<div class="row"><span id="momentLabel">三指正向传扭峰值</span><b id="moment"></b></div>
+</div>
+<div class="row"><h2>三指法向力</h2><small id="fLabel">区间峰值 · N</small></div>
+<div class="fingers" id="fingers"></div>
+<div id="hold">
+<div class="row"><span>末三秒台肩最小反力</span><b id="seat"></b></div>
+<div class="row"><span>末三秒有载针位最少</span><b id="pairs"></b></div>
+<div class="row"><span>撤手后手指接触步数</span><b id="steps"></b></div></div>
+<p id="about"></p>
+</aside>
+</div>
+<div id="chartArea">
+<div class="row"><h2>全程指力 <small>法向标量和 · N</small></h2><div class="legend" id="legend"></div>
+<select id="span" aria-label="力曲线时间范围"><option value="0">全程</option><option value="24">附近 24 秒</option><option value="4">附近 4 秒</option></select></div>
+<canvas id="plot" aria-label="三指法向力峰值曲线"></canvas>
+<div class="row"><span id="plotLabel">点曲线定位，点指号跳到该指全程峰值。时间轴显示仿真秒数。</span><small id="res"></small></div>
+</div>
+<footer><p>常规播放在存档位姿间插值。力和正向力矩按相邻画面间的所有积分步取最大值。跳到力峰时显示同一步的实算值和对应的步前位姿，黄色标记放大显示该指的几何接触候选。图中三指为求解器 f1、f2、f3 顺序。只展示外表面。支架为示意，线束使用近端名义走线。</p><p>输入是已保存的从托盘取件到末三秒的基线 4 记录。6 mm 是途中位置，金属台肩名义深度为 15.0114 mm。红带遮挡和导电情况未作为通过条件。瞬时力峰受步长和槽边几何影响，不能当作实机读数。</p></footer>
+</main>
+<script type="application/json" id="meta">@@META@@</script>
+<script type="application/octet-stream" id="bin">@@DATA@@</script>
+<script>@@APP@@</script>
+</body></html>
