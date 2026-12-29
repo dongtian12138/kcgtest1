@@ -6,7 +6,7 @@ L=config['ratchet'];U=S['grip']
 al='#c6c1b5'
 def body20():
     r=bb.minor;R=S['Rsocket'];c=S['entry_chamfer'];bk=S['flange_end'];fh=bk-S['flange_thickness']
-    end=S['socket_length']-S['rear_land']-S['rear_thread_length']
+    end=S['socket_length']-S['rear_land']-S['socket_rear_thread_length']
     assert 18.82<=fh<=20.07 and 2.1<=bk-fh<=3.2 and end>bk+.2
     wall=prof([(r,0),(r,9.116),(19.7866,9.42),(19.7866,11.2014),(20.5994,11.9),(20.5994,fh+.16),
               (19.94,fh+.2),(19.94,bk),(18.75,bk),(18.75,end-.20),(18.4,end),(15.94,end),

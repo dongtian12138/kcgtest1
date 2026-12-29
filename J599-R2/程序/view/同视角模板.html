@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J599 · 样件与模型同视角核对</title>
+<style>
+*{box-sizing:border-box}body{font:14px/1.65 "Noto Sans CJK SC",sans-serif;background:#101a20;color:#f4f8fa;margin:0}
+main{max-width:1560px;margin:auto;padding:22px 28px}header,nav,#control,.frame>div,h1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;font-weight:550;margin:0}header small{color:#becad0;font-size:12px}
+button,input{font:inherit;cursor:pointer}
+button{background:transparent;color:#d6e3e8;border:1px solid #40515a;border-radius:6px;padding:6px 13px;min-height:36px}
+button[aria-pressed=true]{background:#d6eef4;color:#103740;border-color:#d6eef4}
+nav{justify-content:flex-start;margin:19px 0 16px;gap:7px}#control{margin:0 0 12px;justify-content:flex-start}
+#control span{margin-left:auto;color:#b1c6ce;font-size:13px}
+#slider{display:inline-flex;align-items:center;gap:8px;margin:0 8px}
+#alpha{accent-color:#68cde5;width:min(26vw,240px)}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.frame{position:relative}.frame>div{position:absolute;top:10px;left:10px;border-radius:4px;padding:3px 9px;background:#10191fdd;color:#f5fafb;font-size:13px;z-index:2}
+figure{background:#222c31;overflow:hidden;position:relative;margin:0 auto;border-radius:7px}
+figure img{position:absolute;display:block;pointer-events:none;user-select:none}
+#caption{font-size:14px;color:#c7dce5;margin:15px 0 6px}
+footer{border-top:1px solid #344952;padding-top:10px;margin-top:10px;font-size:12px;color:#aec2cb}
+[hidden]{display:none!important}section.overlay{display:block}section.overlay .frame{max-width:1050px;margin:auto}
+@media(max-width:740px){main{padding:13px}section{grid-template-columns:1fr}nav{gap:5px}button{padding:6px 9px;font-size:13px}#control span{margin-left:0}h1{font-size:19px}}
+</style></head><body><main>
+<header><h1>J599　实物与模型</h1><small>本机照片 · R2 视角核验</small></header>
+<nav aria-label="选择实物照片"></nav><div id="control">
+<button id="split">并排</button><button id="mix">叠看</button>
+<label id="slider" hidden>模型不透明度 <input type="range" id="alpha" min="0" max="100" value="55"><output id="pct">55%</output></label>
+<span id="hint">原始照片与三维投影使用相同取景范围</span></div>
+<section id="pair"><div class="frame"><div id="tag">样件照片</div><figure id="source"></figure></div>
+<div class="frame" id="other"><div>三维模型</div><figure id="model"></figure></div></section>
+<p id="caption"></p>
+<footer>孔阵和色带用于定位，相机姿态为估计值。反光、遮挡、拍摄畸变与名义尺寸都会影响轮廓。图中隐藏机构的形状及插座金属插孔状态不能用外部叠图来确认。</footer>
+</main><script>
+const photos=@@VIEWS@@,ui=id=>document.getElementById(id)
+const choices=['插座尾端','插座型号侧','插头型号侧','插头尾端','分开放置','插座对接面']
+const notes=['对照斜长圆孔、法兰倒角、128 个出线孔和 1 号孔白圈。','可看到插座方形法兰、蓝带和一部分红带。模型不含批号。','核对直纹带、圆底凹槽、光面区和两色带之间的距离。该图仍有红带露出。','黑色的防松组件尾环包围金属附件齿。金属齿属于附件接口。','两件各自定位。可检查插座三头螺纹和安装法兰相对高度。','上方为插头的绿色封线体，下方为插座的深灰色对接面。两端分别用 128 个孔对齐。']
+let i=2,mix=false
+for(let j=0;j<6;j++){let b=document.createElement('button');b.textContent=(j+1)+'　'+choices[j];b.onclick=()=>{i=j;render()};document.querySelector('nav').appendChild(b)}
+function draw(panel,p,kind,overlay=false){
+ const el=ui(panel),fig=el.parentElement,aspect=p.cw/p.ch
+ if(!overlay)el.replaceChildren()
+ el.style.aspectRatio=aspect
+ el.style.width='min(100%, '+Math.max(300,(innerHeight-278)*aspect)+'px)'
+ let img=new Image();img.alt=kind==='image'?'原始照片':'R2 三维投影';img.src=p[kind]
+ Object.assign(img.style,{left:-p.x0/p.cw*100+'%',top:-p.y0/p.ch*100+'%',width:p.w/p.cw*100+'%',height:p.h/p.ch*100+'%',opacity:overlay?+ui('alpha').value/100:1})
+ el.appendChild(img)
+}
+function render(){
+ const p=photos[i];document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ ui('pair').classList.toggle('overlay',mix);ui('split').setAttribute('aria-pressed',String(!mix));ui('mix').setAttribute('aria-pressed',String(mix))
+ ui('other').hidden=mix;ui('slider').hidden=!mix
+ ui('tag').textContent=mix?'样件与模型叠看':'样件照片'
+ ui('caption').textContent=notes[i];draw('source',p,'image')
+ if(mix)draw('source',p,'cad',true);else draw('model',p,'cad')
+}
+ui('alpha').oninput=()=>{ui('source').lastChild.style.opacity=+ui('alpha').value/100;ui('pct').textContent=ui('alpha').value+'%'}
+ui('split').onclick=()=>{mix=false;render()};ui('mix').onclick=()=>{mix=true;render()}
+window.onresize=render;window.addEventListener('keydown',e=>{if(/^[1-6]$/.test(e.key)){i=+e.key-1;render()}})
+render()
+</script></body></html>

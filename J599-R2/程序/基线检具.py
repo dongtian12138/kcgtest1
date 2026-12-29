@@ -9,6 +9,7 @@ dst=root/'验证/力学'
 sdk=Path(mj.__file__).resolve().parent
 def compile_lib(name,cpp,folder=src):
  lib=root/'构建'/(name+'.so')
+ lib.parent.mkdir(exist_ok=True)
  so=next(sdk.glob('libmujoco.so.*'))
  sp.run(['g++','-std=c++17','-fPIC','-shared','-O3','-ffp-contract=off','-I'+str(folder),'-I'+str(sdk/'include'),str(cpp),str(so),'-Wl,-rpath,'+str(sdk),'-o',str(lib)],check=True)
  return lib

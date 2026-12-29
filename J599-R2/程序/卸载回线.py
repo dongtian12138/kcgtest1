@@ -3,7 +3,6 @@ from 轴对称 import *
 def loop(variant,m,n):
     a=Solid('lip',m,kp=12000.,beta=.25,vol_log=True,socket_metal=(variant=='socket'))
     tag=f"lip_{variant}{m}"
-    built=root/'构建/FEM'/tag
     ident=tag if n==m*80 else tag+'_n'+str(n)
     built=root/'构建/FEM'/ident
     if (built/'curve.json').is_file() and (built/'field.npz').is_file():

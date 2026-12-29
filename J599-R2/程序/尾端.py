@@ -11,8 +11,9 @@ class Tail:
         z=(1-t)*(.065+.40*gain)+t*(self.length-.07-.53*gain)
         th=(z-q)*2*pi
         return np.stack(np.broadcast_arrays(r*np.cos(th),r*np.sin(th),z),axis=-1)
-def make():
+def one(socket):
     vv=Tail()
+    if socket:vv.length=S['socket_rear_thread_length']
     L=vv.length+S['rear_land'];ri=15.94;R=S['rear_end_r']
     base=prof([(ri,0),(vv.minor,0),(vv.minor,vv.length),(R,vv.length+.04),(R,L),(ri,L)])
     # Each longitudinal tooth is cut by a V notch, a manufacturing approximation.
@@ -24,8 +25,12 @@ def make():
     print('helix valid',sw.isValid(),flush=True)
     rear=base.fuse(sw,tol=5e-7)
     print('fused valid',rear.isValid(),len(rear.Solids()),flush=True)
-    plug=rear.translate((0,0,S['plug_length']-L))
-    socket=rear.rotate((0,0,0),(1,0,0),180).translate((0,0,-S['socket_length']+L))
-    for name,obj,group in [('P26_rear',plug,'plug'),('S20_rear',socket,'socket')]:
-        export(name,obj,group,'aluminum','#b8bfc4')
-if __name__=='__main__':make()
+    if socket:
+        shape=rear.rotate((0,0,0),(1,0,0),180).translate((0,0,-S['socket_length']+L))
+        export('S20_rear',shape,'socket','aluminum','#b8bfc4')
+    else:
+        shape=rear.translate((0,0,S['plug_length']-L))
+        export('P26_rear',shape,'plug','aluminum','#b8bfc4')
+if __name__=='__main__':
+    if 'socket' in sys.argv or len(sys.argv)==1:one(True)
+    if 'plug' in sys.argv or len(sys.argv)==1:one(False)

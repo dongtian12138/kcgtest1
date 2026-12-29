@@ -1,3 +1,4 @@
+import {prepareTraces, chart, sample} from './曲线.js'
 import * as THREE from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import {gunzipSync} from "fflate";
@@ -93,6 +94,7 @@ function cavityShade(n,v,index,ambient){
 }
 function read(){
  const raw=gunzipSync(bytes64(el('mesh').textContent.trim())),buf=raw.buffer;el('mesh').remove()
+ prepareTraces(meta,buf)
  for(const p of meta.parts){
   let a=new Int16Array(buf,...p.v),v=new Float32Array(a.length)
   for(let i=0;i<a.length;i++)v[i]=a[i]/p.k
@@ -136,8 +138,8 @@ function cutGroups(it,yes){
   if(p.name=='S20_housing')col='#7e98a5'
   if(p.name=='P26_housing')col='#bcb4a7'
   if(p.name=='P26_coupling_ring')col='#dbd6c9'
-  if(p.name=='S20_face')col='#414c57'
-  if(p.name=='P26_lip')col='#34a379'
+  if(p.name=='S20_face'||p.name=='cell_face')col='#414c57'
+  if(p.name=='P26_lip'||p.name=='cell_lip')col='#34a379'
   if(p.name=='S20_gasket')col='#416555'
   if(p.aux)col='#ecb346'
   if(p.name=='P26_moving')col='#d38a44'; if(p.name=='P26_fixed')col='#37504e'
@@ -189,11 +191,12 @@ const poseNote={
  pair:['对接姿态','左侧插头 · 右侧方形法兰插座','无针插头与方盘插座','插头本体受五个键约束，螺套沿三头螺纹前进。拧到金属止挡时，螺套完全遮住红带。','蓝带标明压接后松式结构。红带提示对接位置，单凭红带不能计算力矩。'],
  cut:['轴向剖面','切面通过主键与连接器轴线','从接口看内部','沿轴切开壳体，观察螺套内牙、屏蔽簧片、界面密封和尾端保持件。点选零件可查看名称。','螺纹位置按名义接触分支显示。胶件沿有限元加载曲线变形，簧片作局部让位示意。'],
  lock:['防松组件','左侧静棘轮 · 中间动棘轮 · 右侧波形垫圈','端齿怎样防松','动棘轮随螺套转动，静棘轮由壳体止转，波形垫圈压紧两片端齿。沿缓坡爬升较慢，反向越过陡坡时需要更大的瞬时力矩。','图示 68 齿取自同系列光纤型的公开图例。样件的齿数、齿形和弹簧预压待实测。'],
+ rig:['整圈台架','1 g · 同轴 · 实际计算记录','旋紧、释放与旋松','有限刚度的驱动器给螺套施加轴力和扭矩。旋紧后驱动完全卸载，再反转并拉出。没有给本体指定进给速度。','显示每毫秒的平均驱动力矩。模型不含机械手或线束，载荷取决于试算输入和材料假设。'],
  cell:['64 号孔 · 局部剖面','绿色为插头密封凸台，深灰为插座导入口','看清金属插孔','金属插孔是藏在灰色导入口后、供插针插入的导电小套管。勾选下方选项，观察两种装配状态的区别。','金黄色标明备选金属件，颜色用于识别。两种状态都没有插针，绿色胶唇仍会接触入口。'],
  rear:['从线缆端观察','左侧插头 · 右侧插座','两端各 128 个孔','两面都从尾端看，编号呈镜像。白圈标出 1 号孔，折线分隔编号列。点击左右孔阵可分别放大。','绿色部分是封线体。仅凭背面孔口，无法判断内部有没有安装金属插孔。'],
  parts:['沿轴分开','间距只用于展示结构','检查装配层次','将尾部卡环、两片端齿、波形垫圈和螺套分开展示。插头与插座保留内部的绝缘和密封件。','分解视图为观察用排布，实际拆解可能会损坏卡扣。未指定样件的拆装工艺。']
 }
-const state={front:false,mode:'pair',depth:13.62,metal:false,turn:.32,spread:.72,part:null,active:0,t0:0}
+const state={progress:.50,front:false,mode:'pair',depth:13.62,metal:false,turn:.32,spread:.72,part:null,active:0,t0:0}
 const d0=S.shoulder-spec.thread.lead,origin=meta.stopAngle,degTooth=360/L.count
 const posToT=d=>d<d0?.4*(d+18)/(d0+18):.4+.6*(d-d0)/spec.thread.lead
 const tToPos=x=>x<.4?-18+(d0+18)*x/.4:d0+(x-.4)*spec.thread.lead/.6
@@ -241,14 +244,14 @@ function homing(){
  let w=stage.clientWidth,h=stage.clientHeight
  const mode=state.mode
  let cut=mode=='cut'||mode=='cell',rear=mode=='rear',parts=mode=='parts',lock=mode=='lock'
- const base=parts?[172,68]:rear?[107,50]:lock?[84,48]:cut?[67,52]:[68,60]
+ const base=parts?[172,68]:rear?[107,50]:lock?[84,48]:cut?[67,52]:[69,69]
  let dist=Math.max(base[0]*h/w*1.11,base[1]*1.22)/(.554)
  if(mode=='pair'&&state.depth<0)dist=Math.max(dist,102*h/w*1.1/.554)
- const off=parts?new THREE.Vector3(1,.22,.36):rear?new THREE.Vector3(1,0,0):lock?new THREE.Vector3(1,.21,-.48):cut?new THREE.Vector3(1,0,.065):new THREE.Vector3(1,.038,.072)
+ const off=parts?new THREE.Vector3(1,.22,.36):rear?new THREE.Vector3(1,0,0):lock?new THREE.Vector3(1,.21,-.48):cut?new THREE.Vector3(1,0,.065):new THREE.Vector3(1,.045,.102)
  orbit.target.set(0,0,0);camera.position.copy(off.normalize().multiplyScalar(dist))
  if(mode=='cell'){
-   const z=state.depth/2+.25-1.92
-   orbit.target.set(0,1.1938,z);camera.position.set(Math.max(8.4,11.7/camera.aspect),1.1938,z)
+   const z=state.depth/2+.25-1.44
+   orbit.target.set(0,0,z);camera.position.set(Math.max(9.3,11.4/camera.aspect),0,z)
  }
  camera.up.set(0,1,0);camera.zoom=1;camera.updateProjectionMatrix();camera.lookAt(orbit.target);orbit.update()
  request()
@@ -263,14 +266,17 @@ function renderPose(){
  let x=state.depth,bs=meta.backlash,sw=meta.illustrativeTransfer
  let D=assembler?(x<d0?x+bs*(x+18)/(d0+18):x<sw?Math.min(x+bs,sw):x):-18.
  let psi=(lock?state.turn*degTooth:assembler?origin-(S.shoulder-Math.max(d0,x))*360/spec.thread.lead:0)*rad
+ const bench=mode=='rig',snap=bench?sample(metal,state.progress):null
+ if(bench){D=snap.D;psi=snap.theta}
  const frac=((psi*L.count/TAU)%1+1)%1
- const q=L.height*Math.min(frac/L.broad_fraction,(1-frac)/(1-L.broad_fraction))
- const w=assembler?D/2+.25:0
- left.position.set(0,0,assembler?w-D:rear?26:lock?-21:0)
- right.position.set(0,0,assembler?w:rear?-26:-43)
+ const q=bench?snap.compression:L.height*Math.min(frac/L.broad_fraction,(1-frac)/(1-L.broad_fraction))
+ root.rotation.z=mode=='pair'||bench?S.grip.registered_roll_deg*rad:0
+ const w=assembler||bench?D/2+.25:0
+ left.position.set(0,0,assembler||bench?w-D:rear?26:lock?-21:0)
+ right.position.set(0,0,assembler||bench?w:rear?-26:-43)
  left.rotation.y=rear?(state.front?-1:1)*Math.PI/2:0;right.rotation.y=-left.rotation.y
  if(mode=='cell'){
-   const z=D/2+.25-1.92
+   const z=D/2+.25-1.44
    camera.position.z+=z-orbit.target.z;orbit.target.z=z
  }
  if(rear){
@@ -285,11 +291,12 @@ function renderPose(){
   const isPlug=p.group!='socket'
   obj.visible=(!p.aux||metal)&&(!lock||lockNames.includes(n))
   if(rear&&!state.front&&!(n.endsWith('_grommet')||n.endsWith('_insulator_rim')||n.endsWith('_ink')||n.endsWith('_insert')||n.endsWith('_housing')||n=='P26_fixed'||gripNames.includes(n)||p.aux))obj.visible=false
-  if(mode=='cell'&&!['S20_face','S20_insert','P26_lip','P26_seal_support','P26_insert','S20_hood','S20_sleeve','S20_leaf'].includes(n))obj.visible=false
-  if(mode=='pair'&&n.endsWith('_collet'))obj.visible=false
+  if(Boolean(p.localCell)!=(mode=='cell'))obj.visible=false
+  if((mode=='pair'||bench)&&n.endsWith('_collet'))obj.visible=false
   const spin=['ring','wave','drive'].includes(p.group)
   obj.rotation.z=spin?-psi:0
   let offset=n=='P26_moving'?-q:0
+  if(bench&&spin)offset+=snap.setback
   if(lock)offset+=spread*(n=='P26_wave'?-28:n=='P26_fixed'?28:0)
   if(parts){
     if(n=='P26_fixed')offset=28*spread
@@ -304,10 +311,10 @@ function renderPose(){
   cutGroups(it,(mode=='cut'||mode=='cell')&&obj.visible)
  }
  let t=posToT(state.depth)
- el('motion').value=10000*(mode=='cell'?(x-13.45)/(S.shoulder-13.45):assembler?t:lock?state.turn:spread)
+ el('motion').value=10000*(bench?state.progress:mode=='cell'?(x-13.45)/(S.shoulder-13.45):assembler?t:lock?state.turn:spread)
  el('gapOut').textContent=Math.round(spread*100)+'%'
- const cover=D-S.ring_front-S.band_red[1]
- el('status').hidden=!assembler;el('status').firstElementChild.style.background=cover<0?'#bb2538':'#228366'
+ const cover=D-(bench?snap.setback:0)-S.ring_front-S.band_red[1]
+ el('status').hidden=(!assembler&&!bench)||mode=='cell';el('status').firstElementChild.style.background=cover<0?'#bb2538':'#228366'
  el('redText').textContent=cover>=0?'红带已遮住':cover<=S.band_red[0]-S.band_red[1]?'红带露出':'红带部分可见'
  if(assembler){
    let abs=Math.abs(D).toFixed(2)
@@ -316,6 +323,21 @@ function renderPose(){
    readout(abs,'mm')
    metrics([['导程',spec.thread.lead.toFixed(2)+' mm / 圈'],['螺纹段转角',clamp((x-d0)/spec.thread.lead*360,0,360).toFixed(1)+'°'],['距金属止挡',travelText(S.shoulder-D)]])
    for(let [key,d]of [['photo',mode=='cell'?14.28:13.62],['seat',S.shoulder],['open',mode=='cell'?13.45:-18]])el(key).classList.toggle('on',Math.abs(D-d)<.002)
+ }
+ if(mode=='cell'){
+   const part=byName.get('cell_lip'),f=metal?part.optional:part.regular
+   const j=clamp(Math.round((D-f.start)/(f.end-f.start)*(f.n-1)),0,f.n-1)
+   metrics([['胶孔最小半径',f.radius[j].toFixed(3)+' mm'],['单孔轴向反力',f.force[j].toFixed(3)+' N'],['假设剪切模量','1 MPa']])
+   el('note').textContent='单孔取轴对称有限元加载路径，金色只作标识。滑块回退显示原加载路径上的静态形状，不能代表卸载回线。'
+   el('stageName').textContent='轴对称单孔 · '+(metal?'插座装孔':'插座空孔')
+ }
+ if(bench){
+   const t=snap.t
+   el('stageName').textContent=t<.19?'推到牙面':t<3.34?'旋紧':t<3.63?'驱动卸载':t<3.77?'重新接入':D<7.35?'退出':'旋松'
+   readout(t.toFixed(3),'s')
+   el('stageDesc').textContent='1 g 同轴检具 · '+(metal?'插座装孔':'插座空孔')
+   metrics([['本体深度',travelText(D)],['螺套轴向偏移',snap.setback.toFixed(3)+' mm'],['驱动力矩',(snap.drive*.001).toFixed(3)+' N·m'],['止挡反力',snap.normal_seat.toFixed(1)+' N']])
+   for(let [key,v] of [['open',0],['photo',3.50],['seat',meta.rig.cycles[+metal].duration]])el(key).classList.toggle('on',Math.abs(t-v)<.006)
  }
  if(lock){
    readout((state.turn*degTooth).toFixed(2),'°')
@@ -328,11 +350,21 @@ function renderPose(){
  el('fit').textContent=metal?'插座加入 128 组金属插孔，插头仍无针。':'插头无针。插座暂按空孔显示，可切换比较。'
  el('wind').textContent=state.active==1?'暂停':mode=='cell'?'压合':'旋紧'
  el('unwind').textContent=state.active==-1?'暂停':mode=='cell'?'退出':'旋松'
+ if(bench){
+   el('wind').textContent=state.active?'暂停':'播放'
+   el('unwind').textContent='回起点'
+ }
+ if(lock||bench)chart(mode,metal,state.progress)
  root.updateMatrixWorld(true)
  request()
 }
 function setMode(mode){
  state.mode=mode;state.active=0
+ el('app').className=mode=='cell'?'modeCell':mode=='rig'?'modeRig':mode=='lock'?'modeLock':''
+ el('curveBox').hidden=mode!='lock'&&mode!='rig'
+ el('legend').hidden=mode!='lock'
+ el('plotTitle').textContent=mode=='lock'?'同速正反转阻力矩 · N·m':'检具驱动力矩 · N·m'
+ el('footerCaption').textContent=mode=='rig'?'四自由度计算回放 · 不含指力测量':'几何演示 · 名义牙面位置'
  document.querySelector('aside').scrollTop=0
  if(mode=='cell'&&state.depth<13.45)state.depth=13.62
  el('stage').classList.toggle('local',mode=='cell')
@@ -341,12 +373,12 @@ function setMode(mode){
  const [name,desc,heading,about,note]=poseNote[mode]
  el('name').textContent=heading;el('about').textContent=about;el('note').textContent=note
  el('stageName').textContent=name;el('stageDesc').textContent=desc
- el('shadow').hidden=mode!='pair'
+ el('shadow').hidden=mode!='pair'&&mode!='rig'
  for(let b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode==mode))
  el('adjust').hidden=rear
  el('gapBlock').hidden=!lock;el('gap').value=Math.round(state.spread*100);el('law').toggleAttribute('hidden',!lock);el('faceSwitch').hidden=!rear
  el('quick').hidden=lock||parts||rear;el('playback').hidden=rear||parts;el('panelExtra').hidden=lock
- const labels=lock?['端齿相位','齿谷','下一齿谷']:parts?['分解距离','收起','展开']:mode=='cell'?['插入深度','未接触','止挡']:['插入深度','分开','止挡']
+ const labels=mode=='rig'?['记录时间','开始','脱开']:lock?['端齿相位','齿谷','下一齿谷']:parts?['分解距离','收起','展开']:mode=='cell'?['插入深度','未接触','止挡']:['插入深度','分开','止挡']
  for(let [i,k]of ['label','leftLabel','rightLabel'].entries())el(k).textContent=labels[i]
  el('motion').setAttribute('aria-label',labels[0])
  if(rear){
@@ -356,7 +388,7 @@ function setMode(mode){
  el('motion').hidden=rear
  el('leftLabel').parentNode.hidden=rear
  for(let [i,k]of ['open','photo','seat'].entries()){
-   let b=el(k);b.textContent=(rear?['插头','两端','插座']:mode=='cell'?['留隙','入口','到位']:['分开','照片位置','到位'])[i];b.classList.remove('on')
+   let b=el(k);b.textContent=(mode=='rig'?['起点','卸载','脱开']:rear?['插头','两端','插座']:mode=='cell'?['留隙','入口','到位']:['分开','照片位置','到位'])[i];b.classList.remove('on')
  }
  list(lock?lockNames.slice().reverse():mode=='cut'?['P26_shield','S20_gasket','P26_lip']:parts?['S20_housing','P26_coupling_ring','P26_shield','P26_wave','P26_moving','P26_fixed']:[])
  el('hover').textContent=window.innerWidth<600?'拖动旋转 · 双指缩放':'拖动旋转 · 滚轮缩放 · 点选零件'
@@ -364,7 +396,8 @@ function setMode(mode){
 }
 function changeBy(x){
  const m=state.mode
- if(m=='lock')state.turn=clamp(x,0,1)
+ if(m=='rig')state.progress=clamp(x,0,1)
+ else if(m=='lock')state.turn=clamp(x,0,1)
  else if(m=='parts'){state.spread=x;el('gap').value=Math.round(x*100)}
  else if(m=='cell')state.depth=13.45+clamp(x,0,1)*(S.shoulder-13.45)
  else state.depth=tToPos(clamp(x,0,1))
@@ -374,21 +407,23 @@ function animate(t){
  if(!state.active)return
  if(state.t0==0)state.t0=t
  const dt=Math.min(.135,(t-state.t0)/1000);state.t0=t
- let x=(state.mode=='lock'?state.turn:state.mode=='cell'?(state.depth-13.45)/(S.shoulder-13.45):posToT(state.depth))+state.active*dt/(state.mode=='lock'?3.2:7.0)
+ let x=(state.mode=='rig'?state.progress:state.mode=='lock'?state.turn:state.mode=='cell'?(state.depth-13.45)/(S.shoulder-13.45):posToT(state.depth))+state.active*dt/(state.mode=='lock'?3.2:7.0)
  if(x<=0&&state.active<0||x>=1&&state.active>0)state.active=0
  changeBy(x)
  if(state.active)requestAnimationFrame(animate)
 }
 function play(dir){
+ if(state.mode=='rig'&&dir<0){state.active=0;changeBy(0);return}
  const active=state.active
  if(active===dir){state.active=0;renderPose();return}
- const t=state.mode=='lock'?state.turn:state.mode=='cell'?(state.depth-13.45)/(S.shoulder-13.45):posToT(state.depth)
+ const t=state.mode=='rig'?state.progress:state.mode=='lock'?state.turn:state.mode=='cell'?(state.depth-13.45)/(S.shoulder-13.45):posToT(state.depth)
  if(dir>0&&t>.99999||dir<0&&t<.00001)changeBy(dir>0?0:1)
  state.active=dir;state.t0=0
  if(!active)requestAnimationFrame(animate)
 }
 function quick(i){
  state.active=0
+ if(state.mode=='rig'){changeBy([0,3.5/meta.rig.cycles[+state.metal].duration,1][i]);homing();return}
  if(state.mode=='rear'){
    if(i==1){homing();return}
    const z=i==0?26:-26
@@ -430,11 +465,14 @@ function bind(){
    const k=e.key.toLowerCase()
    if(k=='escape')choose(null)
    if(k=='0')homing()
-   if(k>='1'&&k<='6'&&k.length==1)setMode(['pair','cut','cell','lock','rear','parts'][+k-1])
+   if(k>='1'&&k<='7'&&k.length==1)setMode(['pair','cut','cell','lock','rear','parts','rig'][+k-1])
    if(k=='+'||k=='=')zoom(.80)
    if(k=='-')zoom(1.24)
  })
  new ResizeObserver(()=>resize()).observe(stage)
+ new ResizeObserver(()=>chart(state.mode,state.metal,state.progress)).observe(el('lines'))
+ el('lines').addEventListener('click',e=>{if(state.mode=='rig'){state.active=0;changeBy((e.offsetX-32)/(el('lines').clientWidth-39))}})
+ DARK.addEventListener('change',()=>chart(state.mode,state.metal,state.progress))
 }
 try{
  studio();read();resize(false);bind()

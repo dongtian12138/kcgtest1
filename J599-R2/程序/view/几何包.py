@@ -56,7 +56,7 @@ def add(p,aux=False):
                 v=write(xyz),f=write(ids),ao=light)
     if n in ('P26_lip','P26_seal_support'):
         record.update(field=fields(n,v,fit),alternate=fields(n,v,op))
-    if n=='S20_gasket':record.update(field=fields(n,v,'ring_log3'))
+    if n=='S20_gasket':record.update(field=fields(n,v,'ring_log4'))
     mapping.append(record)
 def main():
     for d in base:add(d)
@@ -66,15 +66,17 @@ def main():
             add(dict(name=i+end,label='孔位丝印' if end=='_ink'else'型号',group='socket'if i=='S20'else('ring'if end=='_type'else'plug'),
                      color='#f2f7de' if end=='_ink' else '#123957',material='ink',xyz=[[0,0,0]]))
     add(dict(name='S20_face_ink',label='对接面孔位编号',group='socket',color='#eeeedd',material='ink',xyz=[[0,0,0]]))
-    obj=dict(parts=mapping,config=config)
+    from 检具数据 import cells,record
+    cells(mapping,write,[fit,op])
+    obj=dict(parts=mapping,config=config,rig=record(write))
     (mesh/'atlas.json').write_text(json.dumps(obj,separators=(',',':'),ensure_ascii=False))
     (mesh/'atlas.bin.gz').write_bytes(gzip.compress(buf,compresslevel=5,mtime=0))
     print('vertices',sum(p['v'][1]//3 for p in mapping),'faces',sum(p['f'][1]//3 for p in mapping),'raw',len(buf),'file',(mesh/'atlas.bin.gz').stat().st_size)
     for p in mapping:
         if p.get('field'):print(p['name'],p['field']['sub'],p['field']['pts'])
 if __name__=='__main__':
-    fit=sys.argv[1] if len(sys.argv)>1 else 'lip_empty5'
-    op=sys.argv[2] if len(sys.argv)>2 else 'lip_socket5'
+    fit=sys.argv[1] if len(sys.argv)>1 else 'lip_empty10_n400'
+    op=sys.argv[2] if len(sys.argv)>2 else 'lip_socket10_n400'
     base=json.loads((data/'parts.json').read_text())
     extra=json.loads((data/'备选/插孔.json').read_text())
     main()

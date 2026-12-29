@@ -130,8 +130,8 @@ dots={'J':['..###','...#.','...#.','...#.','...#.','#..#.','.##..'],
 'N':['#...#','##..#','##..#','#.#.#','#..##','#..##','#...#'],
 'S':['.####','#....','#....','.###.','....#','....#','####.']}
 def curved():
-    for name,r,z,ang,step,stepY in [('P26',g['nose_radius']+.038,sum(g['blue'])/2.,109.,.229,.270),
-                                   ('S20',20.636,-sum(config['shell']['band_blue'])/2.,-72.,.195,.214)]:
+    for name,r,z,ang,step,stepY in [('P26',g['nose_radius']+.038,sum(g['blue'])/2.,g['print_center_deg'],.229,.270),
+                                   ('S20',20.636,-sum(config['shell']['band_blue'])/2.,config['shell']['socket_mark_clock_deg'],.195,.214)]:
         label=config['identity']['plug'if name=='P26'else'receptacle']
         points=[]
         for i,ch in enumerate(label):

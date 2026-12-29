@@ -1,0 +1,151 @@
+{
+  "method": "convex projection vs python-fcl, NOT assembly simulation",
+  "steps": [
+    {
+      "step_deg": 1.0,
+      "random": {
+        "count": 96,
+        "wrong": 0,
+        "overlap": 73,
+        "clear": 23
+      },
+      "n_checks": 108,
+      "abs_um": [
+        0.6249999999994316,
+        0.6689453125030553,
+        0.6689453125030553
+      ]
+    },
+    {
+      "step_deg": 0.5,
+      "random": {
+        "count": 96,
+        "wrong": 0,
+        "overlap": 73,
+        "clear": 23
+      },
+      "n_checks": 108,
+      "abs_um": [
+        0.22949218750056843,
+        0.23925781249900524,
+        0.2392578125007816
+      ]
+    },
+    {
+      "step_deg": 0.25,
+      "random": {
+        "count": 96,
+        "wrong": 0,
+        "overlap": 73,
+        "clear": 23
+      },
+      "n_checks": 108,
+      "abs_um": [
+        0.10253906249957367,
+        0.10253906250135003,
+        0.10253906250135003
+      ]
+    }
+  ],
+  "mesh": [
+    {
+      "step_deg": 1.0,
+      "kind": "BB",
+      "vertices": 4920,
+      "faces": 9828,
+      "components": 3,
+      "watertight": true,
+      "volume_mm3": 492.2745683880882,
+      "volume_rel_error": 6.704818818659142e-05,
+      "min_area_mm2": 0.003472401581878949,
+      "residual_um_p50_p95_max": [
+        0.3229542238091103,
+        0.7783731277797301,
+        1.3006766109065833
+      ]
+    },
+    {
+      "step_deg": 1.0,
+      "kind": "DD",
+      "vertices": 5664,
+      "faces": 11316,
+      "components": 3,
+      "watertight": true,
+      "volume_mm3": 486.74896052417927,
+      "volume_rel_error": 5.193814749282488e-05,
+      "min_area_mm2": 0.0036328899747195362,
+      "residual_um_p50_p95_max": [
+        0.42527103268551014,
+        0.7808116379912633,
+        0.7913070548433154
+      ]
+    },
+    {
+      "step_deg": 0.5,
+      "kind": "BB",
+      "vertices": 9813,
+      "faces": 19614,
+      "components": 3,
+      "watertight": true,
+      "volume_mm3": 492.2651156450802,
+      "volume_rel_error": 4.784472450114485e-05,
+      "min_area_mm2": 0.0008857343941146373,
+      "residual_um_p50_p95_max": [
+        0.08197826534151992,
+        0.1951906599479969,
+        0.32537466759699674
+      ]
+    },
+    {
+      "step_deg": 0.5,
+      "kind": "DD",
+      "vertices": 11304,
+      "faces": 22596,
+      "components": 3,
+      "watertight": true,
+      "volume_mm3": 486.7424457958641,
+      "volume_rel_error": 3.855328752089271e-05,
+      "min_area_mm2": 0.0009082310108803035,
+      "residual_um_p50_p95_max": [
+        0.1276904526585289,
+        0.1953906201812572,
+        0.1978277038645615
+      ]
+    },
+    {
+      "step_deg": 0.25,
+      "kind": "BB",
+      "vertices": 19584,
+      "faces": 39156,
+      "components": 3,
+      "watertight": true,
+      "volume_mm3": 492.2550725328844,
+      "volume_rel_error": 2.744191230408255e-05,
+      "min_area_mm2": 0.00022368788105422302,
+      "residual_um_p50_p95_max": [
+        0.024398861483383272,
+        0.04879772296106921,
+        0.0968332244051554
+      ]
+    },
+    {
+      "step_deg": 0.25,
+      "kind": "DD",
+      "vertices": 22557,
+      "faces": 45102,
+      "components": 3,
+      "watertight": true,
+      "volume_mm3": 486.73461102707853,
+      "volume_rel_error": 2.245633335262731e-05,
+      "min_area_mm2": 0.00022972170041977308,
+      "residual_um_p50_p95_max": [
+        0.04223231674771455,
+        0.07206222864213231,
+        0.07206222872145453
+      ]
+    }
+  ],
+  "axial_backlash_mm": 0.19064105888641322,
+  "flank_lost_deg": 9.006664199358104,
+  "axial_resolution_um": 0.0048828125
+}
