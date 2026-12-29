@@ -1,0 +1,19 @@
+<mujoco>
+<compiler angle="radian" autolimits="true"/>
+<option timestep="0.00013020833333333333" gravity="0 0 -9810" integrator="implicitfast" solver="Newton" iterations="40" tolerance="1e-10" cone="elliptic" impratio="10" ccd_tolerance="1e-7" ccd_iterations="50" />
+  
+<worldbody>
+<geom name="wall0" type="sphere" size="1" conaffinity="0" contype="0"/>
+<body name="instrumented_tool"><inertial mass="0.027548618614673615" pos="-0.007630388608959038 0.003191473979313741 21.42458036541939" fullinertia="4.42637707188678 4.416583818912001 5.161510831929565 -0.00235900852455066 -0.00262470137459763 0.005263488800417729" />
+      
+<joint name="axial" type="slide" axis="0 0 1"/>
+<geom name="pilot" type="sphere" size="1" conaffinity="0" contype="0"/>
+<geom name="thread_bound" type="sphere" size="1" conaffinity="0" contype="0"/>
+<body name="ring" quat="0 0 1 0"><inertial mass="0.03491105139255524" pos="-1.374941935479435e-09 -1.438586256412647e-10 -15.54002705961466" fullinertia="6.522536847541346 6.522800862086002 11.39878440881148 2.960985604341115e-05 4.610706754077083e-10 3.792997099863838e-11" />
+        
+<joint type="slide" axis="0 0 1" name="play" range="-.6 .6" solreflimit=".001 1" solimplimit=".998 .9999 .01" />
+        
+<joint type="hinge" axis="0 0 1" name="spin" />
+        
+<geom name="nut_bound" type="sphere" size="1" conaffinity="0" contype="0"/>
+</body></body></worldbody></mujoco>
