@@ -1,0 +1,173 @@
+{
+ "tag": "A_L01",
+ "group": "A01",
+ "material": "registered depth tiles",
+ "code": "f2ad807ae4749a25ca8b4c5e668ebe2cc8d53be3cc7e7d02b08382e0d1f03a2b",
+ "generator": "f8b1d65264d9e26c3df54cc942f425785479138efbf3f728d2fa91fc7ac0f8a9",
+ "reference_proof": "e335f0fc1e3dee6fee013f2761385922ee03e39f50befa786b205cad2a9e5a8c",
+ "updated_proof": "93b2399b0b3124706bcbc6408253418976e9fc08cd12ed5953e90dd02bf26997",
+ "unchanged_retention": true,
+ "source": {
+  "prefix.json": "fbedcdf3ace598972915e764915f7e7516a0348c1cb06df14299872432c21923",
+  "depth.npz": "59a5468328464a6d32103f73b2566834782cc345a61b150a21d7ea5b4cfa6c5d",
+  "coordinates.npz": "31f1004ffa335104690e245d73cce2667bf482a96b76af31f0b8319b8d94073b",
+  "history.csv": "128868f9627770106d5feddbdff620b00627faac7885628b1fecac3a7b821721"
+ },
+ "before": {
+  "reason": "CONSISTENT",
+  "dz": 0.019303187770521646,
+  "dr": 0.1304901120434988,
+  "face_mm": 0.8960669878916218,
+  "rear_motion_mm": 0.1390121138279635,
+  "reserve_mm": 1.2281546720964045,
+  "front_travel_mm": 7.999569592402829,
+  "rim_travel_mm": 7.966695111691738
+ },
+ "proposed": {
+  "reason": "CONSISTENT",
+  "dz": 0.019303187770521646,
+  "dr": 0.1304901120434988,
+  "face_mm": 0.8960669878916218,
+  "rear_motion_mm": 0.1390121138279635,
+  "reserve_mm": 1.2281546720964045,
+  "front_travel_mm": 7.999569592402829,
+  "rim_travel_mm": 7.966695111691738
+ },
+ "original_encoder": true,
+ "encoder_lift_mm": 7.9802664046323075,
+ "photos": [
+  {
+   "before": {
+    "back": 360,
+    "z": 30.46292409061954,
+    "mad": 0.2504756489496476,
+    "x": 0.9682508156281058,
+    "y": 0.5596705701183217,
+    "lateral": 1.1183652306027128,
+    "n": 430,
+    "inliers": 331,
+    "sectors": 8,
+    "constraint": 0.16141203953859617,
+    "status": "SEEN",
+    "collar": 915
+   },
+   "after": {
+    "back": 360,
+    "z": 30.46292409061954,
+    "mad": 0.21794781794818796,
+    "hand_mad": 0.2504756489496476,
+    "x": 0.9682508156281058,
+    "y": 0.5596705701183217,
+    "lateral": 1.1183652306027128,
+    "n": 430,
+    "inliers": 331,
+    "sectors": 8,
+    "constraint": 0.16141203953859617,
+    "status": "SEEN",
+    "collar": 915
+   },
+   "normal": [
+    0.010607545249127867,
+    0.0056219716626696595,
+    0.9999279341124598
+   ],
+   "tilt_deg": 0.6878680030774115
+  },
+  {
+   "before": {
+    "back": 370,
+    "z": 30.44935279767897,
+    "mad": 0.25602983186045414,
+    "x": 1.0026822845728405,
+    "y": 0.47753015751821937,
+    "lateral": 1.1105884994612478,
+    "n": 456,
+    "inliers": 346,
+    "sectors": 8,
+    "constraint": 0.16197807266258382,
+    "status": "SEEN",
+    "collar": 915
+   },
+   "after": {
+    "back": 370,
+    "z": 30.44935279767897,
+    "mad": 0.23934916644231663,
+    "hand_mad": 0.25602983186045414,
+    "x": 1.0026822845728405,
+    "y": 0.47753015751821937,
+    "lateral": 1.1105884994612478,
+    "n": 456,
+    "inliers": 346,
+    "sectors": 8,
+    "constraint": 0.16197807266258382,
+    "status": "SEEN",
+    "collar": 915
+   },
+   "normal": [
+    0.011453531704349667,
+    0.005521539425921309,
+    0.9999191613394882
+   ],
+   "tilt_deg": 0.7285344790662166
+  }
+ ],
+ "negative": [
+  {
+   "kind": "removed_object",
+   "status": "NO_SHELL",
+   "outcome": "B_NO_SHELL"
+  },
+  {
+   "kind": "missing_back",
+   "status": "NO_BACK",
+   "outcome": "B_NO_BACK"
+  },
+  {
+   "kind": "sensor_error",
+   "status": "NO_SHELL",
+   "outcome": "B_NO_SHELL"
+  },
+  {
+   "kind": "no_collar",
+   "status": "COLLAR",
+   "outcome": "B_COLLAR"
+  },
+  {
+   "kind": "nonunit_normal",
+   "status": "NO_AXIS",
+   "outcome": "B_NO_AXIS"
+  },
+  {
+   "kind": "inverted_normal",
+   "status": "NO_AXIS",
+   "outcome": "B_NO_AXIS"
+  },
+  {
+   "kind": "left_on_tray",
+   "status": "NO_BACK",
+   "outcome": "B_NO_BACK"
+  },
+  {
+   "kind": "axial_slip",
+   "status": "BACK",
+   "outcome": "B_BACK"
+  },
+  {
+   "kind": "lateral_slip",
+   "status": "SEEN",
+   "outcome": "DRIFT"
+  },
+  {
+   "kind": "split_surface",
+   "status": "BACK",
+   "outcome": "B_BACK"
+  }
+ ],
+ "scored": false,
+ "truth": {
+  "grip_tilt": 0.6760875540581027,
+  "weigh_tilt": 0.7063971698776528,
+  "lifted_mm": 7.989396726528128,
+  "in_hand_delta_z_mm": 0.0037456417526584573
+ }
+}

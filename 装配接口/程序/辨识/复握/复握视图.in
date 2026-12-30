@@ -49,6 +49,7 @@ function full(k){
  text+='<p>原评分 <b>'+c.grade+'</b>　'+(c.mechanical?'机械证据显示撤手后持续承载。':'未证实整程完成并持续承载。')+(c.pin===0?'无针版本不满足 128 对机械接触要求。':'')+'</p>'
  text+=grid([card('全程最高单指 · N',n(max(c.stage.map(z=>max(z.peak_N))))),card('全程保护触发 · 次',c.alarm.length),card('实际提升 · mm',n(c.retreat)),card('末三秒最低止口 · N',n(w.min_stop_N))])
  text+=tbl(['阶段','F1 / F2 / F3 瞬时峰 · N','最高 1 ms · N','最高 10 ms · N','最高 100 ms · N','法兰接触 · 步'],c.stage.map((v,i)=>[['抓取与搬运','接触寻键','交接至结束'][i],F(v.peak_N),n(max(v.mean_peak_N[1])),n(max(v.mean_peak_N[10])),n(max(v.mean_peak_N[100])),v.fixed_steps]))
+ if(c.reason)text+='<aside>停止原因　'+({'LIFT_A_BACK':'第一帧试提影像的高度离散量超过 0.45 mm','RESERVE_iiwa_link_5_iiwa_link_7':'搬运后，寻键预检发现第 5 和第 7 连杆可能干涉'}[c.reason]||c.reason)+'</aside>'
  if(c.window)text+='<p>末窗共 '+w.samples+' 步。螺纹最低 '+n(w.min_thread_N)+' 牛，密封最低 '+n(w.min_seal_N)+' 牛，针位承载数 '+w.pin_range.join(' 至 ')+'。'+(c.late_contact?'全程另有手线接触。':'全程手线接触账本为空。')+'</p>'
  if(D.full.filter(t=>t.trial===c.trial).length>1)text+='<p>同一来料有多个控制版本，均从托盘重新演算。按来料计算时只计一次。</p>'
  if(c.ext)text+='<p class="'+(c.ext.supported?'pos':'bad')+'">从原静置起点延长至 60 秒 · '+c.ext.total.toLocaleString()+' 步　止口最低 '+n(c.ext.low_stop_N)+' N　螺纹最低 '+n(c.ext.low_thread_N)+' N　不满足步数 '+c.ext.bad_steps+'</p>'

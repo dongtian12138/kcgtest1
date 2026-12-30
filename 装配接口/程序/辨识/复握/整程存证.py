@@ -19,7 +19,7 @@ def inputs(project,old,model,trial):
     reg=read(meter/'registration.json')
     ref=setup(project,old,v,no);assert ref==reg['original_registration'] and ref['lab']=='地面'
     assert reg['study']=='regrasp' and not reg['part_of_registered_L_score'] and reg['case']==trial.name
-    assert reg['work'] in {sha(here/q)for q in ('实手整程.py','地面整程.py')} and reg['build']==sha(model.parent/'build.json')
+    assert reg['work'] in {sha(here/q)for q in ('实手整程.py','地面整程.py','投影整程.py','定心整程.py')} and reg['build']==sha(model.parent/'build.json')
     assert reg['changes']==read(model.parent/'build.json')['changes']
     assert reg['controller']==sha(model/'finish/continuous.cpp') and reg['handoff_camera']==sha(model/'finish/光学接口.py')
     assert reg['model']==ref['model'] and reg['evaluator']==ref['evaluator']
@@ -34,7 +34,17 @@ def inputs(project,old,model,trial):
     for folder in ('physics','twin','branch','data','challenge'):
         for f in (model/folder).rglob('*'):
             if not f.is_file() or '__pycache__'in f.parts or f.suffix in ('.pyc','.so','.log'):continue
-            assert sha(old/f.relative_to(model))==sha(f),f
+            if f.relative_to(model).as_posix()=='twin/proof.py'and 'twin/proof.py'in reg['changes']:
+                from 端面投影 import amend
+                expected=amend((old/'twin/proof.py').read_text())
+                if 'region' in read(model.parent/'build.json'):
+                    from 抓前定位 import center_source
+                    assert reg['work']==sha(here/'定心整程.py')
+                    expected=center_source(expected)
+                else:assert reg['work']==sha(here/'投影整程.py')
+                assert sha(f)==a['source']['twin/proof.py']==reg['changes']['twin/proof.py']
+                assert f.read_text()==expected
+            else:assert sha(old/f.relative_to(model))==sha(f),f
     h=read(trial/'harness.json')
     assert (h['nodes'],h['core_count'],h['bridge_hz'],h['kit_order'])==(33,32,1000,[3,2,1])
     doc=dict(ref,controller=sha(model/'control/load_guard.hpp'),sequence=reg['controller'],registration=sha(meter/'registration.json'))
@@ -188,6 +198,8 @@ def evidence(project,z,e,tag,out):
         alarms=read(dest/'报警.json') if (dest/'报警.json').exists()else[],
         key=read(pose)['log']['reason']if pose.exists()else None,hold=s.get('hold'),force_check=witness,
         animation_input=sha(dest/'姿态.npz'),stages=sha(dest/'分段.json'),script=sha(Path(__file__)))
+    if 'twin/proof.py' in read(meter/'registration.json')['changes']:
+        result['axial_dispersion']=sha(model/'twin/proof.py')
     if reg['late']>0:
         y=np.memmap(meter/'2.f64','<f8','r').reshape(-1,22)
         result['ring_ledger']=grasp_ledger(fin/'trajectory.csv.forces',y,bool(hold))
@@ -240,16 +252,24 @@ def evidence(project,z,e,tag,out):
             assert proof_rows[0]['ambiguous']=='0'
             cameras=meter/'camera';image=cameras/'optics.jsonl'
             assert image.exists()
-            snap=read(image);view=proof_rows[0];idx=int(view['open'])
+            snaps=[json.loads(line)for line in image.read_text().splitlines()if line.strip()]
+            view=proof_rows[0];idx=int(view['open'])
+            snap=snaps[-1]
             pair=out.parent/'光学'/(tag+'_full.json');audit=read(pair)
             assert audit['case']==tag and audit['active']and audit['kind']=='full'
             assert audit['decision']==view and audit['compatible']and audit['driver_log']==sha(image)
             assert audit['snapshot']==sha(cameras/f'exposure_{idx}.npz') and snap['read']==idx
-            assert audit['code']==sha(here/'图像复核.py')
+            assert audit['code']==sha(here/'图像复核.py')and audit['matcher']==sha(here/'开手光学.py')
+            assert len(snaps)==len(audit['exposures'])
+            for shot,review in zip(snaps,audit['exposures'],strict=True):
+                assert review['read']==shot['read']==int(review['decision']['open'])
+                assert review['clock']==shot['clock']and review['decision']in result['regrasp']
+                assert review['compatible']==shot['compatible']==(review['decision']['views']=='1')
+                assert review['snapshot']==sha(cameras/('exposure_'+str(shot['read'])+'.npz'))
             assert len(result['departure'])==1 and result['departure'][0]['observed']=='CLEAR'
             assert int(result['departure'][0]['packets'])==720
             result['cameras']=dict(report=sha(pair),output=sha(image),exposure=audit['snapshot'])
-            for path in [cameras/f'exposure_{idx}.npz',image]:
+            for path in [image]+[cameras/('exposure_'+str(x['read'])+'.npz')for x in snaps]:
                 saved=dest/'camera'/path.name;saved.parent.mkdir(exist_ok=True,parents=True)
                 if not saved.exists():shutil.copyfile(path,saved)
                 assert sha(saved)==sha(path)

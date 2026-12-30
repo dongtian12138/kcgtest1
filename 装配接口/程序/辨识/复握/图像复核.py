@@ -23,7 +23,7 @@ def historical(file,out):
     assert sum(counts.values())==32
     (out/'原成功例双视图.json').write_text(json.dumps(dict(input=sha(file),negative_screen=data['counts'],pair=counts,records=rows,code=sha(Path(__file__))),indent=1,ensure_ascii=False)+'\n')
     print('old checks',counts)
-def review(m,p,items):
+def review(m,p,items,r):
     from twin.estimate import fit_rim
     from twin.route import CENTER
     from 视觉止口 import assess
@@ -31,9 +31,7 @@ def review(m,p,items):
     with np.load(empty)as a:reference=[a['fixture_'+k].copy()for k in ('z','rays','matrix')]
     store=items/'optics.jsonl'
     assert store.exists()
-    rows=[json.loads(line)for line in store.read_text().splitlines()if line.strip()]
-    assert len(rows)==1
-    r=rows[0];num=r['read'];raw=items/('exposure_'+str(num)+'.npz')
+    num=r['read'];raw=items/('exposure_'+str(num)+'.npz')
     with np.load(raw)as x:
         inputs={k:tuple(x[k+'_'+v].copy()for v in ('z','rays','matrix'))for k in ['wrist','fixed']}
     pars=read(m/'finish/protocol.json')['inputs'];h,=[c['camera']for c in pars.values()if c['tag']==r['mode']]
@@ -75,14 +73,14 @@ def run(m,r,work,out,kind):
     archive=work/'finish'if kind=='full'else work
     camera=work.parent/(work.name+'-meter')/'camera'if kind=='full'else work/('earlier'if kind=='earlier'else 'camera')
     if kind=='earlier'and not (camera/'optics.jsonl').exists():earlier(m,r,work,camera)
-    result=review(m,r,camera)
+    from 开手光学 import associate
+    rows=[json.loads(line)for line in (camera/'optics.jsonl').read_text().splitlines()if line.strip()]
+    captures=[review(m,r,camera,shot)for shot in rows]
     votes=archive/(trace+'.regrasp');obs=table(votes)
-    row=next(v for v in obs if int(v['open'])==result['read'])
-    command=next(e for e in table(archive/(trace+'.forces'))if int(e['index'])==result['read'])
-    lag=float(command['t1'])-result['clock']
-    if kind=='earlier':assert .5-1.e-7<=lag<=.5+1./240.+1.e-7
-    else:assert abs(lag-.5)<1.e-7 and result['compatible']==bool(int(row['views']))
-    result.update(case=r.name,kind=kind,active=kind!='earlier',elapsed_before_decision_s=lag,decision=row,
+    records=associate(captures,obs,table(archive/(trace+'.forces')),kind=='earlier')
+    result=records[-1].copy()
+    lag=result['elapsed_before_decision_s']
+    result.update(case=r.name,kind=kind,active=kind!='earlier',exposures=records,matcher=sha(here/'开手光学.py'),
         mount=sha(Path(os.environ['J35_REPLAY_DISPLAY'])/'腕座.js'),code=sha(Path(__file__)),record=sha(votes),
         source={k:sha(m/'finish'/k)for k in ('continuous.cpp','光学接口.py','视觉止口.py','后环测高.py','protocol.json')})
     (out/(r.name+'_'+kind+'.json')).write_text(json.dumps(result,indent=1,ensure_ascii=False,allow_nan=False)+'\n')

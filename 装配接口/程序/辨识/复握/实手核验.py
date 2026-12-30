@@ -42,6 +42,19 @@ def validate_trial(project,old,m,trial,ref):
     allowed={'finish/continuous.cpp','finish/drive.py','finish/native.py','control/load_guard.hpp'}
     # The pilot build replaces only the triangle enumeration with the
     # previously audited parallel implementation, including scalar fallback.
+    if 'projection'in doc:
+        from 端面投影 import amend
+        assert doc['projection']==sha(here/'端面投影.py')
+        key='twin/proof.py'
+        assert doc['source'][key]==doc['changes'][key]
+        expected=amend((old/key).read_text())
+        if 'region'in doc:
+            from 抓前定位 import center_source
+            assert doc['region']==sha(here/'抓前定位.py')
+            assert read(m/'model_provenance.json')['target']=='A'
+            expected=center_source(expected)
+        assert (m/key).read_text()==expected
+        allowed.add(key)
     tag=read(m/'model_provenance.json')['target']
     root=old.parents[2]/'新策略'
     store={'A':'握位/A_L05','C':'握位/C_L01','B':'未许可复验/B_L05','TE':'握位/TE_L09'}

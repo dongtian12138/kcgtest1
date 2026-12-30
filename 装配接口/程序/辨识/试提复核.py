@@ -28,9 +28,17 @@ def test(b,t,out):
     if old is None:assert delta is None
     else:assert np.allclose(old,delta,rtol=0,atol=1.e-8)
     seen=estimate(frames)[2]
-    data=[]
+    data=[];converted='proof_surfaces'in y
     for i,f in enumerate(frames):
-        x=cloud(*f);r=shell(x,True,local_check=False)
+        x=cloud(*f)
+        if converted:
+            r=shell(x,True,local_check=False,axis=seen[i])
+            ref=y['proof_surfaces'][i]
+            assert r.keys()==ref.keys()
+            for k,t0 in r.items():
+                if isinstance(t0,str):assert t0==ref[k]
+                else:assert abs(t0-ref[k])<1.e-8
+        else:r=shell(x,True,local_check=False)
         r['t']=times[i];r['original_mad_limit_mm']=.45
         if y.get('measured_axis')and y['measured_axis'][i]is not None:
             assert seen[i] is not None
