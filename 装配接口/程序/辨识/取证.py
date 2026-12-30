@@ -29,6 +29,16 @@ def join(project,model,trial,dest,skipwire=False):
     assert d==payload
     paired=compare_input(project,model,trial,d)
     assert paired==read(meter/'paired.json')
+    return extract(project,model,trial,dest,skipwire,d,paired)
+def extract(project,model,trial,dest,skipwire,d,paired):
+    """Read the artifacts after the caller has checked the study registration."""
+    M=read(model/'model_provenance.json')
+    tag=trial.name;meter=trial.with_name(tag+'-meter')
+    assert paired['tag']==tag and paired['current_input']==sha(trial/'input.json')
+    assert d['model']==paired['model']==sha(model/'model_provenance.json')
+    assert d['controller']==sha(model/'control/load_guard.hpp')
+    assert d['sequence']==sha(model/'finish/continuous.cpp')
+    assert d['evaluator']==sha(model/'finish/evaluate.py')
     assert sha(trial/'result.json')==read(meter/'summary.json')['evidence_sha']
     dest.mkdir(exist_ok=True,parents=True)
     device=read(trial/'harness.json');assert device['name']=='assist'and device['radius_mm']==3.5
@@ -138,7 +148,6 @@ def join(project,model,trial,dest,skipwire=False):
            reason=summary.get('reason'),trial_result=sha(trial/'result.json'),trial_manifest=sha(trial/'manifest.json'),
            original_prefix=sha(trial/'pickup/prefix.json'),kit_peaks_N=peaks.tolist(),independent_N=independent.tolist(),
            max_replay_diff_N=float(np.max(abs(peaks-independent))),fields_matched=True,script=sha(Path(__file__)))
-        dump(dest/'取证.json',receipt)
         for f in ('input.json','result.json','wire_contact.json','harness.json','orbit.json','clearance.json','early.json','start/start.json',
                 'pickup/parameters.json','pickup/prefix.json','pickup/history.csv','finish/trajectory.csv.forces','finish/trajectory.csv.qualification',
                 'finish/trajectory.csv.reserve','finish/phases.csv','finish/end.json','finish/request.json','finish/trajectory.csv','finish/carry.npz'):
@@ -146,6 +155,7 @@ def join(project,model,trial,dest,skipwire=False):
                 doc=dest/f;doc.parent.mkdir(exist_ok=True,parents=True)
                 if not doc.exists():shutil.copyfile(trial/f,doc)
                 assert sha(doc)==sha(trial/f)
+        dump(dest/'取证.json',receipt)
         print('complete',trial.name,flush=True)
 if __name__=='__main__':
     if not __debug__:raise SystemExit('checks require assertions')

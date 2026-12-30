@@ -123,7 +123,7 @@ def check(z,trial,folder,tag,out,optics):
 if __name__=='__main__':
     assert __debug__
     z,out=map(Path,sys.argv[1:3]);e=z/'新策略/终检版'
-    for tag,sub,m in [('active','片段',''),('shift','对照','对照'),('brake','限转/A','限转/A'),('phase','复位/TE','复位/TE')]:
+    for tag,sub,m in [('active','片段',''),('shift','对照','对照'),('brake','限转/A','限转/A'),('phase','复位/TE','复位/TE'),('rear','后缘/TE','后缘/TE')]:
         for p in sorted((e/sub).glob('*_L*')):
             if len(sys.argv)>3 and tag not in sys.argv[3:]:continue
             if not(p/'receipt.json').exists():continue

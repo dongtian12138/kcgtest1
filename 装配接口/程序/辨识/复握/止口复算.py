@@ -47,6 +47,7 @@ def assess(trial,logs,full=False):
         rod=series(logs/'loom.f64',240);peak=rod[-1,23:25].copy()
         method='cumulative through last logged cable frame'
     mass=float(m.body('instrumented_tool').mass[0]+m.body('ring').mass[0])
+    gravity=abs(float(read(trial/'pickup/prefix.json')['request']['gravity']))
     dc=digits[-N:];info=dict(seconds=float(N*dt),samples=N,rate=7680,peak_error_N=float(err.max()),rms_error_N=float(np.sqrt(np.mean(err**2))),
         min_predicted_N=float(np.min(clean.sum(1))),max_predicted_N=float(np.max(clean.sum(1))),top_gap_mm=float(gap.max()),bottom_gap_mm=float(gap.min()),
         max_open_load_N=float(verify[-N:,3].max()),min_stop_N=float(n[:,10].min()),max_stop_N=float(n[:,10].max()),
@@ -54,8 +55,8 @@ def assess(trial,logs,full=False):
         pin_range=[int(np.min(n[:,13])),int(np.max(n[:,13]))],finger_normal_N=dc[:,[16,10,4]].max(0).tolist(),
         flange_N=dc[:,[21,15,9]].max(0).tolist(),hand_cable_rows=int(np.sum(contacts[:,0]>=timing-1.e-7)),
         positive_flange_rows=int(np.sum((touches[:,1]>timing+1.e-7)&(touches[:,4]>0))),
-        max_cable_force_N=float(peak[0]),max_cable_moment_Nm=float(peak[1]),method=method,weight_N=9.80665*mass,
-        combined_upper_N=float(peak[0])+9.80665*mass,source={p.name:sha(p)for p in names+[cable,fixture]},code=sha(Path(__file__)),full=full)
+        max_cable_force_N=float(peak[0]),max_cable_moment_Nm=float(peak[1]),method=method,gravity_m_s2=gravity,weight_N=gravity*mass,
+        combined_upper_N=float(peak[0])+gravity*mass,source={p.name:sha(p)for p in names+[cable,fixture]},code=sha(Path(__file__)),full=full)
     info['observation']=bool(np.max(err)<.001 and min(info[k]for k in ['min_stop_N','min_thread_N','min_seal_N'])>0 and
         info['max_jaw_N']==info['max_item_N']==max(info['finger_normal_N'])==max(info['flange_N'])==0. and
         info['hand_cable_rows']==info['positive_flange_rows']==0 and info['min_stop_N']>info['combined_upper_N'])
