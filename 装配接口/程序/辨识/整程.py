@@ -70,12 +70,15 @@ def start(L,model,place,variant,number):
     write(met/'registration.json',note)
     env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','J35_LOG':str(met)}
     for k in ('PYTHONPATH','PYTHONHOME','PYTHONOPTIMIZE'):env.pop(k,None)
+    env.pop('J35_BEARING_LOG',None)
+    if read(model/'model_provenance.json').get('axial_bearing',{}).get('resolve'):
+        env['J35_BEARING_LOG']=str(met/'bearing.f64')
     launch=[sys.executable,'-Bu',str(L/'工具/单次.py'),key,'--condition',quality,'--src',str(model),'--out',str(folder)]
     if lab=='轨道':launch.append('--orbit')
     print(folder.name,lab,quality,key,'L',note['controller'][:12],'32x550',flush=True)
     with folder.with_suffix('.log').open('x')as log:
         sp.run(launch,cwd=L,env=env,stdout=log,stderr=sp.STDOUT,check=True)
-        env.pop('J35_LOG',None)
+        env.pop('J35_LOG',None);env.pop('J35_BEARING_LOG',None)
         sp.run([sys.executable,'-Bu','main.py','--verify',str(folder)],cwd=model,env=env,stdout=log,stderr=sp.STDOUT,check=True)
     receipt=compare_input(L,model,folder,note)
     write(met/'paired.json',receipt)

@@ -1,0 +1,76 @@
+{
+ "name": "C_L01",
+ "result": "f5a96e433533d580df9db3246a2bc88bb434612131bf23b5a4e56b7127a215ff",
+ "grade": "INCOMPLETE",
+ "run": "53f737241e942d801243decce120c3cbb7bc42f5fbaedaa5638c9932b39dd311",
+ "raw": "ea11ec6a41d5ef2fb21c25900a664c47066a5f43bf3a980704d60d296b720065",
+ "model": "f5de75985ecad7f04856572e9a707cc030e82de62dcd2cbec66cab424edc2230",
+ "program": "004361a64c944555524380e07e88d40da6056cba729171662e0bb7a058d4bc66",
+ "original_reader": "0318ff0a66265f174a02a14c4b52667fbd5b63886a944d569ec59e97f0615cbf",
+ "decision": {
+  "采样拍数": 56335,
+  "独立重放最大差": 0.0,
+  "分配器输出": "652ac6b456afb55dcba75f804b2767ae3721ff818dad4ee75e5e34e667a1fec7",
+  "实测与历史输入": "51ff6439cfccdf1dd8d04170a733cdb25ff85c858cb63833d0e6e11ea3a8d469",
+  "采样量化时钟一致": true,
+  "报警数": 1,
+  "重置数": 1,
+  "批准数": 1,
+  "报文字段数": 43,
+  "重放字段数": 35,
+  "源码": "652ca9a265752cc8659f545c3889393a7e710e6efff002fdd452a67ca9438076",
+  "说明": "独立编译重放三指力分配及卸力保护。批准数来自实际控制记录。"
+ },
+ "valid_bridge_packets": 234731,
+ "raw_min_count": [
+  0,
+  6318,
+  0
+ ],
+ "raw_max_count": [
+  0,
+  0,
+  0
+ ],
+ "events": [
+  {
+   "step": 1314496,
+   "control_tick": 41078,
+   "action": 105,
+   "t": 300.5114583413058,
+   "flag": 2,
+   "reason": "sustained_risk",
+   "ADC_kit": [
+    3123,
+    2958,
+    3067
+   ],
+   "instrument_invalid": false,
+   "digital_fullscale_kit": [
+    false,
+    false,
+    false
+   ],
+   "estimated_N": [
+    26.385079938404413,
+    30.60735458843126,
+    25.04672504940872
+   ],
+   "observed_peak_N": [
+    24.83555030822754,
+    28.71208381652832,
+    23.44011116027832
+   ],
+   "observed_mean_N": [
+    24.612709045410156,
+    28.474308013916016,
+    23.234928131103516
+   ],
+   "finger_target_change_rad": [
+    -0.0014828391942965924,
+    -0.0016377956861549636,
+    -0.0014395990444576734
+   ]
+  }
+ ]
+}

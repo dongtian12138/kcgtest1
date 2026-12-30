@@ -182,8 +182,47 @@ def local():
         assert float(mesh['min_element_mm3'])>0.
     print('independent checks',z['N'],'orientation tests, 13 wrench tests and 64 working flank solves')
 
+def materials(L,strict):
+    folder=L/'材料复核';heights={'软':.6,'标称':1.,'硬':1.4}
+    files={e.stem:e for e in folder.glob('*.json')}
+    if strict:assert all('TE_L01_'+k+'_88_118'in files for k in heights)
+    src=ad/'程序/辨识'
+    starts=set()
+    for stem,f in files.items():
+        x=load(f);k=x['material'];case=x['name']
+        r=load(L/'整程'/(case+'.json'))
+        assert x['input']==r['receipt']['current_input']and x['model']==r['model']
+        assert x['source']==sha(src/'密封分支.py')
+        assert x['observed']['guard']==r['controller'] and x['observed']['controller_source']==r['mission']
+        assert x['observed']['moduli_MPa']==dict(G_lip=heights[k],G_ring=heights[k])
+        assert x['diagnostic'] and not x['grade_assigned']and len(x['checked_prefix'])==8
+        assert x['first_loaded_step']-x['first_step']==x['unloaded_reference_steps']==20595
+        assert x['start']==88 and x['end_before']==119 and x['last_action']<=118
+        assert x['same_prefix']==(x['rows'] if k=='标称'else x['unloaded_reference_steps'])
+        assert x['series']==sha(f.with_suffix('.csv'))
+        starts.add((x['origin'],x['first_step'],x['request']))
+        s=folder/'载荷'/f.name
+        if not strict and not s.is_file():continue
+        b=load(s)
+        assert b['key']==k and b['case']==case and b['branch']==sha(f)
+        assert b['program']==sha(src/'材料载荷.py')and b['method']==sha(src.parent/'力峰时间.py')
+        assert b['same_start']==x['origin']and b['guard']==r['controller']and not b['rescored']
+        assert b['integration_steps']==x['rows'] and b['clock_hz']==x['clock_hz']==7680
+        close(b['deepest']['depth_mm'],x['max_depth_mm']);close(b['peak_seal']['seal_N'],x['max_seal_N'])
+        assert (b['shoulder_positive_steps']>0)==(x['max_stop_N']>0)
+        for j,u in enumerate(b['hand']):
+            assert u['finger']==j+1 and [t['ms']for t in u['windows']]==[0,1,10,100]
+            close(u['windows'][0]['peak_N'],x['peak_N'][j])
+        for j,peak in enumerate(b['peak_envelope_N']):
+            close(max(u['windows'][j]['peak_N']for u in b['hand']),peak)
+        for a in b['crossings']:
+            z=a['target_mm'];hit=a['first_observation']
+            if hit is None:assert z>x['max_depth_mm']
+            else:assert a['previous_depth_mm']<z<=hit['depth_mm']
+    if files:assert len(starts)==1
 def study(strict):
     L=V/'L整程'
+    materials(L,strict)
     m=load(L/'环境比对.json')
     assert m['case_count']==32 and len(m['cases'])==32 and set(m['environments'])=={'地面','轨道'}
     registration=load(L/'独立复建.json')
@@ -279,6 +318,20 @@ def study(strict):
         assert audit['case']==view['payload'] and audit['frames']==view['n']and audit['channels']==78
         assert audit['nodes']==33 and audit['trial']==truth['trial_manifest']
         assert audit['coordinate_error_mm']<.0250001 and audit['peak_error_N']<.0001
+        if a.get('self_distance'):
+            s=load(L/'线束自距'/key);e=a['self_distance']
+            assert s['input']==truth['current_input']and s['run']==truth['trial_manifest']
+            assert s['python']==sha(ad/'程序/辨识/线束自距.py')and s['cpp']==sha(ad/'程序/辨识/线束自距.cpp')
+            assert s['frequency']==240 and s['anchors']==d['wire']['frames']
+            for part,count in [('self_distance',435),('fan_return',52),('fan_included',435)]:
+                w=s[part];assert w['pair_checks']==count*s['anchors']
+                assert w['physical_envelope_lower_mm']<=w['saved_anchor_lower_mm']<=w['saved_anchor_upper_mm']
+                assert w['link_a']+3<=w['link_b']<32 and w['max_bracket_width_mm']>=0
+                assert (w['unresolved_intervals']==0)==(w['physical_envelope_lower_mm']>0)
+            close(s['fan_included']['physical_envelope_lower_mm'],e['bound'])
+            close(s['self_distance']['physical_envelope_lower_mm'],e['uniform'])
+            close(s['original_all_lower_mm'],e['original'])
+            assert s['fan_included']['unresolved_intervals']==e['uncertain']
         if a.get('observer'):
             obs=load(L/'反馈'/key);assert obs['result']==a['result'] and obs['run']==truth['current_input']
             assert obs['decision']['独立重放最大差']==0 and obs['decision']['采样量化时钟一致']
@@ -302,6 +355,17 @@ def study(strict):
             assert state['reference']['result']==truth['original_result']
             assert state['actual']['stop_seen']==d['checks']['seat_reaction_seen']
             assert state['simulation_approved_without_seating']==a['release']['missed']
+            if strict or a['release'].get('brake'):
+                u=load(L/'回矩窗口'/key)
+                assert u['program']==sha(ad/'程序/辨识/回矩窗口.py') and u['approved']==sha(L/'撤手条件'/key)
+                assert u['result']==a['result'] and u['authority']==len(state['actual']['approved'])
+                windows=[q for q in u['windows']if q['used_for_approval']]
+                assert len(windows)==u['authority']
+                for z,b in zip(windows,state['actual']['approved']):
+                    assert z['turn']==b['turn'] and z['brake']['packets']==24 and z['moving']['packets']==180
+                    close(z['lever_mm'],-1000.*z['braked_Nm']/z['braked_N'],1.e-7)
+                    close(z['lever_mm'],b['lever_mm'],1.e-7)
+                    close(z['spread_mm'],b['uncertainty_mm'],1.e-7)
         if a.get('approach'):
             guide=load(L/'连续导向'/key);cert=load(L/'解析导向'/key)
             assert guide['run_id']==truth['trial_manifest']and cert['continuous']==sha(L/'连续导向'/key)

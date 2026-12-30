@@ -1,4 +1,5 @@
 {
+ "corrected_bearing": false,
  "labels": {
   "01": {
    "number": "01",
@@ -194,6 +195,696 @@
   }
  },
  "data": {
+  "A_L05": {
+   "tag": "A_L05",
+   "model": "A",
+   "number": "05",
+   "env": "地面",
+   "precision": "原条件",
+   "input": "1864_uniform",
+   "pass_all": false,
+   "outcome": "STOP_UNRESOLVED",
+   "reason": "开指证据不一致，停止驱动，未执行完整撤手",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 6.247298854581,
+   "entry_t": 80.90833333333,
+   "turns": 12,
+   "seat": false,
+   "withdraw": null,
+   "sustain": null,
+   "retained": null,
+   "finaldepth": null,
+   "stop": null,
+   "thread": null,
+   "force": [
+    [
+     38.23304456815982,
+     57.29046931813773,
+     34.486307682459646
+    ],
+    [
+     31.56750604037065,
+     38.64849880643723,
+     29.112216755425937
+    ],
+    [
+     27.842053697683276,
+     32.59503721828521,
+     26.477972120345324
+    ],
+    [
+     26.676280064876966,
+     29.18492088470278,
+     25.317620326653316
+    ]
+   ],
+   "normal": [
+    34.865535736083984,
+    52.24441146850586,
+    31.730602264404297
+   ],
+   "phase": "正旋",
+   "t": 204.74622395833336,
+   "digit": "F2",
+   "joint": true,
+   "meshdepth": 22.651419426874384,
+   "clearance": 0.009999999730634966,
+   "peak_s": 0.39934895833333334,
+   "FCL": 499755,
+   "mismatch": 0,
+   "pressure_error": 0.0009378033007871184,
+   "open_steps": 0,
+   "handwire": 0,
+   "time": 411.973828125,
+   "steps": 2406186,
+   "cableN": 0.316160419389651,
+   "cableNm": 0.011382134610038881,
+   "wire_extent": [
+    549.9999999999992,
+    550.0000000000009
+   ],
+   "wire_root_error": 2.3437142008433856e-13,
+   "wire_frames": 98874,
+   "gate": 3620,
+   "first_thread": 7.355114426470209,
+   "peak_depth": 14.947724881229135,
+   "label": "J599",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "0bba226950ceb2aa1f1c83d962d377dbe09a6b690f59dd81ac491f3f794ad00c",
+   "result": "b782525d760c2269b2d37b7ef3fef9a04924819f99f11ce347b0fddab1d83999",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 204.74570312465016,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 562082,
+     "stage": "finish"
+    },
+    {
+     "s": 204.7462239579835,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 2,
+     "step": 562086,
+     "stage": "finish"
+    },
+    {
+     "s": 401.85130211195144,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 5,
+     "step": 2075853,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 67299,
+    "alarms": 0,
+    "clears": 0,
+    "permits": 0,
+    "raw_frames": 280415,
+    "upper_count": [
+     0,
+     0,
+     0
+    ],
+    "lower_count": [
+     0,
+     11397,
+     0
+    ],
+    "causes": []
+   },
+   "extension": null,
+   "refine": null,
+   "angles": [
+    {
+     "action": 13,
+     "step": 219532,
+     "N": 199.73692589679132,
+     "tilt": 0.43370790762173045,
+     "offset": 0.13787224325853495,
+     "pairs": 0,
+     "reg": 82.64278488416193,
+     "s": 160.1428385419659,
+     "spin": 46.76200557565351,
+     "feed": 0.7267873992750999,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      3.28875732421875,
+      2.16375732421875,
+      1.49261474609375,
+      10.37969970703125
+     ],
+     "counts": [
+      26,
+      17,
+      12,
+      83
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      3.27685546875,
+      2.1593017578125,
+      1.4853515625,
+      10.36419677734375
+     ]
+    },
+    {
+     "action": 28,
+     "step": 390868,
+     "N": 280.4190541672282,
+     "tilt": 0.41267054281799487,
+     "offset": 0.13764081655253174,
+     "pairs": 0,
+     "reg": 82.99287109481719,
+     "s": 182.45221354164124,
+     "spin": 0.6598314279291831,
+     "feed": 0.008075562706000738,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      3.051513671875,
+      2.06414794921875,
+      1.489501953125,
+      9.81231689453125
+     ],
+     "counts": [
+      25,
+      17,
+      12,
+      79
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      3.04583740234375,
+      2.05462646484375,
+      1.47894287109375,
+      9.7979736328125
+     ]
+    },
+    {
+     "action": 43,
+     "step": 569868,
+     "N": 302.24229734976393,
+     "tilt": 0.38352931708213217,
+     "offset": 0.13738622337332598,
+     "pairs": 0,
+     "reg": 83.15191026500705,
+     "s": 205.75950520796874,
+     "spin": 0.46889750774238675,
+     "feed": 0.007356337101800392,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      2.87921142578125,
+      1.990966796875,
+      1.49072265625,
+      9.16094970703125
+     ],
+     "counts": [
+      23,
+      16,
+      12,
+      73
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      2.8724365234375,
+      1.9794921875,
+      1.481201171875,
+      9.1458740234375
+     ]
+    },
+    {
+     "action": 178,
+     "step": 2078835,
+     "N": 173.72814001547584,
+     "tilt": 0.0004261587871641461,
+     "offset": 0.00032742765146778844,
+     "pairs": 0,
+     "reg": 38.89190980294501,
+     "s": 402.23958336203054,
+     "spin": 7.57869955995157,
+     "feed": 0.1616713027719996,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.98187255859375,
+      8.98223876953125,
+      8.978759765625,
+      8.99664306640625
+     ],
+     "counts": [
+      72,
+      72,
+      72,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.97003173828125,
+      8.97088623046875,
+      8.96881103515625,
+      8.98480224609375
+     ]
+    }
+   ],
+   "optics": {
+    "view": "both",
+    "error": 0.14059617199704608,
+    "tilt": 0.1540095738599503,
+    "old": 1.297169675320368
+   },
+   "seal": {
+    "peak": 138.9972409355771,
+    "edge": 0.7601181102983254,
+    "edge_steps": 452703,
+    "unloaded_steps": 452703,
+    "annular": 275475,
+    "lip_steps": 6757,
+    "max_lip_only": 60.78182995333935,
+    "near": 0.06360016219524589,
+    "clearance": -0.34440425972500677,
+    "pin_at_depth": 0,
+    "lip_ref": 27.630863528777432,
+    "outer_ref": 111.36445208816576
+   },
+   "approach": null,
+   "release": null,
+   "self_distance": null
+  },
+  "C_L01": {
+   "tag": "C_L01",
+   "model": "C",
+   "number": "01",
+   "env": "地面",
+   "precision": "原条件",
+   "input": "1693_uniform",
+   "pass_all": false,
+   "outcome": "INCOMPLETE",
+   "reason": "seat_reaction_seen",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 6.247012843454,
+   "entry_t": 78.70416666667,
+   "turns": 9,
+   "seat": false,
+   "withdraw": true,
+   "sustain": false,
+   "retained": 128,
+   "finaldepth": 14.593647052656,
+   "stop": 0.0,
+   "thread": 131.2804054895587,
+   "force": [
+    [
+     36.50959215677981,
+     39.56341380296713,
+     33.93273768492648
+    ],
+    [
+     32.54613020321408,
+     37.48542276044129,
+     29.732296200372456
+    ],
+    [
+     28.779362544108416,
+     33.37661902243222,
+     27.974876028214062
+    ],
+    [
+     27.664207095537375,
+     30.72782596169418,
+     27.887959621849102
+    ]
+   ],
+   "normal": [
+    33.29388427734375,
+    47.95384216308594,
+    36.02216720581055
+   ],
+   "phase": "正旋",
+   "t": 300.0162760416667,
+   "digit": "F2",
+   "joint": true,
+   "meshdepth": 5.884032273068801,
+   "clearance": 0.009999998786815154,
+   "peak_s": 1.4578125,
+   "FCL": 0,
+   "mismatch": 0,
+   "pressure_error": 0.00021535808032702164,
+   "open_steps": 0,
+   "handwire": 0,
+   "time": 364.0858072916667,
+   "steps": 2051105,
+   "cableN": 0.5007586973543834,
+   "cableNm": 0.011790704300436711,
+   "wire_extent": [
+    549.9999999999992,
+    550.0000000000009
+   ],
+   "wire_root_error": 2.360884497795176e-13,
+   "wire_frames": 87381,
+   "gate": 5069,
+   "first_thread": 7.582474085742604,
+   "peak_depth": 14.594179100811317,
+   "label": "J599",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "f5de75985ecad7f04856572e9a707cc030e82de62dcd2cbec66cab424edc2230",
+   "result": "f5a96e433533d580df9db3246a2bc88bb434612131bf23b5a4e56b7127a215ff",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 321.30585938720884,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 1474196,
+     "stage": "finish"
+    },
+    {
+     "s": 300.01627604953825,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 4,
+     "step": 1310692,
+     "stage": "finish"
+    },
+    {
+     "s": 343.9621093918245,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 1648196,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 56335,
+    "alarms": 1,
+    "clears": 1,
+    "permits": 1,
+    "raw_frames": 234731,
+    "upper_count": [
+     0,
+     0,
+     0
+    ],
+    "lower_count": [
+     0,
+     6318,
+     0
+    ],
+    "causes": [
+     "sustained_risk"
+    ]
+   },
+   "extension": null,
+   "refine": {
+    "digit": 2,
+    "from_s": 299.956119799526,
+    "to_s": 300.07630209121714,
+    "full": true,
+    "series": [
+     [
+      1,
+      39.56341417542661,
+      37.48542322322722,
+      32.82220191399926,
+      29.903771853219318,
+      3.5641637315166395
+     ],
+     [
+      2,
+      38.74491091163633,
+      34.05350323931274,
+      32.30001784906161,
+      30.063598339102978,
+      3.581160794862382
+     ],
+     [
+      4,
+      39.258301671845906,
+      33.524481114084146,
+      32.38423582482807,
+      29.345119396511528,
+      3.496443020473556
+     ],
+     [
+      8,
+      36.56247794568023,
+      30.496446730907586,
+      29.420893590550428,
+      28.441108579724357,
+      3.396310430196879
+     ],
+     [
+      16,
+      31.901853219856445,
+      30.03954652728374,
+      29.394765848831327,
+      28.390262109939343,
+      3.3901676323004133
+     ],
+     [
+      32,
+      31.74521100834782,
+      30.03898720441725,
+      29.396708460103028,
+      28.36825664439856,
+      3.3877656199024653
+     ],
+     [
+      64,
+      31.819110378152526,
+      30.03870616555129,
+      29.39429722128979,
+      28.361485083908537,
+      3.3870150445758096
+     ]
+    ]
+   },
+   "angles": [
+    {
+     "action": 13,
+     "step": 209761,
+     "N": 64.82200419802275,
+     "tilt": 0.2851490108019368,
+     "offset": 0.13450902900544615,
+     "pairs": 0,
+     "reg": 82.31545437668373,
+     "s": 156.66588541701648,
+     "spin": 56.55245390979138,
+     "feed": 1.1519166633342994,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      null,
+      null,
+      1.7637939453125,
+      8.99957275390625
+     ],
+     "counts": [
+      0,
+      0,
+      14,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      true
+     ],
+     "delta": [
+      null,
+      null,
+      1.7645263671875,
+      8.989990234375
+     ]
+    },
+    {
+     "action": 28,
+     "step": 386156,
+     "N": 19.590506224094458,
+     "tilt": 0.2966155873542373,
+     "offset": 0.02428512770522084,
+     "pairs": 0,
+     "reg": 8.268593782016637,
+     "s": 179.6339843750156,
+     "spin": 56.26852901094277,
+     "feed": 1.0967531711140008,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      null,
+      null,
+      7.6649169921875,
+      8.998291015625
+     ],
+     "counts": [
+      0,
+      0,
+      61,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      true,
+      true
+     ],
+     "delta": [
+      null,
+      null,
+      7.65771484375,
+      8.9847412109375
+     ]
+    },
+    {
+     "action": 133,
+     "step": 1663443,
+     "N": 192.01746095984433,
+     "tilt": 0.002079600704748729,
+     "offset": 0.0015987591862816261,
+     "pairs": 128,
+     "reg": 22.186472589616557,
+     "s": 345.9473958505623,
+     "spin": 1.501317825284756,
+     "feed": 0.02733586421600087,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.92279052734375,
+      8.9222412109375,
+      8.90924072265625,
+      8.99664306640625
+     ],
+     "counts": [
+      71,
+      72,
+      71,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.91107177734375,
+      8.91082763671875,
+      8.8974609375,
+      8.98468017578125
+     ]
+    }
+   ],
+   "optics": {
+    "view": "both",
+    "error": 0.08524554028264594,
+    "tilt": 0.1248260315425779,
+    "old": 1.2063634962846594
+   },
+   "seal": {
+    "peak": 90.7453674331253,
+    "edge": 0.40600288962753517,
+    "edge_steps": 680397,
+    "unloaded_steps": 680397,
+    "annular": 0,
+    "lip_steps": 679238,
+    "max_lip_only": 90.7453674331253,
+    "near": 0.41666837323005107,
+    "clearance": 0.010009526259443291,
+    "pin_at_depth": 128,
+    "lip_ref": 90.74536743808721,
+    "outer_ref": 0.0
+   },
+   "approach": null,
+   "release": {
+    "missed": true,
+    "reference": 7.580392297329672,
+    "accepts": 1,
+    "entries": 9,
+    "actual": {
+     "turn": 133,
+     "step": 1725563,
+     "valid": true,
+     "reserve": true,
+     "positive": true,
+     "support_probe": false,
+     "separate_motion_work": true,
+     "reduced_noise_margin": false,
+     "ambiguous": false,
+     "lever_mm": 83.84344783806782,
+     "uncertainty_mm": 6.355362211409736,
+     "excess_mm": 69.90769332932841,
+     "loaded_N": 9.462724759387163,
+     "loaded_Nm": 0.7017268021655534,
+     "relieved_N": -0.05626141094553994,
+     "relieved_Nm": -0.0032365291692575,
+     "capacity_Nm": 0.6627152934621854,
+     "post_hoc": {
+      "step_index": 1725562,
+      "shoulder_at_vote_N": 0.0,
+      "max_shoulder_through_vote_N": 0.0,
+      "shoulder_to_end_N": 0.0,
+      "body_at_vote_mm": 14.59352334616571,
+      "thread_at_vote_N": 140.04909678837336,
+      "pairs_at_vote": 128,
+      "seal_at_vote_N": 90.52276520772149
+     }
+    },
+    "old_accepted": 1,
+    "old_min_stop": 40.044359368327,
+    "rotation_deg": 333.8347465237424,
+    "brake": {
+     "force": 4.489094493497514,
+     "torque": -0.3763811600057163,
+     "work": 0.03307506664964975,
+     "probe": 135
+    }
+   },
+   "self_distance": {
+    "bound": 12.513153049085501,
+    "checks": 38010735,
+    "uncertain": 0,
+    "original": 0.0011293621676129462,
+    "uniform": 17.2131530490855
+   }
+  },
   "C_L02": {
    "tag": "C_L02",
    "model": "C",
@@ -456,14 +1147,333 @@
     "annular": 0,
     "lip_steps": 386126,
     "max_lip_only": 91.12036287017956,
-    "near": 0.4151137811746288,
+    "near": 0.4151137610152816,
     "clearance": 0.008807286885803123,
     "pin_at_depth": 128,
     "lip_ref": 91.12036287014254,
     "outer_ref": 0.0
    },
    "approach": null,
-   "release": null
+   "release": null,
+   "self_distance": null
+  },
+  "C_L05": {
+   "tag": "C_L05",
+   "model": "C",
+   "number": "05",
+   "env": "地面",
+   "precision": "原条件",
+   "input": "1864_uniform",
+   "pass_all": false,
+   "outcome": "INCOMPLETE",
+   "reason": "seat_reaction_seen",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 6.278591856956,
+   "entry_t": 82.43333333333,
+   "turns": 12,
+   "seat": false,
+   "withdraw": true,
+   "sustain": false,
+   "retained": 128,
+   "finaldepth": 14.57363652369,
+   "stop": 0.0,
+   "thread": 148.26088735948898,
+   "force": [
+    [
+     37.715220097432045,
+     45.413625388956234,
+     35.675742119920365
+    ],
+    [
+     32.53768732945761,
+     35.47571871348244,
+     28.564360494282976
+    ],
+    [
+     29.31426264771369,
+     30.567238061367533,
+     27.79485155675482
+    ],
+    [
+     28.18459299354193,
+     28.763465474912664,
+     26.614892824048486
+    ]
+   ],
+   "normal": [
+    34.3933219909668,
+    47.09821319580078,
+    34.453590393066406
+   ],
+   "phase": "正旋",
+   "t": 182.20833333333331,
+   "digit": "F2",
+   "joint": true,
+   "meshdepth": 22.344335970838873,
+   "clearance": 0.009999999401415946,
+   "peak_s": 0.46783854166666666,
+   "FCL": 683314,
+   "mismatch": 0,
+   "pressure_error": 0.016247157805085233,
+   "open_steps": 0,
+   "handwire": 0,
+   "time": 421.5102864583333,
+   "steps": 2470744,
+   "cableN": 0.24530740208310972,
+   "cableNm": 0.011578227871829789,
+   "wire_extent": [
+    549.9999999999991,
+    550.0000000000008
+   ],
+   "wire_root_error": 2.360884497795176e-13,
+   "wire_frames": 101163,
+   "gate": 3923,
+   "first_thread": 7.325504869957911,
+   "peak_depth": 14.574093715285898,
+   "label": "J599",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "f5de75985ecad7f04856572e9a707cc030e82de62dcd2cbec66cab424edc2230",
+   "result": "e833494df54fe45e9ee4c438fc8cfb84d5e57a9cdc1c9c0e22bea9a179872b75",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 182.20833333331146,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 377419,
+     "stage": "finish"
+    },
+    {
+     "s": 182.20833333331146,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 377419,
+     "stage": "finish"
+    },
+    {
+     "s": 182.02434895831414,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 376006,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 69226,
+    "alarms": 0,
+    "clears": 0,
+    "permits": 1,
+    "raw_frames": 288444,
+    "upper_count": [
+     0,
+     0,
+     0
+    ],
+    "lower_count": [
+     0,
+     12138,
+     0
+    ],
+    "causes": []
+   },
+   "extension": null,
+   "refine": null,
+   "angles": [
+    {
+     "action": 13,
+     "step": 214889,
+     "N": 193.9154202622812,
+     "tilt": 0.3592322657751732,
+     "offset": 0.13705869794010078,
+     "pairs": 0,
+     "reg": 82.81206943970273,
+     "s": 161.04557291695275,
+     "spin": 46.943025603593206,
+     "feed": 0.7510912559209997,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      3.11639404296875,
+      2.35455322265625,
+      1.5032958984375,
+      9.0242919921875
+     ],
+     "counts": [
+      25,
+      19,
+      12,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      3.1119384765625,
+      2.3511962890625,
+      1.49755859375,
+      9.00762939453125
+     ]
+    },
+    {
+     "action": 28,
+     "step": 387621,
+     "N": 303.6812732160337,
+     "tilt": 0.35673754526743384,
+     "offset": 0.13709479096073038,
+     "pairs": 0,
+     "reg": 83.21326344763023,
+     "s": 183.5367187499588,
+     "spin": 0.6766443721152243,
+     "feed": 0.0017693748342004767,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      2.83447265625,
+      2.1456298828125,
+      1.49737548828125,
+      9.00115966796875
+     ],
+     "counts": [
+      23,
+      18,
+      12,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      2.82916259765625,
+      2.1376953125,
+      1.488037109375,
+      8.9951171875
+     ]
+    },
+    {
+     "action": 178,
+     "step": 2074810,
+     "N": 182.3444991474649,
+     "tilt": 0.0015578851963334401,
+     "offset": 0.0011683349211282397,
+     "pairs": 128,
+     "reg": 20.997035929021877,
+     "s": 403.22278648723085,
+     "spin": 4.1736701762927035,
+     "feed": 0.08021879531700016,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.9429931640625,
+      8.9432373046875,
+      8.93255615234375,
+      8.99658203125
+     ],
+     "counts": [
+      71,
+      72,
+      72,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.93365478515625,
+      8.93316650390625,
+      8.92218017578125,
+      8.9849853515625
+     ]
+    }
+   ],
+   "optics": {
+    "view": "both",
+    "error": 0.12248163104498173,
+    "tilt": 0.17324258312210652,
+    "old": 1.3000217176287077
+   },
+   "seal": {
+    "peak": 83.95269191873459,
+    "edge": 0.3859911317174465,
+    "edge_steps": 346926,
+    "unloaded_steps": 346926,
+    "annular": 0,
+    "lip_steps": 344821,
+    "max_lip_only": 83.95269191873459,
+    "near": 0.43688845154016814,
+    "clearance": 0.030526362106884974,
+    "pin_at_depth": 128,
+    "lip_ref": 83.95269192368127,
+    "outer_ref": 0.0
+   },
+   "approach": null,
+   "release": {
+    "missed": true,
+    "reference": 7.580392297329672,
+    "accepts": 1,
+    "entries": 11,
+    "actual": {
+     "turn": 178,
+     "step": 2138075,
+     "valid": true,
+     "reserve": true,
+     "positive": true,
+     "support_probe": false,
+     "separate_motion_work": true,
+     "reduced_noise_margin": false,
+     "ambiguous": false,
+     "lever_mm": 78.08370165501539,
+     "uncertainty_mm": 7.359098905519715,
+     "excess_mm": 63.144210452166,
+     "loaded_N": 11.36663889189048,
+     "loaded_Nm": 0.7583265497433255,
+     "relieved_N": 0.02853472942218861,
+     "relieved_Nm": -0.002077230444931475,
+     "capacity_Nm": 0.6420185902055258,
+     "post_hoc": {
+      "step_index": 2138074,
+      "shoulder_at_vote_N": 0.0,
+      "max_shoulder_through_vote_N": 0.0,
+      "shoulder_to_end_N": 0.0,
+      "body_at_vote_mm": 14.573403686971005,
+      "thread_at_vote_N": 163.89759254028476,
+      "pairs_at_vote": 128,
+      "seal_at_vote_N": 83.72004384519897
+     }
+    },
+    "old_accepted": 1,
+    "old_min_stop": 7.6846608248127,
+    "rotation_deg": 345.38114586184594,
+    "brake": {
+     "force": 3.7798676768994746,
+     "torque": -0.2951460599784545,
+     "work": 0.03374440230391823,
+     "probe": 180
+    }
+   },
+   "self_distance": {
+    "bound": 12.537785323173997,
+    "checks": 44005905,
+    "uncertain": 0,
+    "original": 0.00014157971775041744,
+    "uniform": 17.237785323173995
+   }
   },
   "C_L09": {
    "tag": "C_L09",
@@ -581,7 +1591,8 @@
    "optics": null,
    "seal": null,
    "approach": null,
-   "release": null
+   "release": null,
+   "self_distance": null
   },
   "C_L10": {
    "tag": "C_L10",
@@ -699,7 +1710,964 @@
    "optics": null,
    "seal": null,
    "approach": null,
-   "release": null
+   "release": null,
+   "self_distance": null
+  },
+  "C_L11": {
+   "tag": "C_L11",
+   "model": "C",
+   "number": "11",
+   "env": "轨道",
+   "precision": "原条件",
+   "input": "1867_uniform_preset",
+   "pass_all": false,
+   "outcome": "INCOMPLETE",
+   "reason": "sampled_geometry_clear，seat_reaction_seen",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 5.792702254839,
+   "entry_t": 193.9833333333,
+   "turns": 14,
+   "seat": false,
+   "withdraw": true,
+   "sustain": false,
+   "retained": 128,
+   "finaldepth": 14.527031007746,
+   "stop": 0.0,
+   "thread": 117.43263137561611,
+   "force": [
+    [
+     35.56817442073408,
+     32.56279763066405,
+     34.76447721030057
+    ],
+    [
+     30.356169959593522,
+     28.79510257270414,
+     30.604095509046815
+    ],
+    [
+     30.26140463767792,
+     27.288884791955127,
+     27.784738163592458
+    ],
+    [
+     29.85446882523441,
+     26.477778115178808,
+     27.609079246908852
+    ]
+   ],
+   "normal": [
+    32.43538284301758,
+    30.002887725830078,
+    31.70247459411621
+   ],
+   "phase": "正旋",
+   "t": 538.117578125,
+   "digit": "F1",
+   "joint": true,
+   "meshdepth": 2.7711482972382058,
+   "clearance": 0.009999997507166306,
+   "peak_s": 0.15768229166666667,
+   "FCL": 0,
+   "mismatch": 0,
+   "pressure_error": 2.9669366263807007e-05,
+   "open_steps": 0,
+   "handwire": 0,
+   "time": 556.5462239583334,
+   "steps": 2864701,
+   "cableN": 0.21015374976197426,
+   "cableNm": 0.018824695072187356,
+   "wire_extent": [
+    549.9999999999992,
+    550.0000000000008
+   ],
+   "wire_root_error": 2.5421149729252077e-13,
+   "wire_frames": 133572,
+   "gate": 0,
+   "first_thread": 7.125203581647668,
+   "peak_depth": 14.527031007746302,
+   "label": "J599",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "f5de75985ecad7f04856572e9a707cc030e82de62dcd2cbec66cab424edc2230",
+   "result": "4abaca5b16202bfb16086b1a7580ea07cb7154f5b850261512862f53accb6429",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 538.1175781699774,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 2253310,
+     "stage": "finish"
+    },
+    {
+     "s": 538.3285156699283,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 2254930,
+     "stage": "finish"
+    },
+    {
+     "s": 538.4854167115584,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 2256135,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 74838,
+    "alarms": 0,
+    "clears": 0,
+    "permits": 1,
+    "raw_frames": 311827,
+    "upper_count": [
+     0,
+     0,
+     0
+    ],
+    "lower_count": [
+     0,
+     4,
+     0
+    ],
+    "causes": []
+   },
+   "extension": null,
+   "refine": null,
+   "angles": [
+    {
+     "action": 13,
+     "step": 186681,
+     "N": 2.8191461307317587,
+     "tilt": 1.694053375678665,
+     "offset": 0.1363123284508087,
+     "pairs": 0,
+     "reg": 16.508461345551964,
+     "s": 269.02526041822455,
+     "spin": 28.58528152022406,
+     "feed": 0.4323108902911006,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      76.11968994140625,
+      null,
+      null,
+      null
+     ],
+     "counts": [
+      609,
+      960,
+      960,
+      960
+     ],
+     "initial": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "delta": [
+      76.15106201171875,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "action": 28,
+     "step": 357661,
+     "N": 1.248329457492198,
+     "tilt": 0.3791267865725429,
+     "offset": 0.06638392399760783,
+     "pairs": 0,
+     "reg": 73.45847624520482,
+     "s": 291.28828125609346,
+     "spin": 28.37395502434167,
+     "feed": 0.6663906443762002,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      4.90899658203125,
+      3.90875244140625,
+      5.5552978515625,
+      10.97235107421875
+     ],
+     "counts": [
+      39,
+      31,
+      44,
+      88
+     ],
+     "initial": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "delta": [
+      4.8994140625,
+      3.9027099609375,
+      5.54339599609375,
+      10.9554443359375
+     ]
+    },
+    {
+     "action": 208,
+     "step": 2255481,
+     "N": 143.58864776370058,
+     "tilt": 0.00046356685608855985,
+     "offset": 0.00037067365153999347,
+     "pairs": 128,
+     "reg": 18.32968128383449,
+     "s": 538.4002604615782,
+     "spin": 8.701448307983433,
+     "feed": 0.1806247829839993,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.98089599609375,
+      8.98101806640625,
+      8.9764404296875,
+      8.99664306640625
+     ],
+     "counts": [
+      72,
+      72,
+      72,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.9683837890625,
+      8.97161865234375,
+      8.964599609375,
+      8.98480224609375
+     ]
+    }
+   ],
+   "optics": {
+    "view": "both",
+    "error": 0.0524080125059915,
+    "tilt": 0.20733086871860998,
+    "old": 1.2275469092622049
+   },
+   "seal": {
+    "peak": 68.40598848502553,
+    "edge": 0.3387200780961823,
+    "edge_steps": 303696,
+    "unloaded_steps": 303696,
+    "annular": 0,
+    "lip_steps": 302615,
+    "max_lip_only": 68.40598848502553,
+    "near": 0.4840273639478305,
+    "clearance": 0.0776592451084408,
+    "pin_at_depth": 128,
+    "lip_ref": 68.40598848500832,
+    "outer_ref": 0.0
+   },
+   "approach": null,
+   "release": {
+    "missed": true,
+    "reference": 7.580392297329672,
+    "accepts": 1,
+    "entries": 14,
+    "actual": {
+     "turn": 208,
+     "step": 2317659,
+     "valid": true,
+     "reserve": true,
+     "positive": true,
+     "support_probe": false,
+     "separate_motion_work": true,
+     "reduced_noise_margin": false,
+     "ambiguous": false,
+     "lever_mm": 11.25542688698293,
+     "uncertainty_mm": 0.8509830716027862,
+     "excess_mm": 2.8240515180504726,
+     "loaded_N": 24.29982001036728,
+     "loaded_Nm": 0.6348655178529077,
+     "relieved_N": -0.06074439946720649,
+     "relieved_Nm": -0.00764266503640967,
+     "capacity_Nm": 0.6397633465762358,
+     "post_hoc": {
+      "step_index": 2317658,
+      "shoulder_at_vote_N": 0.0,
+      "max_shoulder_through_vote_N": 0.0,
+      "shoulder_to_end_N": 0.0,
+      "body_at_vote_mm": 14.526859874902925,
+      "thread_at_vote_N": 129.1476676624776,
+      "pairs_at_vote": 128,
+      "seal_at_vote_N": 68.35095916495231
+     }
+    },
+    "old_accepted": 1,
+    "old_min_stop": 55.246778242244,
+    "rotation_deg": 362.5008330474344,
+    "brake": {
+     "force": 19.76062985849506,
+     "torque": -0.22241432461302305,
+     "work": 0.032682403643965276,
+     "probe": 210
+    }
+   },
+   "self_distance": {
+    "bound": 12.57198974417225,
+    "checks": 58103820,
+    "uncertain": 0,
+    "original": -0.13312250290115824,
+    "uniform": 17.27191056046841
+   }
+  },
+  "C_L12": {
+   "tag": "C_L12",
+   "model": "C",
+   "number": "12",
+   "env": "轨道",
+   "precision": "放宽",
+   "input": "1867_uniform_preset",
+   "pass_all": false,
+   "outcome": "INCOMPLETE",
+   "reason": "sampled_geometry_clear，seat_reaction_seen",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 5.783511242159,
+   "entry_t": 195.0041666667,
+   "turns": 14,
+   "seat": false,
+   "withdraw": true,
+   "sustain": false,
+   "retained": 128,
+   "finaldepth": 14.517904972341,
+   "stop": 0.0,
+   "thread": 106.61570133717642,
+   "force": [
+    [
+     34.196939835124404,
+     32.47586449248351,
+     34.09653855729035
+    ],
+    [
+     30.36933003798262,
+     28.441374045090697,
+     29.78579275158788
+    ],
+    [
+     29.970321551400136,
+     27.73178631373248,
+     27.997380689098588
+    ],
+    [
+     28.930897832324263,
+     26.654913655812077,
+     27.776931203790202
+    ]
+   ],
+   "normal": [
+    31.23080062866211,
+    29.615440368652344,
+    31.093366622924805
+   ],
+   "phase": "正旋",
+   "t": 538.7186197916667,
+   "digit": "F1",
+   "joint": true,
+   "meshdepth": 2.3856598874011925,
+   "clearance": 0.009999992958139201,
+   "peak_s": 0.12513020833333333,
+   "FCL": 0,
+   "mismatch": 0,
+   "pressure_error": 2.710656797511035e-05,
+   "open_steps": 0,
+   "handwire": 222,
+   "time": 557.1493489583333,
+   "steps": 2862595,
+   "cableN": 0.15773012240832487,
+   "cableNm": 0.018755968618881284,
+   "wire_extent": [
+    549.9999999999993,
+    550.0000000000007
+   ],
+   "wire_root_error": 2.360884497795176e-13,
+   "wire_frames": 133716,
+   "gate": 0,
+   "first_thread": 7.2055930568078566,
+   "peak_depth": 14.517904972340517,
+   "label": "J599",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "f5de75985ecad7f04856572e9a707cc030e82de62dcd2cbec66cab424edc2230",
+   "result": "e7cb5ea98f6231543ea454168c0ec21eb1d703631fd743cd4690b02064a6dacb",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 538.7186198365041,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 2248942,
+     "stage": "finish"
+    },
+    {
+     "s": 538.8317708781444,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 2249811,
+     "stage": "finish"
+    },
+    {
+     "s": 538.7407552531656,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 2249112,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 74702,
+    "alarms": 0,
+    "clears": 0,
+    "permits": 1,
+    "raw_frames": 311260,
+    "upper_count": [
+     0,
+     0,
+     0
+    ],
+    "lower_count": [
+     0,
+     4,
+     0
+    ],
+    "causes": []
+   },
+   "extension": null,
+   "refine": null,
+   "angles": [
+    {
+     "action": 13,
+     "step": 194696,
+     "N": 1.7172256841367444,
+     "tilt": 1.2183868835525278,
+     "offset": 0.08303526559833864,
+     "pairs": 0,
+     "reg": 30.86136052791646,
+     "s": 271.2386718770088,
+     "spin": 28.491128201518013,
+     "feed": 0.48803293886500043,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      76.6357421875,
+      null,
+      null,
+      null
+     ],
+     "counts": [
+      613,
+      960,
+      960,
+      960
+     ],
+     "initial": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "delta": [
+      76.5869140625,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "action": 28,
+     "step": 357885,
+     "N": 2.691623737344392,
+     "tilt": 0.34712424723807,
+     "offset": 0.06409465494281776,
+     "pairs": 0,
+     "reg": 73.55493337379616,
+     "s": 292.48723958967105,
+     "spin": 28.30037978189428,
+     "feed": 0.6451587776996996,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      5.370361328125,
+      5.56622314453125,
+      6.9197998046875,
+      12.066650390625
+     ],
+     "counts": [
+      43,
+      45,
+      56,
+      96
+     ],
+     "initial": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "delta": [
+      5.3597412109375,
+      5.55926513671875,
+      6.9090576171875,
+      12.050537109375
+     ]
+    },
+    {
+     "action": 208,
+     "step": 2251052,
+     "N": 140.27262263816445,
+     "tilt": 0.0007182677478741167,
+     "offset": 0.0005602557975405747,
+     "pairs": 128,
+     "reg": 18.253968050017207,
+     "s": 538.9933594197735,
+     "spin": 7.061268328641977,
+     "feed": 0.1462390802289999,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.9716796875,
+      8.971923828125,
+      8.9659423828125,
+      8.99664306640625
+     ],
+     "counts": [
+      72,
+      72,
+      72,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.96002197265625,
+      8.961181640625,
+      8.95452880859375,
+      8.98468017578125
+     ]
+    }
+   ],
+   "optics": {
+    "view": "both",
+    "error": 0.13021271726415087,
+    "tilt": 0.19983280191337313,
+    "old": 1.3146261909324342
+   },
+   "seal": {
+    "peak": 65.50118859001307,
+    "edge": 0.32956073026582544,
+    "edge_steps": 303647,
+    "unloaded_steps": 303647,
+    "annular": 0,
+    "lip_steps": 302588,
+    "max_lip_only": 65.50118859001307,
+    "near": 0.4932270332142259,
+    "clearance": 0.08685204241600708,
+    "pin_at_depth": 128,
+    "lip_ref": 65.50118858979144,
+    "outer_ref": 0.0
+   },
+   "approach": null,
+   "release": {
+    "missed": true,
+    "reference": 7.580392297329672,
+    "accepts": 1,
+    "entries": 14,
+    "actual": {
+     "turn": 208,
+     "step": 2313307,
+     "valid": true,
+     "reserve": true,
+     "positive": true,
+     "support_probe": false,
+     "separate_motion_work": false,
+     "reduced_noise_margin": false,
+     "ambiguous": false,
+     "lever_mm": 14.68203216590858,
+     "uncertainty_mm": 0.9624167215474673,
+     "excess_mm": 6.1392231470314425,
+     "loaded_N": 22.23879450575645,
+     "loaded_Nm": 0.5567147261920022,
+     "relieved_N": 0.08684633233369772,
+     "relieved_Nm": -0.005416974924253347,
+     "capacity_Nm": 0.6267099011522936,
+     "post_hoc": {
+      "step_index": 2313306,
+      "shoulder_at_vote_N": 0.0,
+      "max_shoulder_through_vote_N": 0.0,
+      "shoulder_to_end_N": 0.0,
+      "body_at_vote_mm": 14.517766572082735,
+      "thread_at_vote_N": 116.25459452684123,
+      "pairs_at_vote": 128,
+      "seal_at_vote_N": 65.45770167236098
+     }
+    },
+    "old_accepted": 1,
+    "old_min_stop": 23.060366430591,
+    "rotation_deg": 362.0614355245179,
+    "brake": {
+     "force": 19.27531264265812,
+     "torque": -0.2830007602274508,
+     "work": 0.028984843261783147,
+     "probe": 210
+    }
+   },
+   "self_distance": {
+    "bound": 12.581202598912858,
+    "checks": 58166460,
+    "uncertain": 0,
+    "original": -13.750783282625225,
+    "uniform": 17.2811233765979
+   }
+  },
+  "C_L14": {
+   "tag": "C_L14",
+   "model": "C",
+   "number": "14",
+   "env": "地面",
+   "precision": "放宽",
+   "input": "2034_edge",
+   "pass_all": false,
+   "outcome": "INCOMPLETE",
+   "reason": "seat_reaction_seen",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 6.211544577757,
+   "entry_t": 75.90416666667,
+   "turns": 11,
+   "seat": false,
+   "withdraw": true,
+   "sustain": false,
+   "retained": 128,
+   "finaldepth": 14.609163863557,
+   "stop": 0.0,
+   "thread": 164.86107611121218,
+   "force": [
+    [
+     37.41573285555982,
+     42.87433439423133,
+     36.69340764627089
+    ],
+    [
+     32.81686460114792,
+     40.86380079403864,
+     30.46409020887585
+    ],
+    [
+     29.498778919078497,
+     34.314931363768295,
+     29.299882236873625
+    ],
+    [
+     29.3474520836365,
+     31.084586588593083,
+     28.67471226836157
+    ]
+   ],
+   "normal": [
+    34.12021255493164,
+    47.38907241821289,
+    35.850955963134766
+   ],
+   "phase": "正旋",
+   "t": 397.5080729166667,
+   "digit": "F2",
+   "joint": true,
+   "meshdepth": 3.9667504294259026,
+   "clearance": 0.00999998850879448,
+   "peak_s": 0.83359375,
+   "FCL": 0,
+   "mismatch": 0,
+   "pressure_error": 0.00017019995255010412,
+   "open_steps": 0,
+   "handwire": 0,
+   "time": 415.714453125,
+   "steps": 2461944,
+   "cableN": 0.6041664876927286,
+   "cableNm": 0.016578465131053426,
+   "wire_extent": [
+    549.9999999999992,
+    550.0000000000008
+   ],
+   "wire_root_error": 2.360884497795176e-13,
+   "wire_frames": 99772,
+   "gate": 1097,
+   "first_thread": 7.2809412780285925,
+   "peak_depth": 14.609163863556887,
+   "label": "J599",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "f5de75985ecad7f04856572e9a707cc030e82de62dcd2cbec66cab424edc2230",
+   "result": "43bfe56d49df3c0afbc5ee120026ec2275dbba137699c81d2096ca4b2e9b4707",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 397.64687502773063,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 2079603,
+     "stage": "finish"
+    },
+    {
+     "s": 397.508072944369,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 4,
+     "step": 2078537,
+     "stage": "finish"
+    },
+    {
+     "s": 351.6111979350186,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 1726049,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 69323,
+    "alarms": 1,
+    "clears": 1,
+    "permits": 1,
+    "raw_frames": 288848,
+    "upper_count": [
+     0,
+     0,
+     0
+    ],
+    "lower_count": [
+     0,
+     24922,
+     0
+    ],
+    "causes": [
+     "sustained_risk"
+    ]
+   },
+   "extension": null,
+   "refine": null,
+   "angles": [
+    {
+     "action": 13,
+     "step": 206985,
+     "N": 22.313552370683915,
+     "tilt": 0.40715870658143427,
+     "offset": 0.08921116178996806,
+     "pairs": 0,
+     "reg": 16.257344842139542,
+     "s": 153.81640625036033,
+     "spin": 56.47119285927789,
+     "feed": -0.05045872522820005,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      76.0003662109375,
+      46.9560546875,
+      null,
+      null
+     ],
+     "counts": [
+      608,
+      376,
+      960,
+      960
+     ],
+     "initial": [
+      false,
+      false,
+      true,
+      true
+     ],
+     "delta": [
+      75.97637939453125,
+      46.94940185546875,
+      93.22894287109375,
+      null
+     ]
+    },
+    {
+     "action": 28,
+     "step": 390131,
+     "N": 55.45609887230621,
+     "tilt": 0.29450356358292146,
+     "offset": 0.12468586217937287,
+     "pairs": 0,
+     "reg": 81.31989426328893,
+     "s": 177.66354166667998,
+     "spin": 56.537106827864356,
+     "feed": 1.1501095328992994,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      null,
+      null,
+      2.203369140625,
+      8.99969482421875
+     ],
+     "counts": [
+      0,
+      0,
+      18,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      true,
+      true
+     ],
+     "delta": [
+      null,
+      null,
+      2.19390869140625,
+      8.98992919921875
+     ]
+    },
+    {
+     "action": 163,
+     "step": 2078711,
+     "N": 193.4591828016245,
+     "tilt": 0.0018278420432620767,
+     "offset": 0.0013930020094507984,
+     "pairs": 128,
+     "reg": 22.47539258249551,
+     "s": 397.53072919437363,
+     "spin": 1.543758881105812,
+     "feed": 0.031103577857999554,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.93243408203125,
+      8.93408203125,
+      8.92047119140625,
+      8.99658203125
+     ],
+     "counts": [
+      71,
+      72,
+      72,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.92266845703125,
+      8.9232177734375,
+      8.90875244140625,
+      8.9849853515625
+     ]
+    }
+   ],
+   "optics": {
+    "view": "both",
+    "error": 0.03204780772133049,
+    "tilt": 0.3595639937101669,
+    "old": 1.2235882695988114
+   },
+   "seal": {
+    "peak": 96.7609359820842,
+    "edge": 0.4212004193629486,
+    "edge_steps": 910984,
+    "unloaded_steps": 910984,
+    "annular": 128114,
+    "lip_steps": 603049,
+    "max_lip_only": 94.26814001730224,
+    "near": 0.4018697073585189,
+    "clearance": -0.0044960968772311816,
+    "pin_at_depth": 128,
+    "lip_ref": 95.78747376830142,
+    "outer_ref": 0.9734622145799541
+   },
+   "approach": null,
+   "release": {
+    "missed": true,
+    "reference": 7.580392297329672,
+    "accepts": 1,
+    "entries": 11,
+    "actual": {
+     "turn": 163,
+     "step": 2141179,
+     "valid": true,
+     "reserve": true,
+     "positive": true,
+     "support_probe": false,
+     "separate_motion_work": true,
+     "reduced_noise_margin": false,
+     "ambiguous": false,
+     "lever_mm": 48.76699859210116,
+     "uncertainty_mm": 3.869251991300454,
+     "excess_mm": 37.317354303471035,
+     "loaded_N": 9.664031971187736,
+     "loaded_Nm": 0.6904784291479179,
+     "relieved_N": -0.05489942355923759,
+     "relieved_Nm": -0.001943443024476529,
+     "capacity_Nm": 0.6355055366704888,
+     "post_hoc": {
+      "step_index": 2141178,
+      "shoulder_at_vote_N": 0.0,
+      "max_shoulder_through_vote_N": 0.0,
+      "shoulder_to_end_N": 0.0,
+      "body_at_vote_mm": 14.608923306958104,
+      "thread_at_vote_N": 181.04529011925274,
+      "pairs_at_vote": 128,
+      "seal_at_vote_N": 96.62428267794029
+     }
+    },
+    "old_accepted": 1,
+    "old_min_stop": 22.242055514778,
+    "rotation_deg": 407.97055251401554,
+    "brake": {
+     "force": 6.5987038222643335,
+     "torque": -0.3217989800100573,
+     "work": 0.03826928132245197,
+     "probe": 165
+    }
+   },
+   "self_distance": {
+    "bound": 12.577785867151283,
+    "checks": 43400820,
+    "uncertain": 0,
+    "original": 0.0003243246227357943,
+    "uniform": 17.27778586715128
+   }
   },
   "TE_L01": {
    "tag": "TE_L01",
@@ -963,14 +2931,15 @@
     "annular": 0,
     "lip_steps": 356135,
     "max_lip_only": 87.75776973854201,
-    "near": 0.42519707448472666,
+    "near": 0.42519706046076106,
     "clearance": 0.018875063846943263,
     "pin_at_depth": 128,
     "lip_ref": 87.75776973850769,
     "outer_ref": 0.0
    },
    "approach": null,
-   "release": null
+   "release": null,
+   "self_distance": null
   },
   "TE_L02": {
    "tag": "TE_L02",
@@ -1234,14 +3203,15 @@
     "annular": 0,
     "lip_steps": 356711,
     "max_lip_only": 88.15350341421096,
-    "near": 0.4241101567654635,
+    "near": 0.4241101454321631,
     "clearance": 0.017780266469944905,
     "pin_at_depth": 128,
     "lip_ref": 88.15350341418299,
     "outer_ref": 0.0
    },
    "approach": null,
-   "release": null
+   "release": null,
+   "self_distance": null
   },
   "TE_L03": {
    "tag": "TE_L03",
@@ -1569,14 +3539,250 @@
     "annular": 0,
     "lip_steps": 0,
     "max_lip_only": 0,
-    "near": 6.269184363704538,
+    "near": 6.26916159152407,
     "clearance": 5.733852307981442,
     "pin_at_depth": 0,
     "lip_ref": 0.0,
     "outer_ref": 0.0
    },
    "approach": null,
-   "release": null
+   "release": null,
+   "self_distance": null
+  },
+  "TE_L04": {
+   "tag": "TE_L04",
+   "model": "TE",
+   "number": "04",
+   "env": "轨道",
+   "precision": "放宽",
+   "input": "1693_uniform",
+   "pass_all": false,
+   "outcome": "STOP_GUARD",
+   "reason": "guard released",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 6.21303997139,
+   "entry_t": 88.03333333333,
+   "turns": 2,
+   "seat": false,
+   "withdraw": null,
+   "sustain": null,
+   "retained": null,
+   "finaldepth": null,
+   "stop": null,
+   "thread": null,
+   "force": [
+    [
+     52.21946075971276,
+     43.31014283535776,
+     46.40988440397005
+    ],
+    [
+     41.52406576644688,
+     33.574824527389524,
+     43.850242389168486
+    ],
+    [
+     40.0919217164548,
+     32.62272533993031,
+     42.03199404974297
+    ],
+    [
+     34.03594385975157,
+     31.310445081848837,
+     33.79801929949584
+    ]
+   ],
+   "normal": [
+    62.316463470458984,
+    39.60408020019531,
+    51.89569091796875
+   ],
+   "phase": "换抓及停顿",
+   "t": 189.662109375,
+   "digit": "F1",
+   "joint": true,
+   "meshdepth": 57.50682241789462,
+   "clearance": 0.017271695501539792,
+   "peak_s": 0.24244791666666668,
+   "FCL": 184476,
+   "mismatch": 0,
+   "pressure_error": 1.7165228180238135e-05,
+   "open_steps": 0,
+   "handwire": 0,
+   "time": 193.32421875,
+   "steps": 679842,
+   "cableN": 0.1698047365409557,
+   "cableNm": 0.007153477260358659,
+   "wire_extent": [
+    549.9999999999992,
+    550.0000000000007
+   ],
+   "wire_root_error": 2.3437142008433856e-13,
+   "wire_frames": 46398,
+   "gate": 302,
+   "first_thread": 8.692924920117889,
+   "peak_depth": 8.71291624842928,
+   "label": "TE D38999",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "01d7c9a8ec5a284857b020a82b22fe274591e67384298cd70a1117ea8dd956a0",
+   "result": "7d1347a3f39d8a5c58b4c4d8fa4ab762eba48242b473a189d1cd1c5ba353e0d5",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 189.66210937486966,
+     "parts": [
+      "胶垫",
+      "骨架"
+     ],
+     "contacts": 2,
+     "step": 383420,
+     "stage": "finish"
+    },
+    {
+     "s": 169.25078125016668,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 226661,
+     "stage": "finish"
+    },
+    {
+     "s": 189.66236979153632,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 2,
+     "step": 383422,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 12860,
+    "alarms": 2,
+    "clears": 1,
+    "permits": 0,
+    "raw_frames": 53585,
+    "upper_count": [
+     0,
+     0,
+     0
+    ],
+    "lower_count": [
+     4,
+     0,
+     0
+    ],
+    "causes": [
+     "sustained_risk",
+     "sustained_risk"
+    ]
+   },
+   "extension": null,
+   "refine": null,
+   "angles": [
+    {
+     "action": 13,
+     "step": 228251,
+     "N": 256.21397134556,
+     "tilt": 0.4525168768563819,
+     "offset": 0.13834311409814318,
+     "pairs": 0,
+     "reg": 85.60697864443173,
+     "s": 169.45781250016367,
+     "spin": 37.14158544949465,
+     "feed": -0.18540504830150084,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      0.20416259765625,
+      null,
+      3.0638427734375,
+      9.0009765625
+     ],
+     "counts": [
+      2,
+      0,
+      24,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      0.1956787109375,
+      null,
+      3.06158447265625,
+      8.98944091796875
+     ]
+    },
+    {
+     "action": 28,
+     "step": 383356,
+     "N": 439.85319335348635,
+     "tilt": 0.40424603352873834,
+     "offset": 0.1381271742148265,
+     "pairs": 0,
+     "reg": 87.30053916419067,
+     "s": 189.65377604153645,
+     "spin": 1.7337173046130798,
+     "feed": 0.029373874350300255,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      null,
+      null,
+      3.081298828125,
+      9.0001220703125
+     ],
+     "counts": [
+      0,
+      0,
+      25,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      null,
+      null,
+      3.0758056640625,
+      8.98968505859375
+     ]
+    }
+   ],
+   "optics": {
+    "view": "reference",
+    "error": 0.10756603860660581,
+    "tilt": 0.09168953448094637,
+    "old": 0.10756603860660581
+   },
+   "seal": {
+    "peak": 0.0,
+    "edge": -6.0648656489428365,
+    "edge_steps": 0,
+    "unloaded_steps": 0,
+    "annular": 0,
+    "lip_steps": 0,
+    "max_lip_only": 0,
+    "near": 6.258336881377691,
+    "clearance": 5.735564761008499,
+    "pin_at_depth": 0,
+    "lip_ref": 0.0,
+    "outer_ref": 0.0
+   },
+   "approach": null,
+   "release": null,
+   "self_distance": null
   },
   "TE_L05": {
    "tag": "TE_L05",
@@ -1866,14 +4072,15 @@
     "annular": 0,
     "lip_steps": 0,
     "max_lip_only": 0,
-    "near": 6.4170261619778834,
+    "near": 6.416947996715444,
     "clearance": 6.016279726311151,
     "pin_at_depth": 0,
     "lip_ref": 0.0,
     "outer_ref": 0.0
    },
    "approach": null,
-   "release": null
+   "release": null,
+   "self_distance": null
   },
   "TE_L09": {
    "tag": "TE_L09",
@@ -2172,7 +4379,7 @@
     "annular": 0,
     "lip_steps": 139506,
     "max_lip_only": 43.103498704349,
-    "near": 0.568615907397227,
+    "near": 0.568615906227251,
     "clearance": 0.16223843359588308,
     "pin_at_depth": 128,
     "lip_ref": 43.10349870477308,
@@ -2215,8 +4422,637 @@
     },
     "old_accepted": 1,
     "old_min_stop": 27.692979818919,
-    "rotation_deg": 358.4274216713996
-   }
+    "rotation_deg": 358.4274216713996,
+    "brake": {
+     "force": 18.595957702116724,
+     "torque": -0.16406767397923738,
+     "work": 0.032287233393847516,
+     "probe": 195
+    }
+   },
+   "self_distance": null
+  },
+  "TE_L10": {
+   "tag": "TE_L10",
+   "model": "TE",
+   "number": "10",
+   "env": "地面",
+   "precision": "放宽",
+   "input": "1867_uniform_preset",
+   "pass_all": false,
+   "outcome": "STOP_GUARD",
+   "reason": "guard released",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 5.746473582449,
+   "entry_t": 211.0791666667,
+   "turns": 15,
+   "seat": false,
+   "withdraw": null,
+   "sustain": null,
+   "retained": null,
+   "finaldepth": null,
+   "stop": null,
+   "thread": null,
+   "force": [
+    [
+     30.286693011699946,
+     32.684364602428765,
+     44.74955863974365
+    ],
+    [
+     28.45183407779641,
+     29.129085719647556,
+     42.277057328517316
+    ],
+    [
+     27.80430649721106,
+     28.908393373998134,
+     36.5287417380816
+    ],
+    [
+     27.525613194515852,
+     28.12114536355269,
+     31.7562616035284
+    ]
+   ],
+   "normal": [
+    30.504446029663086,
+    29.81781768798828,
+    43.609745025634766
+   ],
+   "phase": "换抓及停顿",
+   "t": 576.7915364583333,
+   "digit": "F3",
+   "joint": true,
+   "meshdepth": 8.179595461481115,
+   "clearance": 0.009999995813819558,
+   "peak_s": 0.115234375,
+   "FCL": 0,
+   "mismatch": 0,
+   "pressure_error": 3.342812726714328e-05,
+   "open_steps": 0,
+   "handwire": 0,
+   "time": 580.5863281249999,
+   "steps": 2944218,
+   "cableN": 0.337737437969643,
+   "cableNm": 0.021683454059477508,
+   "wire_extent": [
+    549.9999999999993,
+    550.0000000000007
+   ],
+   "wire_root_error": 2.3437142008433856e-13,
+   "wire_frames": 139341,
+   "gate": 0,
+   "first_thread": 7.867024789717902,
+   "peak_depth": 14.441434487691623,
+   "label": "TE D38999",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "01d7c9a8ec5a284857b020a82b22fe274591e67384298cd70a1117ea8dd956a0",
+   "result": "7d1347a3f39d8a5c58b4c4d8fa4ab762eba48242b473a189d1cd1c5ba353e0d5",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 576.7885417011197,
+     "parts": [
+      "胶垫",
+      "骨架"
+     ],
+     "contacts": 3,
+     "step": 2410155,
+     "stage": "finish"
+    },
+    {
+     "s": 454.15742191275376,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 2,
+     "step": 1468348,
+     "stage": "finish"
+    },
+    {
+     "s": 576.7915364927857,
+     "parts": [
+      "胶垫",
+      "骨架"
+     ],
+     "contacts": 2,
+     "step": 2410178,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 76228,
+    "alarms": 2,
+    "clears": 1,
+    "permits": 0,
+    "raw_frames": 317619,
+    "upper_count": [
+     0,
+     0,
+     7
+    ],
+    "lower_count": [
+     0,
+     10328,
+     0
+    ],
+    "causes": [
+     "sustained_risk",
+     "digital_input_invalid"
+    ]
+   },
+   "extension": null,
+   "refine": null,
+   "angles": [
+    {
+     "action": 13,
+     "step": 201766,
+     "N": 2.024050329028812,
+     "tilt": 1.0049960225563137,
+     "offset": 0.09606625251104535,
+     "pairs": 0,
+     "reg": 16.539712378972112,
+     "s": 289.23789062915523,
+     "spin": 28.555843346085116,
+     "feed": 0.46029361637419974,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      77.02496337890625,
+      50.2679443359375,
+      null,
+      null
+     ],
+     "counts": [
+      616,
+      403,
+      960,
+      960
+     ],
+     "initial": [
+      false,
+      false,
+      true,
+      true
+     ],
+     "delta": [
+      76.9908447265625,
+      50.26690673828125,
+      null,
+      null
+     ]
+    },
+    {
+     "action": 28,
+     "step": 366356,
+     "N": 8.383424658243289,
+     "tilt": 0.25436187327228527,
+     "offset": 0.0466080212263706,
+     "pairs": 0,
+     "reg": 60.87375941078551,
+     "s": 310.66888021685463,
+     "spin": 28.31809656383137,
+     "feed": 0.30469932109410003,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      16.95538330078125,
+      18.580810546875,
+      20.51239013671875,
+      23.13262939453125
+     ],
+     "counts": [
+      136,
+      149,
+      164,
+      185
+     ],
+     "initial": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "delta": [
+      16.9464111328125,
+      18.57000732421875,
+      20.49810791015625,
+      23.11737060546875
+     ]
+    },
+    {
+     "action": 43,
+     "step": 518629,
+     "N": 126.39311134980615,
+     "tilt": 0.1372916717052803,
+     "offset": 0.016493301223333832,
+     "pairs": 0,
+     "reg": 79.77364655468152,
+     "s": 330.49609376256063,
+     "spin": 27.824476605576177,
+     "feed": -0.029774420641400567,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      9.24871826171875,
+      8.77032470703125,
+      10.00299072265625,
+      11.08465576171875
+     ],
+     "counts": [
+      74,
+      70,
+      80,
+      89
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      9.23541259765625,
+      8.76483154296875,
+      9.99688720703125,
+      11.06878662109375
+     ]
+    },
+    {
+     "action": 223,
+     "step": 2409398,
+     "N": 110.02253789392722,
+     "tilt": 0.0011714222462686594,
+     "offset": 0.0008957988488006536,
+     "pairs": 128,
+     "reg": 14.916577114866413,
+     "s": 576.6899739928093,
+     "spin": -0.2710251539012301,
+     "feed": -0.001423169141000713,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.95526123046875,
+      8.9547119140625,
+      8.9481201171875,
+      8.9967041015625
+     ],
+     "counts": [
+      71,
+      72,
+      71,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.94464111328125,
+      8.944580078125,
+      8.93829345703125,
+      8.9847412109375
+     ]
+    }
+   ],
+   "optics": {
+    "view": "reference",
+    "error": 0.2782328515399858,
+    "tilt": 0.16854166903310275,
+    "old": 0.2782328515399858
+   },
+   "seal": {
+    "peak": 42.79210068076265,
+    "edge": 0.21773914298301023,
+    "edge_steps": 334902,
+    "unloaded_steps": 334902,
+    "annular": 0,
+    "lip_steps": 334355,
+    "max_lip_only": 42.79210068076265,
+    "near": 0.5694440604358469,
+    "clearance": 0.1623303858420062,
+    "pin_at_depth": 128,
+    "lip_ref": 42.79162765000252,
+    "outer_ref": 0.0
+   },
+   "approach": null,
+   "release": null,
+   "self_distance": null
+  },
+  "TE_L11": {
+   "tag": "TE_L11",
+   "model": "TE",
+   "number": "11",
+   "env": "轨道",
+   "precision": "原条件",
+   "input": "1867_uniform_preset",
+   "pass_all": false,
+   "outcome": "STOP_GUARD",
+   "reason": "guard released",
+   "start": true,
+   "entry": "DEPTH",
+   "maxdepth": 5.809344085522,
+   "entry_t": 217.0916666667,
+   "turns": 15,
+   "seat": false,
+   "withdraw": null,
+   "sustain": null,
+   "retained": null,
+   "finaldepth": null,
+   "stop": null,
+   "thread": null,
+   "force": [
+    [
+     44.14701236941065,
+     41.79956320934155,
+     42.80165043186622
+    ],
+    [
+     35.55035147875387,
+     34.24035322201359,
+     41.261111587408685
+    ],
+    [
+     33.85737387947365,
+     32.814830021943166,
+     35.880351891859235
+    ],
+    [
+     29.528498201461236,
+     30.329471854973235,
+     28.59282624484331
+    ]
+   ],
+   "normal": [
+    40.258609771728516,
+    39.37483215332031,
+    39.03174591064453
+   ],
+   "phase": "正旋",
+   "t": 336.610546875,
+   "digit": "F1",
+   "joint": true,
+   "meshdepth": 18.338501645615924,
+   "clearance": 0.009999996530031379,
+   "peak_s": 0.15260416666666668,
+   "FCL": 116,
+   "mismatch": 0,
+   "pressure_error": 2.753671022759363e-05,
+   "open_steps": 0,
+   "handwire": 0,
+   "time": 586.8149739583334,
+   "steps": 2958097,
+   "cableN": 0.19712671509718768,
+   "cableNm": 0.019264641195343976,
+   "wire_extent": [
+    549.9999999999993,
+    550.0000000000007
+   ],
+   "wire_root_error": 2.5579538487363607e-13,
+   "wire_frames": 140836,
+   "gate": 0,
+   "first_thread": 8.0198134430305,
+   "peak_depth": 14.43524620995322,
+   "label": "TE D38999",
+   "original": "SEATED_AND_LOADED",
+   "modelsha": "01d7c9a8ec5a284857b020a82b22fe274591e67384298cd70a1117ea8dd956a0",
+   "result": "7d1347a3f39d8a5c58b4c4d8fa4ab762eba48242b473a189d1cd1c5ba353e0d5",
+   "warnings": 0,
+   "outside": 0,
+   "instant": [
+    {
+     "s": 336.6105468875195,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 1,
+     "step": 520312,
+     "stage": "finish"
+    },
+    {
+     "s": 336.6105468875195,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 2,
+     "step": 520312,
+     "stage": "finish"
+    },
+    {
+     "s": 564.7270833693078,
+     "parts": [
+      "胶垫"
+     ],
+     "contacts": 2,
+     "step": 2272247,
+     "stage": "finish"
+    }
+   ],
+   "observer": {
+    "ticks": 76308,
+    "alarms": 2,
+    "clears": 1,
+    "permits": 0,
+    "raw_frames": 317952,
+    "upper_count": [
+     0,
+     0,
+     8
+    ],
+    "lower_count": [
+     0,
+     2,
+     0
+    ],
+    "causes": [
+     "digital_input_invalid",
+     "digital_input_invalid"
+    ]
+   },
+   "extension": null,
+   "refine": null,
+   "angles": [
+    {
+     "action": 13,
+     "step": 213767,
+     "N": 5.201362773510693,
+     "tilt": 1.4663273095261793,
+     "offset": 0.11065904018534153,
+     "pairs": 0,
+     "reg": 43.998652023789546,
+     "s": 296.6958333377211,
+     "spin": 28.535768156226265,
+     "feed": 0.1261012874734,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      42.0650634765625,
+      45.4278564453125,
+      null,
+      null
+     ],
+     "counts": [
+      336,
+      364,
+      960,
+      960
+     ],
+     "initial": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "delta": [
+      42.05926513671875,
+      45.430419921875,
+      null,
+      null
+     ]
+    },
+    {
+     "action": 28,
+     "step": 366066,
+     "N": 7.676688188309848,
+     "tilt": 0.09519542820537187,
+     "offset": 0.045338815924797035,
+     "pairs": 0,
+     "reg": 61.11278664654871,
+     "s": 316.5264323000945,
+     "spin": 28.2990628765308,
+     "feed": 0.24900271828609988,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      16.34185791015625,
+      18.13031005859375,
+      16.7598876953125,
+      19.78192138671875
+     ],
+     "counts": [
+      131,
+      146,
+      134,
+      158
+     ],
+     "initial": [
+      false,
+      true,
+      true,
+      true
+     ],
+     "delta": [
+      16.33282470703125,
+      18.1199951171875,
+      16.74920654296875,
+      19.7677001953125
+     ]
+    },
+    {
+     "action": 43,
+     "step": 520311,
+     "N": 330.30058287678474,
+     "tilt": 0.20148950159963366,
+     "offset": 0.023090451400268285,
+     "pairs": 0,
+     "reg": 80.4148700798179,
+     "s": 336.61041667918613,
+     "spin": 20.110541071766804,
+     "feed": 0.3793215486507009,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.90179443359375,
+      8.69378662109375,
+      10.4520263671875,
+      12.32098388671875
+     ],
+     "counts": [
+      72,
+      70,
+      83,
+      98
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.89111328125,
+      8.6864013671875,
+      10.44598388671875,
+      12.30645751953125
+     ]
+    },
+    {
+     "action": 223,
+     "step": 2412029,
+     "N": 135.99876624901918,
+     "tilt": 0.000413345497308606,
+     "offset": 0.0003323122832322798,
+     "pairs": 128,
+     "reg": 14.30466013108051,
+     "s": 582.9278646150701,
+     "spin": 1.2523007118184264,
+     "feed": 0.024563476985001387,
+     "step_deg": 0.125,
+     "tessellation_deg": 0.25,
+     "widths": [
+      8.98236083984375,
+      8.982421875,
+      8.9786376953125,
+      8.99664306640625
+     ],
+     "counts": [
+      72,
+      72,
+      72,
+      72
+     ],
+     "initial": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "delta": [
+      8.9700927734375,
+      8.97259521484375,
+      8.9666748046875,
+      8.98480224609375
+     ]
+    }
+   ],
+   "optics": {
+    "view": "reference",
+    "error": 0.13319931909689509,
+    "tilt": 0.1885605738361997,
+    "old": 0.13319931909689509
+   },
+   "seal": {
+    "peak": 41.062669930500526,
+    "edge": 0.2120301814856802,
+    "edge_steps": 330408,
+    "unloaded_steps": 330408,
+    "annular": 0,
+    "lip_steps": 329756,
+    "max_lip_only": 41.062669930500526,
+    "near": 0.5759180729624126,
+    "clearance": 0.16954006990717296,
+    "pin_at_depth": 128,
+    "lip_ref": 41.062669930497314,
+    "outer_ref": 0.0
+   },
+   "approach": null,
+   "release": null,
+   "self_distance": null
   },
   "TE_L24": {
    "tag": "TE_L24",
@@ -2351,7 +5187,8 @@
      6.799704823704955
     ]
    },
-   "release": null
+   "release": null,
+   "self_distance": null
   },
   "TE_L27": {
    "tag": "TE_L27",
@@ -2616,28 +5453,30 @@
     "annular": 0,
     "lip_steps": 0,
     "max_lip_only": 0,
-    "near": 6.627702546100458,
+    "near": 6.6276792778128195,
     "clearance": 6.161842443330489,
     "pin_at_depth": 0,
     "lip_ref": 0.0,
     "outer_ref": 0.0
    },
    "approach": null,
-   "release": null
+   "release": null,
+   "self_distance": null
   }
  },
  "totals": {
   "C": {
-   "completed": 3,
+   "completed": 8,
    "passed": 0,
    "outcomes": {
+    "INCOMPLETE": 5,
     "STOP_GUARD": 1,
     "STOP_PICKUP": 2
    },
    "worst_N": [
-    39.366726239712115,
-    37.527775497768225,
-    32.8045154776698,
+    45.413625388956234,
+    40.86380079403864,
+    34.314931363768295,
     31.764074439473916
    ],
    "both_30": [
@@ -2649,23 +5488,23 @@
    "below30": [
     2,
     2,
-    2,
-    2
+    3,
+    5
    ]
   },
   "TE": {
-   "completed": 7,
+   "completed": 10,
    "passed": 0,
    "outcomes": {
-    "STOP_GUARD": 5,
+    "STOP_GUARD": 8,
     "INCOMPLETE": 1,
     "STOP_KEY": 1
    },
    "worst_N": [
     52.433109744075246,
     44.04151759993738,
-    40.55012521686135,
-    33.334544272986626
+    42.03199404974297,
+    34.03594385975157
    ],
    "both_30": [
     0,
@@ -2681,9 +5520,29 @@
    ]
   },
   "A": {
-   "completed": 0,
+   "completed": 1,
    "passed": 0,
-   "outcomes": {}
+   "outcomes": {
+    "STOP_UNRESOLVED": 1
+   },
+   "worst_N": [
+    57.29046931813773,
+    38.64849880643723,
+    32.59503721828521,
+    29.18492088470278
+   ],
+   "both_30": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "below30": [
+    0,
+    0,
+    0,
+    1
+   ]
   },
   "B": {
    "completed": 0,
@@ -2692,7 +5551,7 @@
   }
  },
  "source": "b8c344c1b82516d28ab2cc943bd4e79ecdaec011a44096bbcbeed76d6f27f125",
- "script": "eb316dea9cce5b3b0c7525b6291567f3aad22522c35a12dd4dcd0990550e30b8",
- "diagnostics": "8ab1eeeb7a0af5143702e6b2e7c7f336dd455460e9ff477885bdeca2b3303186",
+ "script": "c29b1577522b235584ac4719f1953084f793fb0e07d6e05b8bfb49193af5cf95",
+ "diagnostics": "ae6fae2c9422d81ad572a029182c11aaaa805d74887f7f5c28f40227fc13adf2",
  "paired": true
 }

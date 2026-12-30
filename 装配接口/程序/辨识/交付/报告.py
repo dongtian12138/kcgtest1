@@ -122,7 +122,7 @@ def make(final=False):
     summary=doc['totals']
     def count(m):return str(summary[m]['passed'])+' / '+str(summary[m]['completed'])
     complete=sum(x['pass_all']for x in table_main)
-    w=heading('J599 与 TE D38999 装配核验','两套新连接器接入原 L 版差压复证。保留三指手、机械臂、动态线束、地面工位和 400 km 轨道工位的原有设置。',True)
+    w=heading('修正前对照 · J599 与 TE D38999','以下整程数据记录了止推接触修正前的 L 版表现。仅供诊断。保留三指手、机械臂、动态线束、地面工位和 400 km 轨道工位的原有设置。',True)
     w+=stats((str(n)+' / 64','已核验满针工况'),(count('C'),'J599 通过 / 已核验'),(count('TE'),'TE 通过 / 已核验'))
     w+=pair(image('S3_profile','J599 · S3.0　对接侧视'),image('M3_separated','TE · M3.1　插头和方盘插座'))
     if n<64:w+=panel('<strong>阶段报告</strong>　尚有 '+str(64-n)+' 个满针工况未完成核验。已结束的记录可能集中在早停情形，不能据此推算最终通过率。',True)

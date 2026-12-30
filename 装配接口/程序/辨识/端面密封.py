@@ -74,6 +74,9 @@ def check(b,r,proof):
     front=z.S['ring_front']
     band_count=unseated_count=0;first_band_step=None;max_shadow=-np.inf
     peak_ring=-np.inf;peak_stop=-np.inf;outer_possible=0;only_lips=0;peak_exterior=0
+    stop_angles=np.arange(32)*(np.pi/16.)
+    shoulder_xy=19.335*np.c_[np.cos(stop_angles),np.sin(stop_angles)]
+    stop_active=0;station_min=np.inf;active_lower=np.inf;correction=0.
     angles=np.pi/24*(.5+np.arange(48));ann_xy=np.c_[np.cos(angles),np.sin(angles)]*ring_radius
     seen=[];open_history=np.zeros(128,dtype=bool);starting=0
     for stop in sorted(set(watches)|{n-1}):
@@ -89,7 +92,20 @@ def check(b,r,proof):
             unseated_count+=int(np.count_nonzero(crossed&(y[i:j,10]<=0)))
             envelope=D+ring_radius*radius
             peak_ring=max(float(envelope.max()),peak_ring)
-            peak_stop=max(float((D+19.335*radius).max()),peak_stop)
+            # Conserve both the transverse offset and the axial coordinate
+            # of the shoulder circle when tilting a connector. The radius
+            # alone does not describe the projection of z = shoulder.
+            exact_gap=shoulder*Z[:,2]-D-19.335*radius
+            peak_stop=max(float(shoulder-np.min(exact_gap)),peak_stop)
+            active=D>13.8
+            if active.any():
+                stop_active+=int(active.sum())
+                tiny=shoulder*Z[active,2]-D[active]+np.min(Z[active,:2]@shoulder_xy.T,axis=1)
+                assert np.all(tiny>=exact_gap[active]-1.e-10)
+                assert np.all(tiny<=exact_gap[active]+19.335*radius[active]*(1.-np.cos(np.pi/32))+1.e-10)
+                station_min=min(station_min,float(tiny.min()))
+                active_lower=min(active_lower,float(exact_gap[active].min()))
+                correction=max(correction,float(np.max(shoulder*(1.-Z[active,2]))))
             q=~((D>13.8)&(envelope>=ring0))
             outer_possible+=int(np.sum(~q))
             only_lips+=int(np.sum(q&(y[i:j,14]>0.)))
@@ -111,7 +127,8 @@ def check(b,r,proof):
             circum=np.interp(lateral,edges[:,0],edges[:,1],left=0.)*ring_mod/48
             seen.append(dict(reasons=watches[stop],step=stop,t_s=poses[stop,0],body_mm=depth,
                  annulus_deepest_mm=lateral.max(),annulus_gap_mm=ring0-lateral.max(),
-                 min_metal_axial_gap_mm=shoulder-(depth+19.335*radius[-1]),tilt_deg=np.rad2deg(np.arctan2(radius[-1],zrow[2])),
+                 min_metal_axial_gap_mm=shoulder*zrow[2]-depth-19.335*radius[-1],
+                 min_station_axial_gap_mm=shoulder*zrow[2]-depth+np.min(shoulder_xy@zrow[:2]),tilt_deg=np.rad2deg(np.arctan2(radius[-1],zrow[2])),
                  red_edge_clearance_mm=minimum[-1],axial_play_mm=play[-1],
                  units_loaded=int(y[stop,13]),active_lips=int(np.count_nonzero(vals)),reversed_lips=int(open_history.sum()),
                  lip_reference_N=float(vals.sum()),lip_abs_reference_N=float(abs(vals).sum()),annulus_reference_N=float(circum.sum()),
@@ -124,11 +141,16 @@ def check(b,r,proof):
             first_step=first_band_step,first_s=poses[first_band_step,0] if first_band_step is not None else None,
             total_steps=band_count,steps_without_stop=unseated_count,peak_min_overlap_mm=max_shadow,
             visible_assessment=False,criterion='Conservative axial projection only. Not camera or torque-test evidence.'),
-        physical_steps=n,upper_annulus_depth_mm=peak_ring,upper_shoulder_depth_mm=peak_stop,outer_possible_steps=outer_possible,
+        physical_steps=n,upper_annulus_depth_mm=peak_ring,upper_shoulder_depth_mm=peak_stop,
+        projection=dict(defined_on='pre-step poses',active_above_mm=13.8,stations=32,active_steps=stop_active,
+            minimum_on_ring_mm=active_lower if stop_active else None,
+            minimum_station_mm=station_min if stop_active else None,max_tilt_correction_mm=correction),
+        outer_possible_steps=outer_possible,
         lip_seal_only_steps=only_lips,peak_solved_in_exclusive_lip_steps_N=peak_exterior,observations=seen,
         interpretation='Geometric upper bound around the entire rim. Reference loads use tabulated values before constraint solution. Do not add them to the recorded forces.')
     proof.mkdir(exist_ok=True,parents=True);p=proof/(r.name+'.json')
-    p.write_text(json.dumps(report,indent=1,allow_nan=False)+'\n')
+    p.with_suffix('.part').write_text(json.dumps(report,indent=1,allow_nan=False)+'\n')
+    p.with_suffix('.part').replace(p)
     print(r.name,n,round(peak_ring,6),outer_possible,round(peak_exterior,5),flush=True)
 if __name__=='__main__':
     if not __debug__:raise SystemExit('checks must be enabled')

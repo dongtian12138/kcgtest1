@@ -30,7 +30,11 @@ def build(d,axial,cycle=False):
         for p in (d/'physics').glob('*.hpp'):
             if p.name=='coupling.hpp':
                 raw=p.read_text()
-                assert raw.count(f'm->nq!={size}')==1 and f'd->qpos[{size-1}]'not in raw
+                if origins.get('axial_bearing'):
+                    # Optional post-step bearing report uses the play qpos.
+                    assert raw.count(f'd->qpos[{size-2}]')==1
+                    raw=raw.replace(f'd->qpos[{size-2}]','d->qpos[m->nq-2]')
+                assert raw.count(f'm->nq!={size}')==(2 if origins.get('axial_bearing')else 1) and f'd->qpos[{size-1}]'not in raw
                 (td/p.name).write_text(raw.replace(f'm->nq!={size}',f'm->nq!={nq}'))
             else:(td/p.name).symlink_to(p)
         # Quoted includes prefer the local directory. Make actual copies of

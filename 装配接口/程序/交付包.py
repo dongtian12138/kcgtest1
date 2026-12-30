@@ -13,7 +13,8 @@ H='J599-R2';S='J599-S3';M='TE-D38999-J35-M3';I='装配接口'
 sys.path.insert(0,str(ad/'程序/辨识/交付'))
 from 入口 import portal
 list_quick=[f'{I}/{x}'for x in [
-    '双模型核验.pdf','接触与装配核验.html','双环境核验.html','双向转动.html','验证/原件索引.csv','验证/实物/投影直径.csv',
+    '双模型核验.pdf','接触与装配核验.html','双环境核验.html','止推修正核验.html','双向转动.html','验证/原件索引.csv','验证/实物/投影直径.csv',
+    '验证/L定版/逐例整程.csv','验证/L定版/逐例指力.csv','验证/L定版/逐例接触和线束.csv',
     '验证/L整程/逐例整程.csv','验证/L整程/逐例指力.csv','验证/L整程/逐例接触和线束.csv',
     '验证/L整程/逐指峰值部位.csv','验证/L整程/逐次起牙相位.csv','验证/L整程/同轴密封参考.csv']]
 list_quick+=[f'{g}/视图/{k}-license.txt'for g in [M,S]for k in ['three','fflate']]
@@ -31,7 +32,7 @@ def publishable(k):
     # Quarantined tray data and any graphics derived from those earlier
     # observer runs must not be mixed with current operating conditions.
     if f in ('原件索引.csv','入口.json','双槽表.json','TE指面.json','J599指面.json'):return True
-    groups=('实物/','平衡/','导向/','尾牙/','双向慢转/','L整程/','辨识/实物几何/TE_L05.json','三维旋转/分离证据.json','慢速载荷/','三次/双向慢转/','三次/慢速载荷/',
+    groups=('实物/','平衡/','导向/','尾牙/','双向慢转/','L整程/','L定版/','L修正/','辨识/实物几何/TE_L05.json','三维旋转/分离证据.json','慢速载荷/','三次/双向慢转/','三次/慢速载荷/',
             '跨界/传力/','跨界/牙端/','跨界/导程回读/','跨界/边界旋转/','压力/最小分离/','压力/壳体/',
             '压力/导向实体/','压力/起牙/','滑动/传力/')
     return f.startswith(groups)

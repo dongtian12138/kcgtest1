@@ -63,7 +63,7 @@ def assemble(project,proof,archive,viewer=None,strict=False):
         check=d['checks'] or {}
         reason=d['reason']or ('，'.join(k for k,a in check.items()if not a)or'')
         hold=fc.get('fully_supported')
-        if d['passed']:assert d['released']and hold and fc['hold_steps']==23040
+        if d['passed']:assert d['released']and fc.get('original_contact_window',hold)and fc['hold_steps']==23040
         independent=read(proof/'分离'/f.name)
         wd=d['wire']
         desc=dict(tag=tag,model=m,**p,pass_all=d['passed'],outcome=d['grade'],reason=reason,
@@ -80,6 +80,13 @@ def assemble(project,proof,archive,viewer=None,strict=False):
             first_thread=fc.get('first_thread_depth_mm'),peak_depth=(fc.get('depth_extrema_mm')or[None,None])[1],label='J599'if m!='TE'else'TE D38999',original=d['original_grade'],
             modelsha=d['model'],result=d['receipt']['trial_result'],warnings=d['warnings'],outside=d['outside_tables'])
         meta=diagnostics(proof,d,tape,strict);desc.update(meta)
+        pressure=proof/'全程止推'/f.name
+        if pressure.is_file():
+            audit=read(pressure)
+            assert audit['model']==d['model']and audit['source']==desc['result']
+            assert audit['records']==d['steps']and not audit['rescored']
+            desc['bearing']=dict(clear=audit['clear_gap_steps'],peak=audit['pressure_high_N'],steps=audit['records'],
+                 loaded_mechanical=fc.get('mechanical_window_only'))
         for i,v in enumerate(meta['instant']):
             if not v:continue
             extras.append(dict(配置=m,编号=t,环境=p['env'],精度=p['precision'],来料=p['input'],手指='F'+str(i+1),
@@ -118,11 +125,16 @@ def assemble(project,proof,archive,viewer=None,strict=False):
              for i,k in enumerate(['瞬时','1ms','10ms','100ms'])for j in range(3)},
              **{f'F{j+1}_法向和_N':d['normal_N'][j]for j in range(3)},超30N累计秒=desc['peak_s'],峰值动作=desc['phase'],
              计入法兰峰值N=max(d['including_flange']['峰N'])if d.get('including_flange')else None))
+        wire_self=meta.get('self_distance')or{}
+        b=desc.get('bearing')or{}
+        line.update(止推核验步数=b.get('steps'),止推法向力误差峰N=b.get('peak'),止推开隙带压步数=b.get('clear'),机械保持另查=b.get('loaded_mechanical'))
         meter.append(dict(list(line.items())[:5],载荷非零指帧=d['load_frames'],表面距离下界mm=d['spatial_lower_mm'],
              表面距离上界mm=d['spatial_upper_mm'],工作牙最深交叠微米=desc['meshdepth'],局部复查数=desc['FCL'],
              符号不符数=desc['mismatch'],正间隙承力步数=desc['open_steps'],压力方程最大差N=desc['pressure_error'],
              线束样本=wd['frames'],手线交叠记录=d['hand_cable']['交叠记录数'],出线点最大差mm=wd['max_root_error_mm'],线束根部峰力N=wd['force_peak_N'],线束根部峰矩Nm=wd['moment_peak_Nm'],
-             最短mm=wd['min_length_mm'],最长mm=wd['max_length_mm'],求解警告=d['warnings'],载荷越表=d['outside_tables']))
+             最短mm=wd['min_length_mm'],最长mm=wd['max_length_mm'],求解警告=d['warnings'],载荷越表=d['outside_tables'],
+             线束原综合余量下界mm=wire_self.get('original'),仅非相邻段含出线扩径间隙下界mm=wire_self.get('bound'),
+             线段配对检查数=wire_self.get('checks'),自距未排除接触的时段数=wire_self.get('uncertain')))
     counts={}
     for v in ('C','TE','A','B'):
         lot=[row for row in cases.values()if row['model']==v]
@@ -132,7 +144,9 @@ def assemble(project,proof,archive,viewer=None,strict=False):
             counts[v].update(worst_N=np.max(np.array([r['force']for r in lot]),axis=(0,2)).tolist(),
                 both_30=[sum(r['pass_all']and max(r['force'][i])<=30 for r in lot)for i in range(4)],
                 below30=[sum(max(r['force'][i])<=30 for r in lot)for i in range(4)])
-    report=dict(labels=cat,data=cases,totals=counts,source=sha(project/'辨识/登记.json'),script=sha(Path(__file__)),diagnostics=sha(Path(__file__).with_name('读诊断.py')),paired=bool(status))
+    states={'bearing'in c for c in cases.values()}
+    assert len(states)==1,'Different bearing formulations require separate reports'
+    report=dict(corrected_bearing=states.pop(),labels=cat,data=cases,totals=counts,source=sha(project/'辨识/登记.json'),script=sha(Path(__file__)),diagnostics=sha(Path(__file__).with_name('读诊断.py')),paired=bool(status))
     if cases:
         if angles:csvfile(proof/'逐次起牙相位.csv',angles)
         if extras:csvfile(proof/'逐指峰值部位.csv',extras)

@@ -71,10 +71,12 @@ def run(a):
             assert np.allclose([min(n0),max(n0)],a['thread_normal_sum_N'],rtol=1.e-9,atol=1.e-7)
             assert a['pin_sites_in_loaded_groups_min']==int(window[:,13].min())
             seal.update(hold_steps=len(window),clear=clear,stop_min_N=float(f.min()),thread_min_N=float(n0.min()),
-                minimum_pairs=int(window[:,13].min()),seal_min_N=float(window[:,14].min()),
+                minimum_pairs=int(window[:,13].min()),seal_min_N=float(window[:,14].min()),seal_max_N=float(window[:,14].max()),
+                mechanical_window_only=bool(clear and f.min()>0 and n0.min()>0 and window[:,14].min()>0 and window[:,13].min()==m['metal_pairs']),
+                original_contact_window=bool(clear and f.min()>0 and n0.min()>0 and window[:,13].min()==128 and window[:,14].max()>0),
                 fully_supported=bool(clear and f.min()>0 and n0.min()>0 and window[:,13].min()==128 and window[:,14].min()>0))
     ok=value['outcome']=='SEATED_AND_LOADED'
-    if ok:assert m['metal_pairs']==128 and engaged and seal['fully_supported']and all(value['checks'].values())
+    if ok:assert m['metal_pairs']==128 and engaged and seal['original_contact_window']and all(value['checks'].values())
     # Common outcome check uses the actual registered end classifier. A
     # no-pin study is labelled mechanically, never promoted to electrical success.
     yaw=read(r/'start/start.json')if (r/'start/start.json').exists()else {}

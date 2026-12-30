@@ -11,8 +11,8 @@ def portal(location,report=False):
     ref={'local':'../装配接口/','workspace':'','quick':'装配接口/','full':'装配接口/'}[location]
     prefix=''if location in ('quick','full')else '../'
     if report:appendix=f'<a href="{ref}接触与装配核验.html">核验报告</a><a href="{ref}双模型核验.pdf">PDF ↗</a>'
-    main='L双环境/装配对照.html'if local else ref+'双环境核验.html'
-    replay='<a href="L双环境/实手回放.html">实手回放 ↗</a>'if local else ''
+    main='校正双环境/装配对照.html'if local else ref+'止推修正核验.html'
+    replay='<a href="校正双环境/实手回放.html">实手回放 ↗</a>'if local else ''
     topic='本机版含 L 研究项目的三指手、机械臂和线束，按每个工况实际走到的阶段回放。'if local else '公开版提供模型、核验数据和判定。使用持有的 L 工程可在本机复建三指带线试验。'
     if minimal:topic='查阅版内含两款连接器的三维检视与整程记录。完整工程包另含 CAD 和本地复建程序。'
     variants=[

@@ -126,4 +126,21 @@ def diagnostics(proof,d,tape,strict):
         release=dict(missed=flag['simulation_approved_without_seating'],reference=actual['reference_mm'],
             accepts=len(actual['approved']),entries=actual['entries'],actual=actual['approved'][-1] if actual['approved']else None,
             old_accepted=len(old['approved']),old_min_stop=min(old['hold_stop_N']),rotation_deg=actual['rotation_deg'])
-    return dict(instant=loc,observer=bridge,extension=hold,refine=step,angles=motion,optics=optics,seal=seal,approach=approach,release=release)
+        observed=readif('回矩窗口',True)
+        if observed:
+            assert observed['approved']==sha(proof/'撤手条件'/key)and observed['result']==result
+            assert observed['authority']==len(actual['approved'])
+            used=[r for r in observed['windows']if r['used_for_approval']]
+            if used:
+                w=used[-1];assert w['turn']==release['actual']['turn']
+                release['brake']=dict(force=w['braked_N'],torque=w['braked_Nm'],work=w['net_work_J'],probe=w['probe'])
+    cable=readif('线束自距');span=None
+    if cable:
+        assert cable['input']==inp and cable['run']==d['receipt']['trial_manifest']
+        assert cable['anchors']==d['wire']['frames'] and cable['frequency']==d['wire']['clock_hz']
+        q=cable['fan_included']
+        assert q['pair_checks']==435*cable['anchors']
+        span=dict(bound=q['physical_envelope_lower_mm'],checks=q['pair_checks'],
+                  uncertain=q['unresolved_intervals'],original=cable['original_all_lower_mm'],
+                  uniform=cable['self_distance']['physical_envelope_lower_mm'])
+    return dict(instant=loc,observer=bridge,extension=hold,refine=step,angles=motion,optics=optics,seal=seal,approach=approach,release=release,self_distance=span)

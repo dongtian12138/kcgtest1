@@ -28,7 +28,9 @@ def build(L,out,k):
         call('程序/尾部接触.py',q,r)
         call('程序/辨识/配合.py',L,r,w/'L')
         call('程序/辨识/成像.py',w/'L',w/'final')
-        t=w/'final'
+        call('程序/辨识/止推校正.py',w/'final',w/'bearing')
+        call('程序/辨识/止推收敛.py',w/'bearing',w/'complete','--closing-friction')
+        t=w/'complete'
         call('程序/编号检具.py',t,'--out',audit/'编号')
         call('程序/尾部量规.py',t,q,'--out',audit/'量规')
         call('程序/惯量回读.py',t,'--out',audit/'惯量')
@@ -45,13 +47,16 @@ def audit(L,model,k,out):
     conf=setup(L,model,k,'01')
     stamp=out/'核验/编号'/(k+'.json')
     assert read(stamp)['model_sha']==conf['model']
-    report=root/'验证/L整程/编号'/(k+'.json')
+    if not (meta.get('axial_bearing',{}).get('resolve')and meta.get('prestep_axial',{}).get('closing_friction')):
+        raise ValueError('This directory holds a previous research model. Use a fresh location for the corrected model.')
+    report=root/'验证/L定版/编号'/(k+'.json')
     if report.is_file():assert read(report)['model_sha']==conf['model'],'not the released geometry and solver'
     return conf
 def start(L,k,num,model,out,render):
     key=k+'_L'+num
     if (out/'原始'/key).exists():raise FileExistsError('This run already exists. Keep it as a separate observation.')
     call('程序/辨识/整程.py',L,model,out/'原始',k,num)
+    call('程序/辨识/全程止推.py',out/'原始'/key,model,out/'核验')
     call('程序/辨识/验收.py',L,model,out/'原始'/key,out/'核验',out/'记录')
     f=out/'原始'/key
     if (f/'pickup/coordinates.npz').is_file():
@@ -65,14 +70,17 @@ def start(L,k,num,model,out,render):
         call('程序/辨识/端面读数.py',L,model,f,out/'核验/端面读数')
     if (f/'finish/m2_steps.f64').is_file() and (f/'finish/m2_steps.f64').stat().st_size:
         call('程序/辨识/端面密封.py',model,f,out/'核验/端面密封')
-        call('程序/辨识/端面密封.py',model,f,out/'核验/端面密封')
         call('程序/辨识/起牙复核.py',model,f,out/'核验/起牙')
         call('程序/辨识/起牙相位.py',model,out/'核验/起牙'/(key+'.json'),out/'核验/起牙相位')
-    if (f/'finish/trajectory.csv.guard').is_file():
+    if (f/'clearance.json').is_file() and (f/'finish/carry.npz').is_file():
+        call('程序/辨识/线束自距.py',f,out/'核验/线束自距')
+    if (f/'finish/trajectory.csv.guard').is_file() and (f/'finish/trajectory.csv.guard').stat().st_size:
         call('程序/辨识/反馈复算.py',L,model,f,out/'核验',out/'反馈')
     call('程序/实手/分段指面.py',model,f,'--out',out/'核验/合力面','--resultant')
     if read(f/'result.json').get('hold'):
         call('程序/辨识/撤手条件.py',L,f,out/'核验/撤手条件')
+        call('程序/辨识/回矩窗口.py',f,out/'核验')
+        call('程序/辨识/制动位姿.py',model,f,out/'核验')
         call('程序/辨识/保持复核.py',L,model,f,out/'核验',out/'延长物理量')
     if render:
         call('程序/辨识/回放/导帧.py',L,out,out/'记录',out/'核验',out/'回放','--case',key,'--index')

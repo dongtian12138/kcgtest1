@@ -15,7 +15,8 @@ def run(folder,hzs,dest,axial=False,rate=1.55,damping=30.,k=3500.,travel=6.95,fo
         # the registered build, leaving only the arm and cable off the jig.
         assert meta['registered_L']['unmodified_128_pair_check']
         assert not axial and not ('refined_digits'in meta or 'rib_intersection'in meta)
-        expected=read(home/'验证/L整程/编号'/(key+'.json'))['model_sha']
+        group='L定版'if meta.get('prestep_axial')else('L修正'if meta.get('axial_bearing')else'L整程')
+        expected=read(home/'验证'/group/'编号'/(key+'.json'))['model_sha']
         assert sha(folder/'model_provenance.json')==expected
     elif not (meta['source_nq']==24 and meta['control_unchanged']):
         raise ValueError('unsupported origin')

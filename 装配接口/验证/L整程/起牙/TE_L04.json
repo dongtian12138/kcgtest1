@@ -1,0 +1,482 @@
+{
+ "name": "TE_L04",
+ "controller": "L",
+ "graded": false,
+ "partial": false,
+ "input": "302c5dbab6fd1640102e5200bdf7ebe1520dac2c73c12e0b053efa5548431312",
+ "run_id": "e0ae41f6b2a149cca6a4ed9cf03d3f07c9c6b13ad338d17a2ecc11d5aa93e1b9",
+ "script": "429808b9aa7418bc4004997c06753486f73352e9a40e28778c877ddfff52f957",
+ "gauge": "27f0e90b01eeee049ba9ac068c98937b2f54a040d242bceefa244734c2b0385e",
+ "model": "01d7c9a8ec5a284857b020a82b22fe274591e67384298cd70a1117ea8dd956a0",
+ "meshes": [
+  {
+   "indexed": [
+    {
+     "vertices": 9813,
+     "faces": 19614
+    },
+    {
+     "vertices": 11304,
+     "faces": 22596
+    }
+   ],
+   "step_deg": 0.5,
+   "source_sha": "e7acb927c068e1ba307aef6c1bc928ee9458b799b52483f3b8c4cad96bea9876",
+   "out_sha": "f922e14d33dbc7b67b23f957f74b0eb6933af022fd93805dc08200536cc693be"
+  },
+  {
+   "indexed": [
+    {
+     "vertices": 19584,
+     "faces": 39156
+    },
+    {
+     "vertices": 22557,
+     "faces": 45102
+    }
+   ],
+   "step_deg": 0.25,
+   "source_sha": "bc3ff7e397ebd22201344899ec1fdc62fac30eef1ecbe6c11d5bed3dde214e57",
+   "out_sha": "7e2a4b83285a0edaed4ec392e0226208615746302da56cbdddcfb4f8213a17e7"
+  }
+ ],
+ "actions": [
+  {
+   "action": 13,
+   "from_step": 207104,
+   "step": 228251,
+   "N": 256.21397134556,
+   "spin_deg": 37.14158544949465,
+   "body_feed_mm": -0.18540504830150084,
+   "net_helix_mm": 0.7861635586809702,
+   "act_from": 166.70416666687,
+   "act_to": 169.4583333335,
+   "body_low_mm": 8.2503268625766,
+   "body_high_mm": 8.4901394688126,
+   "maximum_guide_N": 194.34725343438,
+   "minimum_pins": 0,
+   "maximum_pins": 0
+  },
+  {
+   "action": 28,
+   "from_step": 370464,
+   "step": 383356,
+   "N": 439.85319335348635,
+   "spin_deg": 1.7337173046130798,
+   "body_feed_mm": 0.029373874350300255,
+   "net_helix_mm": 0.03669701628097686,
+   "act_from": 187.97499999989,
+   "act_to": 189.65416666654,
+   "body_low_mm": 8.2775864667188,
+   "body_high_mm": 8.3069757965926,
+   "maximum_guide_N": 347.02109388566,
+   "minimum_pins": 0,
+   "maximum_pins": 0
+  }
+ ],
+ "points": [
+  {
+   "action": 13,
+   "step": 228251,
+   "t": 169.45781250016367,
+   "N": 256.21397134556,
+   "sleeve_R": [
+    [
+     0.9017808441555972,
+     -0.4321846393843159,
+     -0.0027832704266792276
+    ],
+    [
+     -0.4321930593380986,
+     -0.9017508139047928,
+     -0.007391148897067344
+    ],
+    [
+     0.0006845246481397005,
+     0.007868106652348852,
+     -0.9999688116755011
+    ]
+   ],
+   "sleeve_origin_mm": [
+    -0.0394158837617705,
+    -0.13260922036438663,
+    -8.762998672589934
+   ],
+   "depth_mm": 8.262373646922962,
+   "play_mm": 0.5006406398097138,
+   "phase_deg": 85.60697864443173,
+   "tilt_deg": 0.4525168768563819,
+   "pairs": 0,
+   "overlap_um": 29.63095363792933,
+   "lateral_mm": 0.13834311409814318,
+   "supplied": true,
+   "pre_sha": "dc64eacd820de2221ea1dc00180196181035b60e59f08544b4587ce32db14e93",
+   "tests": {
+    "as_run": [
+     {
+      "grid_deg": 0.5,
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.9796142578124999,
+      "forward_mm": null
+     },
+     {
+      "grid_deg": 0.25,
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.9795898437499999,
+      "forward_mm": null
+     }
+    ],
+    "zero_xy": [
+     {
+      "grid_deg": 0.5,
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "back_mm": 0.9347167968749999,
+      "forward_mm": null
+     },
+     {
+      "grid_deg": 0.25,
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "back_mm": 0.9347900390624999,
+      "forward_mm": null
+     }
+    ],
+    "vertical": [
+     {
+      "grid_deg": 0.5,
+      "pairs": [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.9108154296875001,
+      "forward_mm": 0.10298828125000001
+     },
+     {
+      "grid_deg": 0.25,
+      "pairs": [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.91083984375,
+      "forward_mm": 0.10294921875
+     }
+    ],
+    "coaxial": [
+     {
+      "grid_deg": 0.5,
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.8661132812500001,
+      "forward_mm": 0.055624999999999994
+     },
+     {
+      "grid_deg": 0.25,
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.8660644531250001,
+      "forward_mm": 0.05552734375
+     }
+    ]
+   },
+   "analytic": {
+    "sleeve_depth_mm": 8.262998672589934,
+    "overlap": true,
+    "intersections": [
+     [
+      7.396935004762401,
+      8.31848483386839
+     ]
+    ],
+    "nearest": {
+     "back_mm": 0.8660636678275324,
+     "forward_mm": 0.055486161278455626
+    },
+    "full_flank_clearance_mm": 0.19064105888641322,
+    "discretization_difference_um": [
+     {
+      "back_mm": 0.04961342246767586,
+      "forward_mm": 0.13883872154436816
+     },
+     {
+      "back_mm": 0.0007852974677202695,
+      "forward_mm": 0.04118247154437371
+     }
+    ],
+    "opposed_height_range_mm": 0.3198743519221974
+   }
+  },
+  {
+   "action": 28,
+   "step": 383356,
+   "t": 189.65377604153645,
+   "N": 439.85319335348635,
+   "sleeve_R": [
+    [
+     0.8886138058829222,
+     -0.45864872708035437,
+     -0.0026170865169914863
+    ],
+    [
+     -0.45865569024071623,
+     -0.8885899103444471,
+     -0.006552025935396817
+    ],
+    [
+     0.0006795616815700933,
+     0.007022562325566984,
+     -0.9999751105974103
+    ]
+   ],
+   "sleeve_origin_mm": [
+    -0.037702132933536456,
+    -0.13288214864621575,
+    -8.807684771331154
+   ],
+   "depth_mm": 8.306820454909804,
+   "play_mm": 0.5008767829452607,
+   "phase_deg": 87.30053916419067,
+   "tilt_deg": 0.40424603352873834,
+   "pairs": 0,
+   "overlap_um": 54.6061546567531,
+   "lateral_mm": 0.1381271742148265,
+   "supplied": true,
+   "pre_sha": "cd11da216e165bf185aabe41f05b07d7e691f2f9cf5188711440c25c144cb098",
+   "tests": {
+    "as_run": [
+     {
+      "grid_deg": 0.5,
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 1.0197265624999998,
+      "forward_mm": null
+     },
+     {
+      "grid_deg": 0.25,
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 1.0196777343749999,
+      "forward_mm": null
+     }
+    ],
+    "zero_xy": [
+     {
+      "grid_deg": 0.5,
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "back_mm": 0.9759033203125,
+      "forward_mm": null
+     },
+     {
+      "grid_deg": 0.25,
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "back_mm": 0.975830078125,
+      "forward_mm": null
+     }
+    ],
+    "vertical": [
+     {
+      "grid_deg": 0.5,
+      "pairs": [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.9581787109375,
+      "forward_mm": 0.09691406250000001
+     },
+     {
+      "grid_deg": 0.25,
+      "pairs": [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.9581542968749999,
+      "forward_mm": 0.09699218750000001
+     }
+    ],
+    "coaxial": [
+     {
+      "grid_deg": 0.5,
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.9126464843750002,
+      "forward_mm": 0.046708984375000005
+     },
+     {
+      "grid_deg": 0.25,
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "back_mm": 0.9126464843750002,
+      "forward_mm": 0.046679687500000004
+     }
+    ]
+   },
+   "analytic": {
+    "sleeve_depth_mm": 8.307684771331154,
+    "overlap": true,
+    "intersections": [
+     [
+      7.395047781234013,
+      8.354331864869952
+     ]
+    ],
+    "nearest": {
+     "back_mm": 0.9126369900971403,
+     "forward_mm": 0.046647093538798146
+    },
+    "full_flank_clearance_mm": 0.19064105888641322,
+    "discretization_difference_um": [
+     {
+      "back_mm": 0.009494277859900535,
+      "forward_mm": 0.0618908362018597
+     },
+     {
+      "back_mm": 0.009494277859900535,
+      "forward_mm": 0.03259396120185859
+     }
+    ],
+    "opposed_height_range_mm": 0.285751541184209
+   }
+  }
+ ],
+ "settings": "Static thread check only. The two grid sizes refer to independent thread tessellations. No force prediction. Each number is a tested axial displacement, not a globally minimal path."
+}

@@ -27,7 +27,7 @@
  },
  "physical_steps": 581274,
  "upper_annulus_depth_mm": 8.443157556669512,
- "upper_shoulder_depth_mm": 8.461771973883616,
+ "upper_shoulder_depth_mm": null,
  "outer_possible_steps": 0,
  "lip_seal_only_steps": 0,
  "peak_solved_in_exclusive_lip_steps_N": 0,
@@ -41,7 +41,7 @@
    "body_mm": 6.213459640286645,
    "annulus_deepest_mm": 6.225268115951452,
    "annulus_gap_mm": 8.37973188404855,
-   "min_metal_axial_gap_mm": 8.784914423447372,
+   "min_metal_axial_gap_mm": 8.784911016850085,
    "tilt_deg": 0.038600011828458514,
    "red_edge_clearance_mm": -8.728084835195522,
    "axial_play_mm": -0.2015966861269333,
@@ -64,7 +64,7 @@
    "body_mm": 8.349654234859512,
    "annulus_deepest_mm": 8.380501647715933,
    "annulus_gap_mm": 6.224498352284067,
-   "min_metal_axial_gap_mm": 6.627702546100458,
+   "min_metal_axial_gap_mm": 6.6276792778128195,
    "tilt_deg": 0.10088098163101525,
    "red_edge_clearance_mm": -5.916540601089992,
    "axial_play_mm": 0.49948356408280087,
@@ -87,7 +87,7 @@
    "body_mm": 8.24929413488931,
    "annulus_deepest_mm": 8.416726955543432,
    "annulus_gap_mm": 6.188273044456569,
-   "min_metal_axial_gap_mm": 6.577401319073854,
+   "min_metal_axial_gap_mm": 6.576716354789818,
    "tilt_deg": 0.5473468792652065,
    "red_edge_clearance_mm": -6.199812300802382,
    "axial_play_mm": 0.5009658515484596,
@@ -110,7 +110,7 @@
    "body_mm": 8.294602397104555,
    "annulus_deepest_mm": 8.399809422336329,
    "annulus_gap_mm": 6.2051905776636715,
-   "min_metal_axial_gap_mm": 6.600668135789377,
+   "min_metal_axial_gap_mm": 6.600397371346235,
    "tilt_deg": 0.34413076532541975,
    "red_edge_clearance_mm": -6.0709366293821505,
    "axial_play_mm": 0.5006161072104764,
@@ -133,7 +133,7 @@
    "body_mm": 8.298650173689625,
    "annulus_deepest_mm": 8.399986065572046,
    "annulus_gap_mm": 6.205013934427955,
-   "min_metal_axial_gap_mm": 6.600919996785281,
+   "min_metal_axial_gap_mm": 6.600668911184936,
    "tilt_deg": 0.33138934469402365,
    "red_edge_clearance_mm": -6.061958704097573,
    "axial_play_mm": 0.5002840210372842,
@@ -148,5 +148,11 @@
    "solved_stop_normal_sum_N": 0.0
   }
  ],
- "interpretation": "Geometric upper bound around the entire rim. Reference loads use tabulated values before constraint solution. Do not add them to the recorded forces."
+ "interpretation": "Geometric upper bound around the entire rim. Reference loads use tabulated values before constraint solution. Do not add them to the recorded forces.",
+ "projection": {
+  "source": "saved observation only",
+  "stations": 32,
+  "all_step_bound_available": false,
+  "note": "Superseded force law. Recompute only the archived tilt observations. The original full-span estimate excluded the axial cosine and has been retired."
+ }
 }

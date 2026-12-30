@@ -92,8 +92,8 @@ struct Bench {
 #ifdef J35_RESOLVE_METAL
             o[28]=last_iterations;o[29]=last_miss_N;
             if(inside.end<elastic_start){
-                jac_acc.resize(d->nefc);
-                mj_mulJacVec(m,d,jac_acc.data(),d->qvel);
+                std::vector<double> observed_velocity(d->nefc);
+                mj_mulJacVec(m,d,observed_velocity.data(),d->qvel);
                 std::vector<double> aJ(d->nefc);
                 mj_mulJacVec(m,d,aJ.data(),d->qacc);
                 for(int u=0;u<std::min(int(mjNISLAND),std::max(int(d->nisland),1));++u)
@@ -104,7 +104,7 @@ struct Bench {
 #endif
                 for(int i=inside.end;i<elastic_start;i++){
                     const auto& c=d->contact[i];
-                    const int j=c.efc_address;const auto *v=jac_acc.data()+j;
+                    const int j=c.efc_address;const auto *v=observed_velocity.data()+j;
                     const auto *lambda=d->efc_force+j;
                     const bool thread=kind[i]==THREAD;
                     if(j<0||(!thread&&kind[i]!=STOP))throw std::runtime_error("invalid witness");

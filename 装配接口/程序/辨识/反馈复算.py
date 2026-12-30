@@ -58,9 +58,18 @@ def run(L,b,d,out,cache):
             causes=['none','digital_input_invalid','sustained_risk','imbalance_or_loss','single_finger','instant_risk','eccentricity']
             assert 1<=u<=6
             if u==1:assert x[i,9]!=0.
-            if u==2:assert np.all(x[i-3:i+1,58:61].max(1)>0.)
+            if u==2:assert i>=3 and np.all(x[i-3:i+1,58:61].max(1)>30.)
+            if u==5:assert x[i,58:61].max()>34.
+            history=[]
+            for k in range(max(0,i-3),i+1):
+                stop=int(x[k,0]);slab=contacts[stop-32:stop,15:].reshape(-1,3,3)
+                real=np.linalg.norm(slab.astype('f8'),axis=-1)[:,::-1]
+                assert len(real)==32
+                history.append(dict(step=stop,risk_N=x[k,58:61][::-1].tolist(),
+                    estimated_N=x[k,52:55][::-1].tolist(),resultant_mean_N=real.mean(0).tolist(),resultant_max_N=real.max(0).tolist()))
+
             rec.append(dict(step=j,control_tick=int(i+1),action=int(x[i,1]),t=float(tick[i,1]),
-                         flag=u,reason=causes[u],ADC_kit=codes[i,::-1].tolist(),instrument_invalid=bool(x[i,9]),
+                         flag=u,reason=causes[u],last_packets=history,risk_N=x[i,58:61][::-1].tolist(),ADC_kit=codes[i,::-1].tolist(),instrument_invalid=bool(x[i,9]),
                          digital_fullscale_kit=(codes[i,::-1]==4095).tolist(),estimated_N=x[i,52:55][::-1].tolist(),
                          observed_peak_N=f.max(0)[::-1].tolist(),observed_mean_N=f.mean(0)[::-1].tolist(),
                          finger_target_change_rad=(x[i,64:67]-x[i,19:22])[::-1].tolist()))
