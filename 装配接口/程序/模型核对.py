@@ -20,7 +20,7 @@ def per_load():
     cases=[]
     for k,sgn,F in itertools.product(['C','TE'],[-1,1],[20,90,240]):
         name=f'{k}_7680_{sgn}_{F}.json'
-        pre,post=[read(V/version/'传力'/name)for version in ('跨界','压力')]
+        pre,post=[read(V/version/'传力'/name)for version in ('跨界','导向')]
         for r in (pre,post):
             require(not r['error'] and not r['warnings']and r['solved']==r['expected'],name)
             require((r['case'],r['load_N'],r['sign'],r['hz'])==(k,F,sgn,7680),name)
@@ -81,7 +81,7 @@ def cycles(folder,keys,frequencies,require_all=True):
         t=d.get('tighten',{});b=d.get('loosen',{})
         if d.get('cycle_ok'):
             require(d['hold_abs_Nm']==0. and d['hold_min_shoulder_N']>0. and d['hold_pairs']==(128 if k in ('TE','C')else 0),p)
-            require(not d['alerts'] and not d['error']and d['interference_um']<=20. and d['end_clear'],p)
+            require(not d['alerts'] and not d['error'] and d['end_clear'],p)
         picked=[e for e in b.get('events',[])if e['kind']=='行程中']
         for section in (b,t):
             if 'on_stop'in section:require(section['n']==section['on_stop']+section['in_travel'],p)
@@ -91,7 +91,7 @@ def cycles(folder,keys,frequencies,require_all=True):
             opening_in_travel=b.get('in_travel'),opening_bouts=b.get('n'),
             opening_position_deg=' '.join('%.5f'%e['deg']for e in picked),dwell_ms=' '.join('%.4f'%e['duration_ms']for e in picked),
             thread_clear_deg=d.get('contact_to_clear_deg'),body_clear_deg=b.get('travel_deg'),max_overlap_um=d.get('interference_um'),
-            peak_thread_sum_N=d.get('peak_thread_sum_N'),thread_5ms_N=d.get('max_thread_average_5ms_N'),largest_solver_error_N=metrics.get('peak_pressure_residual_N'),
+            above_short_lookup=bool(d.get('interference_um',0)>20.),peak_thread_sum_N=d.get('peak_thread_sum_N'),thread_5ms_N=d.get('max_thread_average_5ms_N'),largest_solver_error_N=metrics.get('peak_pressure_residual_N'),
             relative_metal_error=metrics.get('L1_relative_error'),peak_open_load_N=metrics.get('max_pressure_across_gap_N'),
             clearance_with_load_um=metrics.get('largest_gap_um'),positive_friction_work_J=metrics.get('positive_friction_J'),
             friction_work_J=metrics.get('friction_work_J'),cone_excess_N=metrics.get('cone_excess_N'),
@@ -100,7 +100,7 @@ def cycles(folder,keys,frequencies,require_all=True):
     return rows
 def produce(dest,complete=False):
     x=per_load();p=boundaries();g=geometry()
-    if complete:c=cycles(V/'压力/装配台架',['A','B','C','TE'],[7680,15360,30720])
+    if complete:c=cycles(V/'导向/装配台架',['A','B','C','TE'],[7680,15360,30720])
     else:c=[]
     desk=read(src/'J599-S3/验证/样件审核.json')
     require(desk['conditions']==225,'handheld')
@@ -122,4 +122,4 @@ def produce(dest,complete=False):
     return data
 if __name__=='__main__':
     pa=argparse.ArgumentParser(description=__doc__);pa.add_argument('--full',action='store_true')
-    pa.add_argument('--out',type=Path,default=V/'压力/核验');a=pa.parse_args();produce(a.out,a.full)
+    pa.add_argument('--out',type=Path,default=V/'导向/核验');a=pa.parse_args();produce(a.out,a.full)

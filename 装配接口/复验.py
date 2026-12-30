@@ -88,6 +88,12 @@ def cli():
             execute('程序/'+task+'.py',build,'--out',results/'局部分离')
         report=read(results/'局部分离/局部核查.json')
         rec.update(complete=report['geometric_violations']==0,frames=report['rows'])
+        if not arg.reference_guide:
+            execute('程序/局部接续.py',build,'--out',results/'起牙')
+            repeat=read(results/'起牙'/(v+'_接续.json'))
+            require(repeat['provenance']==rec['provenance']and repeat['N']==rec['frames'],'contact history comparison')
+            require(repeat['reindexed']==repeat['cleared'] and not repeat['unresolved'],'separation release')
+            rec.update(restart_samples=repeat['reindexed'],restart_worst=repeat['maximum_cold_warm_difference'])
     if arg.action=='cycle':
         execute('程序/整圈转动.py',build,'--hz',arg.hz,'--out',results/'装配台架')
         d=read(results/'装配台架'/f'{v}_free_{arg.hz}.json')

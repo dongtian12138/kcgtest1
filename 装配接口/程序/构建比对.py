@@ -36,6 +36,9 @@ def compare(location,models,out):
             items=list((s/'evidence/局部分离').glob('*'))
             assert len(items)==8
             assert all(digest(i)==digest(V/'压力/最小分离'/i.name)for i in items)
+            history=list((s/'evidence/起牙').glob('*'))
+            assert len(history)==2 and all(digest(i)==digest(D/'起牙'/i.name)for i in history)
+            assert r['restart_samples']>0 and r['restart_worst']<1.e-9
             item.update(regression=r)
         records[tag]=item
     (out/'构建比对.json').write_text(json.dumps(records,indent=2)+'\n')
