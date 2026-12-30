@@ -62,7 +62,7 @@ def setup():
     edit('装配文档.FC.py',('J599_R2','J599_S3'),('防松件的尺寸、材料及齿数为参考配置。','按一圈三次建立等效防松面。内部实体没有经过拆检。'))
     print(new,record)
 def collect():
-    pats=['模型/CAD/J599_*.step','模型/CAD/*.FCStd','模型/CAD/*_one_piece.step','模型/CAD/components/*.step','模型/spec.json','模型/parts.json','模型/mass.json','模型/contacts.csv',
+    pats=['模型/CAD/J599_*.step','模型/CAD/*.FCStd','模型/CAD/J599_S3.blend','视图/渲染/S3_*.png','验证/几何/Blender回读.json','模型/CAD/*_one_piece.step','模型/CAD/components/*.step','模型/spec.json','模型/parts.json','模型/mass.json','模型/contacts.csv',
           '模型/交换/*.glb','模型/备选/**/*','模型/j599/*.py','模型/力学/**/*.csv','模型/力学/**/*.json',
           '模型/力学/**/*.cpp','模型/力学/**/*.hpp','模型/表面/*','验证/几何/零件/P26_moving.json',
           '验证/几何/零件/P26_fixed.json','验证/几何/*回读*.json','验证/几何/闭合表面.json','验证/几何/抓握截面.json',

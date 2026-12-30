@@ -41,6 +41,9 @@ def design():
     expect(mech['pitch_deg']==120 and abs(mech['min_tooth_gap_mm'])<1.e-9 and mech['min_wave_travel_to_flat_mm']>0,'effective face clearance')
     expect(len(checks)==21 and sum(q['positive_control']for q in checks)==2,'mechanism probes')
     for q in checks:expect(q['mm3']>1.e-4 if q['positive_control'] else q['mm3']<1.e-6,'interference '+q['pose'])
+    scene=read(V/'几何/Blender回读.json')
+    expect(scene['pin_count']==128 and not scene['external_file_dependencies'] and abs(scene['scale_m']-.001)<1.e-8,'Blender scene')
+    expect((data/'CAD/J599_S3.blend').stat().st_size>1000000,'Blender file')
     return items
 def summary():
     rows=[];series={};groups={'resolution':5,'controls':4,'dense':2,'clock':21,'boundary':22,'material':21}
