@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J599 · 整圈旋松与三次卡顿</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f6;--paper:#fff;--ink:#112e3a;--sub:#49616b;--line:#d0dadc;--blue:#006887;--ring:#d48436;--high:#a44814;--tint:#ebf3f6;--track:#f9efdf}
+@media(prefers-color-scheme:dark){:root{--bg:#0f171c;--paper:#14232b;--ink:#eff7fa;--sub:#abc5ce;--line:#384950;--blue:#7bd6ef;--high:#ffc082;--ring:#e8aa65;--tint:#103749;--track:#3b2c20}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.62 system-ui,"Noto Sans CJK SC",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}main{max-width:1170px;margin:0 auto;padding:24px 26px 44px}
+header,.bar,.row,.tag,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{border-bottom:1px solid var(--line);padding:0 0 16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,2.8vw,30px);font-weight:650;letter-spacing:.02em}h2{font-size:19px;line-height:1.35}h3{font-size:14px;font-weight:600}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}small,.sub{color:var(--sub);font-size:13px}.tag{gap:8px;color:var(--blue);font-size:13px;font-weight:650;letter-spacing:.035em;margin-bottom:5px}.tag i{width:18px;height:3px;background:currentColor}
+button{font:inherit;font-size:14px;line-height:1.45;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}button[aria-pressed=true],button.accent{background:var(--blue);color:var(--paper);border-color:var(--blue)}button:not([aria-pressed=true]):hover{border-color:var(--blue)}button:focus-visible,canvas:focus-visible{outline:2px solid var(--ring)}
+.notice{margin:17px 0;display:grid;grid-template-columns:1fr minmax(270px,35%);gap:20px;align-items:center}.notice p{max-width:800px}.tabs{gap:6px;justify-content:flex-end}.row{gap:6px}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:17px 19px;min-width:0}.grid{display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:14px}.chart{width:100%;height:194px;display:block;touch-action:pan-y;cursor:crosshair}#omega{height:149px}.axis{display:flex;justify-content:space-between;align-items:center;margin-top:11px}.axis small{font-size:12px}.axis strong{font-size:14px;font-weight:600}.axis .orange{color:var(--high)}.axis .blue{color:var(--blue)}
+#time{accent-color:var(--blue);flex:1;min-width:90px}#now{min-width:64px;text-align:right;font-size:15px}.meter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:13px}.meter>div{border-top:1px solid var(--line);padding-top:8px}.meter strong{display:block;font-size:19px;font-weight:550}.meter small{display:block}
+#events{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#events button{padding:6px 10px;font-size:13px}.hint{font-size:13px;color:var(--sub);margin-top:9px}#note{background:var(--track);padding:10px 11px;border-radius:6px;font-size:13px;line-height:1.6;margin-top:12px}.control{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}table{border-collapse:collapse;font-size:14px;width:100%;margin:12px 0}th,td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:right;line-height:1.55}th{font-weight:500;color:var(--sub)}th:first-child,td:first-child{text-align:left}td.good{background:var(--tint);color:var(--blue);font-weight:600}
+footer{font-size:13px;color:var(--sub);margin-top:18px}.air{margin-top:10px}.live{font-size:21px;color:var(--high);font-weight:600}
+@media(max-width:910px){.grid{grid-template-columns:1fr}.meter{grid-template-columns:repeat(4,minmax(0,1fr))}.notice{grid-template-columns:1fr;gap:12px}.tabs{justify-content:flex-start}.control{grid-template-columns:1fr}}
+@media(max-width:580px){main{padding:14px 10px 22px}.panel{padding:13px 11px}.meter{grid-template-columns:repeat(2,minmax(0,1fr))}button{padding:9px 10px;font-size:13px}.chart{height:189px}.bar{gap:8px}.axis small{max-width:48%;text-align:right;line-height:1.3}.hint,small,.sub{font-size:12px}td,th{font-size:13px}.live{font-size:18px}.control,.grid{gap:10px}#events button{min-height:40px}.row button{min-height:40px}#time{min-width:64px}}
+</style></head>
+<body><main>
+<header><div><div class="tag"><i></i>J599 / 25-35 N　 ·　S3　手持样件</div><h1>从拧紧到拆下，三次卡顿在哪里</h1></div><a href="J599_结构与装配.html">查看三维装配 ↗</a></header>
+<section class="notice"><p>你描述的手感是旋紧顺滑、旋松约一圈有三次明显卡顿。模型据此设置每圈三个阻力区。下面的角度、持续时间和力矩均为计算值，<b>实际齿数和扭矩尚未测量。</b></p><div class="tabs" id="states"><button data-c="A">A 双端空置</button><button data-c="B">B 插座装孔</button><button data-c="C">C 满针</button></div></section>
+<section class="grid">
+<div class="panel">
+<div class="bar"><h2 id="title"></h2><div class="row" id="sides"><button data-m="loosen">旋松</button><button data-m="tighten">旋紧</button><button data-m="all">全程</button></div></div>
+<div class="axis"><strong class="orange" id="torqueLabel"></strong><small>竖线跟随选中时刻</small></div>
+<canvas id="torque" class="chart" aria-label="同轴检具的驱动力矩与时间"></canvas>
+<div class="axis"><strong class="blue">螺套实际转角　°</strong><small id="xlabel"></small></div>
+<canvas id="omega" class="chart" aria-label="从所选行程起点算的螺套角度"></canvas>
+<div class="row"><button class="accent" id="play">慢放</button><input type="range" id="time" step="1" aria-label="检具记录时间"><output id="now"></output></div>
+<p class="hint">沿曲线移动或拖动时间条。浅色窄带标出行程中的持续近停。起动静摩擦、末端抵肩和脱开后停转另计。</p>
+</div>
+<div class="panel" id="details"><div class="sub" id="model"></div><div class="live" id="eventName"></div>
+<div id="events"></div><div id="numbers" class="meter"></div><p id="note"></p>
+</div></section>
+<section class="control"><div class="panel"><h2>只改防松面，结果会怎样</h2><p class="hint">三头螺纹、密封件、摩擦参数和驱动命令保持相同。</p>
+<table><thead><tr><th>模型</th><th>旋紧途中</th><th>旋松途中</th></tr></thead><tbody id="variants"></tbody></table>
+<p class="hint">把防松面改平，三头螺纹仍然保留。将缓坡和陡坡互换，卡顿出现的方向也会换。这个对照检验了模型机制，无法由此推断实物内部零件。</p></div>
+<div class="panel"><h2>转速和阻尼的影响</h2><p class="hint">各格显示旋紧次数 / 旋松次数。三列为驱动阻尼，单位 N·m·s/rad。</p>
+<table><thead><tr><th>转速 rad/s</th><th>0.010</th><th>0.030</th><th>0.050</th></tr></thead><tbody id="grid"></tbody></table><p id="agree" class="hint"></p></div></section>
+<footer>四自由度同轴台架。参考驱动为 1.55 rad/s，刚度 3.5 N·m/rad，阻尼 0.030 N·m·s/rad。曲线记录间隔 1 ms，力矩为该毫秒的平均值。近停按每秒 512,000 个积分步统计，要求螺套角速度绝对值低于驱动速率的 5% 并持续至少 10 ms。改形及转速对照采用每秒 128,000 步。近停只是便于比较的运动指标，无法直接等同于人的触觉。本页不含手指或机械臂。</footer>
+</main>
+<script>
+const data=@@RAW@@;
+const $=id=>document.getElementById(id);
+let mode='loosen',code='A',record,stack,first,last,idx,sgn,eve,playing=false,origin;
+const fixed=(v,p=2)=>Number(v).toFixed(p)
+const ms=t=>Math.round(1000*t)-1
+const cl=(x,a,b)=>Math.min(b,Math.max(a,x))
+function choose(c,m){
+  halt();code=c;mode=m;record=data[c];stack=record.raw;
+  first=m=='all'?0:ms(m=='loosen'?record.back:record.t0)
+  last=m=='tighten'?ms(record.back-.14):stack.length-1;sgn=m=='loosen'?-1:1
+  eve=(m=='tighten'?record.tighten:record.loosen).events.filter(v=>v.kind=='行程中')
+  const count=record.loosen.n
+  $('title').textContent=m=='all'?'完整旋合与分离':m=='tighten'?'旋紧途中 · '+record.tighten.n+' 次近停':'旋松途中 · '+count+' 次近停'
+  $('model').textContent=({A:'A　无插针，插座空孔',B:'B　无插针，插座带金属插孔',C:'C　128 对接触件装齐'})[c]
+  $('time').min=first;$('time').max=last
+  $('xlabel').textContent=m=='loosen'?'横轴为旋松经过的秒数':m=='all'?'横轴为整程时间（秒）':'横轴为旋紧经过的秒数'
+  $('torqueLabel').textContent=(m=='all'?'带符号驱动力矩':'沿操作方向的驱动力矩')+'　N·m'
+  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c==code)))
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==mode)))
+  $('events').replaceChildren()
+  let firstPick=first
+  const add=(v,label)=>{let b=document.createElement('button');b.textContent=label;b.dataset.i=v;b.onclick=()=>{halt();set(v)};$('events').append(b)}
+  if(m!='tighten'){
+    const initial=record.loosen.events.find(v=>v.kind=='起动')
+    if(initial)add(ms(initial.end_s)-1,'起动')
+    eve.forEach((e,j)=>{
+      const pick=ms((e.start_s+e.end_s)*.5)
+      add(pick,'第 '+(j+1)+' 次');if(!j)firstPick=pick
+      if(record.lip && record.lip>pick && record.lip<(eve[j+1]?ms(eve[j+1].start_s):last))add(record.lip,'密封阻力')
+    })
+    add(ms(record.unthread),'螺纹已脱开')
+  }else{add(ms(record.t0),'起始');add(ms(record.back-.27),'卸载');firstPick=ms(record.back-.27)}
+  const names={S3:'三周期等效面',flat:'平面',symmetric:'两侧等坡',mirror:'坡向反转',dense:'旧 68 周期面'}
+  $('variants').innerHTML=Object.entries(record.reference).map(([k,v])=>'<tr><td>'+names[k]+'</td><td>'+v[0]+'</td><td>'+v[1]+'</td></tr>').join('')
+  const rates=Array.from(new Set(record.clock.map(a=>a[0]))).sort((a,b)=>a-b)
+  $('grid').innerHTML=rates.map(r=>'<tr><td>'+fixed(r)+'</td>'+record.clock.filter(a=>a[0]===r).sort((a,b)=>a[1]-b[1]).map(a=>'<td class="'+(a[2]===0&&a[3]===3?'good':'')+'">'+(a[4]?a[2]+' / '+a[3]:'未完成')+'</td>').join('')+'</tr>').join('')
+  const n=record.clock.filter(a=>a[4]&&a[2]===0&&a[3]===3).length
+  $('agree').textContent='在 '+record.clock.length+' 组输入中，'+n+' 组出现旋紧 0 次、旋松 3 次。操作变化会影响停顿时间和计数。'
+  set(firstPick)
+}
+function paint(id,col,start,unit){
+ const canvas=$(id),W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1),css=getComputedStyle(document.documentElement),c=canvas.getContext('2d')
+ canvas.width=W*dpr;canvas.height=H*dpr;c.scale(dpr,dpr)
+ const left=40,right=W-12,top=17,bottom=H-23,C=s=>css.getPropertyValue('--'+s).trim()
+ let y0=0,y1=0
+ const val=i=>sgn*(stack[i][col]-start)*unit
+ for(let i=first;i<=last;i++){let v=val(i);y0=Math.min(y0,v);y1=Math.max(y1,v)}
+ const step=col===0?(y1-y0>3?1:.5):100
+ y0=Math.floor(y0/step)*step;y1=Math.ceil(y1/step)*step
+ const x=i=>left+(i-first)*(right-left)/(last-first),y=v=>bottom-(v-y0)*(bottom-top)/(y1-y0)
+ c.font='11px system-ui';c.fillStyle=C('track')
+ for(let e of eve)c.fillRect(x(ms(e.start_s)),top,Math.max(1.5,x(ms(e.end_s))-x(ms(e.start_s))),bottom-top)
+ c.textAlign='right';c.textBaseline='middle'
+ for(let j=y0;j<y1+.01;j+=step){
+  c.beginPath();c.moveTo(left,y(j));c.lineTo(right,y(j));c.strokeStyle=C('line');c.stroke()
+  c.fillStyle=C('sub');c.fillText(col===0?fixed(j,1):String(j),left-7,y(j))
+ }
+ c.textBaseline='top'
+ for(let j=0;j<=4;j++){
+  c.textAlign=j==0?'left':j==4?'right':'center'
+  c.fillText(fixed(j*(last-first)/4000,2),x(first+j*(last-first)/4),bottom+6)
+ }
+ c.lineWidth=1.55;c.strokeStyle=C(col===0?'high':'blue');c.beginPath()
+ for(let i=first;i<=last;i++){if(i==first)c.moveTo(x(i),y(val(i)));else c.lineTo(x(i),y(val(i)))}c.stroke()
+ c.strokeStyle=C('sub');c.lineWidth=.85;c.beginPath();c.moveTo(x(idx),top);c.lineTo(x(idx),bottom);c.stroke()
+ c.fillStyle=C('ink');c.textAlign='center';c.textBaseline='middle'
+ eve.forEach((e,i)=>c.fillText(String(i+1),x(ms((e.start_s+e.end_s)/2)),8))
+ c.beginPath();c.fillStyle=C(col===0?'high':'blue');c.arc(x(idx),y(val(idx)),3,0,Math.PI*2);c.fill()
+}
+function set(i){
+ idx=cl(Math.round(i),first,last);$('time').value=idx;const row=stack[idx],sec=(idx+1)/1000
+ $('now').textContent=fixed((idx-first)/1000,3)+' s'
+ let j=eve.findIndex(v=>sec>=v.start_s&&sec<=v.end_s)
+ $('events').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(+b.dataset.i-idx)<2)))
+ let text=sec<record.t0?'引入':sec<record.back-.43?'旋紧':sec<record.back?'卸载与重接':sec>record.unthread?'退出':'旋松'
+ let detail='按模拟时刻显示。这里的手感指标由运动计算，接触力值没有经过样件标定。'
+ if(j>=0){text='第 '+(j+1)+' 次 · '+fixed(eve[j].duration_ms,1)+' ms';detail='开始近停时已转过 '+fixed(eve[j].deg,1)+'°。'+(j?('距上一次约 '+fixed(eve[j].deg-eve[j-1].deg,1)+'°。'):'初始相位由模型假设决定。')}
+ else if(sec>=record.back&&record.loosen.events.some(v=>v.kind=='起动'&&sec<=v.end_s)){text='起拧静摩擦';detail='螺套尚未连续转动。起动前需要克服预紧力和静摩擦，这段单列。'}
+ else if(record.lip!==null&&Math.abs(idx-record.lip)<45){text='密封退出阻力';detail='密封凸台从孔口退出，此处有独立阻力峰。未达到长近停条件，也可能影响手感。'}
+ else if(sec>=record.unthread-.0005){text='已脱离工作牙';detail='此时即使转动螺套，工作螺纹也已错开。插头仍可能在导向段内。'}
+ $('eventName').textContent=text;$('note').textContent=detail
+ const display=[['转角',fixed(sgn*(row[1]-stack[first][1]),1)+'°'],['力矩 N·m',fixed(sgn*row[0]/1000,3)],['本体深度 mm',fixed(row[3],3)],['角速度 rad/s',fixed(sgn*row[2],3)],['螺套退量 mm',fixed(row[4],3)],['止口承载 N',fixed(row[7],1)],['密封凸台 N',fixed(row[5],1)],['针孔轴向力 N',fixed(row[6],1)]]
+ $('numbers').innerHTML=display.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')
+ paint('torque',0,0,.001);paint('omega',1,stack[first][1],1)
+}
+function halt(){playing=false;$('play').textContent='慢放'}
+$('play').onclick=()=>{
+ if(playing){halt();return}
+ if(idx===last)set(first)
+ playing=true;$('play').textContent='暂停';origin=performance.now()-4*idx
+ const update=tm=>{if(!playing)return;set((tm-origin)*.25);if(idx>=last)halt();else requestAnimationFrame(update)}
+ requestAnimationFrame(update)
+}
+for (let b of document.querySelectorAll('[data-m]'))b.onclick=()=>choose(code,b.dataset.m)
+for (let b of document.querySelectorAll('[data-c]'))b.onclick=()=>choose(b.dataset.c,mode)
+$('time').oninput=()=>{halt();set(+$('time').value)}
+for (let el of document.querySelectorAll('canvas'))el.onpointermove=e=>{
+ if(e.pointerType!='mouse'&&!e.buttons)return
+ halt();const x=e.clientX-el.getBoundingClientRect().left;set(first+(x-40)*(last-first)/(el.clientWidth-52))
+}
+window.onresize=()=>set(idx)
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>set(idx))
+choose(code,mode)
+</script></body></html>

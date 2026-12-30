@@ -1,0 +1,244 @@
+{
+  "version": "J599-S3.0",
+  "profile": "S3",
+  "case": "A",
+  "rate_rad_s": 1.25,
+  "drive_k_Nm_rad": 3.5,
+  "damping_Nms_rad": 0.01,
+  "drive_excursion_rad": 6.95,
+  "axial_N": 3.0,
+  "axial_damping_Ns_mm": 0.075,
+  "phase_deg": 0.0,
+  "settings": {},
+  "hz": 128000,
+  "steps": 1502080,
+  "input_sha256": "094edf4143f7a5e7d27a30f67512114e5f5e0f6ce57524ac5f8b8b3bf2ab4ece",
+  "post_step_omega_angle_drive_sha256": "c9458826f0f73eebcaf13840e84a1386e4e55eb5fa59360aae6fd7c5b20bfb27",
+  "first_turn_s": 0.19,
+  "first_contact_shoulder_s": 5.4670000000000005,
+  "reverse_start_s": 6.33,
+  "first_held_mm": 15.012841299383991,
+  "hold_min_shoulder_N": 216.19490760163785,
+  "hold_drift_um": 5.6843418860808015e-11,
+  "hold_moment_Nm": 0.0,
+  "hold_pairs": 0,
+  "last_pairs": 0,
+  "D_final_mm": -0.004138462967622924,
+  "end_s": 11.735,
+  "mesh_free_by_s": 10.932,
+  "last_loaded_mesh_s": 10.844,
+  "end_clear": true,
+  "deepest_mm": 15.012853381193203,
+  "highest_drive_Nm": 2.295387334493616,
+  "min_z_slack_mm": -0.005118278984632241,
+  "max_z_slack_mm": 1.0007410971500708,
+  "phase_samples": 3,
+  "rise_mm": 0.25,
+  "forward_share": 0.990735294117647,
+  "numerical_overlap_um": {
+    "cam": 4.4117251252713015,
+    "thread": 5.846638560438745,
+    "seat": 1.4533910549126006,
+    "front": 5.118290293443906,
+    "back": 0.7416959268073953
+  },
+  "extra_bisections": 30,
+  "peak_iter": 4,
+  "states_finite": true,
+  "contact_to_clear_deg": 329.2929136620082,
+  "angle_to_exit_deg": 378.33233623636113,
+  "angle_to_last_load_deg": 322.96970375407307,
+  "cycle_ok": true,
+  "tighten": {
+    "events": [
+      {
+        "kind": "起动",
+        "start_s": 0.19,
+        "end_s": 0.2016171875,
+        "duration_ms": 11.6171875,
+        "deg": 5.841584839038057e-09,
+        "deg_end": 0.0026679362085969263,
+        "peak_Nm": 0.05003226625083731
+      },
+      {
+        "kind": "终段",
+        "start_s": 5.467140625,
+        "end_s": 5.75,
+        "duration_ms": 282.859375,
+        "deg": 360.2673474133395,
+        "deg_end": 360.629571021136,
+        "peak_Nm": 2.2951498132902235
+      }
+    ],
+    "n": 0,
+    "travel_deg": 360.629571021136,
+    "delta_deg": [],
+    "max_drive_Nm": 2.2951498132902235
+  },
+  "loosen": {
+    "events": [
+      {
+        "kind": "起动",
+        "start_s": 6.33,
+        "end_s": 6.616953125,
+        "duration_ms": 286.953125,
+        "deg": 1.09992231993742e-08,
+        "deg_end": 0.005890626575437222,
+        "peak_Nm": 1.2925553322746823
+      },
+      {
+        "kind": "行程中",
+        "start_s": 6.9378125,
+        "end_s": 6.980984375,
+        "duration_ms": 43.171875,
+        "deg": 42.43075333405216,
+        "deg_end": 42.447833005593715,
+        "peak_Nm": 0.29254980153014437
+      },
+      {
+        "kind": "行程中",
+        "start_s": 8.6131875,
+        "end_s": 8.6555859375,
+        "duration_ms": 42.3984375,
+        "deg": 162.43111295347944,
+        "deg_end": 162.44763895621793,
+        "peak_Nm": 0.2885538345800205
+      },
+      {
+        "kind": "行程中",
+        "start_s": 10.2761953125,
+        "end_s": 10.2993671875,
+        "duration_ms": 23.171875,
+        "deg": 282.4338743376735,
+        "deg_end": 282.44117077069717,
+        "peak_Nm": 0.15010784030630953
+      },
+      {
+        "kind": "终段",
+        "start_s": 11.619046875,
+        "end_s": 11.735,
+        "duration_ms": 115.953125,
+        "deg": 378.3284291088338,
+        "deg_end": 378.33233623636113,
+        "peak_Nm": 0.03825903546285012
+      }
+    ],
+    "n": 3,
+    "travel_deg": 378.33233623636113,
+    "delta_deg": [
+      120.00035961942729,
+      120.00276138419406
+    ],
+    "max_drive_Nm": 1.2926249477356395
+  },
+  "threshold_check": [
+    {
+      "side": "tighten",
+      "fraction": 0.025,
+      "ms": 5,
+      "n": 3
+    },
+    {
+      "side": "tighten",
+      "fraction": 0.025,
+      "ms": 10,
+      "n": 0
+    },
+    {
+      "side": "tighten",
+      "fraction": 0.025,
+      "ms": 15,
+      "n": 0
+    },
+    {
+      "side": "tighten",
+      "fraction": 0.05,
+      "ms": 5,
+      "n": 3
+    },
+    {
+      "side": "tighten",
+      "fraction": 0.05,
+      "ms": 10,
+      "n": 0
+    },
+    {
+      "side": "tighten",
+      "fraction": 0.05,
+      "ms": 15,
+      "n": 0
+    },
+    {
+      "side": "tighten",
+      "fraction": 0.1,
+      "ms": 5,
+      "n": 3
+    },
+    {
+      "side": "tighten",
+      "fraction": 0.1,
+      "ms": 10,
+      "n": 0
+    },
+    {
+      "side": "tighten",
+      "fraction": 0.1,
+      "ms": 15,
+      "n": 0
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.025,
+      "ms": 5,
+      "n": 3
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.025,
+      "ms": 10,
+      "n": 3
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.025,
+      "ms": 15,
+      "n": 3
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.05,
+      "ms": 5,
+      "n": 3
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.05,
+      "ms": 10,
+      "n": 3
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.05,
+      "ms": 15,
+      "n": 3
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.1,
+      "ms": 5,
+      "n": 3
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.1,
+      "ms": 10,
+      "n": 3
+    },
+    {
+      "side": "loosen",
+      "fraction": 0.1,
+      "ms": 15,
+      "n": 3
+    }
+  ]
+}
