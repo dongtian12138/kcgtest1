@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J599 和 TE D38999 · 25-35 装配研究</title>
+<style>
+:root{color-scheme:light;--ink:#112f3b;--muted:#4b636d;--line:#d0dce0;--cyan:#006858;--link:#125c8c;--panel:#fff;--bg:#f0f5f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.66 -apple-system,BlinkMacSystemFont,"Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main{max-width:1160px;margin:0 auto;padding:29px 32px 46px}header{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:3px solid var(--ink);padding-top:15px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(24px,3vw,34px);font-weight:650;line-height:1.4;margin:.13em 0}h2{font-size:21px;line-height:1.42}h3{font-size:17px}
+p,small,footer{color:var(--muted)}small{font:13px/1.5 ui-monospace,monospace;letter-spacing:.04em}a{color:var(--link);text-underline-offset:.22em;text-decoration-thickness:1px}a:hover{color:#008877}a:focus-visible{outline:3px solid #cc7700;outline-offset:3px}
+.grid{margin:21px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+article,section{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+article{display:flex;flex-flow:column}figure{background:#161f27}img{width:100%;aspect-ratio:19/12;object-fit:cover;display:block}
+header p{max-width:730px}header nav{max-width:255px}header nav{margin:auto 0;justify-content:flex-start}header a,.action{white-space:nowrap;display:inline-block}
+.copy,section{padding:20px 22px}.copy{flex:1;display:flex;flex-flow:column;gap:10px}.copy p{margin-bottom:5px}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:15px;margin-top:auto}
+.action{background:var(--ink);color:white;text-decoration:none;border-radius:7px;padding:9px 15px;font-weight:550}a.action:hover{background:#006958;color:white}
+h2 small{margin-left:.5em;color:var(--cyan);letter-spacing:0}
+section+section{margin-top:18px}
+table{width:100%;border-collapse:collapse;margin-top:13px;font-variant-numeric:tabular-nums;text-align:left}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line)}th{background:#eff6f5;color:#23504d;font-weight:600}td a{display:inline-block;margin-right:14px}td:last-child{white-space:nowrap}tbody tr:last-child td{border:0}
+.notice{font-size:13.5px}footer{font-size:13px;margin-top:15px}
+.supp{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.supp p{font-size:14px;margin-top:6px}.help{font-size:14px;color:var(--cyan)}
+@media(max-width:800px){main{padding:16px 14px}header{align-items:flex-start;flex-direction:column;gap:7px}header nav{max-width:none}.grid,.supp{grid-template-columns:1fr;gap:16px}.copy,section{padding:16px}th,td{padding:8px 6px}td a{margin-right:9px}}
+@media(max-width:570px){thead{display:none}table,tbody{display:block}tr{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:1fr auto}td{border:0;padding:1px 0}tr td:first-child{font-weight:600}tr td:nth-child(2){grid-row:2;grid-column:1/-1;color:var(--muted)}tr td:nth-child(3){font-size:12px;text-align:right}tr td:nth-child(3)::after{content:" 个实体"}tr td:last-child{grid-row:3;grid-column:1/-1;margin-top:4px;white-space:normal}h2{font-size:19px}nav{gap:12px}}
+
+.banner{display:flex;align-items:center;justify-content:space-between;gap:26px;padding:22px 24px;background:#102f38;border:0;margin:4px 0 18px}
+.banner h2{color:#fff;margin:3px 0 7px}.banner p,.banner small{color:#c2d4d8;max-width:655px}.banner small{letter-spacing:.08em;color:#9ce2cd}
+.banner nav{max-width:320px;gap:16px;justify-content:flex-end}.banner a{color:#d5f8ee}.banner .action{color:#093832;background:#9be3ce;font-size:16px;text-decoration:none}
+nav a{white-space:nowrap}.linknote{margin:13px 0 0}figure img{object-fit:cover}
+@media(max-width:800px){.banner{flex-direction:column;align-items:flex-start;gap:16px}.banner nav{max-width:100%;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><small>25-35　/　128 孔位　/　N 键位</small>
+<h1>J599 与 TE D38999 装配模型</h1>
+<p>手持样件为 J599，无针，插座金属插孔状态待定。另一款沿用原装配研究的 TE 外形。两套内部防松机构分别建模。</p></div>
+<nav>@app@@appendix@</nav>
+</header>
+<section class="banner">
+<div><small>差压复证　/　地面实验室与轨道微重力</small><h2>L 版三指带线装配</h2><p>两款满针模型采用同一批来料和测量条件。逐例查看取件、寻键、旋进、撤手与保持，以及每指载荷峰值。@topic@</p></div>
+<nav><a class="action" href="@main@">查看双环境对照 →</a>@replay@</nav>
+</section>
+<div class="grid">
+<article><figure><a href="@prefix@J599-S3/视图/J599_结构与装配.html" aria-label="打开 J599 检视页"><img src="@prefix@J599-S3/视图/渲染/S3_profile.png" alt="J599 连接器的侧视 CAD 渲染"></a></figure>
+<div class="copy"><h2>J599 <small>S3.0</small></h2>
+<p>切换空孔、装孔和满针状态。旋松约一圈时的三次明显卡顿来自手持反馈。等效防松面用于复现手感，实物齿数没有得到确认。</p><nav><a class="action" href="@prefix@J599-S3/视图/J599_结构与装配.html">打开三维模型</a><a href="@prefix@J599-S3/视图/J599_三次卡顿.html">三次卡顿 ↗</a></nav></div></article>
+<article><figure><a href="@prefix@TE-D38999-J35-M3/视图/M3_结构与装配.html" aria-label="打开 TE 检视页"><img src="@prefix@TE-D38999-J35-M3/视图/渲染/M3_separated.png" alt="TE D38999 插头和方盘插座的分解图"></a></figure>
+<div class="copy"><h2>TE DEUTSCH D38999 <small>M3.1</small></h2>
+<p>装齐 128 对接触件。双排错齿和弹片取自同系列候选结构。可分别查看内部结构、螺纹进给、卸载与退出。</p><nav><a class="action" href="@prefix@TE-D38999-J35-M3/视图/M3_结构与装配.html">打开三维模型</a><a href="@ref@验证/原件索引.csv">公开资料 ↧</a></nav></div></article>
+</div>
+<section id="assembly"><h2>选择装配状态</h2><p class="notice">@help@</p>
+<table><thead><tr><th>版本</th><th>内部配置</th><th>实体数</th>@extra@</tr></thead><tbody>@variants@</tbody></table>
+</section>
+<section class="supp"><div><h3>各组原始判定与力峰</h3><p>通过需要真正完成撤手和保持。途中停止与末段失载分别报告。力峰保留瞬时值及 1、10、100 毫秒窗口。</p>
+<nav class="linknote"><a href="@ref@验证/L整程/逐例整程.csv">整程记录 ↧</a><a href="@ref@验证/L整程/逐例指力.csv">三指载荷 ↧</a><a href="@ref@验证/L整程/逐指峰值部位.csv">接触部位 ↧</a></nav></div>
+<div><h3>物理模型与证据边界</h3><p>单独检具用来查方向、间隙和几何接触。由此无法确认每件实物的公差、润滑、材料特性或实际载荷限值。</p>
+<nav class="linknote"><a href="@ref@验证/L整程/逐例接触和线束.csv">螺纹与线束 ↧</a><a href="@ref@验证/L整程/逐次起牙相位.csv">起牙相位 ↧</a><a href="@ref@验证/实物/投影直径.csv">侧照复核 ↧</a></nav></div>
+</section><footer>请保留目录结构，在支持 WebGL 2 的浏览器中打开。图像为 CAD 渲染。物理试验均为模拟，缺少实机标定。图中的仿真冲击峰不能确定实机限力。</footer>
+</main></body></html>

@@ -26,7 +26,7 @@ def options(project):
     return dict(sorted(out.items()))
 def assemble(project,proof,archive,viewer=None,strict=False):
     cat=options(project);status=read(proof/'环境比对.json')if (proof/'环境比对.json').exists()else None
-    cases={};meter=[];forces=[];items=[];extras=[]
+    cases={};meter=[];forces=[];items=[];extras=[];angles=[]
     for f in sorted((proof/'整程').glob('*.json')):
         d=read(f);tag=d['name'];m=d['variant'];t=d['code'];p=cat[t];tape=archive/tag
         assert f.stem==tag==m+'_L'+t
@@ -75,9 +75,9 @@ def assemble(project,proof,archive,viewer=None,strict=False):
             clearance=d['spatial_upper_mm'],peak_s=d['forces']['任一超30秒'],FCL=independent.get('FCL_tested',0),
             mismatch=independent.get('FCL_disagreements',0),pressure_error=fc.get('worst_equation_error_N'),open_steps=fc.get('gap_pressure_steps'),
             handwire=d['hand_cable']['交叠记录数'],time=d['elapsed'],steps=d['steps'],
-            wire_extent=[wd['min_length_mm'],wd['max_length_mm']],wire_root_error=wd['max_root_error_mm'],wire_frames=wd['frames'],
+            cableN=wd['force_peak_N'],cableNm=wd['moment_peak_Nm'],wire_extent=[wd['min_length_mm'],wd['max_length_mm']],wire_root_error=wd['max_root_error_mm'],wire_frames=wd['frames'],
             gate=(gauge['gauge']['clear']if gauge and gauge['gauge']else None),
-            first_thread=fc.get('first_thread_depth_mm'),label='J599'if m!='TE'else'TE D38999',original=d['original_grade'],
+            first_thread=fc.get('first_thread_depth_mm'),peak_depth=(fc.get('depth_extrema_mm')or[None,None])[1],label='J599'if m!='TE'else'TE D38999',original=d['original_grade'],
             modelsha=d['model'],result=d['receipt']['trial_result'],warnings=d['warnings'],outside=d['outside_tables'])
         meta=diagnostics(proof,d,tape,strict);desc.update(meta)
         for i,v in enumerate(meta['instant']):
@@ -85,6 +85,14 @@ def assemble(project,proof,archive,viewer=None,strict=False):
             extras.append(dict(配置=m,编号=t,环境=p['env'],精度=p['precision'],来料=p['input'],手指='F'+str(i+1),
                 单指瞬时峰N=peak[0][i],时刻秒=v['s'],阶段=v['stage'],阶段内步号=v['step'],
                 峰值时接触部位='、'.join(v['parts']),接触点数=v['contacts']))
+        for point in meta['angles']:
+            angles.append(dict(配置=m,编号=t,环境=p['env'],精度=p['precision'],来料=p['input'],动作=point['action'],
+                承载峰时刻秒=point['s'],本段套筒净转角度=point['spin'],本段本体增量mm=point['feed'],
+                螺纹法向和峰N=point['N'],同刻轴线倾角度=point['tilt'],同刻螺套原点偏心mm=point['offset'],
+                同刻承载对数=point['pairs'],同刻角相位度=point['reg'],扫描步长度=point['step_deg'],
+                原位开口样本数=point['counts'][0],只归中开口样本数=point['counts'][1],只校正倾角开口样本数=point['counts'][2],
+                同轴开口样本数=point['counts'][3],原位无交叠宽度=point['widths'][0],只归中无交叠宽度=point['widths'][1],
+                只校正倾角无交叠宽度=point['widths'][2],同轴无交叠宽度=point['widths'][3],粗网格原位宽度=point['delta'][0]))
         assert tag not in cases;cases[tag]=desc
         line={'配置':m,'编号':t,'环境':p['env'],'精度':p['precision'],'来料':p['input'],'原判':desc['outcome'],'终止或未通过项':reason,
               '试提确认':d['lift'],'寻键停止依据':desc['entry'],'寻键最深mm':desc['maxdepth'],'螺纹首承载深度mm':desc['first_thread'],
@@ -96,6 +104,12 @@ def assemble(project,proof,archive,viewer=None,strict=False):
         line.update(复核控制拍数=x.get('ticks'),报警数=x.get('alarms'),重置数=x.get('clears'),批准数=x.get('permits'),
                     另验60秒持续承载=z.get('full'),另验一分钟失效步=z.get('unloaded'),另验一分钟止口最低N=z.get('low_stop'),
                     另验一分钟牙面最低N=z.get('low_thread'),输入SHA256=d['receipt']['current_input'],原始记录SHA256=d['receipt']['trial_manifest'])
+        q=meta['seal']or{}
+        line.update(交接后最深mm=desc['peak_depth'],最深时承载对数=q.get('pin_at_depth'),
+                    红带轴向最小覆盖量峰值mm=q.get('edge'),红带越过且止口无载步数=q.get('unloaded_steps'),
+                    周边密封最小几何间隙下界mm=q.get('clearance'),密封总法向和峰N=q.get('peak'),
+                    仅孔周密封承载步数=q.get('lip_steps'),仅孔周密封承载阶段峰N=q.get('max_lip_only'),
+                    同刻孔周参考和N=q.get('lip_ref'),同刻周边参考和N=q.get('outer_ref'))
         items.append(line)
         forces.append(dict(list(line.items())[:5],**{('F'+str(j+1)+'_'+k+'_N'):peak[i][j]
              for i,k in enumerate(['瞬时','1ms','10ms','100ms'])for j in range(3)},
@@ -104,7 +118,7 @@ def assemble(project,proof,archive,viewer=None,strict=False):
         meter.append(dict(list(line.items())[:5],载荷非零指帧=d['load_frames'],表面距离下界mm=d['spatial_lower_mm'],
              表面距离上界mm=d['spatial_upper_mm'],工作牙最深交叠微米=desc['meshdepth'],局部复查数=desc['FCL'],
              符号不符数=desc['mismatch'],正间隙承力步数=desc['open_steps'],压力方程最大差N=desc['pressure_error'],
-             线束样本=wd['frames'],手线交叠记录=d['hand_cable']['交叠记录数'],出线点最大差mm=wd['max_root_error_mm'],
+             线束样本=wd['frames'],手线交叠记录=d['hand_cable']['交叠记录数'],出线点最大差mm=wd['max_root_error_mm'],线束根部峰力N=wd['force_peak_N'],线束根部峰矩Nm=wd['moment_peak_Nm'],
              最短mm=wd['min_length_mm'],最长mm=wd['max_length_mm'],求解警告=d['warnings'],载荷越表=d['outside_tables']))
     counts={}
     for v in ('C','TE','A','B'):
@@ -117,6 +131,7 @@ def assemble(project,proof,archive,viewer=None,strict=False):
                 below30=[sum(max(r['force'][i])<=30 for r in lot)for i in range(4)])
     report=dict(labels=cat,data=cases,totals=counts,source=sha(project/'辨识/登记.json'),script=sha(Path(__file__)),diagnostics=sha(Path(__file__).with_name('读诊断.py')),paired=bool(status))
     if cases:
+        if angles:csvfile(proof/'逐次起牙相位.csv',angles)
         if extras:csvfile(proof/'逐指峰值部位.csv',extras)
         for n,rows in [('整程',items),('指力',forces),('接触和线束',meter)]:csvfile(proof/('逐例'+n+'.csv'),rows)
         write(proof/'统计.json',json.dumps(report,indent=1,ensure_ascii=False,allow_nan=False)+'\n')

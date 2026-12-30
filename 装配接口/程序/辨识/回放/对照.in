@@ -64,6 +64,21 @@ function follow(p){
   const k=rate+1
   tip+='<details open class="refinement"><summary>同一段指令 · 积分步长复核</summary><p>只看 F'+y.digit+' 在 '+fmt(y.from_s,3)+' 到 '+fmt(y.to_s,3)+' 秒的局部记录。可随上方窗口切换。</p><table><thead><tr><th>频率</th><th>'+ranges[rate]+'峰值</th><th>力模积分</th></tr></thead><tbody>'+y.series.map(x=>'<tr><td>'+x[0]+' ×</td><td>'+num(x[k])+'</td><td>'+fmt(x[5],3)+' N·s</td></tr>').join('')+'</tbody></table><p>1 × 为 7,680 Hz。局部瞬时峰对步长敏感，不能作为实机限力。窗口值也不替换原始峰值。</p></details>'
  }
+ if(p.seal){
+  const a=p.seal
+  tip+='<details><summary>红带、密封与止口</summary><p>本体最深时有 '+a.pin_at_depth+' 对承载。密封法向和最高 '+num(a.peak)+'。'+(a.annular===0?'周边密封的几何间隙至少 '+fmt(a.clearance,3)+' mm。'+(a.lip_steps?'此段的密封反力来自孔周凸台。':''):'周边密封可能参与承力的物理步有 '+a.annular.toLocaleString('zh-CN')+' 个。')+'</p><p>'+(a.edge_steps?'环前沿越过红带后缘的轴向余量最大 '+fmt(a.edge,3)+' mm。其中 '+a.unloaded_steps.toLocaleString('zh-CN')+' 步没有止口反力。':'环前沿尚未从轴向全部越过红带后缘。')+'按整圈和倾角作保守投影。没有用红带图像代替承载检查。</p></details>'
+ }
+ if(p.optics){
+  const x=p.optics
+  tip+='<details><summary>悬停相机 · 六帧复算</summary><p>原影像独立读回。横向误差 '+fmt(x.error,3)+' mm，倾角误差 '+fmt(x.tilt,3)+'°。'+(x.view==='both'&&x.old!=null?'同一组影像使用旧窗口时横向误差为 '+fmt(x.old,3)+' mm。':'')+'仅用仿真位姿做事后比较。</p></details>'
+ }
+ if(p.angles.length){
+  const w=p.angles,em=w.reduce((a,b)=>a.N>b.N?a:b)
+  let tr=w.map(x=>'<tr><td>'+x.action+'</td><td>'+fmt(x.spin,1)+'°</td><td>'+fmt(x.feed,3)+'</td><td>'+fmt(x.N,1)+'</td></tr>').join('')
+  const cell=j=>em.widths[j]!=null?fmt(em.widths[j],2)+'°':em.counts[j]===0?'未采到':'全段'
+  tip+='<details><summary>旋进与螺纹相位</summary><table><thead><tr><th>动作</th><th>实转</th><th>进给 mm</th><th>牙面 N</th></tr></thead><tbody>'+tr+'</tbody></table><p>抽查各段套筒净转角、本体进给和牙面法向和峰值。动作 '+em.action+' 在 '+fmt(em.s,3)+' s 的螺套偏心为 '+fmt(em.offset,3)+' mm，轴线倾斜 '+fmt(em.tilt,3)+'°，承载针孔 '+em.pairs+' 对。</p><table><thead><tr><th>只改几何条件</th><th>无交叠角宽</th></tr></thead><tbody>'+['记录姿态','只消除偏心','只校正倾角','完全同轴'].map((label,i)=>'<tr><td>'+label+'</td><td>'+cell(i)+'</td></tr>').join('')+'</tbody></table><p>固定轴向位置，以 '+em.step_deg+'° 间隔扫描一个 120° 周期。未采到开口时仍可能有更窄的区间。此项不代表成功率或建议动作。</p></details>'
+ }
+ tip+='<details><summary>线束与安装点</summary><p>32 芯、33 节点、550 mm。线束根部合力峰 '+fmt(p.cableN,3)+' N，力矩峰 '+fmt(p.cableNm*1000,2)+' N·mm。手线几何核对 '+p.wire_frames.toLocaleString('zh-CN')+' 帧。'+(p.model==='A'||p.model==='B'?'无针工况只保留等效机械负载。':'')+'</p></details>'
  return tip
 }
 function show(){
@@ -97,7 +112,7 @@ function show(){
    }
  }
  $('legend').textContent='数值取该工况三指中最高的'+ranges[rate]+'合力峰。横条从 0 到 '+sc+' N，细线标在 30 N。点击任一结果查看三指和装配终点。'
- const p=picked,vals=[['最终本体深度',p.finaldepth==null?'未到保持':fmt(p.finaldepth,3)+' mm'],['寻键段最大深度',p.maxdepth==null?'—':fmt(p.maxdepth,3)+' mm'],['末窗最低止口力',num(p.stop)],['末窗最低螺纹力',num(p.thread)],['任一指超过 30 N',fmt(p.peak_s,4)+' s'],['手线交叠记录',p.handwire+' / '+p.wire_frames],['单次模拟时长',fmt(p.time,1)+' s'],['原始物理步数',p.steps.toLocaleString('zh-CN')]]
+ const p=picked,vals=[['最终本体深度',p.finaldepth==null?'未到保持':fmt(p.finaldepth,3)+' mm'],['寻键段最大深度',p.maxdepth==null?'—':fmt(p.maxdepth,3)+' mm'],['首次牙面承力',p.first_thread==null?'—':fmt(p.first_thread,3)+' mm'],['交接后最深',p.peak_depth==null?'—':fmt(p.peak_depth,3)+' mm'],['末窗最低止口力',num(p.stop)],['末窗最低螺纹力',num(p.thread)],['任一指超过 30 N',fmt(p.peak_s,4)+' s'],['手线交叠记录',p.handwire+' / '+p.wire_frames],['单次模拟时长',fmt(p.time,1)+' s'],['原始物理步数',p.steps.toLocaleString('zh-CN')]]
  const flags=[p.start,p.entry==='DEPTH'||p.joint,p.turns>0,p.withdraw===true,p.sustain===true]
  const flow=['试提','入键','旋进','撤手','保持'].map((x,i)=>'<div class="'+(flags[i]?'done':flags.slice(0,i).every(v=>v)?'failed':'')+'">'+x+'</div>').join('')
  $('detail').innerHTML='<div class="row"><h2>'+heads[p.model]+'</h2><span class="push">'+badge(p)+'</span></div><div class="muted">'+label(p)+'　'+p.env+'　'+(p.precision==='原条件'?'原精度':'放宽精度')+'</div><div class="flow">'+flow+'</div><p class="explain">'+why(p)+'</p>'+

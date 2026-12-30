@@ -10,15 +10,31 @@ from pathlib import PurePosixPath
 import posixpath
 ad=Path(__file__).resolve().parents[1];root=ad.parent
 H='J599-R2';S='J599-S3';M='TE-D38999-J35-M3';I='装配接口'
-list_quick=[f'{I}/三指地面回放.html',f'{H}/J599_模型说明与验证.pdf',f'{H}/视图/J599_结构与装配.html',f'{H}/视图/J599_双向启停.html',
- f'{M}/视图/M3_结构与装配.html',f'{H}/视图/渲染/R2_profile.png',f'{M}/视图/渲染/M3_separated.png',
- f'{I}/验证/同驱动/两款同驱动.csv',f'{I}/验证/双向慢转/同轴8秒.csv']
-list_quick+=[f'{I}/{x}'for x in ['双模型核验.pdf','接触与装配核验.html','验证/原件索引.csv',
- '验证/静摩擦/八例/新旧对照.csv','验证/静摩擦/八例/三指原始峰值.csv','验证/静摩擦/地面/汇总.csv']]
-list_quick+=[f'{H}/模型/实测/{x}'for x in ['README.md','力矩记录.csv','角度阶次.py']]
-list_quick+=[f'{g}/视图/{k}-license.txt'for g in [H,M,S]for k in ['three','fflate']]
+sys.path.insert(0,str(ad/'程序/辨识/交付'))
+from 入口 import portal
+list_quick=[f'{I}/{x}'for x in [
+    '双模型核验.pdf','接触与装配核验.html','双环境核验.html','验证/原件索引.csv','验证/实物/投影直径.csv',
+    '验证/L整程/逐例整程.csv','验证/L整程/逐例指力.csv','验证/L整程/逐例接触和线束.csv',
+    '验证/L整程/逐指峰值部位.csv','验证/L整程/逐次起牙相位.csv','验证/L整程/同轴密封参考.csv']]
+list_quick+=[f'{g}/视图/{k}-license.txt'for g in [M,S]for k in ['three','fflate']]
 list_quick+=[f'{S}/{x}'for x in ['视图/J599_结构与装配.html','视图/J599_三次卡顿.html','视图/渲染/S3_profile.png','验证/所有试算.csv']]
-list_quick+=[f'{I}/验证/三次/双向慢转/同轴8秒.csv']
+list_quick+=[f'{M}/视图/M3_结构与装配.html',f'{M}/视图/渲染/M3_separated.png']
+def publishable(k):
+    if not k.startswith(I+'/'):return True
+    rel=k.split('/',1)[1]
+    if rel in ('八例结果.md','地面校核.md','首轮地面.md','步长与力峰.md','中止复核.md','齿谷验证.md','三维转动.md','复跑.md'):return False
+    if rel in ('复验.py','三指地面回放.html','复验/基线4输入.zip','复验/输入来源.json','程序/地面.py',
+               '程序/八例汇总.py','程序/入口检查.cjs','程序/棱边复验.py','程序/步长对照.py'):return False
+    if rel.startswith(('程序/核验/','程序/回放/','程序/对照/')):return False
+    if not rel.startswith('验证/'):return True
+    f=rel.split('/',1)[1]
+    # Quarantined tray data and any graphics derived from those earlier
+    # observer runs must not be mixed with current operating conditions.
+    if f in ('原件索引.csv','入口.json','双槽表.json','TE指面.json','J599指面.json'):return True
+    groups=('实物/','平衡/','导向/','尾牙/','L整程/','辨识/实物几何/TE_L05.json','三维旋转/分离证据.json','慢速载荷/','三次/双向慢转/','三次/慢速载荷/',
+            '跨界/传力/','跨界/牙端/','跨界/导程回读/','跨界/边界旋转/','压力/最小分离/','压力/壳体/',
+            '压力/导向实体/','压力/起牙/','滑动/传力/')
+    return f.startswith(groups)
 def sha(s):return hashlib.sha256(s).hexdigest()
 class Verify(HTMLParser):
     def __init__(self,name,members):
@@ -30,22 +46,17 @@ class Verify(HTMLParser):
             full=posixpath.normpath(posixpath.join(posixpath.dirname(self.name),f))
             assert full in self.members,(self.name,full)
 def index(quick):
-    s=(ad/'打开模型.html').read_text()
-    s=s.replace('href="三指地面回放.html"','href="装配接口/三指地面回放.html"').replace('href="验证/','href="装配接口/验证/').replace('href="../','href="').replace('src="../','src="')
-    for name in ['接触与装配核验.html','双模型核验.pdf']:
-        s=s.replace(f'href="{name}"',f'href="装配接口/{name}"')
-    if quick:
-        s=re.sub(r'<td><a href="[^"]+\.FCStd".*?</td>','',s)
-        s=s.replace('<th>模型文件</th>','').replace('STEP 和 FreeCAD 使用毫米，GLB 使用米。两端在自由状态下相隔 18 mm，便于分别检查。','此包供查阅，三维几何已嵌入。可编辑的 STEP、FreeCAD、GLB 和计算程序在完整工程包中。')
-        s=s.replace('tr td:last-child{grid-row:3;grid-column:1/-1;margin-top:4px;white-space:normal}','')
-    return s.encode()
+    return portal('quick' if quick else 'full',True).encode()
 def files(quick):
     if quick:return list_quick
     fl=sp.check_output(['git','ls-files','-z','--',H,S,M,I,'模型核验/数据/牙面截面.csv'],cwd=root).decode().strip('\0').split('\0')
+    fl=[k for k in fl if publishable(k)]
     assert f'{I}/模型/双槽22D.npz'in fl and all(f in fl for f in list_quick)
-    assert not sp.check_output(['git','diff','HEAD','--name-only','--',H,S,M,I],cwd=root).strip()
-    unknown=sp.check_output(['git','ls-files','--others','--exclude-standard','-z','--',H,S,M,I],cwd=root)
-    if unknown:raise ValueError('uncommitted deliverables: '+unknown.decode()[:300])
+    dirty=set(sp.check_output(['git','diff','HEAD','--name-only','-z','--',H,S,M,I],cwd=root).decode().split(chr(0)))
+    changed=dirty.intersection(fl)
+    if changed:raise ValueError(('uncommitted release paths',sorted(changed)[:6]))
+    for k in ('装配接口/程序/辨识/交付/入口.py','装配接口/装配回放.py','装配接口/验证/L整程/出线核对.json','装配接口/模型/显示网格/来源.json'):
+        assert k in fl,k
     return fl
 def step_only(dest):
     parts={
@@ -89,8 +100,14 @@ TE 采用另一种双排齿和双片弹簧的候选结构。两款预压与摩�
         for k,f in parts.items():assert sha(f.read_bytes())==digest[k]
     tmp.replace(name);print(name.name,len(digest),name.stat().st_size,sha(name.read_bytes()),flush=True)
     return name
-def pack(dest,quick):
+def pack(dest,quick,preview=False):
+    status=__import__('json').loads((ad/'验证/L整程/统计.json').read_text())
+    if not preview:
+        if status['totals']['C']['completed']!=32 or status['totals']['TE']['completed']!=32:
+            raise ValueError('complete the two L matrices before release')
+        sp.run([sys.executable,'-B',ad/'程序/交付自检.py','--strict'],check=True)
     paths=files(quick);tag='J35-Viewer'if quick else 'J35-Models'
+    if preview:tag+='-Preview'
     name=dest/(tag+'.zip')
     dest.mkdir(exist_ok=True,parents=True);temp=dest/(tag+'.part')
     manifest=[]
@@ -111,8 +128,8 @@ def pack(dest,quick):
             x=root/f
             assert x.is_file() and not x.is_symlink()
             b=x.read_bytes()
-            if quick and f.endswith('双向启停.html'):
-                b=b.decode().replace('../力学接口.md','../J599_模型说明与验证.pdf#page=5').encode()
+            if quick and f==I+'/接触与装配核验.html':
+                b=b.decode().replace('href="打开模型.html"','href="../打开模型.html"').encode()
             write(f,b)
         write('SHA256SUMS.txt',''.join(f'{d}  {p}\n'for d,p in manifest).encode())
     with zipfile.ZipFile(temp)as z:
@@ -130,9 +147,10 @@ def pack(dest,quick):
     return name
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('dest',type=Path)
+    p.add_argument('--preview',action='store_true')
     mode=p.add_mutually_exclusive_group()
     mode.add_argument('--full',action='store_true')
     mode.add_argument('--step',action='store_true')
     a=p.parse_args()
     if a.step:step_only(a.dest.resolve())
-    else:pack(a.dest.resolve(),not a.full)
+    else:pack(a.dest.resolve(),not a.full,a.preview)

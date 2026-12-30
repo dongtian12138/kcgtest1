@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J599 与 TE D38999 · L 版双环境装配核验</title>
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#142e36;--sub:#45626a;--line:#cddad8;--paper:#fff;--soft:#edf5f2;--accent:#006753;--alert:#99451c}
+*{box-sizing:border-box}body{margin:0;background:#edf0ed;font:14px/1.65 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+nav{padding:13px 20px;display:flex;gap:20px;background:var(--ink);align-items:center;justify-content:center;flex-wrap:wrap}
+nav a{color:#d8fff0;font-size:14px;text-decoration:none}nav b{color:white;font-size:15px}
+.sheet{position:relative;width:min(100%,210mm);min-height:296.9mm;margin:20px auto;padding:12mm 14mm 16mm;background:white;box-shadow:0 12px 35px #102c3712;break-after:page;overflow-wrap:anywhere}
+.sheet:last-child{break-after:auto}header,footer{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:12px;letter-spacing:.065em}
+header{padding:0 0 9px;border-bottom:1px solid var(--line);margin-bottom:21px}header b{color:var(--accent);letter-spacing:.06em}header em{font:600 14px "DejaVu Sans Mono",monospace;font-style:normal}
+footer{position:absolute;bottom:10mm;left:14mm;right:14mm;line-height:1.5;padding-top:8px;border-top:1px solid var(--line);font-size:11.5px}
+h1,h2,h3,p,figure,ul{margin:0}h1{font-size:35px;line-height:1.25;letter-spacing:-.02em}h2{font-size:25px;line-height:1.38;letter-spacing:-.01em}h3{font-size:16px;color:var(--ink);margin-top:20px}h3+table{margin-top:7px}
+p{margin-top:8px}p.intro{color:var(--sub);font-size:15px;line-height:1.65;margin:8px 0 16px}strong,a{color:var(--accent)}a{ text-decoration-thickness:1px;text-underline-offset:3px}ul{padding-left:18px}li{padding-bottom:5px}
+.panel{background:var(--soft);padding:12px 15px;margin-top:15px;border-left:3px solid var(--accent);line-height:1.65}
+.warn{background:#fff4e8;border-color:#bf5724}.warn strong,.alert{color:var(--alert)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0}
+.grid h3{margin-top:0}.grid img{display:block;width:100%;height:188px;object-fit:contain;background:#f6f8f6;border:1px solid #e2e9e6}
+label,.small,figcaption{display:block;color:var(--sub);font-size:12.3px;line-height:1.65}
+figcaption{margin-top:5px}figure svg{max-width:100%;height:auto;display:block}figure.chart{margin:12px 0;border:1px solid var(--line);padding:9px 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0;border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
+.stats div{padding:10px 10px 12px 0}.stats div+div{border-left:1px solid var(--line);padding-left:14px}
+.stats b{display:block;color:var(--accent);font-size:24px;font-weight:650;line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:13px}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+thead{background:#e7f0ed;color:#234a49}th{font-size:12.6px;line-height:1.45}
+td:first-child{white-space:nowrap;font-weight:540}
+.number td,.number th{text-align:right;white-space:nowrap}.number :is(td,th):first-child{text-align:left}
+.compact td,.compact th{padding:5.5px 7px;font-size:12.25px}.zebra tr:nth-child(2n) td{background:#f6f9f8}
+.matrix td,.matrix th{padding:3.3px 6px;font-size:11.65px}.matrix th:nth-child(2),.matrix th:nth-child(5){text-align:left}
+.matrix td:nth-child(2),.matrix td:nth-child(5){text-align:left}
+.matrix tr:nth-child(4n+1) td,.matrix tr:nth-child(4n+2) td{background:#f4f7f6}
+.matrix td:nth-child(5),.matrix th:nth-child(5){border-left:1px solid var(--line);padding-left:9px}
+.matrix td:nth-child(4),.matrix td:nth-child(7){font-variant-numeric:tabular-nums}
+.source a{font-weight:600}.source td:first-child{white-space:normal;width:32%}
+.note{color:var(--sub);font-size:12.5px;margin-top:10px}.faint{color:#687c7d}
+code{font:11.8px/1.6 "DejaVu Sans Mono",monospace;color:var(--sub)}
+@media screen and (max-width:735px){
+body{font-size:14px}nav{gap:8px 16px;padding:10px}.sheet{margin-top:10px;min-height:0;padding:20px 15px}
+h1{font-size:28px}h2{font-size:23px}header{font-size:10.5px}header em{font-size:11px}
+.grid{grid-template-columns:1fr}.stats b{font-size:19px}.stats div+div{padding-left:8px}.stats label{font-size:11px}
+.table{overflow-x:auto;margin-right:-2px}.table table{min-width:500px}.table .matrix{min-width:635px}footer{position:static;margin-top:18px;font-size:10px}
+figure.chart{overflow-x:auto}figure.chart svg{min-width:495px}figure.chart figcaption{font-size:12px}
+}
+@media print{html,body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}nav{display:none}.sheet{margin:0;box-shadow:none;height:296.9mm;min-height:296.9mm}a{text-decoration:none}}
+</style></head><body><nav><b>25-35 N　/　L</b><a href="打开模型.html">模型入口</a><a href="双环境核验.html">双环境对照</a><a href="双模型核验.pdf">下载 PDF</a><a href="验证/原件索引.csv">原始资料</a></nav>

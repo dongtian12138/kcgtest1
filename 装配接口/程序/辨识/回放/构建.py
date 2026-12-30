@@ -39,6 +39,8 @@ def build(L,out,assets,stamp):
 """)
     ui=between(ui,' if(row.ref&&!window.K_PORTABLE){'," $('fix').textContent=",'')
     ui=between(ui," $('seal').textContent="," $('settings').textContent="," $('seal').textContent='记录 SHA-256　'+A.evidence\n")
+    ui=once(ui,"' N　后段全桥 1 kHz　积分 7680 Hz　显示 '","' N　前段 1,920 Hz'+(A.join==null?'':'　后段 7,680 Hz · 全桥 1 kHz')+'　显示 '")
+    ui=once(ui,"if(A.reason)$('info').textContent=reason(A.reason)+' · '+A.reason","if(A.reason)$('info').textContent=reason(A.reason)+' · '+A.reason\n if(A.variant==='A'||A.variant==='B')$('info').textContent+='\u3000无针机械对照，32 芯为等效随动负载。'")
     ui=between(ui," $('sceneInfo').textContent="," $('cursor').max=",""" $('sceneInfo').textContent=partConfig.label+' · '+(orbital?'400 km 轨道随行工位':'地面实验室')+' · '+label(A.key)
  document.body.dataset.orbit=String(orbital)
 """)
@@ -49,7 +51,7 @@ def build(L,out,assets,stamp):
  document.title=partConfig.label+' · '+label(row.key)+' · L 差压复证'
  document.body.dataset.series='identified'
 """)
-    ui=once(ui,"const human=k=>", """const reason=x=>({ARC_END:'搜索达到原角程边界',LIFT_A_BACK:'试提前端面深度分布未通过检查',LIFT_B_BACK:'试提后端面深度分布未通过检查',TIME:'达到原时间边界',DRIFT:'试提前后位移未通过检查'}[x]||'原程序记录的停止原因')
+    ui=once(ui,"const human=k=>", """const reason=x=>({'guard released':'保护已触发，程序未批准继续撤手',ARC_END:'搜索达到原角程边界',LIFT_A_BACK:'试提前端面深度分布未通过检查',LIFT_B_BACK:'试提后端面深度分布未通过检查',TIME:'达到原时间边界',DRIFT:'试提前后位移未通过检查'}[x]||'原程序记录的停止原因')
 const human=k=>""")
     # Declarations for connector() precede launch and are shared by both modules.
     js=between(scene,'function rig(geo){',' const p=Array.from({length:25}',(here/'装配件.js').read_text()+'\nfunction rig(geo){\n')+ui

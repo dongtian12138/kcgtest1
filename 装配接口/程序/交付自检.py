@@ -1,11 +1,11 @@
-"""Read-only release audit. A passing audit says the records match, not that assembly passed."""
+"""Validate the public L dossier, model evidence and full archive without hardware. No re-scoring."""
 from pathlib import Path
 from collections import Counter
 from hashlib import sha256
-import argparse,base64,csv,gzip,json,math,os,re,struct,subprocess as sp,sys
+import zipfile,argparse,base64,csv,gzip,json,math,os,re,struct,subprocess as sp,sys
 if not __debug__:raise SystemExit('run without -O: verification uses assertions')
 ad=Path(__file__).resolve().parents[1];root=ad.parent
-V=ad/'验证';W=V/'静摩擦'
+V=ad/'验证';W=V/'压力';D=V/'导向';G=V/'平衡'
 def load(p):return json.loads(p.read_text(encoding='utf-8'))
 def sha(p):
     h=sha256()
@@ -32,145 +32,263 @@ def files():
     assert cl['sha256']==sha(ad/'模型/双槽22D.npz')and cl['points']==177008
     assert cl['contact']['count']==128 and cl['contact']['size']=='22D'
     assert len((root/'J599-R2/J599_模型说明与验证.pdf').read_bytes())>100000
-    for k in ['A','C','TE']:
-        d=load(V/('导向_'+k+('_30'if k=='C'else'_24')+'.json'))
-        assert len(d['holes'])==4 and all(r['free'] for r in d['holes'])
-        assert all(r['ok']for r in d['poses'])
+    ref=load(root/'TE-D38999-J35-M3/验证/几何/原厂抓持对比.json')
+    assert len(ref['records'])==ref['samples']==234
+    close(max(abs(r[-1])for r in ref['records']),ref['max_radius_error_mm'],1.e-8)
+    assert ref['max_radius_error_mm']<.001
+    img=V/'实物';u=load(img/'侧照留组.json');guide=load(img/'外轮廓.json')
+    assert u['model']==guide['model_sha']==sha(root/'J599-S3/模型/spec.json')
+    assert guide['surface_sha']==sha(root/'J599-S3/模型/表面/J599_contact.npz')
+    assert u['landmarks']==sha(root/'J599-R2/程序/侧照标定.py')
+    scans=csvrows(img/'投影直径.csv');err=csvrows(img/'侧照留组.csv')
+    assert len(scans)==372 and len(err)==148 and len(csvrows(img/'槽位复核.csv'))==12
+    from statistics import median
+    for n in ('2','3'):
+        y=guide['records'][n]
+        assert len([e for e in err if e['photo']==n])==u['results'][n]['test_samples']==74
+        m=[r for r in scans if r['image']==n and float(r['smoothing_px'])==2.]
+        lookup={(int(z['side']),int(z['x_px'])):z for z in m};assert len(lookup)==62
+        cols=sorted(set(k[1]for k in lookup));assert len(cols)==31
+        def width(x,j):return float(lookup[1,x][j])-float(lookup[0,x][j])
+        for label in y['width_test']:
+            seen=median([100*(width(x,'CAD_px')/width(x,label)-1.)for x in cols])
+            close(seen,y['width_test'][label]['median_ratio_error_pct'])
+    ver=load(D/'核验/构建版本.json')
+    for k in ('A','B','C','TE'):
+        gate=load(D/'间隙'/('导向_'+k+'_24.json'))
+        assert len(gate['holes'])==4 and all(r['free']for r in gate['holes'])
+        assert len(gate['poses'])==13 and all(r['ok']for r in gate['poses'])
+        gauge=load(D/'定姿'/(k+'_envelope4.json'))
+        mesh=load(G/'独立环境'/(k+'_空间检具.json'))
+        table=load(G/'编号'/(k+'.json'));src=ver['models'][k]['source']
+        assert gauge['frames']==20 and not gauge['new_disagreements']and gauge['sha']==src['data/grasp.xml']
+        assert gauge['geometry']['source']==sha(ad/'程序/导向包络.py')
+        assert mesh['sha256_table']==src['physics/mate_tables.hpp'] and mesh['max_wet']==(0 if k in 'AB'else 128)
+        assert not any(mesh['extrapolation_counts'])and mesh['max_group_loss_N']<1.e-8 and mesh['max_group_couple_error_Nmm']<1.e-8
+        stats=mesh['mesh']
+        assert stats['samples']==530 and stats['crossed']==265
+        assert not any(stats[t]for t in ('mismatched','orphan','uncovered'))
+        assert table['geometry']==gate['colliders']==table['digit_slots']==table['record_slots']
+        assert table['key_count']==5 and table['finger_pieces']==96 and table['wall_cells']==930
+        assert table['last_key']<table['geometry'] and table['last_finger']<table['geometry']
+        assert table['return_code']==0 and table['model_sha']==load(G/'独立环境/构建比对.json')[k]['provenance']
+        if k in ('C','TE'):
+            probe=load(G/'起牙'/(k+'_接续.json'))
+            assert probe['provenance']==table['model_sha']and probe['N']==10716
+            assert probe['reindexed']==probe['cleared']==76 and probe['unresolved']==0
+            assert probe['maximum_cold_warm_difference']<1.e-9
+    print('Gages: 2 side views, 234 radial comparisons, 4 builds, 2 shared thread surfaces')
     sat=load(V/'三维旋转/分离证据.json')
     assert sat['random_total']==sat['strict_separations']+sat['intersections']==800
     assert sat['wrong_clearances']==0 and all(r['exact']['separation_mm']>0 for r in sat['records'])
 def static():
-    j=load(V/'双面/切向静置.json');t=load(W/'静置/TE_静摩擦.json')
+    j=load(D/'静置/切向静置.json');t=load(D/'静置/TE_静摩擦.json')
     for x in [j,t]:
         assert x.get('steps',x.get('reg_samples'))==1920*600 and not x['warnings']
         assert x['change_last_half_deg']<1.e-6
         assert x.get('restored_state_identical',x.get('checkpoint_reproduced')) and x['checkpoint_samples']>0
     assert abs(j['equilibrium_error_Nmm'])<1.e-6
-    data=load(V/'双面/双侧_切向弹性齿谷.json')['rows']
+    data=load(D/'静置/双侧_切向弹性齿谷.json')['rows']
     assert len(data)==25
+    q=load(D/'静置/双侧_切向弹性齿谷.json')
+    close(q['angle_pitch_rad'],math.tau/3)
+    assert q['coupling_sha']==j['sha'] and q['provenance_sha']==load(D/'独立环境/构建比对.json')['C']['provenance']
+    markers=csvrows(D/'静置/准静态核对.csv')
+    assert len(markers)==72 and len(csvrows(D/'静置/转动分辨率.csv'))==72
     for x in data:
         if x['ramp_Nm_s']:
             assert x['ramp_Nm_s']*x['onset_Nm']>0
-            assert abs(x['analytic_Nm']-x['onset_Nm'])<.002
+            # A displacement of 0.001 periods is now 0.12 deg. Compare
+            # at that displacement, not to the zero-travel static limit.
+            if x['hz']in (1920,7680,30720):
+                ref,=[v for v in markers if int(v['hz'])==x['hz']and float(v['ramp_Nm_s'])==x['ramp_Nm_s']and float(v['angle_deg'])>.11]
+                close(float(ref['recorded_Nm']),x['onset_Nm'])
+                close(float(ref['static_limit_Nm']),x['analytic_Nm'])
+                slow,=[v for v in markers if int(v['hz'])==x['hz']and float(v['ramp_Nm_s'])==.03*x['ramp_Nm_s']and float(v['angle_deg'])>.11]
+                close(float(slow['reference_at_angle_Nm']),float(ref['reference_at_angle_Nm']))
+                assert float(slow['abs_error_angle_Nm'])<.0004
         else:assert x['max_no_drive_rad']<1.e-6
-    print('rest and breakaway: 2 x 600 s, 25 J599 trials')
+    print('rest and breakaway',2,'x 600 s, 25 J599 valley trials, 18 torque ramps')
 def turns():
-    tag=['A_双侧_切向弹性','B_双侧_切向弹性','C_双侧_切向弹性','TE_切向弹性']
-    plane=W/'三维旋转';summary={}
-    for item in tag:
-        info=load(plane/(item+'.json'));rows=csvrows(plane/(item+'.csv'))
-        assert info['nq']==9 and not info.get('stopped',[])
-        seen=set()
-        for q in rows:
-            k=(int(q['hz']),q['direction']);assert k not in seen
-            seen.add(k)
-            assert float(q['cap_N'])==0 and int(q['line_warnings'])==0
-            assert float(q['deepest_intersection_um'])<=20
-            assert int(q['max_contact_pairs'])==(0 if item[0]in 'AB'else 128)
-        selected=[]
-        for side in ('tighten','loosen'):
-            q,=[a for a in rows if int(a['hz'])==30720 and a['direction']==side]
-            count=int(q['long_dwells']);selected.append(count)
-            records=csvrows(plane/(item+'_'+side+'.csv'))
-            assert len(records)>1000
-            assert all(float(a['t_s'])<float(b['t_s'])for a,b in zip(records,records[1:]))
-            if item[0]in 'AB':
-                assert all(float(b['clip_N'])==0 for b in records)
-                assert len(rows)==6 and all(int(b['long_dwells'])==(0 if b['direction']=='tighten'else 8) for b in rows)
-        summary[item.split('_')[0]]=selected
-    for k in ['tighten','loosen']:
-        assert sha(plane/(tag[0]+'_'+k+'.csv'))==sha(plane/(tag[1]+'_'+k+'.csv'))
-    print('long dwells, tighten / loosen, 30720 Hz',summary)
-    return summary
-def stage():
-    folder=W/'八例';s=load(folder/'汇总.json')
-    rows=csvrows(folder/'新旧对照.csv')
-    assert len(rows)==8 and len({v['case'] for v in rows})==8 and s['case_count']==8
-    base=load(V/'八例/C/原始输入核查.json')
-    checkrows=load(folder/'C/原始输入核查.json')
-    assert checkrows==base==load(folder/'TE/原始输入核查.json')
-    assert Counter(r['M2_end_status']for r in rows)==s['M2_original']
-    assert all(a['sub']==4 and a['unchanged_controller_files']>=15 for a in base)
-    for model in ('C','TE'):
-        outcomes=Counter()
-        for r in rows:
-            f=folder/model/r['case'];q=load(f/'原判.json')
-            assert q['case']==r['case']and model==q['model'] and q['outcome']==r[model+'_outcome']
-            outcomes[q['outcome']]+=1
-            if q['outcome'].startswith('STOP_'):
-                assert q['withdrawn']is None and q['hold_min_stop_N']is None
-                t=load(f/'终止.json');assert t['result']['outcome']==q['outcome'];u=t['load']
-            else:
-                evidence=load(f/q['key']/'证据.json');u=evidence['load_record'];end=evidence['summary']
-                assert evidence['controller_same']and end['status']==q['outcome']
-                assert end['hold_s']==3. and end['metal_pair_count']==128
-                close(end['end_mm']+q['gap_mm'],15.0114)
-                assert end['withdrawn']==q['withdrawn'] and end['hold_min_shoulder_N']==q['hold_min_stop_N']
-                if q['outcome']=='SEATED_AND_LOADED':
-                    assert q['hold_min_stop_N']>0 and q['withdrawn']and end['held_min_pairs']==128
-            assert u['evidence_sha']==q['file_sha256']and u['measured_steps']==q['raw_steps']
-            assert u['measured_steps']==sum(o['steps']for o in u['stages'].values())
-            close(max(u['maxima_N']),float(r[model+'_max_normal_N']))
-        assert outcomes==s[model]['original_outcomes']
-        print('B4',model,dict(outcomes),'warnings',s[model]['solver_warning_mentions'],'outside',s[model]['out_of_table'])
-    return rows
-def replay():
-    s=(ad/'三指地面回放.html').read_text(encoding='utf-8')
-    def field(k):return s.split('id="'+k+'">',1)[1].split('</script>',1)[0]
-    c=json.loads(field('meta'))['cases'];raw=gzip.decompress(base64.b64decode(field('bin'),validate=True))
-    assert len(c)==6 and [x['id']for x in c]==['C','TE','A','B','A','B']
-    assert [x['G']for x in c]==[1.,1.,1.,1.,.6,.6]
-    for trial in c:
-        doc=load(W/'地面'/trial['run_name']/'证据.json')
-        assert doc['receipt']['result.json']==trial['record'] and doc['summary']['status']==trial['result']
-        assert doc['load_record']['stages']['finish']['file_sha256']==trial['sensor']
-        close(doc['summary']['end_mm'],trial['mm'])
-        close(doc['summary']['hold_min_shoulder_N'],trial['min_force'])
-        assert doc['summary']['total_steps']==trial['steps']
-        off,n=trial['trace'];assert n==8*trial['n']
-        x=struct.iter_unpack('<8f',raw[off:off+4*n]);prev=-1.;peak=[0.,0.,0.]
-        for t,depth,spin,gap,a,b,c3,T in x:
-            assert t>prev;prev=t
-            close(depth+gap,15.0114,1.e-4)
-            for i,v in enumerate([a,b,c3]):peak[i]=max(peak[i],v)
-        for i,event in enumerate(trial['events']):
-            high=doc['load_record']['maxima_N'][i]
-            close(high,peak[i],.0001);close(high,event['force'][i])
-            assert event['candidates'] and event['lead']==i and len(event['q'])==18*7
-            close(event['t']-event['start_s'],1./7680,1.e-8)
-        assert len(trial['events'])==3
-        pos,m=trial['x'];assert m==18*7*trial['n']
-        h=sha256();last=[0]*126
-        for row in struct.iter_unpack('<126I',raw[pos:pos+4*m]):
-            last=[a^b for a,b in zip(last,row)]
-            h.update(struct.pack('<126I',*last))
-        h.update(raw[off:off+4*n]);assert h.hexdigest()==trial['packed_record']
-    print('replay: all six pose/force streams and 18 simultaneous peak frames matched')
-def page(summary,rows):
-    s=(ad/'接触与装配核验.html').read_text(encoding='utf-8')
-    a=json.loads(s.split('<script id="records" type="application/json">',1)[1].split('</script>',1)[0])
-    assert a['version']=='静摩擦'and len(a['cases'])==8
-    for k in ('A','C','TE'):
-        assert [q['dwells']for q in a['lines'][k]]==summary[k]
-        assert all(len(q['curve'])==len(a['time'])for q in a['lines'][k])
-    for record,row in zip(a['cases'],rows):
-        assert record['id']==row['case'] and record['old']==row['M2_end_status']
-        for k in ('C','TE'):
-            ref=load(W/'八例'/k/record['id']/'原判.json')
-            assert record[k]['digest']==ref['file_sha256']and record[k]['status']==ref['outcome']
-            assert record[k]['gap']==ref['gap_mm'] and record[k]['N']==[ref[f'normal_{j}_N']for j in (1,2,3)]
-    for k in ('入口','回放','核验页'):
-        d=load(V/(k+'.json'))
-        if isinstance(d,dict):assert not d.get('errors') and not d.get('network') and not d.get('requests')
-    print('viewer evidence checked')
+    doc=load(G/'核验/总核查.json')
+    assert doc['photo_fit']=='S3.0'and len(doc['whole_cycle'])==12
+    assert doc['torque']['tests']==12 and doc['torque']['max_error_relative']<.006
+    assert doc['torque']['max_open_after_um']==0.
+    assert doc['prior_overlaps']['interior_stall_before']==8 and doc['prior_overlaps']['interior_stall_after']==0
+    assert len(csvrows(G/'核验/台架逐段.csv'))==12
+    result={}
+    for rec in doc['whole_cycle']:
+        k=rec['model'];hz=rec['hz'];case=k+'_'+str(hz)
+        assert case not in result and hz in (7680,15360,30720)
+        f=G/'装配台架'/(k+'_free_'+str(hz)+'.json')
+        v=load(f);raw=csvrows(f.with_suffix('.csv'))
+        assert len(raw)>100 and v['record_sha']==rec['record'] and v['dimensions']==8
+        assert all(float(q['time_s'])<float(r['time_s'])for q,r in zip(raw,raw[1:]))
+        assert v['cycle_ok'] and rec['complete']and not v['alerts']and not v['error']and v['end_clear']
+        assert v['hold_abs_Nm']==0. and v['hold_min_shoulder_N']>0 and v['hold_pairs']==(0 if k in 'AB'else 128)
+        assert v['interference_um']==rec['max_overlap_um']and v['interference_um']<80.
+        t,r=v['tighten'],v['loosen']
+        assert t['n']==t['on_stop']+t['in_travel']
+        assert t['in_travel']==rec['closing_in_travel'] and r['n']==rec['opening_in_travel']
+        vals=[e['deg'] for e in r['events']if e['kind']=='行程中']
+        assert len(vals)==r['n']
+        assert v['max_pairs']==(0 if k in ('A','B') else 128)
+        assert v['source_sha']==load(G/'独立环境/构建比对.json')[k]['provenance']
+        assert v['force_balance']['source']==sha(ad/'模型/步末平衡.hpp')
+        assert v['metal_sliding']['positive_friction_J']==rec['positive_friction_work_J']
+        z=G/'阻力复核'/(f.stem+'.json')
+        check=load(z)
+        assert check['record_sha']==v['record_sha'] and check['report']==sha(f)
+        assert check['tighten']==t['in_travel'] and check['loosen']==r['n']
+        assert len(csvrows(z.parent/(f.stem+'_原判敏感性.csv')))==check['limit_sweep']==32
+        result[case]=[t['in_travel'],r['n']]
+    controls=csvrows(G/'第二处/摩擦与位置.csv')
+    assert len(controls)==12 and len({(i['Hz'],i['mu'],i['initial_setback_mm']) for i in controls})==12
+    nominal=load(G/'装配台架/A_free_7680.json')
+    for variant in ('flat','symmetric','mirror','shift'):
+        tr=load(G/'面形对照'/variant/'A_free_7680.json')
+        assert tr['counterfactual']['hypothesis']==variant
+        assert tr['counterfactual']['from_provenance']==nominal['source_sha']
+        assert tr['input_sha256']==nominal['input_sha256']and tr['mesh_sha']==nominal['mesh_sha']
+        assert tr['record_sha']!=nominal['record_sha']
+    assert len(csvrows(W/'起牙/姿态与网格.csv'))==66
+    assert len(load(W/'壳体/方向核查.json')['localized_pairs'])==2
+    print('in-travel dwells at the nominal input',result)
+    return result
+def local():
+    f=W/'最小分离'
+    q=load(f/'局部核查.json')
+    assert q['input']==sha(f/'交界位姿.npz')and q['source']==sha(ad/'模型/局部分离.hpp')
+    assert q['rows']==10716 and q['prior_violations']==1 and q['geometric_violations']==0
+    assert q['old_jump_um']>q['rigid_step_bound_um']>abs(q['new_jump_um'])
+    assert len(csvrows(f/'逐点分离.csv'))==q['FCL_checks']==70
+    assert len(csvrows(f/'变位虚功.csv'))==q['work_count']==378
+    z=load(f/'起头换位.json')
+    assert len(csvrows(f/'起头换位.csv'))==z['verified']==z['N']==960 and z['contacts']+z['disjoint']==960
+    r=load(f/'法向投影.json')
+    assert r['tests']==13 and r['source']==sha(ad/'模型/力矩投影.hpp')
+    assert r['maximum_solved_error']<1.e-8 and r['maximum_power_error']<1.e-8
+    assert len(csvrows(W/'壳体/工作牙分布.csv'))==16
+    assert len(csvrows(W/'壳体/留出/工作牙分布.csv'))==16
+    assert len(csvrows(W/'壳体/两位置拟合.csv'))==6
+    for group in (W/'壳体',W/'壳体/留出'):
+        assert len(load(group/'工作牙载荷.json')['solves'])==32
+        assert len(load(group/'积分收敛.json'))==16
+    assert len(csvrows(W/'壳体/留出/预测_fine.csv'))==8
+    assert len(csvrows(W/'壳体/单元和支撑.csv'))==24
+    for mesh in csvrows(W/'壳体/实体和网格.csv'):
+        name='J599-S3'if mesh['model']=='J599'else'TE-D38999-J35-M3'
+        assert mesh['step_sha256']==sha(root/name/'模型/CAD/components'/(mesh['part']+'.step'))
+        assert float(mesh['min_element_mm3'])>0.
+    print('independent checks',z['N'],'orientation tests, 13 wrench tests and 64 working flank solves')
+
+def study(strict):
+    L=V/'L整程'
+    m=load(L/'环境比对.json')
+    assert m['case_count']==32 and len(m['cases'])==32 and set(m['environments'])=={'地面','轨道'}
+    registration=load(L/'独立复建.json')
+    assert registration['reference']==sha(L/'环境比对.json')
+    scene=load(L/'场景来源.json');coded=load(L/'场景构建.json');cable=load(L/'出线核对.json')
+    assert scene['shapes']==21 and scene['discarded']==['core','nut','band','socket']
+    assert cable['scene']==sha(L/'场景来源.json') and len(cable['checked'])==4
+    assert coded['display_fps']==24 and coded['segments']==32
+    for k in ('A','B','C','TE'):
+        v=m['models'][k];b=v['model_sha']
+        assert v['files']==142 and v['unchanged']==(118 if k=='TE'else 116)
+        q=load(L/'编号'/(k+'.json'));assert q['model_sha']==b and q['return_code']==0
+        assert q['geometry']==q['digit_slots']==q['record_slots']==(1564 if k=='TE'else 1918)
+        assert q['wall_cells']==930 and q['key_count']==5 and q['finger_pieces']==111
+        assert registration['models'][k]['source']==b and registration['models'][k]['items']==145
+        guard=load(L/'导向'/(k+'_envelope4.json'));assert guard['frames']==20 and not guard['new_disagreements']
+        inertia=load(L/'惯量'/(k+'.json'));assert inertia['build']==b and inertia['compiled'][0]['nq']==30
+        assert load(L/'量规'/(k+'.json'))['assembly']==b
+        j,=[row for row in cable['checked']if row['model']==k]
+        assert j['assembly']==b and j['wired_geometry']==32 and j['spare_geometry']==96 and j['receptacle_to_plug']==128
+        assert j['pin_pairs']==(0 if k in ('A','B')else 128) and j['link_error_mm']<1.e-6
+        for hz in (7680,15360,30720):
+            path=L/'装配台架'/f'{k}_free_{hz}.json'
+            if strict:assert path.is_file(),path
+            if path.is_file():
+                y=load(path);assert y['source_nq']==30 and y['source_sha']==b and y['isolated']
+                assert y['cycle_ok'] and not y['alerts'] and y['end_clear']and y['hold_min_shoulder_N']>0
+                assert not y['tighten']['in_travel']
+                assert y['loosen']['n']==len([o for o in y['loosen']['events']if o['kind']=='行程中'])
+                if k in ('A','B'):assert y['loosen']['n']==3
+                assert y['mesh_sha']==load(G/'装配台架'/path.name)['mesh_sha']
+    for h,p in load(ad/'模型/显示网格/来源.json').items():
+        assert sha(root/p['source'])==h and sha(ad/'模型/显示网格'/(h+'.npz'))==p['display']
+    assert load(L/'密封来源.json')['out']==sha(L/'同轴密封参考.csv')
+    report=load(L/'统计.json');records=report['data']
+    assert report['paired'] and len(report['labels'])==32
+    assert report['script']==sha(ad/'程序/辨识/回放/汇总.py')
+    assert report['diagnostics']==sha(ad/'程序/辨识/回放/读诊断.py')
+    tags=set(records)
+    if strict:
+        assert tags==set(p.stem for p in (L/'导帧').glob('*.json'))==set(p.stem for p in (L/'整程').glob('*.json'))
+        for v in ('C','TE'):assert set(v+'_L%02d'%k for k in range(1,33))<=tags
+        for v in ('A','B'):assert {r['env']for r in records.values()if r['model']==v}=={'地面','轨道'}
+    for file in ('逐例整程','逐例指力','逐例接触和线束'):
+        rows=csvrows(L/(file+'.csv'))
+        assert len(rows)==len(tags) and tags==set(row['配置']+'_L'+row['编号']for row in rows)
+    for row in csvrows(L/'逐例指力.csv'):
+        obj=records[row['配置']+'_L'+row['编号']]
+        for n,window in enumerate(('瞬时','1ms','10ms','100ms')):
+            for i in range(3):close(float(row[f'F{i+1}_{window}_N']),obj['force'][n][i],1.e-7)
+    for case,a in records.items():
+        key=case+'.json';d=load(L/'整程'/key)
+        sid=d['variant'];build=m['models'][sid];truth=d['receipt']
+        assert d['name']==case==sid+'_L'+d['code']and d['model']==build['model_sha']==a['modelsha']
+        assert d['controller']==build['original_control']and d['mission']==build['original_sequence']and d['evaluator']==build['original_score']
+        assert truth['matching_scene'] and truth['matching_harness'] and truth['matching_settings'] and d['paired_control']
+        assert d['original_grade']=='SEATED_AND_LOADED'and d['grade']==a['outcome']
+        assert a['pass_all']==d['passed']==(d['grade']=='SEATED_AND_LOADED')
+        assert d['pin_pairs']==(0 if sid in ('A','B')else 128)
+        assert a['result']==truth['trial_result']and a['force'][0]==d['forces']['峰N']
+        assert d['wire']['nodes']==33 and d['wire']['cores']==32 and d['wire']['clock_hz']==240
+        assert d['wire']['frames']==d['hand_cable']['记录数']and d['wire']['max_root_error_mm']<1.e-6
+        assert bool(d['orbit'])==(d['lab']=='轨道')
+        for group,h in d['records'].items():assert sha(L/group/key)==h
+        assert not d['warnings'] and not d['outside_tables'],case
+        view=load(L/'导帧'/key);audit=load(L/'显示回读'/key)
+        assert view['proof']==sha(L/'整程'/key) and view['source']==d['animation_input']
+        assert audit['case']==view['payload'] and audit['frames']==view['n']and audit['channels']==78
+        assert audit['nodes']==33 and audit['trial']==truth['trial_manifest']
+        assert audit['coordinate_error_mm']<.0250001 and audit['peak_error_N']<.0001
+        if a.get('observer'):
+            obs=load(L/'反馈'/key);assert obs['result']==a['result'] and obs['run']==truth['current_input']
+            assert obs['decision']['独立重放最大差']==0 and obs['decision']['采样量化时钟一致']
+        if a.get('refine'):
+            k=load(L/'力峰步长'/key)
+            assert k['same_steps']and k['input']==truth['current_input'] and k['source']==a['result']
+            for ext,col in [('.csv','table'),('_接触.csv','peak_contacts'),('_窗口.npz','local_series')]:
+                assert sha(L/'力峰步长'/(case+ext))==k[col]
+        if a.get('joint'):
+            seal=load(L/'端面密封'/key)
+            assert seal['input']==truth['current_input'] and seal['physical_steps']==d['force_check']['thread']['steps']
+            assert seal['step_input']==d['force_check']['thread']['thread_sha']
+            assert d['force_check']['gap_pressure_steps']==0 and a['mismatch']==0,case
+            for folder in ('起牙','起牙相位'):
+                test=load(L/folder/key)
+                assert not test['partial']and test['run_id']==truth['trial_manifest']
+        if d['hold'] and (strict or a.get('extension')):
+            y=load(L/'撤手延长'/key)
+            assert y['same_first_3s']and y['steps']==460800 and not y['rescored']
+            assert y['source']==d['model'] and y['from_result']==a['result']
+        if d['passed']:
+            assert d['pin_pairs']==128 and d['released']and d['force_check']['fully_supported']
+            assert d['hold']['steps']==23040 and all(d['checks'].values())
+    for v in ('C','TE','A','B'):
+        q=report['totals'][v];batch=[r for r in records.values()if r['model']==v]
+        assert len(batch)==q['completed'] and sum(a['pass_all']for a in batch)==q['passed']
+    page=(ad/'双环境核验.html').read_text()
+    live=json.JSONDecoder().raw_decode(page.split('const record=',1)[1])[0]
+    assert live.pop('linked')==False and live==report
+    src=(ad/'接触与装配核验.html').read_text()
+    assert sha(L/'统计.json')[:24]in src and src.count('class="sheet"')==10
+    file=(ad/'双模型核验.pdf').read_bytes()
+    assert file.startswith(b'%PDF-')and len(file)>250000 and b'file:/'not in file
+    print('L verification',len(records),'matched trials and replay packets;',sum(q['pass_all']for q in records.values()),'passed')
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--motion',action='store_true',help='Also rebuild and exercise both independent coaxial kernels')
-    p.add_argument('--component-only',action='store_true',help='Omit full-arm records and replay')
-    args=p.parse_args()
-    for folder in ('J599-R2','TE-D38999-J35-M3'):
-        f=root/folder/'模型/自检.py'
-        sp.run([sys.executable,'-B',str(f)]+(['--motion']if args.motion else []),cwd=f.parent,check=True)
-    files();static();summary=turns()
-    if not args.component_only:
-        rows=stage();replay();page(summary,rows)
-    print('PASS: file and evidence checks. Refer to recorded assembly outcomes.')
+    a=argparse.ArgumentParser(description=__doc__);a.add_argument('--strict',action='store_true')
+    opt=a.parse_args()
+    files();static();local();turns();study(opt.strict)

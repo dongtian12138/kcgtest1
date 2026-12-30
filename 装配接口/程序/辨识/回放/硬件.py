@@ -49,7 +49,8 @@ def geometry(model,dest):
     def table(a,dtype):
         blob.extend(bytes((-len(blob))%4));offset=len(blob)
         blob.extend(np.ascontiguousarray(a,dtype=dtype).tobytes());return offset
-    idx=read(root/'构建/回放/运动网格/index.json') if (root/'构建/回放/运动网格/index.json').exists()else{}
+    local=root/'模型/显示网格'
+    idx=read(local/'来源.json')
     for k,v,t in meshes(z.glb):
         if k in reused:
             reused[k]+=1;continue
@@ -60,8 +61,9 @@ def geometry(model,dest):
         src='CAD';bound=0.
         if k not in always:
             step=z.model/part['file']
-            lite=root/'构建/回放/运动网格'/(sha(step)+'.npz')
-            if lite.is_file():
+            h=sha(step);lite=local/(h+'.npz')
+            if h in idx:
+                assert sha(lite)==idx[h]['display']
                 with np.load(lite,allow_pickle=False)as text:
                     u=text['v'].astype('d');a=text['f'];bound=float(np.max(abs(np.ptp(u,axis=0)-np.ptp(v,axis=0))))
                     assert bound<.14
@@ -104,8 +106,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for n in ('project','builds','dest'):p.add_argument(n,type=Path)
     p.add_argument('--evidence',type=Path)
+    p.add_argument('--variants',nargs='+',choices=['C','TE','A','B'],default=['C','TE','A','B'])
     s=p.parse_args();out=s.dest/'回放数据';out.mkdir(parents=True,exist_ok=True)
     res=transfer(s.project.resolve(),out)
-    res['connectors']=[geometry(s.builds/k/'模型',out)for k in ('C','TE','A','B')]
+    res['connectors']=[geometry(s.builds/k/'模型',out)for k in ('C','TE','A','B')if k in s.variants]
     res['script']=sha(Path(__file__))
     if s.evidence:s.evidence.write_text(json.dumps(res,indent=2,ensure_ascii=False,allow_nan=False)+'\n')

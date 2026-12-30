@@ -59,4 +59,51 @@ def diagnostics(proof,d,tape,strict):
              full=peak['full_peak'],series=[[r['factor'],r['maximum'][j]]+
                [r['windows'][a][j]if r['windows'][a]else None for a in ('1ms_N','10ms_N','100ms_N')]+[r['impulse'][j]]
                 for r in peak['measured']])
-    return dict(instant=loc,observer=bridge,extension=hold,refine=step)
+    motion=[]
+    need=bool((d.get('force_check')or{}).get('thread'))
+    path=readif('起牙',need);angle=readif('起牙相位',need);eye=readif('标定核对/正式')
+    channel=readif('显示回读',True)
+    if channel:
+        assert channel['model']==d['model']and channel['trial']==d['receipt']['trial_manifest']
+        assert channel['channels']==78 and channel['nodes']==33
+        assert channel['case']==readif('导帧')['payload']
+    if path and angle:
+        assert path['name']==angle['name']==tag
+        assert path['model']==angle['model']==d['model'] and angle['input']==path['input']==inp
+        assert path['run_id']==angle['run_id']==d['receipt']['trial_manifest']
+        assert not path['partial']and not angle['partial']and angle['parent']==path['script']
+        assert len(path['points'])==len(angle['points'])
+        for x,y in zip(path['points'],angle['points']):
+            assert x['step']==y['step']and x['action']==y['action']
+            a,=[u for u in path['actions']if u['action']==x['action']]
+            test=y['registration']
+            assert len(test)==8 and test[4]['type']=='as_run'and test[4]['tessellation_deg']==.25
+            assert test[-1]['type']=='coaxial'
+            motion.append(dict(action=x['action'],step=x['step'],N=x['N'],tilt=x['tilt_deg'],offset=x['lateral_mm'],
+                   pairs=x['pairs'],reg=x['phase_deg'],s=x['t'],spin=a['spin_deg'],feed=a['body_feed_mm'],
+                   step_deg=angle['step_deg'],tessellation_deg=test[4]['tessellation_deg'],
+                   widths=[q['transition_width_deg']for q in test[4:]],counts=[q['sampled_open']for q in test[4:]],
+                   initial=[q['nominal_open']for q in test[4:]],delta=[q['transition_width_deg']for q in test[:4]]))
+    optics=None
+    if eye:
+        assert eye['model']==d['variant']and eye['trial']==tag
+        assert eye['origin']==sha(tape/'pickup/depth.npz')
+        profiles=eye['hypotheses'];source=profiles[eye['primary_profile']]['camera']
+        optics=dict(view=eye['primary_profile'],error=source['xy_mm'],tilt=source['angle_deg'],
+           old=profiles['reference']['camera']['xy_mm']if profiles.get('reference')else None)
+    data=readif('端面密封',need);seal=None
+    if data:
+        assert data['name']==tag and data['model']==d['model']and data['input']==inp
+        assert data['source_result']==result and data['step_input']==d['force_check']['thread']['thread_sha']
+        assert data['physical_steps']==d['force_check']['thread']['steps']
+        red=data['red_projected']
+        best=next(v for v in data['observations']if 'max_seal'in v['reasons'])
+        deep=next(v for v in data['observations']if 'deepest'in v['reasons'])
+        assert abs(deep['body_mm']-d['force_check']['depth_extrema_mm'][1])<1.e-7
+        seal=dict(peak=best['solved_seal_normal_sum_N'],edge=red['peak_min_overlap_mm'],
+           edge_steps=red['total_steps'],unloaded_steps=red['steps_without_stop'],
+           annular=data['outer_possible_steps'],lip_steps=data['lip_seal_only_steps'],
+           max_lip_only=data['peak_solved_in_exclusive_lip_steps_N'],near=deep['min_metal_axial_gap_mm'],
+           clearance=data['annulus_mm']-data['upper_annulus_depth_mm'],pin_at_depth=deep['units_loaded'],
+           lip_ref=best['lip_reference_N'],outer_ref=best['annulus_reference_N'])
+    return dict(instant=loc,observer=bridge,extension=hold,refine=step,angles=motion,optics=optics,seal=seal)
