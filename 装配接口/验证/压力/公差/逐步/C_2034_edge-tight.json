@@ -1,0 +1,69 @@
+{
+  "trial": "C_2034_edge-tight",
+  "outcome": "STOP_TRANSFER",
+  "reason": "unresolved thread penetration",
+  "receipt": "1e0ad32a9ba82902e293523caae2ad0cb4b72e745c11fb74d058976d50e4e69b",
+  "starts_from_tray": true,
+  "phases": {
+    "transfer": {
+      "file_sha256": "6c4d7962b88edbcd70f6794faaa08e12aa48b663a87f24c3fdf4fcd06a1222b1",
+      "steps": 94484,
+      "Hz": 1920
+    },
+    "entry": {
+      "file_sha256": "bfe7138272475c572ac7fe1e7403179728fc918b5af99aaab3e807c18b910265",
+      "steps": 283336,
+      "Hz": 1920
+    },
+    "finish": {
+      "file_sha256": "656312e3fcb24bae4c5c031544e6d6280b3946c1aa87c6ae3945b6329e8f02c4",
+      "steps": 255251,
+      "Hz": 7680
+    }
+  },
+  "thread": {
+    "run": "C_2034_edge-tight",
+    "hz": 7680,
+    "steps": 255251,
+    "touch_steps": 212951,
+    "triangle_intersection_steps": 212951,
+    "fill_steps": 9,
+    "added_contacts": 9,
+    "first_fill_step": 129975,
+    "peak_step": 255248,
+    "Nmax": 309.23402841560863,
+    "mean_5ms_N": 235.3083480520995,
+    "peak_count": 6,
+    "peak_filled": 0,
+    "maximum_intersection_um": 18.262778695843586,
+    "thread_sha": "b038127cf637add4bc886e1d985f3e2b19976e6fca479270f6366d206bbf4a6c"
+  },
+  "exception": {
+    "t": 230.017057290949,
+    "min_d_mm": -0.02024679960618682,
+    "bound_mm": 0.02,
+    "depth": 8.132511782515394,
+    "play": 0.5000733952447756,
+    "spin": 1.278337531826016,
+    "active": 770.0,
+    "covered": 770.0,
+    "filled": 0.0
+  },
+  "model_files": {
+    "data/grasp.xml": "9f87edf14b906c19493254aeaa12dd5501d8bcf409978ff3d56c980ba69b0237",
+    "finish/crossing.hpp": "469bc36ea16222c0cbda77c6cedf5639cfbf3b3d9dcc24ccabb08d1814a8c1c1",
+    "finish/plant.hpp": "a4222353216ba07245d5dfd6c6470fcabe8ad128bd710cb8f396394a48c7717a",
+    "finish/socket.bin": "566d3eeae6cceb150828ab8f22efd8e83d27a4a88ed2970802d6ba5395013227",
+    "finish/surface.hpp": "73b459ab9c9ccdaba120275c17c89f32a6bcc2d789d78a32ad719488001fa2f7",
+    "physics/coupling.hpp": "289aff6d0cf6e73a95f85358cd454b45e429f8630df7b616aa71c442a9979d48",
+    "physics/mate_tables.hpp": "17d73d892d4b649dcb8f3a4ec85d6aac20e5ca4113dc94302af054579bae5cc5"
+  },
+  "scene": {
+    "condition": "standard",
+    "id": 2034,
+    "mode": "earth_edge_dress",
+    "rule": "sweep"
+  },
+  "input_sha": "95f6a825d36f2092dfc49eb6a1b2b0dd22b00b846efc20fefce59fa280b811c3",
+  "carry_sha": "5ac0f2f884d41a6baca0c2df2f258ab620106c8d22754df47e46ed02b347bd03"
+}

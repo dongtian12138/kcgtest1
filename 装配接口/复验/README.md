@@ -24,6 +24,8 @@ P="$PWD/.j35/bin/python"
 | `--model TE` | TE D38999，128 对装齐 |
 | `--action build` | 构建，检查推导记录及模型来源 |
 | `--action geometry` | 三档螺纹网格相交、虚功和力臂复核 |
+| `--action separation` | 独立复核有限螺纹端部的最小分离距离、三头换位及法向力矩 |
+| `--reference-search` | 对照用。保留早期 20 μm 搜索范围中止，不能与 separation 同用 |
 | `--action transmission` | 两个方向各三档外载的独立螺纹测力 |
 | `--action cycle` | 三维检具从自由进牙开始，经保持和旋松到拔出 |
 | `--action ground` | 同一条闭环轨迹从取件一直运行到撤手保持或触发原判中止 |
@@ -31,6 +33,7 @@ P="$PWD/.j35/bin/python"
 ```bash
 "$P" 装配接口/复验.py ./旋松-A --model A --action cycle --hz 7680
 "$P" 装配接口/复验.py ./校力-TE --model TE --action transmission
+"$P" 装配接口/复验.py ./分离核查 --model C --action separation
 "$P" 装配接口/复验.py ./地面-C --model C --action ground --case 2042_local
 ```
 
@@ -42,8 +45,8 @@ P="$PWD/.j35/bin/python"
 
 [基线 4 原发布](https://github.com/dongtian12138/kcgtest1/releases/tag/assembly-baseline4-v1)与当前 M2 固定输入有差异。按本机原始发布存档逐文件比对，135 个清单项中 131 个与发布存档完全一致。四个差异文件为 finish 下的 crossing.hpp、surface.hpp、plant.hpp、insert_load.hpp。这里归档它们的 M2 版本、135 项文件校验表、八个 input.json 及对应 M2 的 result.json，共 152 项。完整清单见[输入来源](输入来源.json)。每次实验先验证这组输入，再替换连接器，验证 15 项控制与评分文件。
 
-- 推荐入口为[复验程序](../复验.py)。它显式选用 S3 样件或 TE M3.1，采用接触扇区跨界检查、隐式金属刚度及滑动修正。输出目录里 frozen 是历史输入，model 是实际运行的新模型。不要直接调用 frozen 中的旧模型评估新连接器。
+- 推荐入口为[复验程序](../复验.py)。它显式选用 S3 样件或 TE M3.1，采用接触扇区跨界检查、隐式金属刚度、滑动修正和[局部分离计算](../局部分离.md)。输出目录里 frozen 是历史输入，reference_model 是保留早期查找范围的对照副本，model 是实际用于仿真的模型。选择 `--reference-search` 时将直接在 model 生成对照版。不要直接调用 frozen 中的旧模型评估新连接器。
 - 只需要手持样件的独立旋转试验时，也可运行 `"$P" J599-S3/程序/验证摘要.py --motion`，无需运行机械臂。
 - 复验环境和安装的包不会拷到结果里。不同处理器、编译器及数学库可能改变浮点轨迹。比较时先核对输入、模型和控制摘要，再看开始接触的位置、保持与原判，不能将不同版本的同一来料当成独立随机样本。
 
-同一台机器上用全新 Python 环境从输入包生成了四份模型。四个构建摘要与原研究环境一致。C 和 TE 的三种网格虚功结果与牙端差分表分别逐字节一致。见[独立环境核查](../验证/压力/独立环境/构建比对.json)。
+同一台机器上用全新 Python 环境从输入包生成了四份模型。四个构建摘要与原研究环境一致。四种配置的三档工作牙虚功表与牙端差分表都和相应工作牙数据逐字节相同。C 和 TE 对冻结交界姿态的八份复核文件也逐字节一致。见[独立环境核查](../验证/分离/独立环境/构建比对.json)。

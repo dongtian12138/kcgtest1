@@ -64,6 +64,9 @@ def run(folder,hzs,dest,axial=False,rate=1.55,damping=30.,k=3500.,travel=6.95,fo
             r['cycle_ok']=bool(not alerts and not r['error'] and holdOK and r['hold_min_shoulder_N']>0. and
                    r['hold_pairs']==z.npairs and r['hold_abs_Nm']==0. and r['end_clear'] and a[-1,8]==0.)
             if count>tback and r['end_clear']:
+                assert 0<bound<count
+                r['last_possible_thread_s']=float(a[bound-1,0])
+                r['mesh_free_by_s']=float(a[bound,0])
                 w=a[:,[4,3,5]].copy();w[:,2]*=1000
                 r['contact_to_clear_deg']=float(np.degrees(w[tback-1,1]-w[bound-1,1]))
                 for sign,first,last,free,side in [(1,tstart,tcut,tcut,'tighten'),(-1,tback,count,bound,'loosen')]:
@@ -92,6 +95,7 @@ def run(folder,hzs,dest,axial=False,rate=1.55,damping=30.,k=3500.,travel=6.95,fo
                     peak_integration_difference_N=float(a[:,38].max()),peak_speed_difference_mm_s=float(a[:,39].max()))
             # A decimated view is for plotting only. Extrema and durations use every solved step.
             dec=np.unique(np.r_[np.arange(0,count,max(1,round(hz/200))),count-1,forceN.argmax(),a[:,9].argmin(),a[:,7].argmax()])
+            if 'mesh_free_by_s'in r:dec=np.unique(np.r_[dec,bound-1,bound])
             if corrected:dec=np.unique(np.r_[dec,a[:,30].argmax(),a[:,31].argmax(),a[:,35].argmax()])
             np.savetxt(b.with_suffix('.csv'),a[dec],delimiter=',',fmt='%.10g',comments='',header='time_s,depth_mm,setback_mm,theta_rad,omega_rad_s,drive_Nm,thread_N,stop_N,pairs,gap_mm,thread_points,internal_N,bearing_N,seal_N,socket_N,EMI_N,yaw_rad,offset_mm,tilt_rad,guide_N,relative_angle_rad,intersections,filled,bisector,covered,projected,sleeve_axial_N,bore_N'+(',corrector_steps,last_update_N,pressure_error_N,open_load_N,max_positive_mm,cone_excess_N,friction_work_J,positive_work_J,solver_iterations,pressure_before_N,integration_delta_N,velocity_delta_mm_s'if corrected else ''))
         dump(b.with_suffix('.json'),r)

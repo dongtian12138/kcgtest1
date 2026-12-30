@@ -33,10 +33,13 @@ def cli():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('out',type=Path,help='new directory outside the released model files')
     p.add_argument('--model',choices=['A','B','C','TE'],default='C')
-    p.add_argument('--action',choices=['build','geometry','cycle','transmission','ground'],default='geometry')
+    p.add_argument('--action',choices=['build','geometry','cycle','transmission','ground','separation'],default='geometry')
     p.add_argument('--case',choices=['1693_uniform','1864_uniform','1867_uniform_preset','2034_edge','2037_local','2042_edge','2042_local','2043_local'],default='2042_local')
     p.add_argument('--hz',type=int,choices=[7680,15360,30720],default=7680,help='cycle or transmission sampling rate, never applied to ground trials')
+    p.add_argument('--reference-search',action='store_true',
+          help='use the earlier bounded lookup to reproduce the 20 micrometre control')
     arg=p.parse_args();out=arg.out.resolve();v=arg.model
+    if arg.action=='separation' and arg.reference_search:p.error('the separation tests need the new contact search')
     if out.exists() or arg.out.is_symlink():p.error('choose a fresh destination')
     if out.is_relative_to(home):p.error('place the trial outside the delivered interface directory')
     if arg.action=='ground'and arg.hz!=7680:p.error('paired ground cases use 7680 Hz. Use 地面.py for a separate refinement.')
@@ -54,7 +57,10 @@ def cli():
         print('Running',Path(script).stem,flush=True)
         sp.run(task,cwd=home,check=True,env=env,stdout=log,stderr=sp.STDOUT if log else None)
     extra=[]if v=='TE'else['--sample']
-    execute('构建副本.py',reference/'assembly',build,'--model',v,*extra,'--slip',64)
+    original=build if arg.reference_search else out/'reference_model'
+    execute('构建副本.py',reference/'assembly',original,'--model',v,*extra,'--slip',64)
+    if not arg.reference_search:execute('程序/分离复查.py',original,build)
+
     model=read(build/'model_provenance.json')
     require(model['target']==v and model['control_unchanged'] and model['source_nq']==24,'B4 identity')
     require(model['metal_pairs']==(128 if v in ('C','TE')else 0),'terminal count')
@@ -62,6 +68,7 @@ def cli():
     require(('observed_turn'in model)==(v!='TE'),'component family')
     for name,x in model['diff'].items():
         if x['output']:require(x['output']==sha(build/name),name)
+    require(('separation'in model)==(not arg.reference_search),'search selection')
     rec=dict(action=arg.action,model=v,provenance=sha(build/'model_provenance.json'),input_archive=digest)
     if v in ('C','TE'):
         execute('程序/八例核查.py',build,reference,out/'runs','--report',results/'八例','--only-check')
@@ -69,6 +76,11 @@ def cli():
         execute('程序/物理回读.py',build,'--out',results/'几何')
         execute('程序/导程互易.py',build,'--step','.5','1','.25','--out',results/'导程回读')
         execute('程序/牙端虚功.py',build,'--out',results)
+    if arg.action=='separation':
+        for task in ['分离验证','分离扰动','法向力矩']:
+            execute('程序/'+task+'.py',build,'--out',results/'局部分离')
+        report=read(results/'局部分离/局部核查.json')
+        rec.update(complete=report['geometric_violations']==0,frames=report['rows'])
     if arg.action=='cycle':
         execute('程序/整圈转动.py',build,'--hz',arg.hz,'--out',results/'装配台架')
         d=read(results/'装配台架'/f'{v}_free_{arg.hz}.json')
@@ -91,6 +103,10 @@ def cli():
         r=read(run/'result.json')
         execute('程序/逐步补查.py',run,'--out',results/'逐步')
         execute('程序/接触守恒.py',run,'--out',results/'守恒')
+        if not arg.reference_search:
+            execute('程序/分离记录.py',build,run,'--out',results/'逐步分离')
+            proof=read(results/'逐步分离'/(tag+'.json'))
+            rec.update(local_search=proof['activated'],local_support_checks=proof.get('FCL_tested',0))
         if 'hold'in r:
             execute('程序/整程证据.py',build,run,log,'--out',results/'地面')
             execute('程序/传扭读数.py',build,run,'--out',results/'传扭')
