@@ -1,0 +1,176 @@
+{
+  "version": "J599-S3.0",
+  "model": "B",
+  "hz": 7680,
+  "dimensions": 8,
+  "rate_rad_s": 1.55,
+  "damping_Nms_rad": 0.03,
+  "stiffness_Nm_rad": 3.5,
+  "travel_rad": 6.95,
+  "start_depth_mm": 7.1,
+  "force_N": 3.0,
+  "reverse_start_s": 5.254,
+  "steps": 76297,
+  "error": "",
+  "source_sha": "6bde8466ef971dac5d3e0ed9801d8ed4b87a638c384cdf108a327e5ee8b41dfa",
+  "law_sha": "3d48d9d5426d51837b945baf62dcd6e47a3bd86116c2eb55fffe3040dc20680e",
+  "mesh_sha": "f922e14d33dbc7b67b23f957f74b0eb6933af022fd93805dc08200536cc693be",
+  "input_sha256": "da5de85027b644d68f1fd5d4c0c7849de89da3139ec0c4cc031373670e551216",
+  "record_sha": "99715bf3c944891d13d01b425dec6da8bddacd41c1c873eb29a8d6239aebf272",
+  "alerts": {},
+  "cycle_ok": true,
+  "stop_time": 9.934505208326867,
+  "last_state": [
+    -0.007352950125580832,
+    -0.02638883408015611,
+    0.00034166239372011246,
+    0.9999671009538631,
+    -1.1638066788695628e-05,
+    0.0015749931784711584,
+    0.007957152189618988,
+    0.500099333266094,
+    -3.76265318626028
+  ],
+  "source_nq": 30,
+  "source_case": "registered L isolated connector",
+  "isolated": true,
+  "mechanics": {
+    "finish/plant.hpp": "da9b09d9ba35d661e625ffb73964292d6941488dd8adc67aef1510c74df03ea4",
+    "physics/coupling.hpp": "79989c3703a08205b86eea7cc77569c3a2131bcfd10566d94d1e3ed8d48a4c5e",
+    "physics/mate_tables.hpp": "3d48d9d5426d51837b945baf62dcd6e47a3bd86116c2eb55fffe3040dc20680e",
+    "finish/insert_load.hpp": "d02c05625963fc54c6d186bbe7e07bcaf08766400239059c6f461132502a588a",
+    "finish/socket.bin": "f922e14d33dbc7b67b23f957f74b0eb6933af022fd93805dc08200536cc693be",
+    "data/grasp.xml": "72a4c600c8c627b7fe8258405873f82250b5b31f1118b59bc317b1cfe70714c9"
+  },
+  "probe": {
+    "同轴转动.py": "1f2f0ef5b8dc3b3625f25295c21f1f2897735deca79354defce6e7fb3ec97087",
+    "同轴转动.cpp": "bd0ba947bc0a696b2e65d62798f6ea082f61562226ab047d7f2cc343dd50c2b6",
+    "整圈转动.py": "3d6d5f3e3f09aa849621f4068759882a324e3d4d8ff9d5d0dea77022643a9ec2"
+  },
+  "peak_thread_sum_N": 624.8914638090249,
+  "max_thread_average_5ms_N": 624.1613226775203,
+  "max_shoulder_N": 294.1107411056335,
+  "max_tilt_deg": 0.29036518953995316,
+  "max_lateral_mm": 0.1372458114489894,
+  "interference_um": 3.875329053270648,
+  "first_shoulder_s": 4.515624999998461,
+  "guide_peak_N": 101.08973657255638,
+  "bore_peak_N": 0.0,
+  "max_pairs": 0,
+  "min_z_mm": -0.0067830480012954775,
+  "max_z_mm": 0.6430063942544989,
+  "D_max_mm": 15.013358568132945,
+  "D_final_mm": -0.00034166239372011246,
+  "hold_min_shoulder_N": 281.80257177376683,
+  "hold_drift_um": 0.006267068519250074,
+  "hold_pairs": 0,
+  "hold_abs_Nm": 0.0,
+  "fill_steps": 44580,
+  "intersection_steps": 62083,
+  "sheet_steps": 12,
+  "max_loaded_steps": 0,
+  "end_clear": true,
+  "last_possible_thread_s": 9.42513020832733,
+  "mesh_free_by_s": 9.425260416660663,
+  "contact_to_clear_deg": 369.59227735587444,
+  "tighten": {
+    "events": [
+      {
+        "kind": "终段",
+        "start_s": 4.524609375,
+        "end_s": 4.673958333333333,
+        "duration_ms": 149.34895833333334,
+        "deg": 360.25265597559627,
+        "deg_end": 360.5127941507404,
+        "peak_Nm": 2.3011503885739133
+      }
+    ],
+    "n": 0,
+    "on_stop": 0,
+    "in_travel": 0,
+    "travel_deg": 360.5127941507404,
+    "delta_deg": [],
+    "max_drive_Nm": 2.3011503885739133
+  },
+  "loosen": {
+    "events": [
+      {
+        "kind": "起动",
+        "start_s": 5.254036458333333,
+        "end_s": 5.560677083333333,
+        "duration_ms": 306.640625,
+        "deg": 1.0407746895259282e-07,
+        "deg_end": 0.008652715224015263,
+        "peak_Nm": 1.6964805767550057
+      },
+      {
+        "kind": "行程中",
+        "start_s": 5.752994791666667,
+        "end_s": 5.777604166666666,
+        "duration_ms": 24.609375,
+        "deg": 42.78651765684706,
+        "deg_end": 42.78936564149548,
+        "peak_Nm": 0.25876791457095194
+      },
+      {
+        "kind": "行程中",
+        "start_s": 7.10703125,
+        "end_s": 7.136588541666667,
+        "duration_ms": 29.557291666666668,
+        "deg": 162.78712874529145,
+        "deg_end": 162.7896496057233,
+        "peak_Nm": 0.30096944789066443
+      },
+      {
+        "kind": "行程中",
+        "start_s": 8.448828125,
+        "end_s": 8.46015625,
+        "duration_ms": 11.328125,
+        "deg": 282.7960639726437,
+        "deg_end": 282.78727614759543,
+        "peak_Nm": 0.15158611226510355
+      }
+    ],
+    "n": 3,
+    "on_stop": 0,
+    "in_travel": 3,
+    "travel_deg": 378.85625103871445,
+    "delta_deg": [
+      120.0006110884444,
+      120.00893522735225
+    ],
+    "max_drive_Nm": 1.6964805767550057
+  },
+  "metal_sliding": {
+    "source": {
+      "sha": "f8f159591a9de56d7549aa5b4f7a25dbcb792ec188b7dfb8061fd0f7443ac072",
+      "corrector_iterations": 64
+    },
+    "max_extra_solves": 57,
+    "mean_extra_solves": 6.356567099623838,
+    "peak_pressure_residual_N": 5.788970787179437e-06,
+    "mean_pressure_residual_N": 4.405561732722868e-07,
+    "L1_relative_error": 4.163194183384118e-09,
+    "max_pressure_across_gap_N": 0.0,
+    "total_across_gap_share": 0.0,
+    "largest_gap_um": 0.0,
+    "cone_excess_N": 1.3322676295501878e-15,
+    "friction_work_J": -0.5628252731644098,
+    "positive_friction_J": 0.0,
+    "last_delta_max_N": 9.999541740072915e-06,
+    "max_error_time_s": 5.560677083330844,
+    "peak_solver_steps": 20,
+    "solver_limit": 40,
+    "peak_before_integration_N": 5.759204539046436e-06,
+    "peak_integration_difference_N": 9.266082007242105e-07,
+    "peak_speed_difference_mm_s": 2.729828194603101e-07
+  },
+  "force_balance": {
+    "component": "native dense Newton polish of equilibrium residual",
+    "source": "c1d3d095b935636172786b317674581d9134c90386aac62087a96adacb5943dc",
+    "base": "5c0e6618793e9a2f6ff6a9ffbc3bccce46bddee13647ddfacb0ecff73f1d1945",
+    "threshold_N": 1e-06,
+    "dense_only": true
+  },
+  "provenance": "6bde8466ef971dac5d3e0ed9801d8ed4b87a638c384cdf108a327e5ee8b41dfa"
+}

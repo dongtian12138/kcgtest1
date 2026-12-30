@@ -1,0 +1,59 @@
+{
+ "name": "TE_L09",
+ "result": "26de8a2acc670580548db23cf75abce1ac34951ad5f728349529b2840115b0d5",
+ "manifest": "aa0f29e148e69efdd83d02f01316ca2067cc1805d4105ab9d6b625e4e1c16aab",
+ "model": "2f4b2df869a47475ed5dbcb7350040e27b8ae38b0eb778e21a5fedbbaf8516f3",
+ "program": "9d22b1b436948dd8b4f365ac4af0c253599b9cd587b5f2ed54387df926e15126",
+ "approved": "751a4338d7a3def019359f464615bfcdae9d11e5384dfb751d409e46817ddc9e",
+ "registration": {
+  "reserve": "a24a8968e52bc6178ef18f18d21beeb5bf2cf488a3349f43834f5500075b2849",
+  "guard": "fba7af41ddf773fa859512292372c615cf71e39adcac00ca3a31881312a8ba0d",
+  "sensing": "d991c152dd74cadc2e3891310734225fa5b693ca34f619f3b8a945049e08cb45",
+  "qualification": "a6fb24b3528c5647fcc5e0057be3f33c223f14e6842cc94eb92987f92c7434d6"
+ },
+ "source": "a61b32c9b6d8d463c7589c4871e5f62cd3185d06db7f44af30d529a086fd4050",
+ "packets_Hz": 240,
+ "reference_mm": 7.580392297329672,
+ "authority": 1,
+ "windows": [
+  {
+   "turn": 208,
+   "probe": 210,
+   "used_for_approval": true,
+   "unloaded": {
+    "first": 2135200,
+    "last": 2136128,
+    "packets": 30
+   },
+   "moving": {
+    "first": 2255552,
+    "last": 2261280,
+    "packets": 180
+   },
+   "brake": {
+    "first": 2268224,
+    "last": 2268960,
+    "packets": 24
+   },
+   "settle_blocks": 0,
+   "packets": 600,
+   "offset_N_Nm": [
+    0.8125157419987286,
+    -0.013479597396021385
+   ],
+   "sigma_N": 0.05,
+   "sigma_Nm": 0.005,
+   "positive": true,
+   "braked_N": 18.740770305819176,
+   "braked_Nm": -0.1840767063326938,
+   "drive_N": 20.55014584416921,
+   "drive_Nm": 0.6292247989312162,
+   "lever_mm": 9.822259348407698,
+   "spread_mm": 0.8861030840182434,
+   "excess_mm": 1.355763967059783,
+   "net_work_J": 0.03394104365373684
+  }
+ ],
+ "max_abs_reconstruction_error": 7.105427357601002e-15,
+ "scope": "L return lever and work from wrist and roll packets. No internal contact information or new score."
+}

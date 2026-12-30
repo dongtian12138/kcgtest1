@@ -47,7 +47,7 @@ def test(model,p,dest,hz=7680,levels=16,ms=60):
             env=dict(os.environ,SAMPLE_STEPS=str(stop),J35_REPLAY_END=str(end),SAMPLE_DIR=str(work),
                     SAMPLE_FIRST=str(start),SAMPLE_END=str(stop),SAMPLE_SCALE=str(level),
                     OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',PYTHONDONTWRITEBYTECODE='1')
-            for k in ('PYTHONPATH','KCG_ORIGINAL','J35_COMPARE_MOTOR','J35_WINDOW_THREAD'):env.pop(k,None)
+            for k in ('PYTHONPATH','KCG_ORIGINAL','J35_COMPARE_MOTOR','J35_WINDOW_THREAD','J35_BEARING_LOG'):env.pop(k,None)
             if (p/'orbit.json').is_file():env['F_ORBIT_LEDGER']=str(out/'orbit.f64')
             else:env.pop('F_ORBIT_LEDGER',None)
             sp.run([sys.executable,'-Bu',base/'程序/短窗复核.py','--internal',model,p,out,str(key),'4',lib],
@@ -85,7 +85,15 @@ def test(model,p,dest,hz=7680,levels=16,ms=60):
                 assert abs(mx-raw[:,fi-1].max())<1.e-8
                 tip=[r for r in slot if float(r['F_N'])==mx]
                 for r in tip:allcontacts.append(dict(factor=level,**r))
+                assert len({(r['tick'],r['sub'])for r in tip})==1
+                vectors=np.array([[float(r[k])for k in ('fx_N','fy_N','fz_N')]for r in tip])
+                sum_vector=vectors.sum(axis=0)
+                assert abs(np.linalg.norm(sum_vector)-mx)<1.e-7
+                assert all(abs(np.linalg.norm(v)-np.hypot(float(r['normal_N']),float(r['tangential_N'])))<1.e-7 for r,v in zip(tip,vectors))
+                axes={b:sum(float(r['axis_torque_Nmm'])for r in tip if r['body']==b)for b in ['sleeve','barrel']}
                 values['peaks'].append(dict(kit=fi,time_s=float(tip[0]['time_s']),force_N=mx,
+                    moment_about_ring_axis_Nmm=axes,force_on_connector_N=sum_vector.tolist(),
+                    sum_normal_N=sum(float(r['normal_N'])for r in tip),
                     members=[(r['hand'],r['connector'],float(r['normal_N']),float(r['tangential_N']),float(r['gap_um']))for r in tip]))
             (work/'contacts.csv').unlink()
             receipt['measured'].append(values)

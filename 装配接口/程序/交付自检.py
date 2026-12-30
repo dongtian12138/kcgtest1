@@ -278,6 +278,26 @@ def fixture_view(L,corrected,strict):
         path=L/'装配台架'/f'{model}_free_{clock}.json'
         rig=load(path)
         assert sha(path)==item['trial'] and rig['record_sha']==node['data_sha']
+        if corrected:
+            detail=L/'阻力复核'/path.name;test=load(detail)
+            assert node['geometric']==sha(detail) and test['report']==sha(path)
+            assert test['code']==sha(ad/'程序/转矩时间.py')
+            assert test['bound']['projected_script']==sha(ad/'程序/脱牙界限.py')
+            assert test['limit_sweep']==40
+            for title,digest in test['tables'].items():assert sha(detail.with_name(detail.stem+'_'+title+'.csv'))==digest
+            cert=test['bound']['projected']
+            assert cert['positive_forces_after']==cert['intersections_after']==0 and cert['smallest_positive_mm']>0.
+            assert test['bound']['event_labels_same']and node['exitAngle']==cert['disjoint_through_end_deg']
+            assert test['bound']['withdrawal']['band']['zero_through_end']
+            if model in ('C','TE'):
+                for k in ('mouth','insulator'):assert test['bound']['withdrawal']['pin'][k]['zero_through_end']
+            if 'fullTrial'in node or (strict and clock==7680):
+                extra=L/'分离复核'/path.name;doc=load(extra)
+                assert doc['reference_record']==rig['record_sha']and sha(extra)==node['fullTrial']
+                assert doc['unchanged_rows']==rig['steps'] and doc['fully_separated']==node['fullExit']
+                assert doc['last_force_N']==0. and doc['axial_upper_at_exit_mm']<0. and doc['fully_separated']
+                assert doc['loaded_min']==node['holdReal']and doc['actual_hold']
+                assert sha(extra.with_suffix('.csv'))==doc['evidence'] and not doc['rescored']
         for mode in ('tighten','loosen'):
             v=node[mode];a=rig[mode]
             assert v['number']==(a['in_travel'] if mode=='tighten'else a['n'])
@@ -306,6 +326,10 @@ def check_suite(L,m,corrected,strict):
     assert report['script']==sha(ad/'程序/辨识/回放/汇总.py')
     assert report['diagnostics']==sha(ad/'程序/辨识/回放/读诊断.py')
     tags=set(records)
+    if corrected:
+        original_votes=load(L/'许可路径'/'M2对照.json')
+        assert len(original_votes['examples'])==sum(original_votes['approved_routes'].values())==32
+        assert all(d['program']==sha(ad/'程序/辨识/许可路径.py')and d['approved']==1 for d in original_votes['examples'])
     if strict:
         assert tags==set(p.stem for p in (L/'导帧').glob('*.json'))==set(p.stem for p in (L/'整程').glob('*.json'))
         if corrected:
@@ -353,6 +377,14 @@ def check_suite(L,m,corrected,strict):
             assert camera['code']==sha(ad/'程序/辨识/回放/腕座视野.py')
             assert volume['program']==sha(ad/'程序/辨识/回放/腕座净空.py')
             assert volume['last_physics_step']==d['steps'] and volume['relative_dofs']==0
+            cable=volume['wire']
+            assert cable==a['root_steps']and cable['source']==d['wire']['wire_record']
+            assert cable['step_N']>=cable['sample_N']-1.e-9 and cable['step_Nm']>=cable['sample_Nm']-1.e-9
+            if cable['additional_frame']:
+                assert cable['additional_frame']==sha(L/'取件末态'/key)and cable['missed_poses']==0
+                replay=load(L/'取件末态'/key)
+                assert replay['steps']==d['steps']and replay['identical']['harness.f64']==cable['source']
+                assert replay['program']==sha(ad/'程序/辨识/取件末态.py')
             if camera['unresolved_exposures']:assert (L/'相机二查'/key).is_file(),case
             if volume['unresolved']:assert (L/'腕座二查'/key).is_file(),case
             bearing=load(L/'全程止推'/key);assert bearing['model']==d['model']and bearing['source']==a['result']
@@ -362,6 +394,11 @@ def check_suite(L,m,corrected,strict):
             close(bearing['pressure_high_N'],a['bearing']['peak'],1.e-10)
             assert bearing['clear_gap_steps']==a['bearing']['clear']==sum(u['force_in_clear_gap_steps']for u in bearing['stages'].values())
             assert bearing['samples']==sha(L/'全程止推'/(case+'.csv'))
+            assert bearing['sensor_stage_rows'] and abs(bearing['start_play_mm'])<=.5
+            for u in bearing['stages'].values():
+                assert u['play_pressure_max_error_N']<1.e-6 and u['new_contact_first_step_count']==u['plus_face_closing_count']+u['minus_face_closing_count']
+                assert u['new_contact_first_step_positive_force_count']<=u['new_contact_first_step_count']
+                assert u['frictionless_first_touch_count']==0
         if a.get('self_distance'):
             s=load(L/'线束自距'/key);e=a['self_distance']
             assert s['input']==truth['current_input']and s['run']==truth['trial_manifest']
@@ -382,6 +419,14 @@ def check_suite(L,m,corrected,strict):
         if a.get('refine'):
             k=load(L/'力峰步长'/key)
             assert k['same_steps']and k['input']==truth['current_input'] and k['source']==a['result']
+            if corrected and (strict or (L/'峰值相位'/key).is_file()):
+                phase=load(L/'峰值相位'/key)
+                assert phase['code']==sha(ad/'程序/辨识/峰值相位.py')and phase['source']==sha(L/'力峰步长'/key)
+                assert phase['model']==d['model']and phase['control']==k['frozen_controls']and not phase['rescored']
+                for name,sig in phase['tables'].items():assert sha(L/'峰值相位'/name)==sig
+                assert [x['factor']for x in phase['rows']]==[1,2,4,8,16,32,64]
+                for x,w in zip(phase['rows'],k['measured']):
+                    close(x['peak_N'],w['maximum'][k['kit_digit']-1]);close(x['force_norm_integral_Ns'],w['impulse'][k['kit_digit']-1])
             for ext,col in [('.csv','table'),('_接触.csv','peak_contacts'),('_窗口.npz','local_series')]:
                 assert sha(L/'力峰步长'/(case+ext))==k[col]
         if a.get('joint'):
@@ -393,6 +438,17 @@ def check_suite(L,m,corrected,strict):
                 test=load(L/folder/key)
                 assert not test['partial']and test['run_id']==truth['trial_manifest']
         if d['hold']:
+            if corrected:
+                detail=load(L/'许可路径'/key)
+                assert detail['case']==case and detail['result']==a['result'] and detail['manifest']==truth['trial_manifest']
+                assert detail['controller']==d['mission']and detail['program']==sha(ad/'程序/辨识/许可路径.py')
+                assert detail['approved']==sum(row['approved'] for row in detail['windows']) and not detail['rescored']
+                terminal=load(L/'末态力平衡'/key)
+                assert terminal['program']==sha(ad/'程序/辨识/撤手平衡.py') and terminal['result']==a['result']
+                assert terminal['source']==d['model'] and terminal['trial']==truth['trial_manifest']
+                assert sha(L/'末态力平衡'/key)==a['equilibrium']['sha'] and not terminal['rescored']
+                close(terminal['min_rim_gap_mm'],a['equilibrium']['gap'])
+                assert terminal['end_stop_N']==d['hold']['stop_normal_sum_N']
             state=load(L/'撤手条件'/key)
             assert state['actual']['input']==truth['current_input']
             assert state['actual']['manifest']==truth['trial_manifest']
@@ -419,6 +475,20 @@ def check_suite(L,m,corrected,strict):
             y=load(L/'撤手延长'/key)
             assert y['same_first_3s']and y['steps']==460800 and not y['rescored']
             assert y['source']==d['model'] and y['from_result']==a['result']
+            if corrected:
+                assert y['origin']==sha(L/'保持起点'/key)and y['program']==sha(ad/'程序/辨识/校正保持.py')
+                assert y['extra_packets']==57*240 and y['late_resets']>=0 and y['late_positive_alarms']>=0
+                assert y['late_control_ok']==(y['control_code']==0 and y['decision']=='recorded' and not y['warnings'] and y['late_positive_alarms']==0)
+                assert y['physical_supported']==y['window'][-1]['supported']==a['extension']['full']
+                assert y['combined_supported']==a['extension']['combined']==(y['physical_supported'] and y['late_control_ok'])
+                assert y['clear_gap_force_N']<=y['open_gap_force_N']and y['play_pressure_max_error_N']<1.e-6
+                init=load(L/'保持起点'/key)
+                assert set(y['recorded'])==set(init['streams'])==set('guard physical poses forces sensing bearing'.split())
+                for label,stream in y['recorded'].items():
+                    source=init['streams'][label]
+                    assert stream['shared']==source['entire'if y['from_start']else'shared']
+                    assert stream['same_rows']==source['entire_rows'if y['from_start']else'same_rows']
+                if y['history_sha']:assert y['history_sha']==sha(L/'延长复核记录'/key)
         if d['passed']:
             assert d['pin_pairs']==128 and d['released']and d['force_check'].get('original_contact_window',d['force_check']['fully_supported'])
             assert d['hold']['steps']==23040 and all(d['checks'].values())

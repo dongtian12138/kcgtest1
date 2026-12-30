@@ -32,7 +32,7 @@ def init(m,viewer):
     assert model_r<48.
     return boxes,links,extent,limit,model_r
 
-def verify(model,r,viewer,dest):
+def verify(model,r,viewer,dest,tail=None):
     sys.path[:0]=[str(model),str(model/'finish')]
     from twin.clearance import transforms,environment
     from twin.harness import nodes
@@ -87,6 +87,19 @@ def verify(model,r,viewer,dest):
         else:v=np.vstack(arrays)
     total=read(r.with_name(r.name+'-meter')/'summary.json')['measured_steps']
     assert steps==total,(steps,total,'missing integration endpoints')
+    witness=None
+    if tail is not None:
+        assert endstate is None and not complete
+        ref=dest/'取件末态'/(r.name+'.json')
+        note=read(ref)
+        assert note['name']==r.name and note['source']==sha(model/'model_provenance.json')
+        assert note['input']==sha(r/'input.json') and note['final']==sha(tail)and note['steps']==steps
+        assert note['identical']['harness.f64']==m['harness.f64']
+        with np.load(tail,allow_pickle=False)as q:
+            finish=float(q['time']);endstate=q['wire'];pose=q['pose']
+        assert abs(finish-v[-1,0]-1./cfg['hz'])<1.e-7
+        v=np.vstack((v,np.r_[finish,pose]))
+        witness=sha(ref)
     assert np.all(np.diff(v[:,0])>0.)
     w=np.memmap(r/'harness.f64','<f8','r').reshape(-1,240)
     times=w[:,0].copy();x=w[:,32:131].reshape(-1,33,3)
@@ -102,6 +115,21 @@ def verify(model,r,viewer,dest):
     assert a.min()>=0
     delta=c[b]-c[a]+1.e-5+err[8]
     covered=(s<=times[-1]+1.e-8)if endstate is None else np.ones(len(s),bool)
+    # Columns 23/24 retain the all-physics-step maxima up to each log
+    # record. The end state covers the fraction of a sample still missing.
+    sampled=np.array([np.linalg.norm(w[:,i:i+3],axis=1).max()for i in (10,13)])
+    cumulative=w[:,23:25]
+    assert np.all(np.diff(cumulative,axis=0)>=-1.e-10)
+    peak=endstate[79:81]if endstate is not None else cumulative[-1]
+    assert np.all(peak+1.e-10>=cumulative[-1])and np.all(cumulative[-1]+1.e-10>=sampled)
+    def window(k):
+        i=int(cumulative[:,k].argmax())
+        if peak[k]>cumulative[-1,k]:return [times[-1],s[-1]]
+        return [times[max(0,i-1)],times[i]]
+    peakinfo=dict(source=m['harness.f64'],complete=endstate is not None,
+        sample_N=sampled[0],sample_Nm=sampled[1],step_N=float(peak[0]),step_Nm=float(peak[1]),
+        peak_frame_N_s=window(0),peak_frame_Nm_s=window(1),last_240Hz_s=times[-1],
+        missed_poses=int(np.sum(~covered)),additional_frame=witness)
     radius_rod=np.r_[8.2,8.2,np.full(30,3.5)]
     low={};loc={}
     def store(name,data,offset,who):
@@ -143,7 +171,7 @@ def verify(model,r,viewer,dest):
                 store(name,gap,first,label)
     record=dict(name=r.name,source=sha(r/'manifest.json'),model=sha(model/'model_provenance.json'),program=sha(Path(__file__)),
         mount=sha(viewer/'回放数据/腕座.js'),samples=len(v),last_physics_step=int(steps),
-        original_path_file=complete,body_radius_mm=outer,certified_radius_mm=cap,displacement_error_mm=err[8],
+        wire=peakinfo,original_path_file=complete,body_radius_mm=outer,certified_radius_mm=cap,displacement_error_mm=err[8],
         relative_dofs=0,bounds_mm=low,locations=loc,unresolved=[k for k,value in low.items() if value<=0.],
         cable_end_s=float(s[-1]if endstate is not None else min(s[-1],times[-1])),last_pose_s=float(s[-1]),
         scope='Existing L discrete motion bound, no continuous-time or inertial claim. Intentional attachment interfaces excluded.')
@@ -153,4 +181,5 @@ if __name__=='__main__':
     if not __debug__:raise SystemExit('checks required')
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('model','trial','viewer','dest'):p.add_argument(k,type=Path)
-    a=p.parse_args();verify(*[x.resolve()for x in vars(a).values()])
+    p.add_argument('--tail',type=Path)
+    a=p.parse_args();verify(*[x.resolve()if x else None for x in vars(a).values()])

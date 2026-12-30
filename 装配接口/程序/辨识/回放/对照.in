@@ -58,7 +58,7 @@ function follow(p){
   tip+='<details><summary>传感器与保护动作</summary><p>旋进段独立复算 '+b.ticks.toLocaleString('zh-CN')+' 个控制周期。43 项输入与 35 项输出逐值一致。报警 '+b.alarms+' 次，重置 '+b.clears+' 次。</p>'+(b.causes.length?'<p>报警顺序　'+b.causes.map(x=>alarm[x]||x).join(' → ')+'</p>':'')+'<p>全桥有效采样 '+b.raw_frames.toLocaleString('zh-CN')+' 帧。F1 / F2 / F3 到达上限码 4095 的次数为 '+b.upper_count.join(' / ')+'。上限码和物理接触峰独立统计。</p></details>'
  }
  if(h){
-  tip+='<details open><summary>撤手后 60 秒 · '+(h.full?'持续承载':'存在中断')+'</summary><p>与原始末窗逐步核对，之后延长 57 秒。牙面最低 '+num(h.low_thread,4)+'，止口最低 '+num(h.low_stop,4)+'。不满足条件 '+h.unloaded+' / 460,800 步。'+(p.model==='A'||p.model==='B'?'本例按无针机械配置另验。':'')+'保留原判。</p></details>'
+  tip+='<details open><summary>撤手后 60 秒 · '+(h.full?'接触持续承载':'接触存在中断')+'</summary><p>与原始末窗逐步核对，之后延长 57 秒。牙面最低 '+num(h.low_thread,4)+'，止口最低 '+num(h.low_stop,4)+'。不满足条件 '+h.unloaded+' / 460,800 步。'+(h.control_ok==null?'':'延长段控制'+(h.control_ok?'正常':'需复核')+'，报警 '+h.alerts+' 次，复位 '+h.resets+' 次。')+(p.model==='A'||p.model==='B'?'本例按无针机械配置另验。':'')+'保留原判。</p></details>'
  }
  if(y){
   const k=rate+1
@@ -90,8 +90,12 @@ function follow(p){
   const w=p.bearing
   tip+='<details open><summary>内部止推面 · 逐步核对</summary><p>从取件开始共 '+w.steps.toLocaleString('zh-CN')+' 步。两侧止推面与轴向压缩定律的绝对误差和峰值 '+Number(w.peak).toExponential(2)+' N。间隙大于 0.0000001 mm 且压力大于 0.00001 N 的步数为 '+w.clear+'。</p><p>内部止推面接触与插头、插座外壳抵肩分别记录。'+(w.loaded_mechanical==null?'本次未进入保持检查。':'末窗机械持续承载'+(w.loaded_mechanical?'成立。':'未成立。'))+'</p></details>'
  }
+ if(p.equilibrium){
+  const u=p.equilibrium,t=u.reactions
+  tip+='<details open><summary>撤手末帧 · 止口间隙 '+fmt(u.gap,4)+' mm</summary><p>本体插深 '+fmt(u.D,5)+' mm。周边密封间隙 '+fmt(u.annulus,5)+' mm。正间隙表示尚未压到。</p><table><thead><tr><th>作用项</th><th>轴向力 N</th></tr></thead><tbody>'+[['螺纹',t.thread],['密封',t.seal],['孔内夹簧',t.clip],['接地簧',t.band],['金属止口',t.stop],['本体和环的外加载荷',t.applied_barrel+t.applied_ring],['重力',t.weight_barrel+t.weight_ring]].map(([k,v])=>'<tr><td>'+k+'</td><td>'+fmt(v,5)+'</td></tr>').join('')+'</tbody></table><p>向座口外为正。表中给出轴向分量。内部止推和防松力对整个插头相互抵消。完整外载的轴向静力残差 '+Number(u.wrench[2]).toExponential(2)+' N。</p></details>'
+ }
  const wire=p.self_distance
- tip+='<details><summary>线束与安装点</summary><p>32 芯、33 节点、550 mm。线束根部合力峰 '+fmt(p.cableN,3)+' N，力矩峰 '+fmt(p.cableNm*1000,2)+' N·mm。手线几何核对 '+p.wire_frames.toLocaleString('zh-CN')+' 帧。'+(p.model==='A'||p.model==='B'?'无针工况只保留等效机械负载。':'')+'</p>'+
+ tip+='<details><summary>线束与安装点</summary><p>32 芯、33 节点、550 mm。线束根部 240 Hz 采样合力峰 '+fmt(p.cableN,3)+' N，力矩峰 '+fmt(p.cableNm*1000,2)+' N·mm。'+(p.root_steps?'求解器逐步累计的力峰为 '+fmt(p.root_steps.step_N,3)+' N，矩峰为 '+fmt(p.root_steps.step_Nm*1000,2)+' N·mm。力峰所在时间段 '+fmt(p.root_steps.peak_frame_N_s[0],4)+'–'+fmt(p.root_steps.peak_frame_N_s[1],4)+' s。'+(p.root_steps.complete?'已核到终态。':'仅覆盖至最后一个线束采样点。'):'')+'手线几何核对 '+p.wire_frames.toLocaleString('zh-CN')+' 帧。'+(p.model==='A'||p.model==='B'?'无针工况只保留等效机械负载。':'')+'</p>'+
  (wire?'<p>另查线束自身的非相邻段，共 '+wire.checks.toLocaleString('zh-CN')+' 对次。计入出线端扩径和帧间运动，最小间隙下界为 '+fmt(wire.bound,3)+' mm。'+(wire.uncertain?'有 '+wire.uncertain+' 个时段尚不能排除接触。':'')+'这项下界只适用于线束自碰。原整机线束检查的综合余量下界为 '+fmt(wire.original,5)+' mm。</p>':'')+'</details>'
  return tip
 }

@@ -1,0 +1,119 @@
+{
+ "name": "C_L03",
+ "model": "f5de75985ecad7f04856572e9a707cc030e82de62dcd2cbec66cab424edc2230",
+ "script": "91e059af59d3b18158cc460edb03b65f67e8f4a0b7bdc4613c8c930e1ef98480",
+ "reference": {
+  "result": "348730b64ffa9c2a211d603d4507059ab73c11a5a6a432cd76b7fa4b3158d8a3",
+  "manifest": "32878d468a4bcfbf8371f3502a46199f56bfead23791666af8e8acad3fecb4aa",
+  "input": "e9585c4d6ae2de984dc3b6c04e2b7f72d274e2df97e6b2e7308370804b9e41b1",
+  "outcome": "SEATED_AND_LOADED",
+  "source": "f0be6296e96ee055389361a4f706fd3e33b9636903a22068b9574753d39a7d59",
+  "rule": "a61b32c9b6d8d463c7589c4871e5f62cd3185d06db7f44af30d529a086fd4050",
+  "entries": 10,
+  "approved": [
+   {
+    "turn": 148,
+    "step": 1920795,
+    "valid": true,
+    "reserve": true,
+    "positive": true,
+    "support_probe": false,
+    "separate_motion_work": true,
+    "reduced_noise_margin": false,
+    "ambiguous": false,
+    "lever_mm": 15.29003491163372,
+    "uncertainty_mm": 0.8910305576476024,
+    "excess_mm": 6.8186120566564465,
+    "loaded_N": 28.12658521144192,
+    "loaded_Nm": 0.6942039243816003,
+    "relieved_N": -0.0005777336426890506,
+    "relieved_Nm": -0.0007485429924568947,
+    "capacity_Nm": 0.5788788705736087
+   }
+  ],
+  "reference_mm": 7.580392297329672,
+  "observations": {
+   "qualification": "f2a6bf74b6d2ebe26c216e8cf1af923fb5eeb060b42d8851a6f759f3a89b886e",
+   "preload": "997cc46fe6df1ad2ba8bc692d7ec420221817630a2a4773a97ccb35fed3a2bf1"
+  },
+  "withdrawn": true,
+  "turns": 10,
+  "rotation_deg": 424.8480656143894,
+  "handoff": "reaction",
+  "handoff_mm": 7.838201315998617,
+  "stop_seen": true,
+  "hold_stop_N": [
+   32.408187927997,
+   40.787994216396
+  ],
+  "hold_thread_N": [
+   55.82231987115,
+   55.990135106711
+  ],
+  "contacts": 128,
+  "final_mm": 14.60527879686
+ },
+ "actual": {
+  "result": "74136a4d2689e3350ac298e3dee8b44891d7dd48ca136be6df4a087469210a42",
+  "manifest": "46cdc6d11bacf4e338e77b4d4cac220c13d91cceb6adf1d2bd8902520459bd9c",
+  "input": "d1f607132f1973e69235ac4edae3f803340f8cec0d5f45de424e17d17c65ccf5",
+  "outcome": "INCOMPLETE",
+  "source": "f0be6296e96ee055389361a4f706fd3e33b9636903a22068b9574753d39a7d59",
+  "rule": "a61b32c9b6d8d463c7589c4871e5f62cd3185d06db7f44af30d529a086fd4050",
+  "entries": 13,
+  "approved": [
+   {
+    "turn": 208,
+    "step": 2521627,
+    "valid": true,
+    "reserve": true,
+    "positive": true,
+    "support_probe": false,
+    "separate_motion_work": false,
+    "reduced_noise_margin": false,
+    "ambiguous": false,
+    "lever_mm": 17.54954118944406,
+    "uncertainty_mm": 0.9049785796051345,
+    "excess_mm": 9.064170312509253,
+    "loaded_N": 22.79269464301573,
+    "loaded_Nm": 0.669193153330144,
+    "relieved_N": 0.08969940446091904,
+    "relieved_Nm": 0.00216321882667238,
+    "capacity_Nm": 0.6722307844531843,
+    "post_hoc": {
+     "step_index": 2521626,
+     "shoulder_at_vote_N": 0.0,
+     "max_shoulder_through_vote_N": 0.0,
+     "shoulder_to_end_N": 0.0,
+     "body_at_vote_mm": 14.589906941961885,
+     "thread_at_vote_N": 124.65673380204838,
+     "pairs_at_vote": 128,
+     "seal_at_vote_N": 89.2940224740092
+    }
+   }
+  ],
+  "reference_mm": 7.580392297329672,
+  "observations": {
+   "qualification": "f44688fd1071d640fe3d6eee705fba8a98009904f4f970c60553c36c25170ec0",
+   "preload": "2eb16b538bc729cb04f7e196c430570958a7c8171892137617145ce8b9600a82"
+  },
+  "withdrawn": true,
+  "turns": 14,
+  "rotation_deg": 333.65268603880133,
+  "handoff": "reaction",
+  "handoff_mm": 7.701364603219701,
+  "stop_seen": false,
+  "hold_stop_N": [
+   0.0,
+   0.0
+  ],
+  "hold_thread_N": [
+   119.13456457485,
+   120.6384044742
+  ],
+  "contacts": 128,
+  "final_mm": 14.589979774749
+ },
+ "simulation_approved_without_seating": true,
+ "scope": "Only the final boolean is replayed from recorded evidence. The previous M2 trial is a historical comparison."
+}

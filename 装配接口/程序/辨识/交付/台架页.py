@@ -1,7 +1,7 @@
 """Build the L component viewer from the physical samples of each fixture.
 The discrete event count is verified before any samples are decimated."""
 from pathlib import Path
-import sys,os,numpy as np,json,base64,hashlib,argparse,math
+import sys,os,numpy as np,json,base64,hashlib,argparse,math,csv
 root=Path(__file__).resolve().parents[3];ev=root/'验证/L整程';here=Path(__file__).resolve().parent
 def load(p):return json.loads(p.read_text())
 def digest(x):return hashlib.sha256(x).hexdigest()
@@ -58,12 +58,37 @@ def run(folder,strict):
              depth=rec['D_max_mm'],exitAngle=rec['contact_to_clear_deg'],trial=sha(file),data_sha=rec['record_sha'],geometry=rec['source_sha'],
              reference_identical=rec['record_sha']==control['record_sha'],samples=len(t),speed=rec['rate_rad_s'],
              in_motion_tight=closing['number'],in_motion_release=opening['number'],after_contact=rec['tighten']['on_stop'])
+        if ev.name=='L定版':
+            proof=ev/'阻力复核'/file.name
+            sep=load(proof);geom=sep['bound'];certificate=geom['projected']
+            assert sep['report']==sha(file) and sep['record_sha']==rec['record_sha']
+            # The raw nominal crossing can precede the last loaded step.
+            # Keep both and show the late, conservative geometric certificate.
+            with proof.with_name(proof.stem+'_原判敏感性.csv').open(encoding='utf-8-sig')as f:
+                rows=list(csv.DictReader(f))
+            assert len(rows)==40 and certificate['positive_forces_after']==certificate['intersections_after']==0
+            for label0,segment0,sign0 in [('tighten',closing,1),('loosen',opening,-1)]:
+                table=[[float(a['speed_fraction'])*100.,float(a['min_duration_ms']),int(a['during_travel'])]for a in rows if int(a['direction'])==sign0]
+                assert len(table)==20 and [5,10,segment0['number']]in table
+                segment0['grid']=table
+            assert geom['event_labels_same'] and geom['separation_recount']==opening['number']
+            opening['landmark']=certificate['disjoint_through_end_s']-t[turn-1,0]
+            meta.update(geometric=sha(proof),lastLoad=geom['last_loaded_angle_deg'],
+                nominalAngle=geom['nominal_deg'],exitAngle=certificate['disjoint_through_end_deg'],
+                crossingStepN=certificate['force_during_nominal_crossing_N'],afterNominal=certificate['positive_steps_after_nominal'])
+            release=ev/'分离复核'/file.name
+            if release.is_file():
+                full=load(release)
+                assert full['unchanged_rows']==len(t) and full['reference_record']==rec['record_sha']
+                meta.update(fullExit=full['fully_separated'],extraMs=full['additional_ms'],holdReal=full['loaded_min'],
+                    fullTrial=sha(release),exitTurn=full['release_to_exit_deg'])
         data.setdefault(k,{})[str(hz)]=dict(**meta,loosen=opening,tighten=closing)
         summary.append(meta)
     assert data
     if strict:assert len(data)==4 and all(len(a)==3 for a in data.values())
     obj={'sets':data,'total':len(summary),'corrected_bearing':ev.name=='L定版'}
     out=(here/'转动.in').read_text().replace('/*BODY*/{}',json.dumps(obj,allow_nan=False,ensure_ascii=False,separators=(',',':')))
+    if ev.name=='L定版':out=out.replace('href="双环境核验.html"','href="止推修正核验.html"')
     result=root/('双向转动.html'if ev.name=='L定版'else'止推修正前检具.html')
     result.write_text(out)
     if ev.name=='L整程'and not (root/'验证/L定版/台架显示.json').is_file():

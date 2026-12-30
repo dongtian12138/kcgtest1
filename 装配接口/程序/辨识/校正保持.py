@@ -96,6 +96,16 @@ def basis(model,r,ev):
        seal=sha(ev/'端面密封'/key),bearing=sha(ev/'全程止推'/key),streams=checks,program=sha(Path(__file__)))
     write(path,doc)
     print(name,at,start,begin,count,flush=True);return doc
+class PrefixMismatch(ValueError):
+    pass
+def assess_control(status,guards,extra):
+    assert extra%32==0 and len(guards)>=extra//32
+    flags=guards[-extra//32:,71]
+    assert np.isfinite(flags).all()
+    alarms=int(np.sum(flags>0));resets=int(np.sum(flags<0))
+    ok=(status['code']==0 and status['decision']=='recorded'and not status['warnings']and alarms==0)
+    return dict(control_code=int(status['code']),control_decision=status['decision'],late_positive_alarms=alarms,
+              late_resets=resets,late_control_ok=ok,extra_packets=len(flags))
 def extend(project,model,r,ev,archive,whole=False):
     name=r.name;key=name+'.json';case=read(ev/'整程'/key);setup=read(model/'model_provenance.json')
     b=basis(model,r,ev);at=0 if whole else b['station'];start=0 if whole else b['cut_step']
@@ -105,6 +115,7 @@ def extend(project,model,r,ev,archive,whole=False):
     count=b['count'];dest=ev/'撤手延长';dest.mkdir(exist_ok=True,parents=True)
     archive.mkdir(exist_ok=True,parents=True)
     if shutil.disk_usage(archive).free<301*(1<<30)+(count-start+57*HZ)*1900:raise OSError('300 GiB reserve')
+    attempts=ev/'延长复核记录'/key
     with tempfile.TemporaryDirectory(dir=archive)as tmp:
         w=Path(tmp);lib,how=compile_observer(project,model,w)
         env=dict(os.environ,J35_WINDOW_THREAD='1',J35_BEARING_LOG=str(w/'bearing.f64'),OPENBLAS_NUM_THREADS='1',
@@ -112,21 +123,37 @@ def extend(project,model,r,ev,archive,whole=False):
         for k in ('PYTHONPATH','KCG_ORIGINAL','J35_COMPARE_MOTOR','J35_REPLAY_END','F_ORBIT_LEDGER'):env.pop(k,None)
         if (r/'orbit.json').exists():env['F_ORBIT_LEDGER']=str(w/'orbit.f64')
         print(name,at,count-start,57*HZ,flush=True)
-        sp.run([sys.executable,'-Bu',base/'程序/短窗复核.py','--internal',model,r,w,str(at),'4',lib],env=env,cwd=model,check=True)
-        status=read(w/'run.json');assert not status['warnings']
+        proc=sp.run([sys.executable,'-Bu',base/'程序/短窗复核.py','--internal',model,r,w,str(at),'4',lib],env=env,cwd=model)
+        status=read(w/'run.json')if (w/'run.json').is_file()else None
+        def record_error(reason,**info):
+            previous=read(attempts)if attempts.exists()else dict(trial=name,model=case['model'],basis=sha(ev/'保持起点'/key),attempts=[])
+            assert previous['basis']==sha(ev/'保持起点'/key)
+            previous['attempts'].append(dict(station=at,whole=whole,reason=reason,exit_status=proc.returncode,
+               code=status and status.get('code'),decision=status and status.get('decision'),**info))
+            write(attempts,previous)
+            if at and not whole:raise PrefixMismatch(reason)
+            raise RuntimeError((name,reason,info))
+        if proc.returncode or status is None:record_error('replay stopped')
         extra=57*HZ;rows={}
         for label,(_,target,k,stride)in files.items():
             check=b['streams'][label];n=check['entire_rows' if whole else 'same_rows']
             h=check['entire'if whole else'shared']
-            assert (w/target).stat().st_size==(n+extra//stride)*k*8,label
-            assert digest(w/target,0,n,k)==h,(label,n,'reference mismatch')
+            size=(w/target).stat().st_size if(w/target).exists()else 0
+            if size!=(n+extra//stride)*k*8:record_error('stream length',stream=label,bytes=size,expected=(n+extra//stride)*k*8)
+            current=digest(w/target,0,n,k)
+            if current!=h:record_error('reference mismatch',stream=label,rows=n,expected=h,observed=current)
             rows[label]=dict(same_rows=n,columns=k,shared=h)
         h=matrix(w/'thread.f64',18)[-60*HZ:][:,[9,10,11,12,13,14,16]].copy()
         z=matrix(w/'bearing.f64',9)[-60*HZ:]
-        assert np.isfinite(z).all()
+        assert np.isfinite(z).all()and len(z)==60*HZ
+        raw=matrix(w/'2.f64',22)[-60*HZ:]
+        play_delta=np.max(abs(80000.*np.maximum(0.,abs(raw[:,2])-.5)-z[:,3]))
+        assert play_delta<1.e-6 and np.max(abs(z[:,0]-raw[:,0]))<1.e-7
+        assert np.max(abs(z[:,1]-1./HZ))<1.e-10
         q=matrix(w/'trace.csv.poses',31)[-60*HZ:,30]
         ang=np.rad2deg(q-q[0]);guards=matrix(w/'trace.csv.guard',78)
         windows,quarters=measures(h,ang,setup['metal_pairs'])
+        control=assess_control(status,guards,extra)
         p=archive/(name+'.npz');np.savez_compressed(p,last=h.T,phase=ang)
         with np.load(p,allow_pickle=False)as u:assert np.array_equal(u['last'],h.T)and np.array_equal(u['phase'],ang)
         csvpath=dest/(name+'.csv')
@@ -137,7 +164,10 @@ def extend(project,model,r,ev,archive,whole=False):
             station=at,station_sha=sha(ref),extended_by_s=57,reference_s=3,rate=HZ,required_pairs=setup['metal_pairs'],
             electrical_configuration=bool(setup['metal_pairs']),observation=how,same_first_3s=True,window=windows,
             quarter_sha=sha(csvpath),retained=sha(p),steps=60*HZ,decision=status['decision'],warnings=status['warnings'],
-            rescored=False,bearing_error_N=z[:,4].max(),open_gap_force_N=z[:,6].max(),late_alarms=int(np.count_nonzero(guards[-extra//32:,71])))
+            rescored=False,bearing_error_N=z[:,4].max(),open_gap_force_N=z[:,5].max(),clear_gap_force_N=z[:,6].max(),
+            force_in_clear_gap_steps=int(np.sum(z[:,6]>1.e-5)),play_pressure_max_error_N=play_delta,
+            physical_supported=windows[-1]['supported'],combined_supported=bool(windows[-1]['supported']and control['late_control_ok']),
+            history_sha=sha(attempts)if attempts.exists()else None,from_start=at==0,**control)
         write(dest/key,rec)
         print(name,case['grade'],windows[-1]['supported'],windows[-1]['low_stop_N'],windows[-1]['bad_steps'],flush=True)
 if __name__=='__main__':
@@ -147,4 +177,9 @@ if __name__=='__main__':
     p.add_argument('--basis',action='store_true');p.add_argument('--whole',action='store_true')
     a=p.parse_args()
     if a.basis:basis(a.model.resolve(),a.trial.resolve(),a.evidence.resolve())
-    else:extend(a.project.resolve(),a.model.resolve(),a.trial.resolve(),a.evidence.resolve(),a.archive.resolve(),a.whole)
+    else:
+        paths=(a.project.resolve(),a.model.resolve(),a.trial.resolve(),a.evidence.resolve(),a.archive.resolve())
+        try:extend(*paths,a.whole)
+        except PrefixMismatch as e:
+            print('replaying complete finish from original initial state',str(e),flush=True)
+            extend(*paths,True)

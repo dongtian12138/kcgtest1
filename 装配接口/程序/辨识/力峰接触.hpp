@@ -6,7 +6,7 @@
     static bool fresh=true;
     if(fresh){
         highest.precision(17);
-        highest<<"tick,sub,time_s,finger,F_N,hand,connector,normal_N,tangential_N,gap_um,prior_velocity_mm_s,vx,vy,vz,nx,ny,nz,moment_z_Nmm";
+        highest<<"tick,sub,time_s,finger,F_N,hand,connector,normal_N,tangential_N,gap_um,prior_velocity_mm_s,x_mm,y_mm,z_mm,nx,ny,nz,lever_moment_z_Nmm,body,fx_N,fy_N,fz_N,couple_z_Nmm,axis_torque_Nmm";
         for(int g=0;g<p.m->nq;++g)highest<<",q"<<g;
         highest<<"\n";
         fresh=false;
@@ -47,7 +47,12 @@
              <<','<<c.dist*1000.<<','<<p.d->efc_vel[c.efc_address];
             for(int h=0;h<3;h++)highest<<','<<c.pos[h];
             for(int h=0;h<3;h++)highest<<','<<sign*c.frame[h];
-            highest<<','<<moment;
+            const int target=p.m->geom_bodyid[c.geom[sign>0?1:0]];
+            highest<<','<<moment<<','<<(target==p.sys.ring?"sleeve":"barrel");
+            for(int h=0;h<3;h++)highest<<','<<.001*sign*r[h];
+            double couple[3];mju_mulMatTVec3(couple,c.frame,w+3);
+            const double pure=.001*sign*(R[2]*couple[0]+R[5]*couple[1]+R[8]*couple[2]);
+            highest<<','<<pure<<','<<moment+pure;
             for(int g=0;g<p.m->nq;g++)highest<<','<<prior_pose[g];
             highest<<'\n';
         }

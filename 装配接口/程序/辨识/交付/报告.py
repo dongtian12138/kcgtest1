@@ -54,8 +54,8 @@ def blocks(d):
     return fig(svg,160,'橙点为旋松途中近停的起始角，短竖线为螺纹脱开判据，灰线延伸到两端分离。零度从旋松指令开始计算。')
 def pressure_plot(rows):
     colors=['#a2491c','#006c5d','#416791']
-    s='';ys=lambda v:188-v*1.25
-    for i in (0,30,60,90,120):
+    s='';ys=lambda v:188-v*1.825
+    for i in (0,20,40,60,80):
         s+=line(50,ys(i),625,ys(i))+txt(40,ys(i)+4,str(i),'end')
     s+=txt(12,18,'N')
     for i,y in enumerate(rows):
@@ -70,7 +70,7 @@ def pressure_plot(rows):
             if i:s+=line(x-93,ys(rows[i-1][slot]),x,y,col,2.3)
             s+=dot(x,y,col,3.5)
             if slot==1:s+=txt(x,y-9,f(row[slot],1),'middle',col,11)
-    return fig(s,217,'TE · L03 的 F1，同一段约 120 ms 的电机指令。1× 为 7,680 Hz。全程每指最高值见逐例表。')
+    return fig(s,217,'校正后 J599 满针地面 L01 的 F1，同一段约 120 ms 的电机指令。1× 为 7,680 Hz。全程每指最高值见逐例表。')
 def grade(x):
     return {'SEATED_AND_LOADED':'通过','STOP_PICKUP':'取件中止','STOP_GUARD':'保护中止','STOP_ROUTE':'路径中止',
          'STOP_KEY':'寻键中止','STOP_ROTATION':'旋进中止','STOP_TRANSFER':'交接中止','SEATED_THEN_RELAXED':'抵肩后卸载',
@@ -186,15 +186,24 @@ def bearing_section(data,box):
 
 def verdict_section(data,control,box):
     w=heading('腕部有回矩，外壳是否抵肩','L 控制器在正向短脉冲后测制动力矩与轴向力。二者的比值有长度量纲。它可以大于螺套半径，不能解释为本体进给。')
-    rows=[]
-    for k in ['C_L01','C_L05','C_L11','TE_L09']:
-        raw=read(P/'回矩窗口'/f'{k}.json');q=[a for a in raw['windows']if a['used_for_approval']][-1]
-        a=[v for v in read(P/'制动位姿'/f'{k}.json')['records']if v['approved']][-1]
-        b=read(P/'端面密封'/f'{k}.json')['projection']
-        rows.append([k,f(q['braked_N'],3),f(q['braked_Nm'],4),f(q['lever_mm'],3),f(a['encoder_tightening_deg'],1),f(a['ring_net_tightening_deg'],4),f(b['minimum_station_mm'],4)])
-    w+='<h3>修正前四个提前许可样本</h3>'
-    w+=table(['编号','轴力 N','力矩 N·m','比值 mm','腕角 °','螺套 °','余隙 mm'],rows,'compact number zebra')
-    w+='<p class="note">腕角取正向检验开始至制动窗的编码器读数变化。螺套为同段相对本体的净旋紧角。余隙取从交接到结束的 32 个金属止口采样点最小值。四次均已撤手，止口反力一直为零。</p>'
+    rows=[];balances=[]
+    for k in ['C_L01','TE_L09']:
+        if not any(u['tag']==k for u in data):continue
+        q=next(u for u in data if u['tag']==k)
+        vote=[x for x in read(E/'许可路径'/f'{k}.json')['windows']if x['approved']][-1]
+        a=[v for v in read(E/'制动位姿'/f'{k}.json')['records']if v['approved']][-1]
+        state=q['equilibrium'];loads=state['reactions']
+        path='回矩和做功'if vote['work_branch']and vote['lever_branch']else ('回矩' if vote['lever_branch']else'做功')
+        rows.append([k,path,f(vote['braked_N'],3),f(vote['braked_Nm'],4),f(a['encoder_tightening_deg'],1),f(a['ring_net_tightening_deg'],4),f(state['gap'],4)])
+        balances.append([k,*[f(loads[x],3)for x in ['thread','seal','clip','band','stop']],f(loads['applied_barrel'],3)])
+    w+='<h3>修正后两款件的放行证据</h3>'
+    if rows:
+        w+=table(['编号','末端支路','轴力 N','矩 N·m','腕角 °','螺套 °','余隙 mm'],rows,'compact number zebra')
+        w+='<p class="note">腕角和螺套相对本体的净旋紧角取同一试探到制动窗口。余隙为撤手后 3 秒末帧计入倾斜的金属止口间隙。</p>'
+        w+='<h3>末帧的轴向力，座口向外为正</h3>'
+        w+=table(['编号','工作牙','孔周密封','夹簧','接地簧','金属止口','线束'],balances,'compact number zebra')
+        w+='<p class="note">单位 N。另计自重后，这两次地面记录的末帧力与力矩均平衡。整件受力相加时，内部止推和防松反力抵消。独立测得的空手状态不能证明金属贴合。</p>'
+    else:w+=panel('等待已撤手工况的原始波形。')
     w+='<h3>把回矩分解到同一根螺套转轴</h3>'
     u=[]
     for k in ['C_L01','TE_L09']:
@@ -205,7 +214,7 @@ def verdict_section(data,control,box):
     n=len(data);permits=[x for x in data if x.get('release')and x['release']['accepts']]
     early=sum(bool(x['release']['missed'])for x in permits)
     w+=panel(f'修正后已有 {n} 次满针整程核验。其中 {len(permits)} 次实际进入撤手保持且有批准记录，{early} 次批准并撤手却全程无止口承载。',early>0)
-    w+='<h3>原控制器继承了哪些假设</h3><p>控制端继续使用旧 M2 的 7.580 mm 回矩参考和 3.75° 探测脉冲。新件的螺纹摩擦、止推和止退面均已变化。把两条放行路径同时列为必要条件仍拦不住表内三个 J599 反例。旧 M2 通过的 32 条记录也只有 2 条在末制动窗满足原静稳比较。</p>'
+    w+='<h3>原控制器继承了哪些假设</h3><p>控制端继续使用旧 M2 的 7.580 mm 回矩参考和 3.75° 探测脉冲。新件的螺纹摩擦、止推和止退面均已变化。旧 M2 通过记录中，17 例仅走回矩支路，3 例仅走做功支路，12 例两路均通过。若强制两路同时满足，20 例真通过会被拦截，仍会放过修正后的 J599 L01。</p>'
     sheet('制动查验与金属止口　/　原始传感器信号独立复算','放行与实际承载',w,box)
 def material_section(box):
     w=heading('密封刚度怎样影响插深和指力','以下是修正前 TE 地面 L01 的材料敏感性试验。按原动力学从密封尚未受力的动作 88 开始，在动作 119 之前停止。')
@@ -297,13 +306,16 @@ def make(final=False):
         if p.exists():
             a=read(p)
             assert a['source_nq']==30 and a['source_sha']==proofs['models'][v]['model_sha']
-            cycle.append([v,a['tighten']['in_travel'],a['loosen']['n'],f(a.get('contact_to_clear_deg'),1),
-                  '完成'if a['cycle_ok']else'未完成'])
+            y=read(E/'阻力复核'/p.name)['bound']
+            full=E/'分离复核'/p.name
+            text='待复核'if not full.exists()else ('已分离'if read(full)['fully_separated']else'未证实')
+            angle=f(y['last_loaded_angle_deg'],2)+' / '+f(y['projected']['disjoint_through_end_deg'],2)
+            cycle.append([v,a['tighten']['in_travel'],a['loosen']['n'],angle,text])
         else:cycle.append([v,'待核验','待核验','—','—'])
     w+='<h3>从 L 装配副本取出的独立连接器</h3>'
-    w+=table(['版本','旋紧途中近停','旋松途中近停','到脱牙 °','整圈检具'],cycle,'number compact')
-    w+='<p class="note">第二组只提取整程所用几何和接触函数，保留六个本体自由度、螺套游隙和转动。用相同的 7,680 Hz 复算，去掉三指和线束。抵肩后的低速段单列。</p>'
-    w+=panel('近停是数值事件。J599 用三个等效阻力区描述观察到的方向差异。改变速度和阻尼后，每种配置在 21 组独立同轴输入中有 10 组符合原先的方向和次数。不能由三次卡顿推断物件内部只有三个齿。',True)
+    w+=table(['版本','旋紧途中','旋松途中','末次承载 / 确认脱牙 °','整圈退出'],cycle,'number compact')
+    w+='<p class="note">第二组保留本体六个自由度和螺套游隙，按 7,680 Hz 计算，未接入三指和线束。计入偏心与倾角后给出保守脱牙界限。末次承载可早于脱牙。</p>'
+    w+=panel('J599 三处阻力来自样件反馈。若只把持续时间改为 15 ms，A、B 旋松近停都从 3 次变成 2 次。改变速度和阻尼后，每种配置在 21 组独立同轴输入中有 10 组符合原先的方向和次数。不能由三次卡顿推断物件内部只有三个齿。',True)
     sheet('手持反馈与独立检具　/　各次角度为模拟值','手持与整程分开核验',w,box)
 
     channels=read(E/'出线核对.json')
@@ -366,19 +378,22 @@ def make(final=False):
         w+='<h3>另一种中止发生在密封受压之后</h3>'
         w+='<p>地面 L01 的 TE 满针件最深到 14.585 mm。孔周凸台的法向和约 87.76 N，外围密封间隙下界约 0.0189 mm，止口反力为零。该力是连接器内部 128 个孔周位置的模拟反力，不能当成手指力。密封分区参照 '+cite(4,'系列 III 规范 §3.4.3.4')+'。</p>'
     sheet('逐次起牙相位　/　固定姿态诊断','修正前对照　·　TE M3.1',w,box)
-    a=historical['TE_L03']['refine'];b=historical['TE_L05']['refine']
-    assert a['digit']==b['digit']==1 and a['series'][-1][0]==64 and b['series'][-1][0]==64
-    w=heading('单指瞬时峰随积分步长变化','止推修正前的时间步对照。重放原控制状态至峰值附近，再锁定同一段电机指令与支承状态。螺套、三指和线束仍按动力学运动。只改变积分步长，原始判定保持不变。')
+    a=rows['C_L01']['refine']
+    assert a['digit']==1 and a['series'][-1][0]==64
+    w=heading('一步内最高的指力可靠吗','截取同一段约 120 毫秒的原始动作，保持电机目标和支承系数，改变积分步长。运动、接触和线束都重新求解。这组数值诊断不改变整程原判。')
     w+=pressure_plot(a['series'])
     tab=[]
-    for label,arr in [('TE · 轨道 L03',a),('TE · 地面 L05',b)]:
+    for label,tag in [('J599 · L01','C_L01'),('TE · L09','TE_L09')]:
+        if tag not in rows or not rows[tag]['refine']:continue
+        arr=rows[tag]['refine']
         for row in (arr['series'][0],arr['series'][-1]):
-            tab.append([label,str(row[0])+'×',*[f(x)for x in row[1:5]],f(row[5],3)])
-    w+=table(['F1 局部试验','频率','瞬时 N','1 ms N','10 ms N','100 ms N','力模积分 N·s'],tab,'number compact zebra')
-    w+=panel('轨道 L03 的瞬时值由 52.43 N 变为 106.83 N。局部 1 ms 平均峰在两档分别为 31.64 N、31.65 N。瞬时值对时步敏感，不能据此判断实际指垫会承受多少力。',True)
-    w+='<h3>峰值时究竟是哪个部位接触</h3>'
-    w+='<p>地面 L05 的 F1 在再抓时达到 51.83 N。用原手指 STEP 和新版连接环作独立距离检查，该时刻骨架与环相交或相切，胶垫距环约 0.0073 mm。F2、F3 在各自峰值时接触胶垫。几何零距离不等于实物压力已标定。</p>'
-    w+='<p class="note">合力先将同一指各接触力矢量相加再求模。法向和是标量之和。三个峰值不要求同时发生，不应直接相加。窗口内的力模积分与矢量冲量也不同。</p>'
+            tab.append([label+' F'+str(arr['digit']),str(row[0])+'×',*[f(x)for x in row[1:5]],f(row[5],3)])
+    w+=table(['局部试验','频率','瞬时 N','1 ms N','10 ms N','100 ms N','力模积分 N·s'],tab,'number compact zebra')
+    step=read(E/'峰值相位'/'C_L01.json')['rows']
+    w+=panel(f'4 倍时峰值比原峰晚 {step[2]["delta_ms"]:.2f} ms。8 倍时最大值距窗口起点仅 {step[3]["left_ms"]:.2f} ms。64 倍时回到原峰时段取同宽平均为 {step[-1]["at_ref_bin_N"]:.2f} N。各档最大值可能来自不同碰撞。',True)
+    w+='<h3>可以判断什么</h3>'
+    w+='<p>这次 J599 的 4 倍与 64 倍局部 100 ms 均值峰相差约 0.03 N，瞬时最高值相差约 47 N。仅凭三指桥和腕力计无法还原微秒级接触峰。实物峰值还取决于指垫、指根刚度、载荷传感器带宽与安装方式。</p>'
+    w+='<p class="note">同指各接触力先做矢量和再求模。法向和是标量之和。窗口内的力模积分与矢量冲量不同。局部时间窗和整程的最高值也应分开。</p>'
     sheet('同指令数值诊断　/　局部窗口不回填整程','接触力与数值误差',w,box)
     material_section(box)
     w=heading('整程是否真的完成','保留 L 的原判。末段核对机器人是否已张开并撤离，牙面和止口是否持续承载、密封有无失压、有效承载针孔对数是否保持 128。达到某个插深本身不能通过。')
@@ -386,7 +401,7 @@ def make(final=False):
     for k,name in [('C','J599 满针'),('TE','TE 满针')]:
         z=[q for q in table_main if q['model']==k]
         tab.append([name,len(z),sum(bool(q['joint'])for q in z),sum(bool(q['seat'])for q in z),
-          sum(q['withdraw']is True for q in z),sum(q['pass_all']for q in z),sum(bool(q['extension']and q['extension']['full']and q['pass_all'])for q in z)])
+          sum(q['withdraw']is True for q in z),sum(q['pass_all']for q in z),sum(bool(q['extension']and q['extension']['combined']and q['pass_all'])for q in z)])
     w+=table(['型号','已核验','交接后记录','曾抵肩','已撤手','原判通过','通过且保持 60 s'],tab,'number compact')
     w+='<p class="note">交接后记录指已经进入后段且有完整的螺纹物理流。原判末窗为 3 秒，即 23,040 步。未到末窗的状态不做撤手后保持试验。</p>'
     extra=[a for a in table_main if a['extension']];replays=[a['observer']for a in allv if a['observer']]
@@ -395,6 +410,8 @@ def make(final=False):
         pending=len(reached)-len(extra)
         message=f'{len(reached)} 次满针记录达到原 3 秒末窗。'
         if extra:message+=f'其中 {len(extra)} 次逐步复现原末窗后又观察了 57 秒，每次统计 460,800 步。'
+        if extra:
+            message+=f'全程接触持续承载 {sum(x["extension"]["full"]for x in extra)} 次，延长段控制正常 {sum(x["extension"]["control_ok"]for x in extra)} 次。末列要求两项同时满足。'
         if pending:message+=f'另有 {pending} 次尚在复核延长记录。'
         n_false=sum(bool(x.get('release') and x['release']['missed'])for x in table_main)
         if n_false:message+=f'有 {n_false} 次程序许可撤手却始终未抵肩，仍保留未完成的判定。'

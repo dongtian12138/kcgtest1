@@ -47,6 +47,12 @@ def assemble(project,proof,archive,viewer=None,strict=False):
                 if strict:raise FileNotFoundError(display)
                 continue
             assert sha(viewer/'回放数据'/(tag+'.js'))==read(display)['payload']
+        if proof.name=='L定版':
+            pending=[k for k in ('腕座净空','腕座视场','手臂安装','显示回读','全程止推')if not(proof/k/f.name).is_file()]
+            if d['hold']and not (proof/'末态力平衡'/f.name).is_file():pending.append('末态力平衡')
+            if pending:
+                if strict:raise FileNotFoundError((tag,pending))
+                continue
         u=read(tape/'result.json');log=read(tape/'start/start.json')['log']if(tape/'start/start.json').exists()else{}
         shots=read(tape/'pickup/prefix.json')['observations']
         gauge=read(proof/'寻键'/f.name)if (proof/'寻键'/f.name).exists()else None
@@ -80,6 +86,19 @@ def assemble(project,proof,archive,viewer=None,strict=False):
             first_thread=fc.get('first_thread_depth_mm'),peak_depth=(fc.get('depth_extrema_mm')or[None,None])[1],label='J599'if m!='TE'else'TE D38999',original=d['original_grade'],
             modelsha=d['model'],result=d['receipt']['trial_result'],warnings=d['warnings'],outside=d['outside_tables'])
         meta=diagnostics(proof,d,tape,strict);desc.update(meta)
+        line_wire=read(proof/'腕座净空'/f.name).get('wire')if proof.name=='L定版'else None
+        if line_wire:
+            assert line_wire['source']==wd['wire_record']
+            assert abs(line_wire['sample_N']-wd['force_peak_N'])<1.e-9
+            assert abs(line_wire['sample_Nm']-wd['moment_peak_Nm'])<1.e-9
+        desc['root_steps']=line_wire
+        ending=proof/'末态力平衡'/f.name
+        if ending.exists():
+            x=read(ending)
+            assert x['source']==d['model']and x['result']==desc['result']and x['trial']==d['receipt']['trial_manifest']
+            desc['equilibrium']=dict(gap=x['min_rim_gap_mm'],annulus=x['min_annulus_gap_mm'],D=x['terminal_depth'],
+                arm_on=x['hand_on_connector'],flange_on=x['hand_on_flange'],reactions={k:v[2]for k,v in x['wrench_at_lip'].items()},
+                wrench=x['static_whole_residual'],residual=x['dynamic_residual'],sha=sha(ending))
         pressure=proof/'全程止推'/f.name
         if pressure.is_file():
             audit=read(pressure)
@@ -91,7 +110,7 @@ def assemble(project,proof,archive,viewer=None,strict=False):
             if not v:continue
             extras.append(dict(配置=m,编号=t,环境=p['env'],精度=p['precision'],来料=p['input'],手指='F'+str(i+1),
                 单指瞬时峰N=peak[0][i],时刻秒=v['s'],阶段=v['stage'],阶段内步号=v['step'],
-                峰值时接触部位='、'.join(v['parts']),接触点数=v['contacts']))
+                峰值时潜在接触部位='、'.join(v['parts']),候选接触对数=v['contacts']))
         for point in meta['angles']:
             angles.append(dict(配置=m,编号=t,环境=p['env'],精度=p['precision'],来料=p['input'],动作=point['action'],
                 承载峰时刻秒=point['s'],本段套筒净转角度=point['spin'],本段本体增量mm=point['feed'],
@@ -107,9 +126,12 @@ def assemble(project,proof,archive,viewer=None,strict=False):
               '保持窗最低止口N':desc['stop'],'保持窗最低牙面N':desc['thread'],'保持窗最低承载对数':desc['retained'],'整程通过':d['passed'],
               '运行秒':desc['time'],'记录步数':d['steps'],'合力峰所在动作':desc['phase'],'合力峰手指':desc['digit'],'原M2同条件':d['original_grade'],
               '模型SHA256':d['model'],'结果SHA256':desc['result']}
+        balanced=desc.get('equilibrium',{})
+        line.update(末帧本体插深mm=balanced.get('D'),末帧金属止口间隙mm=balanced.get('gap'),末帧周边密封间隙mm=balanced.get('annulus'))
         x=meta['observer']or{};z=meta['extension']or{}
         line.update(复核控制拍数=x.get('ticks'),报警数=x.get('alarms'),重置数=x.get('clears'),批准数=x.get('permits'),
-                    另验60秒持续承载=z.get('full'),另验一分钟失效步=z.get('unloaded'),另验一分钟止口最低N=z.get('low_stop'),
+                    另验延长控制正常=z.get('control_ok'),另验延长正报警=z.get('alerts'),另验延长复位=z.get('resets'),
+                    另验60秒承载且控制正常=z.get('combined'),另验60秒持续承载=z.get('full'),另验一分钟失效步=z.get('unloaded'),另验一分钟止口最低N=z.get('low_stop'),
                     另验一分钟牙面最低N=z.get('low_thread'),输入SHA256=d['receipt']['current_input'],原始记录SHA256=d['receipt']['trial_manifest'])
         q=meta['seal']or{}
         line.update(交接后最深mm=desc['peak_depth'],最深时承载对数=q.get('pin_at_depth'),
@@ -131,7 +153,9 @@ def assemble(project,proof,archive,viewer=None,strict=False):
         meter.append(dict(list(line.items())[:5],载荷非零指帧=d['load_frames'],表面距离下界mm=d['spatial_lower_mm'],
              表面距离上界mm=d['spatial_upper_mm'],工作牙最深交叠微米=desc['meshdepth'],局部复查数=desc['FCL'],
              符号不符数=desc['mismatch'],正间隙承力步数=desc['open_steps'],压力方程最大差N=desc['pressure_error'],
-             线束样本=wd['frames'],手线交叠记录=d['hand_cable']['交叠记录数'],出线点最大差mm=wd['max_root_error_mm'],线束根部峰力N=wd['force_peak_N'],线束根部峰矩Nm=wd['moment_peak_Nm'],
+             线束样本=wd['frames'],手线交叠记录=d['hand_cable']['交叠记录数'],出线点最大差mm=wd['max_root_error_mm'],线束根部240Hz峰力N=wd['force_peak_N'],线束根部240Hz峰矩Nm=wd['moment_peak_Nm'],
+             线束根部逐步峰力N=(line_wire or{}).get('step_N'),线束根部逐步峰矩Nm=(line_wire or{}).get('step_Nm'),
+             线束逐步覆盖到末态=(line_wire or{}).get('complete'),
              最短mm=wd['min_length_mm'],最长mm=wd['max_length_mm'],求解警告=d['warnings'],载荷越表=d['outside_tables'],
              线束原综合余量下界mm=wire_self.get('original'),仅非相邻段含出线扩径间隙下界mm=wire_self.get('bound'),
              线段配对检查数=wire_self.get('checks'),自距未排除接触的时段数=wire_self.get('uncertain')))

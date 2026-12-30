@@ -47,7 +47,13 @@ def diagnostics(proof,d,tape,strict):
         assert ext['same_first_3s'] and not ext['rescored']and ext['steps']==460800
         assert ext['quarter_sha']==sha(proof/'撤手延长'/(tag+'.csv'))
         x=ext['window'][-1];assert x['total']==460800
-        hold=dict(full=x['supported'],unloaded=x['bad_steps'],begin=x['first_bad_s'],
+        ok=ext.get('late_control_ok')
+        if 'combined_supported'in ext:
+            assert ext['physical_supported']==x['supported']
+            assert ext['combined_supported']==(x['supported']and ok)
+        hold=dict(full=x['supported'],combined=ext.get('combined_supported'),control_ok=ok,
+             code=ext.get('control_code'),alerts=ext.get('late_positive_alarms'),resets=ext.get('late_resets'),
+             unloaded=x['bad_steps'],begin=x['first_bad_s'],
              low_stop=x['low_stop_N'],low_thread=x['low_thread_N'],pair=x['pair_min'],touching=x['touching_steps'])
     if peak:
         assert peak['name']==tag and peak['model']==d['model']and peak['input']==inp and peak['same_steps']

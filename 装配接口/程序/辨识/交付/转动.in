@@ -57,11 +57,15 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
 <hr><h3>同一版本的步长对照</h3>
 <table><thead><tr><th>积分频率</th><th>旋紧</th><th>旋松</th><th>抵肩后</th></tr></thead><tbody id="matrix"></tbody></table>
 <p class="light">单位为 Hz。前两列按途中近停次数统计，旋紧后始终有止口力的片段列在最后一栏。</p>
+<div id="sweep" hidden><hr><h3>近停判据改变后</h3>
+<table><thead><tr><th>速度线</th><th>5 ms</th><th>10 ms</th><th>15 ms</th><th>20 ms</th><th>40 ms</th></tr></thead><tbody id="sweepRows"></tbody></table>
+<p class="light">各格为当前方向的途中近停次数。速度线相对于驱动转速，列为最低持续时间。主表取 5% 和 10 ms。</p>
+<p id="releaseBound" class="light"></p></div>
 <details><summary>数据来源和边界</summary><p id="source"></p><code class="hash" id="sha"></code></details>
 </aside></div>
 <section id="foot"><div><h3>如何计数</h3><p>实际转速的绝对值低于驱动速度 5%，连续至少 10 ms。起动、命令终点、脱牙之后和旋紧时已抵肩的低速段另外统计。力矩有峰但保持运动时，不计为近停。</p></div>
 <div><h3>如何理解三次阻力</h3><p>样件无针。A、B 分别代表插座空孔和已装金属插孔。三处等效阻力按使用者反馈建模，位置是模拟相位。不能据此确认零件齿数。TE 采用另一套候选结构。</p></div>
-<div><h3>和带线装配分开</h3><p>这里保留本体六个自由度、套筒转动及轴向游隙。手柄和线缆条件与机器人抓持不同。<a href="双环境核验.html">实手装配结果</a>按原 L 控制器从托盘取件，并独立核对撤手保持。</p></div></section>
+<div><h3>和带线装配分开</h3><p>这里保留本体六个自由度、套筒转动及轴向游隙。保持段仅 0.23 秒，未接入手臂和线束。<a href="双环境核验.html">实手装配结果</a>按原 L 控制器从托盘取件，并独立核对撤手保持。</p></div></section>
 </main>
 <script>
 const book=/*BODY*/{},db=book.sets,$=id=>document.getElementById(id)
@@ -87,7 +91,7 @@ function jump(x){
  $('clock').min=low;$('clock').max=high;$('clock').value=sec
  const a=data.subarray(index*9,index*9+9)
  $('point').textContent=fmt(a[0],3)+' s'
- $('state').innerHTML=[['实际转角',fmt(a[1])+'°'],['驱动力矩',fmt(a[2],3)+' N·m'],['螺套转速',fmt(a[3],3)+' rad/s'],['本体插深',fmt(a[4],3)+' mm'],['螺纹法向和',fmt(a[5],1)+' N'],['止口反力',fmt(a[6],1)+' N'],['机械承载对数',Math.round(a[7])+' 对'],['密封法向和',fmt(a[8],1)+' N'],['当前行程',dir[side]]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')
+ $('state').innerHTML=[['实际转角',fmt(a[1])+'°'],['驱动力矩',fmt(a[2],3)+' N·m'],['螺套转速',fmt(a[3],3)+' rad/s'],['本体插深',fmt(a[4],3)+' mm'],['螺纹法向和',fmt(a[5],1)+' N'],['止口反力',fmt(a[6],1)+' N'],['入簧候选对数',Math.round(a[7])+' 对'],['密封法向和',fmt(a[8],1)+' N'],['当前行程',dir[side]]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')
  draw()
 }
 function choose(j){
@@ -142,7 +146,7 @@ function load(){
  buttons('rates',Object.fromEntries(rates.map(v=>[v,nice(v)+' Hz'])),hz,k=>!!db[variant][k],k=>hz=k)
  $('notice').hidden=book.corrected_bearing&&book.total===12;$('notice').textContent=book.corrected_bearing?'已核对 '+book.total+' / 12 条止推修正后的独立台架记录。其余组合等待核验。':'这是内部止推修正前的独立转动对照。旧止推面会产生附加压力，不能用此处的数值标定实物。'
  $('name').textContent=(variant==='TE'?'D38999 M3.1':'J599 S3.0')+' · '+dir[side]
- $('counts').innerHTML=[['途中近停',u.number,'次'],[side==='loosen'?'到螺纹脱开':'初次金属抵肩',side==='loosen'?fmt(q.exitAngle,1):fmt(u.landmark,3),side==='loosen'?'°':'s'],['本段实转',fmt(u.travel,1),'°'],['本段驱动力矩峰',fmt(u.torque,3),'N·m']].map(([key,n,units])=>'<article><span>'+key+'</span><b class="number">'+n+' <small>'+units+'</small></b></article>').join('')
+ $('counts').innerHTML=[['途中近停',u.number,'次'],[side==='loosen'?(q.geometric?'可确认脱牙':'同轴参考角'):'初次金属抵肩',side==='loosen'?fmt(q.exitAngle,1):fmt(u.landmark,3),side==='loosen'?'°':'s'],['本段实转',fmt(u.travel,1),'°'],['本段驱动力矩峰',fmt(u.torque,3),'N·m']].map(([key,n,units])=>'<article><span>'+key+'</span><b class="number">'+n+' <small>'+units+'</small></b></article>').join('')
  $('about').textContent=u.number?'选择一次近停，放大查看转矩和角度。':'这段行程没有满足持续时间和转速条件的近停。'
  const box=$('events');box.replaceChildren();let count=0
  for(const [i,e]of u.events.entries()){
@@ -150,10 +154,15 @@ function load(){
   let b=document.createElement('button');b.dataset.which=i;b.innerHTML='<span class="row"><b>'+fmt(e.deg,2)+'°</b><span class="push">'+fmt(e.ms)+' ms</span></span><small>第 '+(++count)+' 次 · 局部驱动力矩峰 '+fmt(e.torque,3)+' N·m</small>';b.onclick=()=>choose(i);box.append(b)
  }
  const more=document.createElement('p');more.className='light'
- more.textContent='虚线标记'+(side==='loosen'?'螺纹脱开':'初次抵肩')+'。另列 '+(u.events.filter(x=>x.type!=='行程中').map(e=>e.type+' '+fmt(e.ms,1)+' ms').join('，')||'无')+'。'
+ more.textContent='虚线标记'+(side==='loosen'?(q.geometric?'最迟可确认的螺纹分离':'同轴参考边界'):'初次抵肩')+'。另列 '+(u.events.filter(x=>x.type!=='行程中').map(e=>e.type+' '+fmt(e.ms,1)+' ms').join('，')||'无')+'。'
  box.append(more)
  $('matrix').innerHTML=rates.map(k=>{let r=db[variant][k];return '<tr class="'+(k===hz?'current':'')+'"><td>'+nice(k)+'</td>'+(r?'<td>'+r.in_motion_tight+'</td><td>'+r.in_motion_release+'</td><td>'+r.after_contact+'</td>':'<td colspan="3">待核验</td>')+'</tr>'}).join('')
  $('source').textContent='本次共 '+nice(q.samples)+' 步。最大插深 '+fmt(q.depth,3)+' mm。独立检具卸掉手柄输入时，最低止口反力为 '+fmt(q.holdMin,2)+' N。该数值随材料和时步变化。完整记录摘要如下。'
+ $('sweep').hidden=!u.grid
+ if(u.grid){
+  $('sweepRows').innerHTML=[2.5,5,10,20].map(v=>'<tr><td>'+v+'%</td>'+u.grid.filter(e=>e[0]===v).map(e=>'<td'+(v===5&&e[1]===10?' style="background:#ddf5ee;color:#005c4e;font-weight:700"':'')+'>'+e[2]+'</td>').join('')+'</tr>').join('')
+  $('releaseBound').textContent='旋松最后一次牙面承载对应 '+fmt(q.lastLoad,2)+'°，同轴参考为 '+fmt(q.nominalAngle,2)+'°。计入倾斜、偏心和网格误差后，到 '+fmt(q.exitAngle,2)+'° 时可以确认两组螺纹不再相交。支承力取上一个积分区间，转角取区间末。'+(q.fullExit===true?'继续原指令 '+fmt(q.extraMs,2)+' ms，已验证整圈退出。卸载保持窗内至少 '+q.holdReal+' 个位置所在簧组承载。':'主曲线到两中心退出为止。')
+ }
  $('sha').textContent=q.data_sha
  document.documentElement.dataset.active=variant+'-'+hz+'-'+side
  choose(-1)

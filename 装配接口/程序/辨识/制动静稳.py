@@ -52,11 +52,11 @@ def compare(r,key,tag,ver=None):
         spread=3*(1000*noise[1]+abs(rho)*noise[0])/(last['measured'][0]-3*noise[0])
         assert abs(rho-float(p['lever_mm']))<2.e-7 and abs(spread-float(p['spread_mm']))<2.e-7
         res=dict(tag=tag,case=key,turn=turn,action=action,pulse=read(r/'result.json')['outcome'],
-              stop_loaded=bool(read(r/'result.json')['checks']['seat_reaction_seen']),
+              seat_ever=bool(read(r/'result.json')['checks']['seat_reaction_seen']),
               threshold=lim.tolist(),zero_packets=len(z),extra=s,first=stable(600),last=last,
               lever_mm=rho,spread_mm=spread,work_J=work,force_offset=base.tolist(),
               entered_by_positive=p['positive']=='1',work_path=bool((vote['prior']=='1'or rho>20*(.45-.00762/(.020*math.tau))/(1+.45*.00762/(.020*math.tau)))and vote['above_work']=='1'),
-              support_retest=vote['pressure_test']=='1',passed_original=True,unmodified_result=sha(r/'result.json'),
+              support_retest=vote['pressure_test']=='1',authorized=True,passed_original=read(r/'result.json')['outcome']=='SEATED_AND_LOADED',unmodified_result=sha(r/'result.json'),
               sensing=m['finish/trajectory.csv.sensing'],zero_input=source,
               decision=m['finish/trajectory.csv.qualification'],response=m['finish/trajectory.csv.reserve'])
         out.append(res)
@@ -85,8 +85,8 @@ def collect(l,archive,proof):
     q.with_suffix('.part').replace(q)
     with (d/'许可窗口.csv').open('w',encoding='utf-8-sig',newline='')as fp:
         wr=csv.writer(fp,lineterminator='\n')
-        wr.writerow(['版本','工况','动作','止口承载','额外等待块','轴向力均值差N','回矩均值差Nm','腕角均值差度','轴向界N','力矩界Nm','角度界度','符合静稳条件','回矩路径','做功路径','启用差压'])
-        for t in legacy+tests:wr.writerow([t['tag'],t['case'],t['action'],t['stop_loaded'],t['extra'],*t['last']['delta'],*t['threshold'],t['last']['satisfied'],t['entered_by_positive'],t['work_path'],t['support_retest']])
+        wr.writerow(['版本','工况','动作','全程曾抵肩','额外等待块','轴向力均值差N','回矩均值差Nm','腕角均值差度','轴向界N','力矩界Nm','角度界度','符合静稳条件','回矩路径','做功路径','启用差压'])
+        for t in legacy+tests:wr.writerow([t['tag'],t['case'],t['action'],t['seat_ever'],t['extra'],*t['last']['delta'],*t['threshold'],t['last']['satisfied'],t['entered_by_positive'],t['work_path'],t['support_retest']])
 if __name__=='__main__':
     if not __debug__:raise SystemExit('enable checks')
     a=argparse.ArgumentParser(description=__doc__)
