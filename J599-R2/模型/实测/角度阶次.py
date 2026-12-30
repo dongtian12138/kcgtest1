@@ -19,13 +19,25 @@ def estimate(angle,torque):
     # Disallow orders with fewer than 4 samples per period over any angular gap.
     max_gap=np.diff(q).max();upper=int(min(200.,np.pi/(2*max_gap)))
     lower=max(1,int(np.ceil(4./span)))
-    if upper<lower:raise ValueError('角采样不足以辨认四个以上的周期')
+    # The old dense-gear search requires four full repeats. A single
+    # coupling turn cannot meet this rule for an order-three component.
+    # Test that user-specified order separately, without changing the scan.
+    if upper<lower and (span*3<2.-1.e-9 or upper<3):
+        raise ValueError('角度覆盖或采样无法支持周期核查')
     # Fit simultaneously with a quadratic trend. A trapezoidal angular weight
     # prevents stopped intervals from dominating the frequency fit.
     theta=q-q.mean();t=theta/np.ptp(theta);w=np.sqrt(np.gradient(theta))
     poly=np.column_stack([t*0+1,t,t*t])
     a=np.linalg.lstsq(w[:,None]*poly,w*r,rcond=None)[0]
     res=r-poly@a;power=np.sum((w*res)**2)
+    fixed=dict(order=3,origin='handheld observation',covered_cycles=3.*span,estimated=False)
+    if span*3>=2.-1.e-9 and max_gap<=np.pi/12+1.e-12 and power>1.e-22:
+        design=np.column_stack([poly,np.sin(3.*theta),np.cos(3.*theta)])
+        h,residual,rank,sv=np.linalg.lstsq(w[:,None]*design,w*r,rcond=None)
+        if rank==5:
+            gain=1.-np.sum(((r-design@h)*w)**2)/power
+            fixed.update(estimated=True,amplitude_Nm=float(np.linalg.norm(h[-2:])),fraction=float(max(0.,gain)))
+    if not fixed['estimated']:fixed['note']='No resolved nonconstant signal or inadequate coverage or sampling'
     ranks=[]
     if power>1.e-22:
         for k in range(lower,upper+1):
@@ -34,8 +46,8 @@ def estimate(angle,torque):
             fraction=1.-np.sum(((r-P@h)*w)**2)/power
             ranks.append(dict(repeats_per_rev=k,amplitude_Nm=float(np.linalg.norm(h[-2:])),fraction=float(max(0,fraction))))
         ranks.sort(key=lambda a:-a['fraction'])
-    return dict(clockwise=bool(forward),distinct_angles=len(q),span_deg=360.*span,max_sample_gap_deg=float(np.degrees(max_gap)),
-        rayleigh_width_order=1./span,explored_orders=[lower,upper],raw_signed_extrema_Nm=[float(r.min()),float(r.max())],
+    return dict(order_three=fixed,clockwise=bool(forward),distinct_angles=len(q),span_deg=360.*span,max_sample_gap_deg=float(np.degrees(max_gap)),
+        rayleigh_width_order=1./span,explored_orders=[lower,upper]if lower<=upper else [],raw_signed_extrema_Nm=[float(r.min()),float(r.max())],
         leading_orders=ranks[:6],scope='Angle harmonics, not a physical tooth identification or a calibrated hardware limit.')
 def review(source):
     rows={}
@@ -61,6 +73,19 @@ def check():
             test.append(dict(synthetic=True,order=n,sign=sign,recovered=winner))
     x=np.linspace(0,360,721)
     assert not estimate(x,np.zeros_like(x))['leading_orders']
+    for direction in (1.,-1.):
+        for n in (3,5):
+            phi=direction*x
+            y=.2+.05*np.sin(n*np.radians(phi)+.5)+.01*np.radians(phi)
+            data=estimate(phi,y)
+            hypothesis=data['order_three']
+            assert hypothesis['estimated']
+            assert 3 not in [q['repeats_per_rev'] for q in data['leading_orders']]
+            if n==3:assert abs(hypothesis['amplitude_Nm']-.05)<1.e-9 and hypothesis['fraction']>.99999
+            else:assert hypothesis['fraction']<.05 and data['leading_orders'][0]['repeats_per_rev']==n
+            test.append(dict(synthetic=True,order=n,sign=direction,order_three_fraction=hypothesis['fraction']))
+    assert not estimate(x,np.zeros_like(x))['order_three']['estimated']
+    assert not estimate(x[:241],np.sin(x[:241]))['order_three']['estimated']
     return test
 if __name__=='__main__':
     cli=argparse.ArgumentParser()

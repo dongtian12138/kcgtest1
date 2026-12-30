@@ -20,7 +20,7 @@ def per_load():
     cases=[]
     for k,sgn,F in itertools.product(['C','TE'],[-1,1],[20,90,240]):
         name=f'{k}_7680_{sgn}_{F}.json'
-        pre,post=[read(V/version/'传力'/name)for version in ('跨界','滑动')]
+        pre,post=[read(V/version/'传力'/name)for version in ('跨界','压力')]
         for r in (pre,post):
             require(not r['error'] and not r['warnings']and r['solved']==r['expected'],name)
             require((r['case'],r['load_N'],r['sign'],r['hz'])==(k,F,sgn,7680),name)
