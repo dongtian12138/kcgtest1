@@ -8,8 +8,9 @@ import json,sys,numpy as np,mujoco as mj
 root=Path(__file__).resolve().parents[1]
 S=json.loads((root.parent/'TE-D38999-J35-M3/模型/spec.json').read_text())['shell']
 R=S['ring_out'];w=S['grip']['cut_width']/2
-def verify(folder):
-    meta=json.loads((root/'验证/极值面'/(folder.name+'.json')).read_text())
+def verify(folder,tree=None):
+    tree=tree or root/'验证'
+    meta=json.loads((tree/'极值面'/(folder.name+'.json')).read_text())
     assert meta['model']=='TE'
     m=mj.MjModel.from_binary_path(str(folder/'start/live.mjb'));d=mj.MjData(m)
     with np.load(folder/'start/carry.npz')as p:mj.mj_setState(m,d,p['live'],mj.mjtState.mjSTATE_INTEGRATION)
@@ -51,8 +52,12 @@ def verify(folder):
                 nominal_projected_gap_um=1000.*(hand-shell),sufficient_radius_um=1000*zero,sweep=sweep))
             print(folder.name,round(1000*(hand-shell),5),round(1000*zero,4),round(1000*margin(.005),4),flush=True)
     assert witness
-    dest=root/'验证/槽口';dest.mkdir(exist_ok=True)
+    dest=tree/'槽口';dest.mkdir(exist_ok=True,parents=True)
     (dest/(folder.name+'.json')).write_text(json.dumps(dict(trial=folder.name,peak_s=event['end_time_s'],
         main_radius_mm=R,slot_half_mm=w,reference_normal_N=event['normal_N'],simultaneous_pairs=len(event['pairs']),witness=witness),indent=2))
 if __name__=='__main__':
-    for a in sys.argv[1:]:verify(Path(a))
+    import argparse
+    cmd=argparse.ArgumentParser()
+    cmd.add_argument('--evidence',type=Path,default=root/'验证')
+    cmd.add_argument('runs',nargs='+',type=Path);a=cmd.parse_args()
+    for run in a.runs:verify(run,a.evidence)

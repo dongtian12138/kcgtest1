@@ -102,11 +102,13 @@ def check(build,trial,action,tmp,span,coupled=False,last=None,highest=64,thread=
     first=max(0,j-round(hz*span/1000));end=min(len(q),j+round(hz*span/1000)+1);u=q[first:end]
     home=base/'验证'
     cfg=read(build/'model_provenance.json')
-    if 'blade_history'in cfg or 'tangential'in cfg.get('valley',''):home=home/'静摩擦'
+    if 'metal_sliding'in cfg:home=home/'压力'
+    elif 'blade_history'in cfg or 'tangential'in cfg.get('valley',''):home=home/'静摩擦'
     folder=home/('牙面步长'if thread else '隐式对照' if coupled else '固定指令');folder.mkdir(exist_ok=True,parents=True)
     key=f'{trial.name}_{action}_{span}ms'if last==action else f'{trial.name}_{action}-{last}_{span}ms'
     r=dict(trial=trial.name,model=tag,action=action,last_action=last,peak_reference_s=float(q[j,0]),finger=int(k+1),
       interval=[float(u[0,0]-1./hz),float(u[-1,0])],dt_ref_s=1./hz,held_commands=int(end-first),observations=[])
+    if 'metal_sliding'in cfg:r.update(sensor_sha256=digest(meter/'2.f64'),result_sha256=read(meter/'summary.json')['evidence_sha'],source_build=digest(build/'model_provenance.json'))
     curves=[];threads=[]
     if thread:
         r.update(trigger='thread normal sum',mesh_sha=digest(f/'trajectory.csv.mesh'),full_step_sha=digest(meter/'m2_steps.f64'))

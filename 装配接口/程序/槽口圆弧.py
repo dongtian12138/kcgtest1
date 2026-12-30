@@ -41,9 +41,10 @@ def fillets(v,r):
     if worst>1.e-7:raise ValueError(('not a subset',worst))
     assert before.volume>new.volume
     return points[new.vertices],before.volume-new.volume,worst
-def check_support(m,trial):
+def check_support(m,trial,tree=None):
+    tree=tree or here/'验证'
     t=Path(trial).resolve()
-    o=read(here/'验证/极值面'/(t.name+'.json'))
+    o=read(tree/'极值面'/(t.name+'.json'))
     event=next(u for u in o['rows']if u['index']==0)
     raw=t/'finish/trajectory.csv.poses'
     q=np.memmap(raw,dtype='<f8',mode='r').reshape(-1,m.nq+1)
@@ -68,7 +69,7 @@ def check_support(m,trial):
             tests.append(dict(finger=pair['finger'],sleeve=pair['sleeve'],axis_margin_um=1000.*gap,contact_gaps_mm=contacts))
     assert tests
     return tests
-def create(src,dst,r_um,prior=None):
+def create(src,dst,r_um,prior=None,tree=None):
     src=src.resolve();dst=dst.resolve()
     if dst.exists()or dst.is_relative_to(src):raise ValueError('choose a new destination')
     meta=read(src/'model_provenance.json')
@@ -97,7 +98,7 @@ def create(src,dst,r_um,prior=None):
         note=dict(reference_sha=meta['diff']['data/grasp.xml']['output'],cells=records,radius_um=r_um,
             scope='sensitivity of 16 exterior edges only. Same parent envelope, unchanged mass and cameras.',
             removed_mm3=sum(c['volume_removed_mm3']for c in records),surface_sha=sha(filename))
-        if prior:note['replay_geometry']=check_support(m,prior)
+        if prior:note['replay_geometry']=check_support(m,prior,tree)
         meta['edge_sensitivity']=note
         meta['diff']['data/grasp.xml']['output']=sha(filename)
         for key,val in meta['diff'].items():
@@ -109,4 +110,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('src',type=Path);p.add_argument('dst',type=Path)
     p.add_argument('--um',type=float,required=True);p.add_argument('--frame',type=Path)
-    a=p.parse_args();create(a.src,a.dst,a.um,a.frame)
+    p.add_argument('--evidence',type=Path,default=here/'验证')
+    a=p.parse_args();create(a.src,a.dst,a.um,a.frame,a.evidence)
