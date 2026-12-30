@@ -7,7 +7,7 @@ def table(f,rows):
     with f.open('w',encoding='utf-8-sig')as fp:
         w=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n')
         w.writeheader();w.writerows(rows)
-def report(version='静摩擦'):
+def report(version='导向'):
     folder=original if version=='首轮' else original.parent/version/'八例'
     # The intermediate valley experiment changed only the J599 mechanism.
     roots=dict(C=folder,TE=original if version=='双面'else folder)
@@ -83,5 +83,5 @@ def report(version='静摩擦'):
 if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--version',choices=('首轮','双面','静摩擦','三次','跨界','压力'),default='静摩擦')
+    p.add_argument('--version',choices=('首轮','双面','静摩擦','三次','跨界','压力','分离','导向'),default='导向')
     ns=p.parse_args();report(ns.version)

@@ -77,7 +77,7 @@ def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False,
         fresh=MjModel.from_xml_path(str(front))
         assert fresh.nq==base.nq and fresh.nv==base.nv
         assert all(np.allclose(fresh.body(k).mass,[v['mass_g']*.001])for k,v in [('instrumented_tool',material.core),('ring',material.ring)])
-        assert fresh.ngeom<1024 and fresh.nmesh+1==fresh.ngeom
+        assert fresh.ngeom>0 and fresh.nmesh+1==fresh.ngeom
         V['solver']=dict(nq=fresh.nq,ngeom=fresh.ngeom,nmesh=fresh.nmesh,plug_g=material.core['mass_g'],sleeve_g=material.ring['mass_g'])
         V['visual_surfaces']=material.surface_archive(d)
         V['thread']=material.thread(d/'finish/socket.bin',step)
@@ -220,6 +220,10 @@ def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False,
         else:V['result_scope']='full 128-pair controller evaluation'
         from 观测 import meter
         meter(d)
+        if base.nq==24:
+            from 几何编号 import install as install_geometry_indices
+            install_geometry_indices(d)
+            V['geometry_indices']=dict(slots='loaded model ngeom',source=sha(root/'几何编号.py'))
         outputs=sources(d)
         V['diff']={k:dict(source=inp.get(k),output=v)for k,v in outputs.items() if inp.get(k)!=v}
         V['control_unchanged']=all(outputs[k]==v for k,v in inp.items()if k.startswith(('control/','challenge/','branch/')))

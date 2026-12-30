@@ -67,7 +67,7 @@ def create(source,target):
 '''+s)
     for name in ('finish/plant.hpp','finish/station.hpp'):
         if name in meta['diff']:meta['diff'][name]['output']=sha(b/name)
-        else:meta['diff'][name]=dict(original=sha(a/name),output=sha(b/name))
+        else:meta['diff'][name]=dict(source=sha(a/name),output=sha(b/name))
     for q in b.rglob('*'):
         if not q.is_file():continue
         rel=q.relative_to(b)

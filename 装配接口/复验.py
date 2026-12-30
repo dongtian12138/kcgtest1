@@ -38,6 +38,7 @@ def cli():
     p.add_argument('--hz',type=int,choices=[7680,15360,30720],default=7680,help='cycle or transmission sampling rate, never applied to ground trials')
     p.add_argument('--reference-search',action='store_true',
           help='use the earlier bounded lookup to reproduce the 20 micrometre control')
+    p.add_argument('--reference-guide',action='store_true',help='use the earlier chord representation as a geometric control')
     arg=p.parse_args();out=arg.out.resolve();v=arg.model
     if arg.action=='separation' and arg.reference_search:p.error('the separation tests need the new contact search')
     if out.exists() or arg.out.is_symlink():p.error('choose a fresh destination')
@@ -57,9 +58,11 @@ def cli():
         print('Running',Path(script).stem,flush=True)
         sp.run(task,cwd=home,check=True,env=env,stdout=log,stderr=sp.STDOUT if log else None)
     extra=[]if v=='TE'else['--sample']
-    original=build if arg.reference_search else out/'reference_model'
+    guide_base=build if arg.reference_guide else out/'guide_base'
+    original=guide_base if arg.reference_search else out/'reference_model'
     execute('构建副本.py',reference/'assembly',original,'--model',v,*extra,'--slip',64)
-    if not arg.reference_search:execute('程序/分离复查.py',original,build)
+    if not arg.reference_search:execute('程序/分离复查.py',original,guide_base)
+    if not arg.reference_guide:execute('程序/导向包络.py',guide_base,build,'--div',4)
 
     model=read(build/'model_provenance.json')
     require(model['target']==v and model['control_unchanged'] and model['source_nq']==24,'B4 identity')
@@ -68,11 +71,15 @@ def cli():
     require(('observed_turn'in model)==(v!='TE'),'component family')
     for name,x in model['diff'].items():
         if x['output']:require(x['output']==sha(build/name),name)
+    require('geometry_indices'in model and ('guide_envelope'in model)==(not arg.reference_guide),'geometry lookup')
     require(('separation'in model)==(not arg.reference_search),'search selection')
     rec=dict(action=arg.action,model=v,provenance=sha(build/'model_provenance.json'),input_archive=digest)
     if v in ('C','TE'):
         execute('程序/八例核查.py',build,reference,out/'runs','--report',results/'八例','--only-check')
     if arg.action=='geometry':
+        execute('程序/编号检具.py',build,'--out',results/'编号')
+        if not arg.reference_guide:
+            execute('程序/导向重检.py',build,'--out',results/'入口')
         execute('程序/物理回读.py',build,'--out',results/'几何')
         execute('程序/导程互易.py',build,'--step','.5','1','.25','--out',results/'导程回读')
         execute('程序/牙端虚功.py',build,'--out',results)

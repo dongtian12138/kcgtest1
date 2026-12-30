@@ -72,7 +72,9 @@ def launch(args):
     if dest.is_relative_to(build):raise ValueError('keep the trial outside the simulator')
     if args.report is None:
         parent=program.parent/'验证'
-        if 'metal_sliding'in meta:parent=parent/('压力' if meta['metal_sliding']['corrector_iterations']==64 else '滑动')
+        if 'guide_envelope'in meta:parent=parent/'导向'
+        elif 'separation'in meta:parent=parent/'分离'
+        elif 'metal_sliding'in meta:parent=parent/('压力' if meta['metal_sliding']['corrector_iterations']==64 else '滑动')
         elif 'incident_support'in meta:parent=parent/'跨界'
         elif 'observed_turn'in meta:parent=parent/'三次'
         elif 'thread_witness'in meta:parent=parent/'逐牙'
