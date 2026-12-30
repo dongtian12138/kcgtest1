@@ -42,6 +42,8 @@ def evaluate(lock,reserve,settled,transfer,vote):
     assert bool(int(settled['accepted']))==ok
     return dict(turn=int(vote['turn']),decision_action=int(settled['index']),step=int(vote['step']),
       eligible=robust,common_valid=valid,early=early,prior=prior,extra_stationary_blocks=int(vote['settle_blocks']),
+      reduced_target=bool(int(vote['reduce_support'])),requested_retest=bool(int(vote['request_support'])),
+      measured_difference_when_challenged_N=float(vote['delta_load_N'])if asserted else None,
       support_retest=asserted,actual_decrease=evidence,sigma_N=sf,sigma_Nm=sm,braked_N=F,braked_Nm=M,
       roll_deg=theta,measured_work_J=energy,comparison_work_J=(.55+3.*sm)*limit,drive_Nm=drive,strong_Nm=peak,
       lever_mm=q,uncertainty_mm=uncertainty,above_reference_mm=lever,brake_vs_forward_mm=brake,
@@ -56,25 +58,33 @@ def audit(r,name,code):
         path='finish/trajectory.csv.'+k
         assert sha(r/path)==receipt[path]
         inputs[k]=receipt[path];observations[k]=table(r/path)
-    rows=[]
+    rows=[];coverage=[]
     for vote in observations['qualification']:
+        rec=dict(turn=int(vote['turn']),original_approved=bool(int(vote['current'])),reason='reconstructed')
+        coverage.append(rec)
         turn=int(vote['turn'])
+        if not any(int(v['turn'])==turn for v in observations['reserve']):
+            rec['reason']='no probe';continue
         reserve=item(observations['reserve'],'turn',turn)
-        if reserve['valid']!='1':continue
+        if reserve['valid']!='1':rec['reason']='invalid probe';continue
+        if not any(int(v['turn'])==turn for v in observations['preload']):
+            rec['reason']='no opening window';continue
         ready=item(observations['preload'],'turn',turn)
-        if ready['observable']!='1':continue
+        if ready['observable']!='1':rec['reason']='unobservable';continue
         lock=item(observations['lock'],'index',turn)
         opts=[v for v in observations['transfer_state']if int(v['index'])==turn+3]
         if not opts:
-            assert not int(vote['current'])
+            rec['reason']='no load transfer record'
             continue
         assert len(opts)==1
         rows.append(evaluate(lock,reserve,ready,opts[0],vote))
     positives=[x for x in rows if x['approved']]
-    assert bool(positives)==bool(verify.get('hold')),name
+    assert len(positives)==sum(x['original_approved']for x in coverage),name
     h=verify.get('hold')
     return dict(case=name,result=sha(r/'result.json'),manifest=sha(r/'manifest.json'),records=inputs,
-        status=verify['outcome'],windows=rows,approved=len(positives),controller=code,
+        status=verify['outcome'],windows=rows,raw_votes=coverage,has_hold=bool(h),input=sha(r/'input.json'),
+        seat_ever=verify.get('checks',{}).get('seat_reaction_seen'),held_max_N=h['stop_normal_sum_N'][1]if h else None,
+        scope='Re-evaluation of the terminal logic from recorded vote inputs. A vote, release, and actual metal loading are separate.',approved=len(positives),controller=code,
         held_min_N=h['stop_normal_sum_N'][0]if h else None,program=sha(Path(__file__)),rescored=False)
 def write(out,a):
     out.parent.mkdir(parents=True,exist_ok=True)

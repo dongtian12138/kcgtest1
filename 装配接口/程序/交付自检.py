@@ -327,6 +327,40 @@ def check_suite(L,m,corrected,strict):
     assert report['diagnostics']==sha(ad/'程序/辨识/回放/读诊断.py')
     tags=set(records)
     if corrected:
+        voting=load(L/'快速筛查/判据对照.json')
+        assert voting['program']==sha(ad/'程序/快速筛查.py') and not voting['rescored']
+        for name,signature in voting['vote_files'].items():assert signature==sha(L/'许可路径'/name)
+        for name,signature in voting['summaries'].items():
+            src=L/'快速筛查/原记录'/name
+            assert signature==sha(src)
+            meta=load(src)
+            assert meta['script'] in (voting['program'],'dacc31ef9118f8022a057ea244631938d2f5f0740eee50a7a532c3c958de6bec') and not meta['score_changed']
+            assert meta['result']==records[name[:-5]]['result']
+        scans=L/'针高敏感性'
+        gpu=load(scans/'汇总.json')
+        assert gpu['program']==sha(ad/'程序/辨识/针高扫描.py')and gpu['cuda']==sha(ad/'程序/辨识/针高扫描.cu')
+        assert gpu['source']==sha(root/'J599-S3/模型/力学/pin.csv')and gpu['layout']==sha(root/'J599-S3/模型/contacts.csv')
+        assert gpu['cpu_checked']==41 and gpu['grid_peaks_only']and gpu['terminal_lookups']==128*gpu['depths']*gpu['shapes']
+        assert gpu['csv']==sha(scans/'分布.csv') and len(csvrows(scans/'分布.csv'))==gpu['shapes']
+        for field in ('cpu_max_error_N','cpu_max_error_Nmm','max_error_at_returned_peak_N','max_error_at_returned_bend_Nmm'):
+            assert 0.<=gpu[field]<1.e-7
+        for name in ('C_L01','TE_L09'):
+            src=L/'终检视野'/(name+'.json')
+            view=load(src);sample=load(L/'许可前视野'/(name+'.json'))
+            assert view['generator']==sha(ad/'程序/辨识/终检视野.py') and view['fit_source']==sha(ad/'程序/辨识/后环测高.py')
+            assert sample['source']==sha(src) and sample['program']==sha(ad/'程序/辨识/开手复测.py') and not sample['scored']
+            assert sample['reads'][-1]['estimate']==view['readouts'][0] and sample['fit']==view['fit_source']
+            assert view['results']==sample['result']==records[name]['result']
+        dpath=L/'同握支承/C_L01.json';pair=load(dpath)
+        assert pair['origin']==records['C_L01']['result']and pair['model']==records['C_L01']['modelsha']
+        assert pair['source']==sha(ad/'程序/辨识/同握判读.py')and pair['launch']==sha(ad/'程序/辨识/同握对照.py')
+        assert pair['brake_sha']==sha(dpath.with_suffix('.csv')) and not pair['rescored']
+        assert pair['common_before_change']==33863 and len(pair['source_streams'])==6
+        assert all(q['first_change']is None or q['first_change']>=q['common_prefix']for q in pair['source_streams'].values())
+        assert all(q['stop_max_N']==0 and q['approved'] for q in pair['windows'])
+        assert len({q['decision_integration_step'] for q in pair['windows']})==2
+        assert pair['common_600_change_N']>pair['comparison_scale_N']
+    if corrected:
         original_votes=load(L/'许可路径'/'M2对照.json')
         assert len(original_votes['examples'])==sum(original_votes['approved_routes'].values())==32
         assert all(d['program']==sha(ad/'程序/辨识/许可路径.py')and d['approved']==1 for d in original_votes['examples'])
@@ -339,7 +373,12 @@ def check_suite(L,m,corrected,strict):
             # All legacy trials in the frozen roster are retained, separately
             # from corrected scores. Unstarted originals were not run.
             expected=set(load(L/'原止推对照清单.json')['cases'])
-            assert len(expected)==34 and tags==expected,sorted(expected-tags)
+            roster=load(L/'原止推对照清单.json')
+            retired=roster['incomplete_controls']
+            assert set(retired)=={'C_L04','C_L06','C_L07'}and not (set(retired)&tags)
+            assert all(x['scored']==False and len(x['raw_prefix'])==64 for x in retired.values())
+            assert len(expected)==roster['registered_before_change']==34 and tags|set(retired)==expected
+            assert len(tags)==31
     for file in ('逐例整程','逐例指力','逐例接触和线束'):
         rows=csvrows(L/(file+'.csv'))
         assert len(rows)==len(tags) and tags==set(row['配置']+'_L'+row['编号']for row in rows)
@@ -394,6 +433,20 @@ def check_suite(L,m,corrected,strict):
             close(bearing['pressure_high_N'],a['bearing']['peak'],1.e-10)
             assert bearing['clear_gap_steps']==a['bearing']['clear']==sum(u['force_in_clear_gap_steps']for u in bearing['stages'].values())
             assert bearing['samples']==sha(L/'全程止推'/(case+'.csv'))
+            if (L/'中断重验'/key).is_file()or (strict and case in ['C_L03','C_L07','C_L13','TE_L03','TE_L07','TE_L13']):
+                restored=load(L/'中断重验'/key)
+                assert restored['model']==d['model'] and restored['manifest']==truth['trial_manifest']
+                assert restored['result']==a['result']and restored['input']==truth['current_input']
+                assert restored['program']==sha(ad/'程序/辨识/前缀复核.py')and not restored['rescored']
+                assert restored['injected_bytes']==0 and len(restored['same_seam_fields'])==5
+                assert restored['compared_bytes']==sum(x['n']for x in restored['checks'].values())
+            if (L/'手线复核'/key).exists():
+                review=load(L/'手线复核'/key)
+                assert review['manifest']==truth['trial_manifest']and review['result']==a['result']
+                assert review['script']==sha(ad/'程序/辨识/手线证据.py') and not review['rescored']
+                for part in review['covered']:
+                    assert part['posthoc_sha']==sha(L/'手线细查'/(case+'_'+part['link']+'.json'))
+                    close(part['discrete_lower_mm']-review['capsule_additional_mm'],part['capsule_lower_mm'])
             assert bearing['sensor_stage_rows'] and abs(bearing['start_play_mm'])<=.5
             for u in bearing['stages'].values():
                 assert u['play_pressure_max_error_N']<1.e-6 and u['new_contact_first_step_count']==u['plus_face_closing_count']+u['minus_face_closing_count']

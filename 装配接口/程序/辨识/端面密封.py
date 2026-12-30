@@ -112,7 +112,12 @@ def check(b,r,proof):
             if q.any():peak_exterior=max(peak_exterior,float(np.max(y[i:j,14][q])))
             # For each lip track its last loading/unloading transition
             # from the measured trajectory, rather than taking velocity sign.
-            if D.max()+15*radius.max()+lip_a*(1-Z[:,2].min())>=lip0 or open_history.any():
+            # No lip can enter the reversed branch while every shoulder
+            # point is open. For each local s, s <= D + a*(1-cos)
+            # + 15*sin < shoulder - gap because a < shoulder and
+            # 15 < 19.335. Keep the exact branch test near equality.
+            assert lip_a<shoulder
+            if open_history.any() or (exact_gap.min()<=1.e-8 and D.max()+15*radius.max()+lip_a*(1-Z[:,2].min())>=lip0):
                 v=D[:,None]+lip_a*(1-Z[:,2:3])-Z[:,:2]@xy.T
                 gate=(v>=shoulder)|(v<lip0)|(D[:,None]<=13.4)
                 p=gate.any(axis=0);sel=np.flatnonzero(p)

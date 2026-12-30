@@ -37,12 +37,13 @@ def check(model,r,ev):
     e=mj.MjData(m)
     with np.load(f/'carry.npz',allow_pickle=False)as z:
         mj.mj_setState(m,e,z['live'],mj.mjtState.mjSTATE_INTEGRATION)
+        wire=z['wire'].copy()
     assert np.array_equal(e.qpos,p[-1,1:]) and e.time==p[-1,0]
     external=e.xfrc_applied.copy()*.001
     # Reconstruct the PRE-integrator rotation and the body COM. Do not
     # recompute contacts or loads. Acceleration from two adjacent velocities.
     pre=mj.MjData(m);pre.mocap_pos[:]=e.mocap_pos;pre.mocap_quat[:]=e.mocap_quat
-    pre.qpos[:]=p[-2,1:]
+    pre.qpos[:]=p[-2,1:];pre.time=p[-2,0]
     mj.mj_differentiatePos(m,pre.qvel,dt,p[-3,1:],p[-2,1:])
     pre.qacc[:]=(e.qvel-pre.qvel)/dt
     derived=np.empty(m.nv)
@@ -68,6 +69,38 @@ def check(model,r,ev):
         vecs['applied_'+tag]=np.r_[force,R.T@external[i,3:]+np.cross(lever,force)]
         gravity=R.T@m.opt.gravity*(.001*m.body_mass[i])
         vecs['weight_'+tag]=np.r_[gravity,np.cross(lever,gravity)]
+    fields=None
+    if (r/'orbit.json').exists():
+        assert sha(r/'orbit.json')==hashes['orbit.json']and sha(r/'harness.json')==hashes['harness.json']
+        assert not m.opt.gravity.any()and wire[91]==1. and pre.time>=wire[5]
+        orbit=read(r/'orbit.json');rate=orbit['rate_rad_s'];rad=orbit['radius_m']
+        mu=orbit['GM_m3s2'];ug=9.80665e-6
+        assert abs(rate*rate-mu/rad**3)<1.e-16 and abs(np.max(abs(e.qfrc_applied[21:])))<1.e-7
+        u=pre.time*math.tau
+        hi=math.sqrt(.5*(40.**2-3.138**2))
+        base_acc=ug*np.array([hi*math.sin(.25*u+.53)-.50,
+            hi*(math.sin(.87*u+1.08)+math.sin(1.65*u+2.17)),
+            3.138*math.sqrt(2.)*math.sin(.1*u)+hi*math.sin(1.30*u+.92)])
+        # Independent vector evaluation. The Earth center is on the
+        # negative local z axis. Use expm1 to avoid cancellation.
+        om=np.array([0.,rate,0.]);up=np.array([0.,0.,1.])
+        fields=dict(program_source=sha(model/'physics/orbit.hpp'),params=hashes['orbit.json'],
+                    reference='socket lip axes, N and N mm',evaluation_time_s=pre.time,remaining_gravity=m.opt.gravity.copy())
+        for obj,label in [(object_id,'barrel'),(ring,'ring')]:
+            vel=np.zeros(6);mj.mj_objectVelocity(m,pre,mj.mjtObj.mjOBJ_BODY,obj,vel,0)
+            w=vel[:3];v=vel[3:]*.001;x=pre.xipos[obj]*.001;mass=m.body_mass[obj]
+            dr=math.expm1(-1.5*math.log1p(2.*x[2]/rad+(x@x)/(rad*rad)))
+            gravity=-mu/rad**3*((1.+dr)*x+rad*dr*up)
+            acceleration=gravity-np.cross(om,np.cross(om,x))-2.*np.cross(om,v)-base_acc
+            U=pre.ximat[obj].reshape(3,3);I=U@np.diag(m.body_inertia[obj])@U.T
+            correction=np.cross(w,I@om)+np.cross(om,I@(w+om))-I@np.cross(w,om)
+            moment=(3.*mu/rad**3*np.cross(up,I@up)-correction)*.001
+            force=R.T@(mass*acceleration)
+            fields[label+'_field']=np.r_[force,R.T@moment+np.cross(point(pre.body(obj).xipos),force)]
+        fields['cable_on_barrel']=vecs['applied_barrel']-fields['barrel_field']
+        fields['ring_field_error']=fields['ring_field']-vecs['applied_ring']
+        assert np.max(abs(fields['ring_field_error']))<1.e-8,fields
+    else:assert wire[91]==0.
     # For the free barrel coordinates the tooth and thrust coupling is
     # internal. For the sleeve coordinates the same internal transmission
     # enters once, on the sleeve, and is not added to the full external load.
@@ -106,6 +139,7 @@ def check(model,r,ev):
         hand_on_flange=int(np.sum(np.max(hand[:,[9,15,21]],axis=1)>0.)),
         end_stop_N=[last[:,10].min(),last[:,10].max()],end_seal_N=[last[:,14].min(),last[:,14].max()],
         loaded_group_min=int(last[:,13].min()),rescored=False,
+        field_decomposition=fields,coordinates='static = socket lip; dynamic = world translation, free body local rotation, slide and spin',
         note='Applied loads include wire and any station field. Wrenches about socket origin in socket axes. Static residuals include gravity. Dynamic residual order is free xyz, free rotation xyz, slide, spin. N and N mm. Do not equate relative rotation to wrist command.')
     dst=ev/'末态力平衡';dst.mkdir(parents=True,exist_ok=True)
     (dst/(r.name+'.json')).write_text(json.dumps(base,ensure_ascii=False,indent=1,allow_nan=False,default=lambda x:x.tolist())+'\n')

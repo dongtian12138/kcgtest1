@@ -1,0 +1,49 @@
+--- a/程序/快速筛查.py
++++ b/程序/快速筛查.py
+@@ -129,12 +129,12 @@
+                 cylinder_margin_Nm=cyl-load,bevel_margin_Nm=chamfer-load))
+     assert len(result)==18
+     return result
+-def compare(evidence=e,allow=None):
++def compare(evidence=e):
+     # Re-evaluate logical combinations only. No new contact trajectory,
+     # feedback path, hypothetical score, or real-world prediction.
+     legacy=read(evidence/'许可路径/M2对照.json')['examples']
+     assert len(legacy)==32
+-    new=[read(x)for x in sorted((evidence/'许可路径').glob('*_L*.json'))if allow is None or x.stem in allow]
++    new=[read(x)for x in sorted((evidence/'许可路径').glob('*_L*.json'))]
+     def select(a):
+         return [x for x in a['windows']if x['approved']]
+     yes=[select(z)[-1]for z in legacy if z['held_min_N']>0.]
+@@ -150,7 +150,6 @@
+ def main():
+     ap=argparse.ArgumentParser(description=__doc__)
+     ap.add_argument('--extract',nargs='+',type=Path,help='original trial directories for optional one-time extraction')
+-    ap.add_argument('--published',action='store_true')
+     ap.add_argument('--only-extract',action='store_true')
+     ap.add_argument('--write',action='store_true');a=ap.parse_args()
+     if not __debug__:raise SystemExit('verification requires assertions')
+@@ -158,11 +157,9 @@
+     for r in a.extract or []:extract(r.resolve())
+     if a.only_extract:return
+     t=time.perf_counter()
+-    allow=set(read(e/'统计.json')['data'])if a.published else None
+-    votes=compare(allow=allow);geom=mechanical()
++    votes=compare();geom=mechanical()
+     turns=[]
+     for q in sorted((work/'原记录').glob('*_L*.json')):
+-        if allow is not None and q.stem not in allow:continue
+         f=read(q);assert not f['score_changed']
+         if f['turns']:turns.append(dict(name=f['tag'],status=f['status'],all_100ms=f['torque_100ms_Nm'],**f['turns'][-1]))
+     for row in votes:print(row['rule'],row['original_32_rejected'],'historical rejected, misses',row['still_unsupported'])
+@@ -171,8 +168,8 @@
+             print(v['model'],'smooth cylinder / bevel / requested nominal, N m',*(round(v[k],4)for k in ('cylinder_credit_Nm','bevel_credit_Nm','mean_phase_Nm')))
+     for q in turns:print(q['name'],'last turn',q['turn'],'wrist mm',q['wrist_mm'],'ring deg / feed mm / peak 100 ms N m',*(round(q[k],5)if q[k]is not None else '-'for k in ['actual_joint_deg','actual_feed_mm','torque100']))
+     if a.write:
+-        evidence={path.name:sha(path)for path in sorted((e/'许可路径').glob('*.json'))if allow is None or path.stem in allow or path.stem=='M2对照'}
+-        manifests={path.name:sha(path)for path in sorted((work/'原记录').glob('*.json'))if allow is None or path.stem in allow}
++        evidence={path.name:sha(path)for path in sorted((e/'许可路径').glob('*.json'))}
++        manifests={path.name:sha(path)for path in sorted((work/'原记录').glob('*.json'))}
+         write(work/'判据对照.json',dict(program=sha(Path(__file__)),tests=votes,vote_files=evidence,
+             summaries=manifests,rescored=False,scope='Fixed decision packets. No new pass rate, trajectory, or simulation outcome.'))
+         datatable(work/'轴对称转矩.csv',geom);datatable(work/'末次旋进.csv',turns)

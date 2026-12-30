@@ -1,0 +1,75 @@
+{
+ "program": "b780a873199c615aaf342e88189e1ec8d44b672556b4346949395c704415d4f2",
+ "tests": [
+  {
+   "rule": "原末端逻辑",
+   "original_32_kept": 32,
+   "original_32_rejected": 0,
+   "already_approved_unsupported": 3,
+   "still_unsupported": [
+    "C_L01",
+    "C_L11",
+    "TE_L09"
+   ],
+   "missing_formal_retest": 27,
+   "no_formal_retest_in_unsupported": [
+    "C_L01",
+    "C_L11",
+    "TE_L09"
+   ]
+  },
+  {
+   "rule": "两路必须同时满足",
+   "original_32_kept": 12,
+   "original_32_rejected": 20,
+   "already_approved_unsupported": 3,
+   "still_unsupported": [
+    "C_L01",
+    "C_L11"
+   ],
+   "missing_formal_retest": 27,
+   "no_formal_retest_in_unsupported": [
+    "C_L01",
+    "C_L11",
+    "TE_L09"
+   ]
+  },
+  {
+   "rule": "要求提前遇阻",
+   "original_32_kept": 32,
+   "original_32_rejected": 0,
+   "already_approved_unsupported": 3,
+   "still_unsupported": [
+    "C_L01",
+    "C_L11"
+   ],
+   "missing_formal_retest": 27,
+   "no_formal_retest_in_unsupported": [
+    "C_L01",
+    "C_L11",
+    "TE_L09"
+   ]
+  }
+ ],
+ "vote_files": {
+  "C_L01.json": "500e5e4f2e8fc651e2f008bb538aa1c6e971968961bd0f749f3b9513242174cc",
+  "C_L05.json": "aed403c8ef5aed0b1f1b095399ab9519cd1d0551eb5511df887b1e66588bd3c3",
+  "C_L11.json": "d0a29af87e0c86f8efbf6ce4c2579a8a0b24fdd99723757caf6cbb56373c6eea",
+  "M2对照.json": "50902aa4ca01eefde310a6601f82d763f9129239f4b0ecd5bb3d5df3a3c6f59b",
+  "TE_L01.json": "92f8a74b4ab306d7b7a41286331041715299c88fe8434eb8656609c5a79bd51d",
+  "TE_L05.json": "b206fb03dcfd409c4be04aa7881d6e7b21469425fe7ab6b2feb859fcce74893a",
+  "TE_L09.json": "9992467c969c847d9d00d9130fa78efc973b00b81ea68827da8641c0e5136d39",
+  "TE_L11.json": "f10e47b5bc41a8f007532f6cc5545d078d09b4e2548b3c855279a1594f11bb73"
+ },
+ "summaries": {
+  "C_L01.json": "e7dba23db005d85cc883488e6179108f33fa950497c036bed174dd0ac95078b5",
+  "C_L05.json": "449501c915440e73899902a689134e0cb24bbadb1380868812cb5401f26e8c23",
+  "C_L11.json": "c210ed942bd2580bde345708665928702f28b92671eeea1ab3c86fff9184695c",
+  "TE_L01.json": "56a8c1ab64e66c82861b3c29bd37380fe792f52169ac94ca5a85b44c2c74e737",
+  "TE_L05.json": "cb4f7ca1ad136990c0e7c03fd9af05e4d569af6403bd608c724edf5bc1b2ede3",
+  "TE_L09.json": "a01010dcf18e3f0e1638798a54812718a16db00857344545fc5ba3008e5ed9bd",
+  "TE_L11.json": "fe831be1276ef7dfde35f59f0c2c6ea34b89cb24001d83f7852a7a3d743fc67a"
+ },
+ "rescored": false,
+ "scope": "Fixed decision packets. No new pass rate, trajectory, or simulation outcome."
+}

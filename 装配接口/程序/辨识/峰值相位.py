@@ -58,10 +58,13 @@ def run(trial,payload,ev):
                     aligned_10ms_N=force[abs(tau)<=10.].max(),mean_1ms_N=level['windows']['1ms_N'][index],
                     mean_10ms_N=level['windows']['10ms_N'][index],mean_100ms_N=level['windows']['100ms_N'][index],
                     force_norm_integral_Ns=force.sum()*dt,excess_above_30_Ns=np.maximum(0.,force-30.).sum()*dt,
-                    above_30_ms=(force>30.).sum()*1000.*dt,zero_in_pre_1ms=int(np.sum(force[a0:step]==0.)),
+                    above_30_ms=(force>30.).sum()*1000.*dt,pre_available_ms=step*1000.*dt,post_available_ms=(len(force)-1-step)*1000.*dt,
+                    pre_window_used_ms=(step-a0)*1000.*dt,pre_window_complete=step>=round(hz*.001),
+                    post_window_complete=(len(force)-1-step)>=round(hz*.001),
+                    zero_in_pre_1ms=int(np.sum(force[a0:step]==0.))if step else None,
                     normal_sum_N=normal[step],flex_q_rad=angle[step],flex_w_rad_s=rate[step],flex_k_Nm_rad=k,
                     flex_b_Nms_rad=damp,pre_1ms_stored_peak_uJ=1.e6*potential[a0:step+1].max(),
-                    preimpact_stored_uJ=1.e6*potential[step],preceding_step_release_uJ=1.e6*(potential[max(step-1,0)]-potential[step]),
+                    preimpact_stored_uJ=1.e6*potential[step],preceding_step_release_uJ=1.e6*(potential[step-1]-potential[step])if step else None,
                     next_1ms_min_uJ=1.e6*potential[step:a1].min(),peak_rod_misfit_um=float(hand[:,native,13].max()),
                     contacts=len(on))
                 Z=np.zeros(3);axisF=0.;axisT=0.
@@ -72,6 +75,9 @@ def run(trial,payload,ev):
                     N=np.array([float(u['n'+x])for x in 'xyz'])
                     site=Q.T@(np.array([float(u[x+'_mm'])for x in 'xyz'])-v[21:24])
                     axisF+=F@Q[:,2];axisT+=float(u['axis_torque_Nmm']) if u['body']=='sleeve'else 0.
+                    local_F=Q.T@F
+                    independent=-float(np.cross(site,local_F)[2])+float(u['couple_z_Nmm'])
+                    assert abs(independent-float(u['axis_torque_Nmm']))<1.e-5
                     clip=site[2]+v[28]-.5
                     tracks.append(dict(factor=j,F=fi,body=u['body'],part=u['hand'],other=u['connector'],time_s=t,
                         normal_N=float(u['normal_N']),along_tool_N=F@Q[:,2],normal_axis=N@Q[:,2],
@@ -95,7 +101,7 @@ def run(trial,payload,ev):
            code=sha(Path(__file__)),peak_digit=q['kit_digit'],common_ref_s=q['time_s'],rows=fst,rescored=False,
            scope='Power is not inferred. Elastic energy is 0.5*k*q*q before integration. 30 N is descriptive. Reference-bin time is fixed across levels.')
     (out/(name+'.json')).write_text(json.dumps(rec,indent=1,ensure_ascii=False,allow_nan=False,default=lambda v:v.item())+'\n')
-    for v in fst:print(name,v['factor'],np.round([v[k]for k in ('peak_N','delta_ms','at_ref_bin_N','mean_1ms_N','mean_100ms_N','axial_on_tool_N','preceding_step_release_uJ','above_30_ms')],4))
+    for v in fst:print(name,v['factor'],np.round([v[k]if v[k]is not None else float('nan')for k in ('peak_N','delta_ms','at_ref_bin_N','mean_1ms_N','mean_100ms_N','axial_on_tool_N','preceding_step_release_uJ','above_30_ms')],4))
 if __name__=='__main__':
     if not __debug__:raise SystemExit('verification requires assertions')
     p=argparse.ArgumentParser();p.add_argument('trial',type=Path);p.add_argument('payload',type=Path);p.add_argument('ev',type=Path)

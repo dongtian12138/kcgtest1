@@ -9,7 +9,7 @@ def points(image,center):
     T=np.linalg.inv(center)@reported
     keep=np.isfinite(z)&(z>20.)&(z<10000.)
     return (dirs[keep]@T[:3,:3].T)*z[keep,None]+T[:3,3]
-def measure(empty,observed,center,length,fit_rim):
+def measure(empty,observed,center,length,fit_rim,diagnostic=None):
     origin,axes,residual,radius=fit_rim(points(empty,center),True)
     xyz=(points(observed,center)-origin)@axes
     r=np.hypot(*xyz[:,:2].T)
@@ -19,6 +19,8 @@ def measure(empty,observed,center,length,fit_rim):
     window=band&(xyz[:,2]>length-18.)&(xyz[:,2]<length-11.)
     sample=xyz[window]
     def no(why):return dict(why=why,pixels=len(sample),gap_estimate_mm=None)
+    if diagnostic is not None:
+        diagnostic.update(candidate_counts=np.histogram(np.arctan2(sample[:,1],sample[:,0]),np.linspace(-np.pi,np.pi,13))[0].tolist())
     if len(sample)<100:return no('insufficient back face')
     xy=sample[:,:2];z=sample[:,2]
     # Cavity bottoms are behind the visible dielectric. Wires project
@@ -38,6 +40,9 @@ def measure(empty,observed,center,length,fit_rim):
     x,y,h=beta;err=z-B@beta
     active=np.abs(err)<.5
     sectors=np.histogram(np.arctan2(xy[active,1],xy[active,0]),np.linspace(-np.pi,np.pi,13))[0]
+    if diagnostic is not None:
+        diagnostic.update(seed_height=seed,condition=float(np.linalg.cond(M)),inlier_counts=sectors.tolist(),
+                          x_slope=x,y_slope=y,offset=h)
     if (sectors>=4).sum()<8:return no('insufficient angular coverage')
     if np.hypot(x,y)>.06:return no('oblique or occluded')
     tangent=np.hypot(x,y);co=1./np.sqrt(1.+tangent*tangent);si=tangent*co
