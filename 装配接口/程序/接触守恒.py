@@ -14,7 +14,12 @@ def collect(trial,destination):
     n=doc['stages']['finish']['steps'];hz=doc['stages']['finish']['Hz']
     if not n:return
     p=np.memmap(meter/'pressure.f64','<f8','r').reshape(-1,12)
-    m=np.memmap(meter/'m2_steps.f64','<f8','r').reshape(-1,18)
+    thread_trace=meter/'m2_steps.f64'
+    if not thread_trace.is_file() and read(trial/'input.json').get('policy')=='L':
+        # The articulated hand runner includes this original trace in its
+        # own signed trial folder instead of the external observer folder.
+        thread_trace=trial/'finish/m2_steps.f64'
+    m=np.memmap(thread_trace,'<f8','r').reshape(-1,18)
     c=np.memmap(meter/'2.f64','<f8','r').reshape(-1,22)
     assert len(p)==len(m)==len(c)==n and np.isfinite(p).all()
     if not np.array_equal(c[:,0],p[:,0]):raise ValueError('pressure timestamps')
@@ -27,7 +32,7 @@ def collect(trial,destination):
            pressure_error_N=p[j,2],projected_clear_N=p[j,3],projected_max_gap_um=1000*p[j,4],cone_error_N=p[j,5],
            body_depth_mm=m[j,16],normal_per_finger_N=c[j,[4,10,16]].tolist(),last_update_N=p[j,8],work_J=p[j,6])
     report=dict(case=trial.name,outcome=r['outcome'],status_source_sha=doc['evidence_sha'],pressure_source=sha(meter/'pressure.f64'),
-       thread_source=sha(meter/'m2_steps.f64'),steps=n,hz=hz,matching_pressure=True,matching_steps=True,
+       thread_source=sha(thread_trace),steps=n,hz=hz,matching_pressure=True,matching_steps=True,
        expected_impulse_Ns=totals[1]/hz,integrated_abs_error_Ns=totals[2]/hz,relative_to_impulse=totals[2]/max(1.e-20,totals[1]),
        max_pressure_error_N=mx[2],abs_mean_pressure_error_N=totals[2]/n,
        max_force_at_open_N=mx[3],largest_predicted_clearance_um=mx[4]*1000,

@@ -12,9 +12,12 @@ witness=base/'程序/对照/平衡单步.hpp'
 kernel=base/'模型/步末平衡.hpp'
 def compile_step(build,tmp):
     src=build/'finish';text=(src/'plant.hpp').read_text()
-    a='    void solve(){';b='metal_slip();mj_step2(m,d);'
+    deployed='#define J35_FINAL_BALANCE' in text
+    a='    void solve(){'
+    b='metal_slip();'+('balanced_step();' if deployed else 'mj_step2(m,d);')
     assert text.count(a)==text.count(b)==1
-    plugin=kernel.read_text()+witness.read_text()
+    if deployed:assert kernel.read_text().strip()in text
+    plugin=('' if deployed else kernel.read_text())+witness.read_text()
     (tmp/'plant.hpp').write_text(text.replace(b,'check_projection();'+b).replace(a,plugin+'\n'+a))
     (tmp/'test.cpp').write_text((src/'continuous.cpp').read_text())
     sdk=Path(mj.__file__).resolve().parent;so=tmp/'test.so'
@@ -24,7 +27,8 @@ def compile_step(build,tmp):
     return so
 def scan(model,trial,index,dest):
     name=trial.name;f=trial/'finish';v=read(model/'model_provenance.json')
-    assert 'guide_envelope'in v and 'force_balance'not in v
+    assert 'guide_envelope'in v
+    deployed='force_balance'in v
     assert read(trial/'input.json')['source']['finish/plant.hpp']==digest(model/'finish/plant.hpp')==v['diff']['finish/plant.hpp']['output']
     folder=trial.with_name(name+'-meter')
     def arr(path,n):
@@ -39,7 +43,7 @@ def scan(model,trial,index,dest):
     assert 0<=index<len(raw)
     with (f/'trajectory.csv.forces').open()as fp: actions=[x for x in csv.DictReader(fp)if int(x['index'])>=0]
     time=raw[index,0];end=next(int(x['index'])for x in actions if float(x['t1'])+1.e-7>=time)
-    key=max(int(p.name.split('_')[-1])for p in f.glob('trajectory.csv.at_*')if int(p.name.split('_')[-1])<=end)
+    key=max([0]+[int(p.name.split('_')[-1])for p in f.glob('trajectory.csv.at_*')if int(p.name.split('_')[-1])<=end])
     print(name,index,time,key,end,flush=True)
     os.environ.update(PROJECT_TIME=str(time),J35_REPLAY_END=str(end));os.environ.pop('J35_WINDOW_THREAD',None)
     with tempfile.TemporaryDirectory()as work:
@@ -69,15 +73,16 @@ def scan(model,trial,index,dest):
                   kernel_change_N=float(vals('vector_error_N').sum()),velocity_L1_mm_s=float(abs(vals('post_speed')-vals('Jqacc_speed')).sum()),
                   largest_gap_um=float(g[open_].max(initial=0)),force_across_gap_N=float(F[open_].sum()),
                   positive_work_J=float(vals('positive_work_J').sum()),cone_excess_N=float(vals('cone_over_N').max(initial=0)))
-            if not polish and not method:
+            if bool(polish)==deployed and not method:
                 assert np.allclose([d['force_N'],d['L1_N'],d['force_across_gap_N'],d['largest_gap_um']*.001],
                                    raw[index,1:5],rtol=1.e-12,atol=1.e-10)
             summary.append(d)
     report=dict(trial=name,step=index,clock_Hz=7680,t_s=float(time),model=digest(model/'model_provenance.json'),
         source=digest(kernel),comparison=digest(witness),snap_start=key,through_action=end,reproduced_steps=len(a),
         original_load_sha=digest(folder/'2.f64'),original_pressure_sha=digest(folder/'pressure.f64'),
-        checkpoint=digest(f/f'trajectory.csv.at_{key}'),data_sha=hashlib.sha256(payload).hexdigest(),
+        checkpoint=digest(f/f'trajectory.csv.at_{key}' if key else trial/'start/carry.npz'),data_sha=hashlib.sha256(payload).hexdigest(),
         original_output_equal=True,configurations=summary)
+    if deployed:report['polished_in_original']=True
     dest.mkdir(exist_ok=True,parents=True);label=name+'_'+str(index)
     packed=dest/(label+'.npz')
     np.savez_compressed(packed,**mats)

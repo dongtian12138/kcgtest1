@@ -49,11 +49,17 @@ def verify(build,trial,out,reference=None,partial=False):
         width=32
     assert digest(build/'finish/plant.hpp')==meta['diff']['finish/plant.hpp']['output']
     folder=meter(trial);log=folder/'separation.f64'
+    if meta['source_nq']==30:
+        assert read(trial/'input.json')['policy']=='L'
+        thread_trace=trial/'finish/m2_steps.f64'
+    else:
+        assert meta['source_nq']==24
+        thread_trace=folder/'m2_steps.f64'
     if not log.is_file():
         assert not partial
         u=read(folder/'summary.json')
         if 'finish'in u['stages']:
-            w=fmap(folder/'m2_steps.f64',18)
+            w=fmap(thread_trace,18)
             assert min(w[:,17])>=-.020
         record=dict(trial=trial.name,activated=False,steps=0,source=params,result=u['evidence_sha'],outcome=u['outcome'])
         if out:
@@ -66,8 +72,8 @@ def verify(build,trial,out,reference=None,partial=False):
         def view(path,k):return np.memmap(path,'<f8','r',shape=(path.stat().st_size//(8*k),k))
     else:t=fmap(log,width);view=fmap
     assert np.isfinite(t).all()
-    body=view(trial/'finish/trajectory.csv.poses',25)
-    f=view(folder/'2.f64',22);m=view(folder/'m2_steps.f64',18)
+    body=view(trial/'finish/trajectory.csv.poses',1+meta['source_nq'])
+    f=view(folder/'2.f64',22);m=view(thread_trace,18)
     if partial:t=t[t[:,0]<=f[min(len(f),len(m),len(body))-3,0]]
     else:assert len(f)==len(m)==len(body)
     idx=np.searchsorted(f[:,0],t[:,0])

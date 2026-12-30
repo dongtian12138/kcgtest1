@@ -11,7 +11,18 @@ def run(build,out):
     meta=json.loads((build/'model_provenance.json').read_text());tag=meta['target']
     for rel in ['data/grasp.xml','physics/bars.hpp','physics/contact.hpp','physics/digit_meter.hpp','finish/plant.hpp']:
         assert sha(build/rel)==meta['diff'][rel]['output'],rel
-    assert 'geometry_indices'in meta and meta['geometry_indices']['source']==sha(root/'几何编号.py')
+    if meta['source_nq']==30:
+        link=meta['kit_bridge']
+        assert link['script']==sha(src.parent/'实手/构建.py')
+        a,b=link['specializations']['几何编号.py']
+        assert a==sha(root/'几何编号.py') and b==meta['geometry_indices']['source']
+        assert sha(build/'physics/empty.hpp')==meta['diff']['physics/empty.hpp']['output']
+        current=mj.MjModel.from_xml_path(str(build/'data/grasp.xml'))
+        shapes=json.loads((build/'data/kit.json').read_text())['shapes']
+        fingers={current.geom(j).name for j in range(current.ngeom)if current.geom(j).name[:2]in ('f1','f2','f3')}
+        assert fingers==set(shapes),(fingers-set(shapes),set(shapes)-fingers)
+    else:
+        assert 'geometry_indices'in meta and meta['geometry_indices']['source']==sha(root/'几何编号.py')
     with tempfile.TemporaryDirectory() as t:
         exe=Path(t)/'probe'
         tools=['-fsanitize=address,undefined,bounds','-fno-sanitize-recover=all','-fno-omit-frame-pointer','-D_GLIBCXX_ASSERTIONS']

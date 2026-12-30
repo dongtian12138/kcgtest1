@@ -65,7 +65,7 @@ def audit(build,run,log,source,report):
        last_sample=end,all_steps_max_normal_error_N=error[0],all_steps_max_resultant_error_N=error[1],meter=a)
     report.mkdir(parents=True,exist_ok=True)
     (report/(run.name+'.json')).write_text(json.dumps(note,indent=2,ensure_ascii=False,allow_nan=False))
-    rows=[read(p)['summary']for p in sorted(report.glob('L-*.json'))]
+    rows=[x['summary']for p in sorted(report.glob('*.json')) if 'raw_order'in (x:=read(p))]
     with (report/'按实手编号.csv').open('w',encoding='utf-8-sig')as fp:
         w=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
     print(run.name,s['status'],'peak N',mn[::-1].round(3),'norm',mv[::-1].round(3),'errors',error,flush=True)

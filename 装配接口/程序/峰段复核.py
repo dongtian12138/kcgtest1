@@ -38,7 +38,7 @@ def run(build,trial,path,j,rate,so):
     sys.path[:0]=[str(build/'finish'),str(build)]
     import drive
     source=trial/'start';tail=trial/'finish'
-    req=read(tail/'request.json');at=tail/f'trajectory.csv.at_{j}'
+    req=read(tail/'request.json');at=tail/f'trajectory.csv.at_{j}' if j else source/'carry.npz'
     assert digest(source/'carry.npz')==req['initial'] and digest(build/'finish/socket.bin')==req['model']
     assert rate%req['sub']==0 and at.exists()
     env=os.environ;env['J35_LOG']=str(path);env.pop('B4_M2_TRACE',None)
@@ -78,7 +78,7 @@ def run(build,trial,path,j,rate,so):
     # another action. Retain its rotation-exhausted diagnostic. No pass flag.
     if rc and msg.value!=b'rotation exhausted':raise ValueError(msg.value)
     (path/'run.json').write_text(json.dumps(dict(phase=result[-1].tolist(),warnings=warnings,code=rc,decision=msg.value.decode()if rc else "recorded")))
-def metrics(q,hz):
+def metrics(q,hz,exact=True):
     val=q[:,4:].reshape(-1,3,6)
     x=val[:,:,0]
     peaks={'normal':x.max(0).tolist(),'resultant':val[:,:,3].max(0).tolist(),
@@ -89,6 +89,15 @@ def metrics(q,hz):
     for ms in [1,2,5,10]:
         n=max(1,int(round(ms*hz/1000)))
         peaks[f'mean_{ms}ms_N']=((y[n:]-y[:-n])/n).max(0).tolist()
+    if exact:
+        from 力峰时间 import windows
+        grid=np.arange(len(x)+1,dtype=float)/hz
+        mslist=[1,2,5,10];values=[windows(grid,col,mslist)for col in x.T]
+        for idx,ms in enumerate(mslist):
+            key=f'mean_{ms}ms_N'
+            peaks[f'nearest_{ms}ms_N']=peaks[key]
+            peaks[key]=[z[idx]['peak_N']for z in values]
+        peaks['mean_windows']='Exact piecewise constant force integral. Nearest-tick values retained separately.'
     return peaks
 def compare(build,trial,tmp,j,levels):
     f=trial/'finish';req=read(f/'request.json')
