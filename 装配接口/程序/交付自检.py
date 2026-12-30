@@ -429,8 +429,8 @@ def check_suite(L,m,corrected,strict):
     live=json.JSONDecoder().raw_decode(page.split('const record=',1)[1])[0]
     assert live.pop('linked')==False and live==report
     src=(ad/'接触与装配核验.html').read_text()
-    if not corrected:assert sha(L/'统计.json')[:24]in src
-    assert src.count('class="sheet"')>=10
+    assert sha(L/'统计.json')[:24]in src
+    assert src.count('class="sheet"')==14
     file=(ad/'双模型核验.pdf').read_bytes()
     assert file.startswith(b'%PDF-')and len(file)>250000 and b'file:/'not in file
     print('L verification',len(records),'matched trials and replay packets;',sum(q['pass_all']for q in records.values()),'passed')

@@ -56,7 +56,7 @@ def files(quick):
     dirty=set(sp.check_output(['git','diff','HEAD','--name-only','-z','--',H,S,M,I],cwd=root).decode().split(chr(0)))
     changed=dirty.intersection(fl)
     if changed:raise ValueError(('uncommitted release paths',sorted(changed)[:6]))
-    for k in ('装配接口/程序/辨识/交付/入口.py','装配接口/装配回放.py','装配接口/验证/L整程/出线核对.json','装配接口/模型/显示网格/来源.json'):
+    for k in ('装配接口/程序/辨识/交付/入口.py','装配接口/装配回放.py','装配接口/验证/L整程/出线核对.json','装配接口/验证/L定版/出线核对.json','装配接口/验证/L定版/腕部贴合.json','装配接口/模型/显示网格/来源.json'):
         assert k in fl,k
     return fl
 def step_only(dest):
@@ -102,9 +102,9 @@ TE 采用另一种双排齿和双片弹簧的候选结构。两款预压与摩�
     tmp.replace(name);print(name.name,len(digest),name.stat().st_size,sha(name.read_bytes()),flush=True)
     return name
 def pack(dest,quick,preview=False):
-    status=__import__('json').loads((ad/'验证/L整程/统计.json').read_text())
+    status=__import__('json').loads((ad/'验证/L定版/统计.json').read_text())
     if not preview:
-        if status['totals']['C']['completed']!=32 or status['totals']['TE']['completed']!=32:
+        if not status['corrected_bearing']or status['totals']['C']['completed']!=32 or status['totals']['TE']['completed']!=32:
             raise ValueError('complete the two L matrices before release')
         sp.run([sys.executable,'-B',ad/'程序/交付自检.py','--strict'],check=True)
     paths=files(quick);tag='J35-Viewer'if quick else 'J35-Models'

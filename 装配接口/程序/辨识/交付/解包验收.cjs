@@ -23,11 +23,28 @@ fs.mkdirSync(out,{recursive:true})
    const overflow=await t.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
    assert.equal(overflow,0)
   }
-  for(const name of ['打开模型.html','装配接口/接触与装配核验.html','装配接口/双环境核验.html']){
+  for(const name of ['打开模型.html','装配接口/接触与装配核验.html','装配接口/双环境核验.html','装配接口/止推修正核验.html','装配接口/止推对照.html']){
    await visit(name,'body')
    for(const w of [1280,390,1280])await size(w,888)
    const refs=await t.evaluate(()=>[...document.querySelectorAll('a[href],img[src]')].map(el=>el.getAttribute('href')||el.getAttribute('src')))
    for(const file of refs)if(!/^(#|https:|data:)/.test(file))assert(fs.existsSync(path.resolve(root,path.dirname(name),decodeURIComponent(file.split('?')[0]))),file)
+   if(name.endsWith('止推修正核验.html')){
+    assert.equal(await t.locator('#detail a.link').count(),0)
+    await t.selectOption('#pick','C_L09')
+    assert((await t.innerText('#detail')).includes('内部止推面'))
+    assert((await t.innerText('h1')).includes('修正止推接触后'))
+   }
+   if(name.endsWith('止推对照.html')){
+    for(const item of ['te','c']){
+     await t.locator('#'+item).click()
+     assert.equal(await t.locator('#values tr').count(),12)
+     assert((await t.innerText('#case')).includes(item==='te'?'TE':'J599'))
+     await t.locator('#scale').click()
+     assert.equal(await t.locator('#scale').getAttribute('aria-pressed'),'true')
+     await t.locator('#slide').press('End')
+     assert.equal((await t.innerText('#values')).includes('—'),item==='te')
+    }
+   }
    if(name.endsWith('双环境核验.html')){
     assert.equal(await t.locator('#detail a.link').count(),0)
     await t.selectOption('#pick','TE_L03')

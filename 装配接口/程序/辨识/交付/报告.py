@@ -4,7 +4,7 @@ from pathlib import Path
 from collections import Counter
 import json,math,csv,hashlib,html,sys,argparse,statistics
 here=Path(__file__).resolve().parent
-ad=here.parents[2];root=ad.parent;V=ad/'验证';E=V/'L整程'
+ad=here.parents[2];root=ad.parent;V=ad/'验证';P=V/'L整程';E=V/'L定版'
 def read(p):return json.loads(p.read_text())
 def sha(p):
     with p.open('rb')as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -74,7 +74,7 @@ def pressure_plot(rows):
 def grade(x):
     return {'SEATED_AND_LOADED':'通过','STOP_PICKUP':'取件中止','STOP_GUARD':'保护中止','STOP_ROUTE':'路径中止',
          'STOP_KEY':'寻键中止','STOP_ROTATION':'旋进中止','STOP_TRANSFER':'交接中止','SEATED_THEN_RELAXED':'抵肩后卸载',
-         'INCOMPLETE':'未完成','STOP_RELIEF':'卸载中止','STOP_RELEASE':'释放中止','STOP_TURN':'旋拧中止'}.get(x,'未通过')
+         'INCOMPLETE':'未完成','STOP_RELIEF':'卸载中止','STOP_RELEASE':'释放中止','STOP_TURN':'旋拧中止','STOP_UNRESOLVED':'开指中止'}.get(x,'未通过')
 def cell(q):
     if not q:return ['待核验','—','—']
     end=grade(q['outcome'])
@@ -105,8 +105,133 @@ def byenv(doc,env):
     s+=table(['型号','已核验','通过','各终态次数'],rows,'compact')
     s+=panel('每次原判都保留。提早停下的工况没有经历后续旋进和撤手，较低的载荷峰也可能出现在较短的运动里。比较算法时，应在相同来料和相同装配终点下再看力峰。')
     return s
+def mount_diagram():
+    # Schema only; no restricted CAD vertices in the report.
+    u='<rect width="648" height="156" fill="#f6f8f6" rx="5"/>'
+    def rect(x,y,w,h,color):return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color}"/>'
+    u+=line(21,85,622,85,'#92a9ab',1)
+    u+=rect(28,55,98,60,'#315260')+rect(126,49,26,72,'#234452')
+    u+=rect(152,36,78,98,'#93a8ad')+rect(230,24,22,122,'#556f79')
+    u+=rect(252,35,22,100,'#02736a')
+    u+='<path d="M274 35H310L321 57H286V113H321L310 135H274Z" fill="#02736a"/>'
+    u+='<path d="M309 35L322 57H286V113H322L309 135H382V35Z" fill="#789698"/>'
+    u+=rect(382,43,129,84,'#315260')
+    u+=rect(511,40,31,90,'#758f95')+line(542,50,613,34,'#536d73',9)+line(542,118,613,135,'#536d73',9)
+    u+=line(152,31,152,139,'#b55a2c',2.5)
+    for x,t in [(81,'第七轴'),(189,'腕侧壳体'),(289,'配合段'),(443,'三指手基座')]:
+        u+=txt(x,17,t,'middle')
+    u+=txt(152,150,'法兰面','middle','#9a461c')+txt(466,148,'轮廓示意，非加工图','middle')
+    return fig(u,156,'橙线为机械臂末端安装面。绿色表示按实手三处凸耳推定的配合段。')
+def wrist_section(rows,box):
+    info=read(E/'腕部安装.json');contact=read(E/'腕部贴合.json')
+    clips=[read(E/'手臂安装'/f'{q}.json')for q in rows]
+    sights=[read(E/'腕座视场'/f'{q}.json')for q in rows]
+    spans=[read(E/'腕座净空'/f'{q}.json')for q in rows]
+    frames=sum(x['frames']for x in clips);shots=sum(len(x['exposures'])for x in sights)
+    uncertain=sum(x['unresolved_exposures']for x in sights)
+    w=heading('机械臂和实手怎样装在一起','实手参考点固定在第七轴坐标的 +Z 45 mm 处。三个模型文件的父子关系一致，腕座两端没有相对自由度。')
+    w+=mount_diagram()
+    w+='<h3>修复腕部断口</h3><p>第七轴网格止于法兰面，替换手部表面后最近的手侧点距该面 '+f(info['original_gap_mm'],3)+' mm。此前的回放漏了机器人侧安装外形。现从原总装恢复壳体和安装盘，按实体三指手的快换端面配准，保留手掌、抓握点、相机标定和运动轨迹。</p>'
+    w+=table(['检查对象','核对方法','结果'],[
+       ['机械臂侧','末端安装面共面投影',f(contact['arm_face_shared_mm2'],1)+' mm²'],
+       ['手侧三处','名义贴合、压入和拉开 1 μm','三处均能区分'],
+       ['浏览器姿态','逐帧反解两个坐标系',f'{frames:,} 帧'],
+       ['相机图像','按原成像范围检查腕部遮挡',f'{shots:,} 次曝光，{uncertain} 次待细查'],
+       ['运动边界','手指、其他臂节、工位、线束与插头',f'{len(spans)} 条轨迹']],'compact zebra')
+    w+='<p class="note">固定连接由运动学保证。贴合面积仅衡量三角面覆盖，不能代表螺栓预紧或受压面积。早停时线束信号以最后可得的时刻为界。</p>'
+    w+='<h3>线束的两类接近状态</h3>'
+    w+='<p>以止推修正前的轨道 C L11 为例，原综合余量下界为 −0.133 mm。逐步细化线束与手部运动界后，对这根手指可证明至少还有 0.150 mm。C L12 则有实际线缆接触，手线合力峰约 0.039 N。两条原判均保留，第二次检查不改分。</p>'
+    w+=panel('腕部新增外形参加独立净空和光学检查。现有三指手惯量仍来自 L 的安装模型。缺少机器人侧实物图纸和称量，没有另设一组质量、碰撞刚度或传感器补偿。',True)
+    sheet('刚性安装与独立检查　/　保留 L 控制和标定','腕部与线束',w,box)
+
+def bearing_chart(data):
+    svg=''
+    for i,(name,group)in enumerate(data):
+        x=55+310*i;width=257
+        svg+=txt(x,17,name,'start','#27454e',13)
+        for peak in [0,4,8,12]:
+            y=159-peak*10;svg+=line(x,y,x+width,y)+txt(x-7,y+4,str(peak),'end')
+        for which,p in enumerate(group):
+            with p.open(encoding='utf-8-sig')as fp:d=list(csv.DictReader(fp))
+            n=max(int(t['step_local'])for t in d)+1
+            end=(max(int(r['step_local'])for r in d)+1)/7680.
+            points=[(x+float(j['step_local'])/n*width,159-10*float(j['error_N']))for j in d]
+            curve=' '.join(f'{a:.2f},{b:.2f}'for a,b in points)
+            color='#007365'if which else'#a64d1f'
+            svg+=f'<polyline points="{curve}" fill="none" stroke="{color}" stroke-width="1.4"/>'
+            if not which:
+                px,py=min(points,key=lambda p:p[1]);svg+=dot(px,py,color)
+                svg+=txt(px-3,max(27,py-7),f((159-py)/10),'end',color)
+        svg+=txt(x,178,'动作开始')+txt(x+width,178,'动作结束','end')
+    return fig(svg,187,'止推反力误差和，单位 N。橙线为原求解，绿线为修正后。按各自动作进度横向对齐。采用每 32 步采样和原始峰值点，完整时序见交互页。')
+def bearing_section(data,box):
+    w=heading('螺纹推动螺套，螺套推动本体','螺套可在插头本体上沿轴向移动。内部止推面先承力，外壳的金属止口可能仍未接触。两者在输出中分别记录。')
+    rows=[];plots=[]
+    for k,l in [('C_L05_13_13','J599 C · 地面 L05'),('TE_L09_58_61','TE · 地面 L09')]:
+        ps=[P/'同窗止推'/(k+'_original.json'),E/'同窗止推'/(k+'_corrected.json')]
+        plots.append((l,[p.with_suffix('.csv')for p in ps]))
+        for j,p in enumerate(ps):
+            q=read(p);limit=q['peak_abs_pressure_error_N']
+            rows.append([l.split(' · ')[0]+(' 修正'if j else' 原始'),f"{q['steps']:,}",f"{q['steps_open_at_1e_7_mm']:,}",f(limit,3)if limit>.001 else f'{limit:.2e}',f(q['f123_N'][1]),f(q['last_mm'],4)])
+    w+=bearing_chart(plots)
+    w+=table(['局部动作','积分步数','开隙带压步','误差峰值 N','F2 峰 N','末深 mm'],rows,'compact number zebra')
+    w+='<p class="note">L05 取动作 13，L09 取动作 58 至 61。以原状态开始，再按当前反馈独立运动。原接触重放分别有 33,083、31,423 步的状态和控制流与原试验逐字节一致。TE 结束时间相差一个控制周期。</p>'
+    w+='<h3>为什么止推面会额外承力</h3><p>原先的摩擦锥会将部分切向滑移耦合进法向压力。用实际步末轴向位移计算应有压缩量，再与求解反力逐点对照。修正后使用与金属工作牙相同的滑动修正，并在闭合首步根据解出的法向力限制切向力。</p>'
+    b=[read(E/'全程止推'/f"{k}.json")for k in data]
+    if b:
+        n=sum(x['records']for x in b);bad=sum(x['clear_gap_steps']for x in b);peak=max(x['pressure_high_N']for x in b)
+        w+=panel(f'修正后整机共检查 {n:,} 个物理步。开隙带压 {bad:,} 步，四点压力误差和峰值 {peak:.4g} N。此处计入已经核验的全部取件、入键、旋进和保持阶段。',bool(bad))
+    w+='<p class="note">开隙带压的数值带为步末间隙大于 10⁻⁷ mm 且接触力大于 10⁻⁵ N。该容差只用于记录。压力误差衡量方程一致性，不等于实物力的测量误差。</p>'
+    sheet('同一起点的局部复算　/　不改整程原判','内部止推与接触求解',w,box)
+
+def verdict_section(data,control,box):
+    w=heading('腕部有回矩，外壳是否抵肩','L 控制器在正向短脉冲后测制动力矩与轴向力。二者的比值有长度量纲。它可以大于螺套半径，不能解释为本体进给。')
+    rows=[]
+    for k in ['C_L01','C_L05','C_L11','TE_L09']:
+        raw=read(P/'回矩窗口'/f'{k}.json');q=[a for a in raw['windows']if a['used_for_approval']][-1]
+        a=[v for v in read(P/'制动位姿'/f'{k}.json')['records']if v['approved']][-1]
+        b=read(P/'端面密封'/f'{k}.json')['projection']
+        rows.append([k,f(q['braked_N'],3),f(q['braked_Nm'],4),f(q['lever_mm'],3),f(a['encoder_tightening_deg'],1),f(a['ring_net_tightening_deg'],4),f(b['minimum_station_mm'],4)])
+    w+='<h3>修正前四个提前许可样本</h3>'
+    w+=table(['编号','轴力 N','力矩 N·m','比值 mm','腕角 °','螺套 °','余隙 mm'],rows,'compact number zebra')
+    w+='<p class="note">腕角取正向检验开始至制动窗的编码器读数变化。螺套为同段相对本体的净旋紧角。余隙取从交接到结束的 32 个金属止口采样点最小值。四次均已撤手，止口反力一直为零。</p>'
+    w+='<h3>把回矩分解到同一根螺套转轴</h3>'
+    u=[]
+    for k in ['C_L01','TE_L09']:
+        x=read(P/'回矩分解'/f'{k}.json');v=x['brake'];a=v['torque_Nm'];assert v['count']==737
+        u.append([k,*[f(a[h],4)for h in ['fingers','thread','thrust','lock','stop']]])
+    w+=table(['修正前','三指','工作牙','内部止推','止退','外壳止口'],u,'compact number zebra')
+    w+='<p class="note">单位 N·m，旋紧为正。选取制动窗首末报文之间的 737 个积分步。两例重放与记录的物理流完全一致。腕部报文另有传感与滤波延迟，不能和表中力矩逐项等同。</p>'
+    n=len(data);permits=[x for x in data if x.get('release')and x['release']['accepts']]
+    early=sum(bool(x['release']['missed'])for x in permits)
+    w+=panel(f'修正后已有 {n} 次满针整程核验。其中 {len(permits)} 次实际进入撤手保持且有批准记录，{early} 次批准并撤手却全程无止口承载。',early>0)
+    w+='<h3>原控制器继承了哪些假设</h3><p>控制端继续使用旧 M2 的 7.580 mm 回矩参考和 3.75° 探测脉冲。新件的螺纹摩擦、止推和止退面均已变化。把两条放行路径同时列为必要条件仍拦不住表内三个 J599 反例。旧 M2 通过的 32 条记录也只有 2 条在末制动窗满足原静稳比较。</p>'
+    sheet('制动查验与金属止口　/　原始传感器信号独立复算','放行与实际承载',w,box)
+def material_section(box):
+    w=heading('密封刚度怎样影响插深和指力','以下是修正前 TE 地面 L01 的材料敏感性试验。按原动力学从密封尚未受力的动作 88 开始，在动作 119 之前停止。')
+    rows=[]
+    for key in ('软','标称','硬'):
+        q=P/'材料复核'/f'TE_L01_{key}_88_118.json'
+        band=q.parent/'载荷'/q.name
+        if not band.exists():continue
+        s=read(q);d=read(band);v=next(x for x in d['crossings']if x['target_mm']==14.4)['first_observation']
+        rows.append([f(d['G_MPa']['G_lip'],1),f(v['seal_N']if v else None),f(s['max_depth_mm'],4),f(s['max_seal_N']),f(d['peak_envelope_N'][0]),f(d['peak_envelope_N'][3]),f(s['max_stop_N'])])
+    w+=table(['G MPa','14.4 mm 时 N','最深 mm','密封峰 N','指峰 N','100 ms N','止口 N'],rows,'number compact zebra')
+    w+='<p class="note">G 为同时用于两处密封的剪切模量。14.4 mm 列取首次进入该深度的物理步。指峰和 100 ms 列从三个手指各自的峰值中取最大值。密封力是内部接触法向和。</p>'
+    w+='<h3>三条轴向基准</h3>'
+    w+=table(['事件','本体参考深度','判读依据'],[
+      ['孔周凸台接近倒角','14.0331 mm','各孔由位置和倾角单独计算压缩。'],
+      ['周边密封初触','14.6050 mm','独立计算周边各处，考虑偏心与倾角。'],
+      ['金属止口抵肩','15.0114 mm','壳体接触并有实际反力。']],'compact zebra')
+    w+='<p>软胶在相同插深时阻力较低，闭环中却多进入约 0.368 mm。更深的压缩使密封峰和指端峰都可能升高。标称材料分支在 348,544 个物理步及相应的传感与决策周期上复现了原始记录。材料变化前的共同前段为 20,595 步。</p>'
+    w+='<h3>照片和手感约束不了的参数</h3><p>没有测得两款件的动态摩擦系数、胶料模量、螺母轴向游隙、止退预紧和绝对角相位。公开手册可以核对接口尺寸和机构类别。使用其中一组材料参数产生的阻力不能直接当作实物的扭矩标定。</p>'
+    w+=panel('针孔承载、密封压缩、遮住红带以及金属止口受力分别跟踪。实物样件不带针，不能用满插 128 对的阻力解释其旋松手感。',True)
+    sheet('闭环材料敏感性　/　不调整实物参数以换取成功','密封阻力和装配行程',w,box)
+
 def make(final=False):
     doc=read(E/'统计.json');rows=doc['data'];allv=list(rows.values())
+    control=read(P/'统计.json');historical=control['data']
+    assert doc['corrected_bearing']and not control['corrected_bearing']
     table_main=[x for x in allv if x['model']in ('C','TE')];n=len(table_main)
     assert all(x['pass_all']==(x['outcome']=='SEATED_AND_LOADED')for x in allv)
     if final:assert n==64
@@ -120,18 +245,17 @@ def make(final=False):
     cover='全量记录' if n==64 else '阶段记录'
     box=[]
     summary=doc['totals']
-    def count(m):return str(summary[m]['passed'])+' / '+str(summary[m]['completed'])
+    def count(m):return str(summary[m]['passed'])+' / '+str(summary[m]['completed'])if summary[m]['completed'] else '待核验'
     complete=sum(x['pass_all']for x in table_main)
-    w=heading('修正前对照 · J599 与 TE D38999','以下整程数据记录了止推接触修正前的 L 版表现。仅供诊断。保留三指手、机械臂、动态线束、地面工位和 400 km 轨道工位的原有设置。',True)
+    w=heading('J599 与 TE D38999 装配核验','L 版差压复证　/　修正螺套止推接触后的整机试验。保留实手传动、机械臂、动态线束、地面实验室和 400 km 轨道工位。按每条原始记录判定。',True)
     w+=stats((str(n)+' / 64','已核验满针工况'),(count('C'),'J599 通过 / 已核验'),(count('TE'),'TE 通过 / 已核验'))
     w+=pair(image('S3_profile','J599 · S3.0　对接侧视'),image('M3_separated','TE · M3.1　插头和方盘插座'))
     if n<64:w+=panel('<strong>阶段报告</strong>　尚有 '+str(64-n)+' 个满针工况未完成核验。已结束的记录可能集中在早停情形，不能据此推算最终通过率。',True)
     else:w+=panel(f'<strong>整程原判</strong>　两款满针模型共 {complete} 次通过，{n-complete} 次未通过。无针机械对照另列。原 M2 的记录只用于对齐输入。')
     w+='<h3>模型现在能回答哪些问题</h3><p>可用来比较相同输入下的抓取、寻键、换抓、旋进和撤手行为。逐次检查真实模拟接触、止口反力与保持。原始整程、独立零件检具和数值敏感性试验分别统计。</p>'
     w+='<h3>哪些结论还需要实物</h3><p>手持 J599 的卡顿次数与方向用于约束防松面。TE 的内部机构来自独立的专利候选。两款都没有这一批实物的拆检和转矩标定。手指合力的瞬时峰对步长敏感，不能据此签发实机限力或载荷合格结论。</p>'
-    if 'TE_L01'in rows:
-        w+='<h3>一处容易误判的状态</h3><p>地面 L01 的 TE 满针件已经由 128 对接触件承载，按模型的轴向投影，连接环前沿也已越过红带后缘。此时金属止口仍未承力。不能用视觉到位代替撤手后的机械保持。</p>'
-    w+='<p class="note">阅读顺序　02 总装　·　03 旋松　·　04 环境　·　05–06 整程　·　07 起牙　·　08 指力　·　09 保持　·　10 依据</p>'
+    w+='<h3>本次核验的两处关键修正</h3><p>先修正止推面相对滑动产生的额外法向压力，再从托盘重新运行。独立核对腕部固定关系、补回转接外形。历史工况与修正后结果分开，各自保留当时的原始判定。</p>'
+    w+='<p class="note">02–03 总装与手感　04–05 工位与腕座　06–07 整程　08–09 止推与放行　10–12 力学对照　13 保持　14 依据</p>'
     sheet('适用范围与结果　/　'+cover,'25-35 N　/　128 孔位',w,box)
     w=heading('哪些尺寸有实物依据','照片可识别 J599/26FJ35PN 插头和 J599/20FJ35SN 方盘插座。插头尚未装针，照片无法确认插座孔内是否有金属套管，因此两种状态均保留。')
     w+=table(['版本','装配状态','实体数','插头总成 g','插座 g'],[
@@ -148,7 +272,7 @@ def make(final=False):
        ['工作螺纹','三头右旋','三头右旋','螺距 2.54，导程 7.62。切入相位待测。'],
        ['后附件螺纹','M37×1','M37×1','单头，随插头本体运动。'],
        ['轴向游隙','1.00','1.00','模型参考量，未用样件量测。'],
-       ['密封初触','14.605','14.605','几何参考面。受压缩、倾角和偏心影响。'],
+       ['周边密封初触','14.605','14.605','几何参考面。受压缩、倾角和偏心影响。'],
        ['金属止口','15.0114','15.0114','与密封面分开，检查实际承载。']],'compact zebra')
     w+='<p class="note">长度单位为毫米。小数位反映模型输入的精度，不代表实物制造公差。相机用毫米，线束内部力学用国际单位制，两者按安装坐标变换。</p>'
     w+='<h3>交叉检查</h3><p>按 '+cite(3,'MIL-STD-1560C 的 25-35 排列')+'建立每端 128 个 22D 孔位。逐一核对两端镜像和 32 根导线落点。J599 两张侧照的抓握区外径投影中位偏差为 −0.11% 和 +0.50%。这些照片也参与过拟合。</p>'
@@ -204,17 +328,20 @@ def make(final=False):
     hw=sum(a['handwire']for a in allv)
     w+=f'<p>四个模型的 32 个出线位置全部落在对应孔心。按原始 240 Hz 记录核对出线安装点和每段长度，共 {sum(a["wire_frames"]for a in allv):,} 帧，手线几何交叠记录 {hw:,} 帧。另从浏览器数据反解全部 33 个节点，显示坐标采用 0.05 mm 量化。回放降至 24 Hz，力峰仍从每个物理步取值。</p>'
     w+='<p class="note">前段积分 1,920 Hz，旋进与保持 7,680 Hz。指根全桥 1 kHz，数字决策 240 Hz。F2 为掌面方位固定的手指。相机没有获得插头周向键位真值。</p>'
-    if rows.get('TE_L24',{}).get('approach'):
-        z=rows['TE_L24']['approach']
+    if historical.get('TE_L24',{}).get('approach'):
+        z=historical['TE_L24']['approach']
         assert z['lp']==z['clear']==z['open']==21 and .083<z['longest_s']<.084
-        w+='<h3>为什么找到几何通道仍可能中止</h3><p>轨道 TE L24 有连续 21 个采样姿态通过事后的固定方向直推检具，首尾相隔 83 ms，导柱和键的保守余量下界约 1.3–6.8 μm。实际该段仅插入约 0.465 mm。控制器最终到达搜索边界，未完成入键。</p>'
+        w+='<h3>为什么找到几何通道仍可能中止</h3><p>修正前轨道 TE L24 有连续 21 个采样姿态通过事后的固定方向直推检具，首尾相隔 83 ms，导柱和键的保守余量下界约 1.3–6.8 μm。实际该段仅插入约 0.465 mm。控制器最终到达搜索边界，未完成入键。</p>'
     sheet('同组输入　/　机械与传感','地面和轨道设置',w,box)
+    wrist_section(rows,box)
     for env in ['地面','轨道']:
         w=byenv(doc,env)
         w+='<p class="note">原精度的腕力白噪声为 0.10 N，深度噪声为 0.15 mm。放宽精度对应 0.20 N 与 0.35 mm。相机外参与镜头误差按原档案一并变化。</p>'
         sheet('逐例原判　/　128 对机械接触件','地面 1 g'if env=='地面'else'轨道 400 km',w,box)
-    w=heading('起牙处受阻，先把螺纹和针组分开','地面 L05 的 TE 满针试验在后续保护动作中停止。两次正旋期间，记录到的承载针孔对数都为零。此时查螺纹、导向、螺套游隙和抓持，比先调针组摩擦更有针对性。')
-    run=read(E/'起牙/TE_L05.json');s=rows['TE_L05']
+    bearing_section(rows,box)
+    verdict_section(table_main,control,box)
+    w=heading('起牙处受阻，先把螺纹和针组分开','止推修正前的地面 L05 的 TE 满针试验在后续保护动作中停止。两次正旋期间，记录到的承载针孔对数都为零。此时查螺纹、导向、螺套游隙和抓持，比先调针组摩擦更有针对性。')
+    run=read(P/'起牙/TE_L05.json');s=historical['TE_L05']
     assert all(not r['maximum_pins']for r in run['actions'])
     w+=table(['动作','螺套实际转角','本体进给 mm','牙面法向和峰 N','最大承载对数'],
         [[a['action'],f(a['spin_deg'])+'°',f(a['body_feed_mm'],3),f(a['N']),a['maximum_pins']]for a in run['actions']],'number')
@@ -235,13 +362,13 @@ def make(final=False):
     dev=max(z for v in run['points']for x in v['analytic']['discretization_difference_um']for z in x.values()if z is not None)
     w+=f'<p>将螺旋面展开，在同轴条件下求有限牙首尾和牙侧的禁入区间。两个峰值姿态上，沿轴向的交叠边界与两档独立三角面检查相差最多 {f(dev,3)} μm。此差值属于同一图模的数值验证，不能当作实物尺寸公差。</p>'
     w+='<p class="note">本体插深 6 mm 是途经点，7.85 mm 是名义交接位置。实际承力会因预置角、倾角和螺套游隙前后变化。首次承力由逐步牙面反力确定。</p>'
-    if 'TE_L01'in rows:
+    if 'TE_L01'in historical:
         w+='<h3>另一种中止发生在密封受压之后</h3>'
         w+='<p>地面 L01 的 TE 满针件最深到 14.585 mm。孔周凸台的法向和约 87.76 N，外围密封间隙下界约 0.0189 mm，止口反力为零。该力是连接器内部 128 个孔周位置的模拟反力，不能当成手指力。密封分区参照 '+cite(4,'系列 III 规范 §3.4.3.4')+'。</p>'
-    sheet('逐次起牙相位　/　固定姿态诊断','地面 L05　·　TE M3.1',w,box)
-    a=rows['TE_L03']['refine'];b=rows['TE_L05']['refine']
+    sheet('逐次起牙相位　/　固定姿态诊断','修正前对照　·　TE M3.1',w,box)
+    a=historical['TE_L03']['refine'];b=historical['TE_L05']['refine']
     assert a['digit']==b['digit']==1 and a['series'][-1][0]==64 and b['series'][-1][0]==64
-    w=heading('单指瞬时峰随积分步长变化','重放原控制状态至峰值附近，再锁定同一段电机指令与支承状态。螺套、三指和线束仍按动力学运动。只改变积分步长，原始判定保持不变。')
+    w=heading('单指瞬时峰随积分步长变化','止推修正前的时间步对照。重放原控制状态至峰值附近，再锁定同一段电机指令与支承状态。螺套、三指和线束仍按动力学运动。只改变积分步长，原始判定保持不变。')
     w+=pressure_plot(a['series'])
     tab=[]
     for label,arr in [('TE · 轨道 L03',a),('TE · 地面 L05',b)]:
@@ -253,6 +380,7 @@ def make(final=False):
     w+='<p>地面 L05 的 F1 在再抓时达到 51.83 N。用原手指 STEP 和新版连接环作独立距离检查，该时刻骨架与环相交或相切，胶垫距环约 0.0073 mm。F2、F3 在各自峰值时接触胶垫。几何零距离不等于实物压力已标定。</p>'
     w+='<p class="note">合力先将同一指各接触力矢量相加再求模。法向和是标量之和。三个峰值不要求同时发生，不应直接相加。窗口内的力模积分与矢量冲量也不同。</p>'
     sheet('同指令数值诊断　/　局部窗口不回填整程','接触力与数值误差',w,box)
+    material_section(box)
     w=heading('整程是否真的完成','保留 L 的原判。末段核对机器人是否已张开并撤离，牙面和止口是否持续承载、密封有无失压、有效承载针孔对数是否保持 128。达到某个插深本身不能通过。')
     tab=[]
     for k,name in [('C','J599 满针'),('TE','TE 满针')]:
@@ -297,11 +425,11 @@ def make(final=False):
       [cite(12,'DEUTSCH US10938152B2'),'图 1–6 支持双排错齿与弹片候选。不能据此断定 TE 这件产品的实际齿数、弹片厚度和预压。'],
       [link('NASA-STD-7009B','https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA-STD-7009B-Final-3-5-2024.pdf#page=68')+' · '+link('接触动力学实测研究','https://arxiv.org/abs/1702.07252'),'区分数值复核和独立试验验证。现有结果仅针对本文所列的输入、接触表示和求解设置。'],
       [link('MuJoCo 3.3.7','https://mujoco.readthedocs.io/en/3.3.7/modeling.html#solver-parameters'),'接触求解参数、约束与积分步长。通过局部同指令试验单独检验数值敏感性。']],'compact source')
-    w+='<h3>如何追溯</h3><p>本机用“打开模型”进入双环境对照、三维实手回放和四套 CAD。公开包提供模型、数值记录和复建程序。完整三指手原件、个人照片和设备编号不随包分发。运行复建程序需要持有原 L 研究工程。</p>'
+    w+='<h3>如何追溯</h3><p>本机用“打开模型”进入双环境对照、三维实手回放和四套 CAD。公开包提供模型、数值记录和复建程序。完整三指手原件、个人照片和设备编号不随包分发。运行复建程序需要持有原 L 研究工程。回放腕部还需要原总装表面。</p>'
     e=read(E/'独立复建.json');assert len(e['models'])==4 and all(a['items']==145 for a in e['models'].values())
-    w+=f'<p class="note">独立复建的四套模型各有 145 个非缓存文件与本次使用的副本一致。原 L 登记摘要前 24 位　<code>{doc["source"][:24]}</code><br>本报告所用统计摘要前 24 位　<code>{sha(E/"统计.json")[:24]}</code></p>'
+    w+=f'<p class="note">独立复建的四套模型各有 145 个非缓存文件与本次使用的副本一致。原 L 登记摘要前 24 位　<code>{doc["source"][:24]}</code><br>修正后整程　<code>{sha(E/"统计.json")[:24]}</code><br>修正前对照　<code>{sha(P/"统计.json")[:24]}</code></p>'
     sheet('依据与复建　/　不含用户原始图片和手部资料包','参考资料与使用边界',w,box)
-    assert len(box)==10
+    assert len(box)==14
     out=(here/'样式.in').read_text()+''.join(box)+'</body></html>'
     return out,n
 if __name__=='__main__':

@@ -26,7 +26,7 @@ const source=path.join(folder,'接触与装配核验.html'),pdf=path.join(dest,'
   }))
   console.log(stat.pages.map(r=>[r.n,r.gap,r.overflow]))
   await p.pdf({path:pdf,format:'A4',printBackground:true,preferCSSPageSize:true,tagged:true,displayHeaderFooter:false,outline:true})
-  assert.equal(stat.pages.length,10);assert.equal(errors.length,0)
+  assert.equal(stat.pages.length,14);assert.equal(errors.length,0)
   fs.writeFileSync(path.join(dest,'印刷.json'),JSON.stringify(stat,null,2))
   if(pub){
    assert(stat.pages.every(a=>a.gap>=8&&a.overflow===0),'wrong page extent')
