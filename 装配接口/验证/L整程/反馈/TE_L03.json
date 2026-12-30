@@ -1,0 +1,154 @@
+{
+ "name": "TE_L03",
+ "result": "7d1347a3f39d8a5c58b4c4d8fa4ab762eba48242b473a189d1cd1c5ba353e0d5",
+ "grade": "STOP_GUARD",
+ "run": "dda7fe558d3ca6f0f90db57263af85f82a660f74008aba1d56d929c1be5620ad",
+ "raw": "56a20d3c41fab834b0d4d406557bef922e332d1f98228ce3e4696bd1b6f8c81a",
+ "model": "01d7c9a8ec5a284857b020a82b22fe274591e67384298cd70a1117ea8dd956a0",
+ "program": "004361a64c944555524380e07e88d40da6056cba729171662e0bb7a058d4bc66",
+ "original_reader": "0318ff0a66265f174a02a14c4b52667fbd5b63886a944d569ec59e97f0615cbf",
+ "decision": {
+  "采样拍数": 17635,
+  "独立重放最大差": 0.0,
+  "分配器输出": "9992cc259c89d266dc46e0a8de464511852fbad0fc4fa2ed494df816d3a0cb5b",
+  "实测与历史输入": "bd334ae7dc9dc106e9968cc1ce48830f21acd04d11a47abe0e5a136628c37379",
+  "采样量化时钟一致": true,
+  "报警数": 3,
+  "重置数": 2,
+  "批准数": 0,
+  "报文字段数": 43,
+  "重放字段数": 35,
+  "源码": "652ca9a265752cc8659f545c3889393a7e710e6efff002fdd452a67ca9438076",
+  "说明": "独立编译重放三指力分配及卸力保护。批准数来自实际控制记录。"
+ },
+ "valid_bridge_packets": 73481,
+ "raw_min_count": [
+  0,
+  0,
+  0
+ ],
+ "raw_max_count": [
+  0,
+  0,
+  11
+ ],
+ "events": [
+  {
+   "step": 227680,
+   "control_tick": 7115,
+   "action": 13,
+   "t": 159.18385416697984,
+   "flag": 2,
+   "reason": "sustained_risk",
+   "ADC_kit": [
+    2802,
+    3054,
+    2211
+   ],
+   "instrument_invalid": false,
+   "digital_fullscale_kit": [
+    false,
+    false,
+    false
+   ],
+   "estimated_N": [
+    24.108091580565233,
+    30.625710694585678,
+    16.43367622314154
+   ],
+   "observed_peak_N": [
+    32.390560150146484,
+    33.41014862060547,
+    19.469064712524414
+   ],
+   "observed_mean_N": [
+    23.912988662719727,
+    32.389225006103516,
+    15.494852066040039
+   ],
+   "finger_target_change_rad": [
+    -0.0013752106189807156,
+    -0.001653344376351118,
+    -0.0010969935966116395
+   ]
+  },
+  {
+   "step": 382208,
+   "control_tick": 11944,
+   "action": 28,
+   "t": 179.30468750002038,
+   "flag": 1,
+   "reason": "digital_input_invalid",
+   "ADC_kit": [
+    3055,
+    3039,
+    4095
+   ],
+   "instrument_invalid": true,
+   "digital_fullscale_kit": [
+    false,
+    false,
+    true
+   ],
+   "estimated_N": [
+    25.482571740176315,
+    20.369871685211518,
+    20.382929281943188
+   ],
+   "observed_peak_N": [
+    38.647064208984375,
+    25.00246238708496,
+    41.57556915283203
+   ],
+   "observed_mean_N": [
+    31.12083625793457,
+    23.458860397338867,
+    33.40882110595703
+   ],
+   "finger_target_change_rad": [
+    -0.0014584101233064972,
+    -0.0012730214938423412,
+    -0.0013046682095640971
+   ]
+  },
+  {
+   "step": 536128,
+   "control_tick": 16754,
+   "action": 43,
+   "t": 199.3463541663954,
+   "flag": 1,
+   "reason": "digital_input_invalid",
+   "ADC_kit": [
+    2987,
+    3609,
+    4095
+   ],
+   "instrument_invalid": true,
+   "digital_fullscale_kit": [
+    false,
+    false,
+    true
+   ],
+   "estimated_N": [
+    23.10555596395925,
+    20.160714534100737,
+    19.820087260814162
+   ],
+   "observed_peak_N": [
+    29.63602638244629,
+    35.75772476196289,
+    39.8994140625
+   ],
+   "observed_mean_N": [
+    22.822248458862305,
+    27.887237548828125,
+    37.09922409057617
+   ],
+   "finger_target_change_rad": [
+    -0.0013724049043701836,
+    -0.001287856280673072,
+    -0.0012478995921253455
+   ]
+  }
+ ]
+}

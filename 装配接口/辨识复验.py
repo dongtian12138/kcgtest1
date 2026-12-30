@@ -35,7 +35,8 @@ def build(L,out,k):
         call('程序/实手/相机与线束.py','--camera',p,q,'--out',audit/'相机')
         call('程序/导向重检.py',t,'--out',audit/'导向')
         t.rename(model)
-    call(L/'工具/构建.py','all',model)
+    for unit in ('prefix','entry','continuous','early','spans','hand'):
+        call(L/'工具/构建.py',unit,model)
     return model
 def audit(L,model,k,out):
     meta=read(model/'model_provenance.json')
@@ -55,8 +56,13 @@ def start(L,k,num,model,out,render):
     f=out/'原始'/key
     if (f/'start/start.json').is_file():
         call('程序/辨识/寻键读数.py',f,'--out',out/'核验/寻键')
-    if (f/'pickup/prefix.json').is_file()and read(f/'result.json').get('reason','')in ('LIFT_A_BACK','LIFT_B_BACK'):
+    if read(f/'result.json').get('reason','')in ('LIFT_A_BACK','LIFT_B_BACK'):
         call('程序/辨识/端面读数.py',L,model,f,out/'核验/端面读数')
+    if (f/'finish/trajectory.csv.guard').is_file():
+        call('程序/辨识/反馈复算.py',L,model,f,out/'核验',out/'反馈')
+    call('程序/实手/分段指面.py',model,f,'--out',out/'核验/合力面','--resultant')
+    if read(f/'result.json').get('hold'):
+        call('程序/辨识/保持复核.py',L,model,f,out/'核验',out/'延长物理量')
     if render:
         call('程序/辨识/回放/导帧.py',L,out,out/'记录',out/'核验',out/'回放','--case',key,'--index')
     return read(out/'核验/整程'/(key+'.json'))

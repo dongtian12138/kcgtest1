@@ -10,7 +10,15 @@ from 整程核验 import plan,bouts,dump
 def run(folder,hzs,dest,axial=False,rate=1.55,damping=30.,k=3500.,travel=6.95,force=3.,start=7.1):
     meta=read(folder/'model_provenance.json');z=Model.from_build(meta);key=z.variant
     if not (z.te or z.sample):raise ValueError('Use S3 or TE')
-    if not (meta['source_nq']==24 and meta['control_unchanged']):raise ValueError('expected original B4 hand')
+    if meta['source_nq']==30:
+        # Pull this jig's live mechanical code and geometry from precisely
+        # the registered build, leaving only the arm and cable off the jig.
+        assert meta['registered_L']['unmodified_128_pair_check']
+        assert not axial and not ('refined_digits'in meta or 'rib_intersection'in meta)
+        expected=read(home/'验证/L整程/编号'/(key+'.json'))['model_sha']
+        assert sha(folder/'model_provenance.json')==expected
+    elif not (meta['source_nq']==24 and meta['control_unchanged']):
+        raise ValueError('unsupported origin')
     sys.path.insert(0,str(z.model))
     D=import_module(('te38999' if z.te else 'j599')+'.dynamics')
     T,t,u=plan(rate,k,damping,travel,force)
@@ -44,6 +52,12 @@ def run(folder,hzs,dest,axial=False,rate=1.55,damping=30.,k=3500.,travel=6.95,fo
           error=err.value.decode(),source_sha=sha(folder/'model_provenance.json'),law_sha=meta['law']['sha256'],
           mesh_sha=sha(asset),input_sha256=hashlib.sha256(u.tobytes()).hexdigest(),record_sha=hashlib.sha256(a.tobytes()).hexdigest(),
           alerts=alerts,cycle_ok=False,stop_time=d.time,last_state=d.qpos.tolist())
+        if meta['source_nq']==30:
+            r['source_nq']=30
+            r['source_case']='registered L isolated connector'
+            r['isolated']=True
+            r['mechanics']={f:sha(folder/f)for f in ('finish/plant.hpp','physics/coupling.hpp','physics/mate_tables.hpp','finish/insert_load.hpp','finish/socket.bin','data/grasp.xml')}
+            r['probe']={x:sha(home/'程序'/x)for x in ('同轴转动.py','同轴转动.cpp','整圈转动.py')}
         if count:
             hold=(a[:,0]>=T+.37)&(a[:,0]<=T+.60)
             holdOK=hold.any() and a[-1,0]>T+.60

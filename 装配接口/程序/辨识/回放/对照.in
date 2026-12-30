@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双环境装配核验 · J599 与 TE D38999</title>
+<style>
+:root{--paper:#f4f5f2;--ink:#162d35;--quiet:#577078;--line:#d6dfdc;--teal:#006958;--rust:#9b4b23;--pale:#e4f2ec;--muted:#eaf0ef}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.58 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main,.shell{max-width:1440px;padding:0 clamp(14px,3vw,46px);margin:auto}header{background:#113339;color:#e7fffa}header .shell,.row,nav,.key,.toggle,.mhead{display:flex;align-items:center;gap:12px}header .shell{min-height:58px}.badge{color:#102f32;background:#95e1c4;font:700 17px Georgia;display:grid;place-items:center;width:30px;height:30px;border-radius:9px}header strong{font-size:15px;letter-spacing:.06em}header small{color:#abd2ca}header a{color:#bcece2}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}.push{margin-left:auto}.lead{padding-top:24px;padding-bottom:21px}.lead h1{font-size:clamp(24px,2.4vw,38px);line-height:1.25;margin:0 0 8px;font-weight:720;letter-spacing:-.04em}.lead p{margin:0;color:var(--quiet)}.panel,article,aside,details{background:white;border:1px solid var(--line);border-radius:13px}.summary{display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:14px}.summary article{padding:16px 20px 14px}.summary h2{margin:0;font-size:14px;font-weight:640}.value{font-size:29px;line-height:1.4;letter-spacing:-.03em}.value span,small,.muted{color:var(--quiet);font-size:12px;font-weight:440}.summary .label{font-size:12px;color:var(--quiet)}.pill{white-space:nowrap;display:inline-flex;padding:2px 8px;border-radius:6px;background:var(--muted);font-size:12px}.ok{background:var(--pale);color:var(--teal)}.no{background:#fbefe0;color:var(--rust)}
+nav{justify-content:space-between;margin:22px 0 12px;flex-wrap:wrap}button,select{font:inherit;cursor:pointer;background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 13px;white-space:nowrap}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #20998f;outline-offset:3px}button:disabled{opacity:.54;cursor:default}.toggle{gap:0;padding:3px;border:1px solid var(--line);border-radius:10px;background:#e6ebe8}.toggle button{border:none;font-size:13px;padding:6px 12px;background:transparent}.toggle button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #1b302d1d;color:var(--teal);font-weight:bold}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,34%);gap:14px;align-items:start}.panel{overflow:hidden}.mhead{padding:16px 18px 12px;border-bottom:1px solid var(--line)}.mhead h2,aside h2{font-size:17px;margin:0}.mhead select{padding:5px 8px;font-size:13px}.matrix{display:grid;grid-template-columns:minmax(111px,.8fr) repeat(2,minmax(0,2fr));align-items:stretch}.axis{padding:10px 14px;background:#f1f6f4;font-size:12px;color:#3d595c}.axis b{color:var(--ink);font-size:14px}.matrix>*{border-bottom:1px solid #e3e8e6}.key{gap:7px;font-size:13px;padding:12px 6px 12px 15px}.key small{display:block;font-size:11px}.key code{font:500 12px ui-monospace,monospace;color:#6d827f}.cell{border-width:0 0 1px 1px;border-radius:0;padding:10px 15px;display:grid;text-align:left;gap:4px;min-height:63px;background:white;font-size:13px;white-space:normal;line-height:1.5;transition:background .14s}.cell:hover:not(:disabled){background:#f1faf6}.cell[aria-pressed=true]{box-shadow:inset 3px 0 var(--teal);background:#e4f4ee}.cell .row{gap:5px;justify-content:space-between;flex-wrap:wrap}.cell .num{font-weight:650}.cell .num.above{color:var(--rust)}.bars{height:7px;position:relative;overflow:visible;background:#e8eceb;border-radius:4px}.bars i{position:absolute;left:0;top:0;height:100%;background:#1c8b7a;border-radius:4px}.bars i.over{background:#c07439}.bars:after{position:absolute;content:'';left:var(--ref);top:-2px;height:11px;width:1px;background:#634939}.foot{padding:12px 17px 15px;font-size:12px;color:var(--quiet)}
+aside{padding:17px 19px 19px;min-height:500px}aside h2{font-size:19px}aside h3{font-size:13px;margin:15px 0 8px}.explain{margin-top:8px;color:var(--quiet);font-size:13px}.link{display:block;color:white;background:#006958;padding:9px 12px;border-radius:8px;text-align:center;margin:12px 0}.link:hover{background:#055c51}.signals{padding:5px 0}.signal{display:grid;grid-template-columns:62px minmax(50px,1fr) 64px;align-items:center;gap:9px;font-size:13px;margin:7px 0}.signal b{text-align:right;font-weight:610}.signal span.name{font-weight:580}.section{border-top:1px solid var(--line);padding-top:13px;margin-top:15px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:9px 15px}.facts em{font-style:normal;font-size:12px;color:var(--quiet);display:block}.facts strong{font-size:14px;font-weight:560}.flow{display:grid;grid-template-columns:repeat(5,1fr);align-items:start;gap:4px;text-align:center;color:var(--quiet);font-size:11px;margin:13px 0 0}.flow div{padding-top:5px;border-top:4px solid #d7e0dd}.flow div.done{border-color:#218677;color:var(--teal)}.flow div.failed{border-color:#ce8551;color:#944922}details{margin:15px 0;padding:14px 18px}details summary{font-weight:580;cursor:pointer}details p{margin:9px 0 0;color:var(--quiet)}.method{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.method h3{margin:15px 0 2px;font-size:14px}.method p{font-size:13px}footer{color:var(--quiet);font-size:12px;padding:4px 0 22px}code.digest{word-break:break-all;font-size:11px}.leftfilters{flex-wrap:wrap}.help{border:1px solid #d7e6df;background:#e9f3ef;padding:12px 16px;border-radius:9px;margin:12px 0;color:#26544d}.help[hidden]{display:none}
+@media(max-width:1080px){.grid{grid-template-columns:minmax(0,1fr) minmax(302px,36%)}.cell{padding:8px 10px}.key{display:block;padding:9px 10px}.summary article{padding:12px 15px}.matrix{grid-template-columns:100px repeat(2,minmax(0,1fr))}.axis{padding-inline:10px}aside{padding:14px}}
+@media(max-width:873px){.grid{grid-template-columns:1fr}.key{display:flex}.method{grid-template-columns:1fr;gap:0}header small{display:none}.cell{min-height:57px}.key{gap:3px}.signal{grid-template-columns:68px 1fr 68px}.flow{font-size:13px}.picker{align-items:center}aside{min-height:0}.summary{gap:8px}.mhead{flex-wrap:wrap}}
+@media(max-width:640px){.summary{grid-template-columns:1fr 1fr}.summary article:last-child{grid-column:1/-1}.summary h2{font-size:12px}.summary article .pill{padding:2px 5px;font-size:11px}.summary article{padding:11px}.value{font-size:23px}.summary .label{font-size:11px}.key{display:block;line-height:1.4;font-size:12px;padding:9px 5px 8px 8px}.key small{font-size:10px}.axis{padding:8px 6px;font-size:11px}.axis b{font-size:12px}.matrix{grid-template-columns:69px repeat(2,minmax(0,1fr))}.cell{padding:9px 8px;min-height:70px}.cell .pill{font-size:11px;padding:2px 4px}.cell .num{font-size:12px}.toggle button{padding:6px 9px;font-size:12px}.lead{padding:16px 0}.lead p{font-size:13px}.leftfilters{gap:8px}header .shell{gap:7px}header strong{font-size:14px}.mhead h2{font-size:15px}nav{margin:14px 0 10px;gap:8px}.mhead{padding:12px 10px}.mhead .push{margin-left:0}.push{font-size:12px}.mhead select{max-width:100%}.summary article .row{gap:2px}code{font-size:10px}}
+aside details{margin-top:10px;padding:10px 0 4px;border-top:1px solid var(--line);font-size:13px}aside details p{color:var(--quiet);margin:7px 0 4px}aside details table{width:100%;border-collapse:collapse;margin:8px 0 5px;line-height:1.7;font-variant-numeric:tabular-nums}aside table td,aside table th{text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}aside table :is(th,td):first-child{text-align:left}aside table th{color:var(--quiet);font-size:12px}aside .refinement summary{color:#904021}
+</style></head><body>
+<header><div class="shell"><span class="badge">L</span><strong>三指带线装配</strong><small>差压复证　/　同条件验证</small><a class="push" href="#details">核验范围 ↓</a></div></header>
+<main>
+<div class="lead"><h1>J599 与 TE D38999 的整程对照</h1><p id="lead"></p></div>
+<div id="status" class="help" hidden></div>
+<section class="summary" id="cards"></section>
+<nav><div class="row leftfilters"><div id="env" class="toggle"></div><div id="level" class="toggle"></div></div><div id="window" class="toggle"></div></nav>
+<div class="grid"><article class="panel"><div class="mhead"><h2 id="heading"></h2><small class="push">按工况查看</small><select id="pick" aria-label="查看已验收工况"></select></div>
+<div class="matrix" id="board"></div><div class="foot" id="legend"></div></article>
+<aside id="detail"></aside></div>
+<details id="details"><summary>同一套输入下，怎样读试验结果</summary>
+<div class="method"><div><h3>起点和终点</h3><p>每次从托盘取件开始。实际接触允许在名义位置之前交接。末窗要求手部脱离、牙面与金属台肩承载，满针装配还要有 128 对机械接触和密封承载。控制器拒绝继续时保留原始中止。</p></div>
+<div><h3>两档测量条件</h3><p>原精度的腕力白噪声为 0.10 N，深度噪声为 0.15 mm。放宽档为 0.20 N 与 0.35 mm，外参和镜头误差也随档切换。微重力场景采用 400 km 圆轨道随行系，包含基座扰动。</p></div>
+<div><h3>力和可信度</h3><p>每指对连接器的三维接触合力按物理步求模。30 N 只是一项比较参考。短窗和长窗分开显示。物性、摩擦、机加工公差和传感器响应没有完成实物标定。控制器在原 M2 上的结果仅供对照。</p></div></div>
+<p>F2 是固定指。物理积分在前段为 1,920 Hz，旋进和保持为 7,680 Hz。每条线束为 32 芯、550 mm。回放按 24 Hz 对应记录，不用显示帧计算瞬时峰。旧模型的历史成绩没有计入这里的通过数。</p>
+<p id="ver"></p></details>
+<section id="extra"></section><footer>同一批来料包含两个初始投姿不同的 2042。样本用于模型和算法复核，不能推算未知工况成功率。</footer>
+</main>
+<script>
+const record=/*DATA*/{},d=record.data,all=Object.values(d),main=all.filter(r=>r.model==='C'||r.model==='TE'),$=id=>document.getElementById(id)
+const environment=['地面','轨道'],levels=['原条件','放宽'],ranges=['瞬时','1 ms','10 ms','100 ms'],heads={C:'J599 · 128 对',TE:'TE · 128 对',A:'J599 · 无针空孔',B:'J599 · 无针装孔'}
+const url=new URL(location.href)
+let picked=d[url.searchParams.get('case')]||main.find(r=>r.pass_all)||main.find(r=>r.joint)||main[0]||all[0],env=picked.env,level=picked.precision,rate=0
+const fmt=(x,n=2)=>x==null?'—':x.toFixed(n),num=(x,n=2)=>x==null?'—':x.toFixed(n)+' N',max=(r,h=rate)=>Math.max(...r.force[h]),words=r=>({uniform:'全周',edge:'边界',local:'局部'}[r.input.split('_')[1]]||'')+(r.input.endsWith('preset')?'长弧':'')
+const grade=r=>({SEATED_AND_LOADED:'整程通过',INCOMPLETE:'保持不足',STOP_KEY:'寻键中止',STOP_PICKUP:'取件中止',STOP_GUARD:'保护中止',STOP_ROTATION:'旋进中止',STOP_TRANSFER:'交接中止',SEATED_THEN_RELAXED:'抵肩后卸载',STOP_ROUTE:'路径中止'}[r.outcome]||'未通过')
+const why=r=>({ARC_END:'达到原搜索角程边界',LIFT_A_BACK:'试提前的端面读数未过原判',LIFT_B_BACK:'试提后的端面读数未过原判',TIME:'达到原程序时间边界','guard released':'保护动作已开指，原程序未批准撤手',DEPTH:'达到插入途经深度',seat_reaction_seen:'未出现台肩反力'}[r.reason]||r.reason||(!r.pass_all?'查阅原始判定':'已按原程序完成撤手保持'))
+function badge(r){return '<span class="pill '+(r.pass_all?'ok':'no')+'">'+grade(r)+'</span>'}
+function move(r,scroll=false){if(!r)return;picked=r;env=r.env;level=r.precision;show();if(scroll&&innerWidth<874)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
+function toggle(id,values,current,fn,available){
+ const group=$(id);group.replaceChildren()
+ values.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',String(i===current));b.disabled=!!available&&!available(i);b.onclick=()=>fn(i);group.append(b)})
+}
+function bar(k,sc){return '<div class="bars" style="--ref:'+(100*30/sc)+'%"><i class="'+(k>30?'over':'')+'" style="width:'+Math.min(100,100*k/sc)+'%"></i></div>'}
+function valueGroup(r,sc){
+ return r.force[rate].map((f,j)=>'<div class="signal"><span class="name">F'+(j+1)+(j===1?' 固定':'')+'</span>'+bar(f,sc)+'<b>'+num(f)+'</b></div>').join('')
+}
+function label(r){return 'L'+r.number+' · '+r.input.split('_')[0]+' '+words(r)}
+function follow(p){
+ const b=p.observer,h=p.extension,y=p.refine
+ let tip=''
+ if(p.instant.some(x=>x)){
+  const rows=p.instant.map((x,j)=>x?'<tr><td>F'+(j+1)+'</td><td>'+fmt(x.s,3)+' s</td><td>'+(x.parts.join('、')||'待分辨')+'</td></tr>':'').join('')
+  tip+='<details><summary>哪一处碰到连接器</summary><table><thead><tr><th>指位</th><th>瞬时峰时刻</th><th>接触部位</th></tr></thead><tbody>'+rows+'</tbody></table><p>按各指自己的峰值时刻检查接触对。多件同时接触时，表中列出候选零件，不对合力做分摊。</p></details>'
+ }
+ if(b){
+  const alarm={digital_input_invalid:'数字信号无效',sustained_risk:'持续载荷风险',imbalance_or_loss:'失衡或失载',single_finger:'单指承载',instant_risk:'瞬时载荷风险',eccentricity:'偏心'}
+  tip+='<details><summary>传感器与保护动作</summary><p>旋进段独立复算 '+b.ticks.toLocaleString('zh-CN')+' 个控制周期。43 项输入与 35 项输出逐值一致。报警 '+b.alarms+' 次，重置 '+b.clears+' 次。</p>'+(b.causes.length?'<p>报警顺序　'+b.causes.map(x=>alarm[x]||x).join(' → ')+'</p>':'')+'<p>全桥有效采样 '+b.raw_frames.toLocaleString('zh-CN')+' 帧。F1 / F2 / F3 到达上限码 4095 的次数为 '+b.upper_count.join(' / ')+'。上限码和物理接触峰独立统计。</p></details>'
+ }
+ if(h){
+  tip+='<details open><summary>撤手后 60 秒 · '+(h.full?'持续承载':'存在中断')+'</summary><p>与原始末窗逐步核对，之后延长 57 秒。牙面最低 '+num(h.low_thread,4)+'，止口最低 '+num(h.low_stop,4)+'。不满足条件 '+h.unloaded+' / 460,800 步。'+(p.model==='A'||p.model==='B'?'本例按无针机械配置另验。':'')+'保留原判。</p></details>'
+ }
+ if(y){
+  const k=rate+1
+  tip+='<details open class="refinement"><summary>同一段指令 · 积分步长复核</summary><p>只看 F'+y.digit+' 在 '+fmt(y.from_s,3)+' 到 '+fmt(y.to_s,3)+' 秒的局部记录。可随上方窗口切换。</p><table><thead><tr><th>频率</th><th>'+ranges[rate]+'峰值</th><th>力模积分</th></tr></thead><tbody>'+y.series.map(x=>'<tr><td>'+x[0]+' ×</td><td>'+num(x[k])+'</td><td>'+fmt(x[5],3)+' N·s</td></tr>').join('')+'</tbody></table><p>1 × 为 7,680 Hz。局部瞬时峰对步长敏感，不能作为实机限力。窗口值也不替换原始峰值。</p></details>'
+ }
+ return tip
+}
+function show(){
+ const available=(e,q)=>main.some(r=>r.env===e&&r.precision===q)
+ toggle('env',['地面 1 g','轨道微重力'],environment.indexOf(env),i=>move(main.find(x=>x.model===picked.model&&x.input===picked.input&&x.env===environment[i]&&x.precision===level)||main.find(x=>x.env===environment[i]&&x.precision===level)||main.find(x=>x.env===environment[i])),i=>main.some(x=>x.env===environment[i]))
+ toggle('level',['原精度','放宽精度'],levels.indexOf(level),i=>move(main.find(x=>x.model===picked.model&&x.input===picked.input&&x.env===env&&x.precision===levels[i])||main.find(x=>x.env===env&&x.precision===levels[i])),i=>available(env,levels[i]))
+ toggle('window',ranges,rate,i=>{rate=i;show()})
+ let sample=main.filter(r=>r.env===env&&r.precision===level),cases=Object.values(record.labels).sort((a,b)=>Number(a.number)-Number(b.number)).filter(r=>r.env===env&&r.precision===level)
+ const sc=Math.max(35,5*Math.ceil(Math.max(30,...sample.map(r=>max(r)),max(picked))/5))
+ $('heading').textContent=(env==='地面'?'地面实验室':'400 km 轨道')+' · '+(level==='原条件'?'原精度':'放宽精度')
+ const cards=[]
+ for(const v of ['C','TE']){
+   const a=main.filter(k=>k.model===v),n=a.filter(k=>k.pass_all).length
+   cards.push('<article><div class="row"><h2>'+(v==='C'?'J599':'TE D38999')+'</h2><span class="push pill">通过数</span></div><div class="value">'+(a.length?n:'—')+' <span>/ '+a.length+' 次已核验</span></div><div class="label">通过且各指'+ranges[rate]+'峰值 ≤ 30 N　'+a.filter(x=>x.pass_all&&max(x)<=30).length+' 次</div></article>')
+ }
+ const highest=main.reduce((a,b)=>max(b)>max(a)?b:a,main[0]||all[0])
+ cards.push('<article><h2>单指合力最大值 · '+ranges[rate]+'</h2><div class="value">'+fmt(max(highest))+' <span>N</span></div><div class="label">'+highest.label+'　'+label(highest)+'　'+highest.env+'</div></article>')
+ $('cards').innerHTML=cards.join('')
+ const m=$('board');m.replaceChildren()
+ for(const x of ['工况','<b>J599</b>　S3','<b>TE D38999</b>　M3.1']){let h=document.createElement('div');h.className='axis';h.innerHTML=x;m.append(h)}
+ for(const x of cases){
+   let a=document.createElement('div');a.className='key';a.innerHTML='<code>L'+x.number+'</code><div><b>'+x.input.split('_')[0]+'</b><small>'+words(x)+'</small></div>';m.append(a)
+   for(const v of ['C','TE']){
+     const r=d[v+'_L'+x.number],b=document.createElement('button');b.className='cell'
+     if(!r){b.disabled=true;b.textContent='待核验'}else{
+       b.setAttribute('aria-pressed',String(r.tag===picked.tag));b.dataset.tag=r.tag
+       b.setAttribute('aria-label',heads[r.model]+' '+label(r)+' '+grade(r)+num(max(r)))
+       b.innerHTML='<div class="row">'+badge(r)+'<span class="num '+(max(r)>30?'above':'')+'">'+num(max(r))+'</span></div>'+bar(max(r),sc)
+       b.onclick=()=>move(r,true)
+     }m.append(b)
+   }
+ }
+ $('legend').textContent='数值取该工况三指中最高的'+ranges[rate]+'合力峰。横条从 0 到 '+sc+' N，细线标在 30 N。点击任一结果查看三指和装配终点。'
+ const p=picked,vals=[['最终本体深度',p.finaldepth==null?'未到保持':fmt(p.finaldepth,3)+' mm'],['寻键段最大深度',p.maxdepth==null?'—':fmt(p.maxdepth,3)+' mm'],['末窗最低止口力',num(p.stop)],['末窗最低螺纹力',num(p.thread)],['任一指超过 30 N',fmt(p.peak_s,4)+' s'],['手线交叠记录',p.handwire+' / '+p.wire_frames],['单次模拟时长',fmt(p.time,1)+' s'],['原始物理步数',p.steps.toLocaleString('zh-CN')]]
+ const flags=[p.start,p.entry==='DEPTH'||p.joint,p.turns>0,p.withdraw===true,p.sustain===true]
+ const flow=['试提','入键','旋进','撤手','保持'].map((x,i)=>'<div class="'+(flags[i]?'done':flags.slice(0,i).every(v=>v)?'failed':'')+'">'+x+'</div>').join('')
+ $('detail').innerHTML='<div class="row"><h2>'+heads[p.model]+'</h2><span class="push">'+badge(p)+'</span></div><div class="muted">'+label(p)+'　'+p.env+'　'+(p.precision==='原条件'?'原精度':'放宽精度')+'</div><div class="flow">'+flow+'</div><p class="explain">'+why(p)+'</p>'+
+ (record.linked?'<a class="link" href="实手回放.html?case='+p.tag+'">查看本次三维回放 ↗</a>':'')+
+ '<div class="section"><b>三指合力峰值 · '+ranges[rate]+'</b><div class="signals">'+valueGroup(p,sc)+'</div><small>原始瞬时最高 '+num(max(p,0))+'，出现在 '+fmt(p.t,3)+' s，'+p.phase+'阶段的 '+p.digit+'。</small></div>'+
+ '<div class="section facts">'+vals.map(([k,v])=>'<div><em>'+k+'</em><strong>'+v+'</strong></div>').join('')+
+ '</div>'+follow(p)+'<details><summary>几何与力学复核</summary><p>逐步表面距离上界 '+fmt(p.clearance*1000,2)+' μm。手指仅在有载时检查。</p><p>'+(p.joint?'局部几何复核 '+p.FCL.toLocaleString('zh-CN')+' 次，正间隙受力 '+p.open_steps+' 步。':'未到螺纹阶段，保留缺测。')+'</p><p>求解警告 '+p.warnings+' 次，超出载荷表 '+p.outside+' 次。</p><p>结果 SHA-256<br><code class="digest">'+p.result+'</code></p></details>'
+ $('pick').value=p.tag
+ if(location.protocol==='file:'||location.protocol.startsWith('http')){try{url.searchParams.set('case',p.tag);history.replaceState(null,'',url.href)}catch{}}
+}
+$('lead').textContent='两种环境　/　两档测量精度　/　八组固定来料　/　从托盘取件到撤手保持'
+$('status').hidden=main.length===64
+$('status').textContent='已完成并核验 '+main.length+' / 64 次满针试验。未出结果的工况单列，统计只覆盖已核验记录。'
+const extra=all.filter(r=>r.model==='A'||r.model==='B')
+if(extra.length){
+  $('extra').innerHTML='<h3>无针状态 · 保持相同线束机械负载</h3><p class="muted">两组都没有金属针孔配合，仅核对机械行为，不计入上方满针试验。</p>'
+  for(const r of extra){const b=document.createElement('button');b.textContent=heads[r.model]+' · '+label(r)+' · '+r.env;b.onclick=()=>move(r,true);$('extra').appendChild(b)}
+}
+$('ver').textContent='原 L 试验登记摘要 '+record.source.slice(0,24)+'…'
+for(const p of all)$('pick').add(new Option(heads[p.model]+' · '+label(p),p.tag))
+$('pick').onchange=()=>move(d[$('pick').value],true)
+show()
+</script></body></html>

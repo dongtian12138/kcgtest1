@@ -1,5 +1,5 @@
 """Ground solver bench. The 3D thread, contacts, inertia and stops come from
-a real B4 build. Free body controlled by 5 actual keys or an ideal axial slide, no robot.
+the selected L or archival control build. Free body controlled by 5 actual keys or an ideal axial slide, no robot.
 """
 from pathlib import Path
 import numpy as np,json,sys,argparse,csv,os,ctypes as ct
@@ -9,6 +9,10 @@ from importlib import import_module
 from 物理回读 import sdk,home,read,sha,Model,mj
 def build(d,axial,cycle=False):
     nq=3 if axial else 9
+    origins=read(d/'model_provenance.json')
+    size=origins['source_nq']
+    assert size in (24,30)
+    if size==30:assert origins['registered_L']['unmodified_128_pair_check']
     with tempfile.TemporaryDirectory()as scratch:
         td=Path(scratch)
         header=d/'finish/plant.hpp';s=header.read_text()
@@ -17,13 +21,17 @@ def build(d,axial,cycle=False):
         added=s[s.index('    Pose sock,'):s.index('    Plant(mjModel*')]
         added+=s[s.index('    void add(Group g'):s.index('    void step(')]
         assert all(added.count('void '+name+'(')==1 for name in ['add','detail','solve','contact'])
-        added=added.replace('d->qpos[22]','d->qpos[m->nq-2]').replace('d->qpos[23]','d->qpos[m->nq-1]')
+        added=added.replace(f'd->qpos[{size-2}]','d->qpos[m->nq-2]').replace(f'd->qpos[{size-1}]','d->qpos[m->nq-1]')
+        if size==30:
+            # No finger assembly belongs to this independent jig. There is
+            # therefore no hand/flange pair to compact before the solve.
+            assert added.count('void solve(bool compact)')==1
         (td/'production.inc').write_text(added)
         for p in (d/'physics').glob('*.hpp'):
             if p.name=='coupling.hpp':
                 raw=p.read_text()
-                assert raw.count('m->nq!=24')==1 and 'd->qpos[23]'not in raw
-                (td/p.name).write_text(raw.replace('m->nq!=24',f'm->nq!={nq}'))
+                assert raw.count(f'm->nq!={size}')==1 and f'd->qpos[{size-1}]'not in raw
+                (td/p.name).write_text(raw.replace(f'm->nq!={size}',f'm->nq!={nq}'))
             else:(td/p.name).symlink_to(p)
         # Quoted includes prefer the local directory. Make actual copies of
         # files that include the coupling header before compiling.
@@ -31,7 +39,8 @@ def build(d,axial,cycle=False):
             if (td/f.name).is_symlink():(td/f.name).unlink()
             (td/f.name).write_bytes(f.read_bytes())
         so=td/'bench.so'
-        sp.run(['g++','-O3','-std=c++17','-ffp-contract=off','-march=native','-fPIC','-shared',str(Path(__file__).with_suffix('.cpp')),
+        sp.run(['g++','-O3','-std=c++17','-ffp-contract=off','-march=native','-fPIC','-shared',
+            *(['-DJ35_L_SOURCE=1']if size==30 else []),str(Path(__file__).with_suffix('.cpp')),
             '-I'+str(td),'-I'+str(d/'finish'),'-I'+str(d/'control'),'-I'+str(sdk/'include'),
             str(sdk/'libmujoco.so.3.3.7'),'-Wl,-rpath,'+str(sdk),'-o',str(so)],check=True)
         lib=ct.CDLL(str(so))

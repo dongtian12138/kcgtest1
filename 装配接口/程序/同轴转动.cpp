@@ -1,4 +1,4 @@
-// Bench only. Use 8 or 3 active coordinates and the B4 solver functions.
+// Bench only. Use 8 or 3 active coordinates and the model-specific contact functions.
 // No controller, axial feed, tooth tracking rule or reference sleeve angle.
 #include "plant.hpp"
 #include <memory>
@@ -64,7 +64,11 @@ struct Bench {
         for(int i=inside.thrust;i<inside.end;i++)kind[i]=int(THRUST);
         contact();
         detail(socket_inv*body);
+#ifdef J35_L_SOURCE
+        solve(false);
+#else
         solve();
+#endif
         if(d->qfrc_applied[nv-1]!=tau*1.e6)throw std::runtime_error("unrestored torque");
         for(int i=0;i<mjNWARNING;i++)if(d->warning[i].number)throw std::runtime_error("MuJoCo warning");
         if(interface.outside_leaf || interface.outside_shield || interface.wrong_hole)

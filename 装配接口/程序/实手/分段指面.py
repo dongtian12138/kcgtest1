@@ -28,7 +28,7 @@ def bound_distance(v,f,r,h,pad=2.):
     return dict(surface_cross=bool(col),surface_distance_mm=float(w),hand_faces=len(f),body_faces=len(h),
             bounded_hand_faces=len(ff),bounded_body_faces=len(hh)),(rr,hh)
 
-def capture(model,trial,dest):
+def capture(model,trial,dest,resultant=False):
     meta=read(model/'model_provenance.json');name=trial.name;record=trial.with_name(name+'-meter')
     before=read(trial/'input.json');finish=read(trial/'result.json');log=read(record/'summary.json')
     assert sha(trial/'result.json')==log['evidence_sha']
@@ -62,6 +62,7 @@ def capture(model,trial,dest):
             cache[key]=(val,z[key+'_f'].astype('i'))
         return cache[key]
     rows=[]
+    highest=np.max([e['detail']['resultant_N']['max'] for e in log['stages'].values()],axis=0)if resultant else log['maxima_N']
     for j,phase in enumerate(labels):
         if phase not in log['stages']:continue
         stage=log['stages'][phase];meter=record/f'{j}.f64'
@@ -70,8 +71,8 @@ def capture(model,trial,dest):
         poses=at_phase(j)
         assert len(poses)==len(signals)==stage['steps']
         for i in range(3):
-            local=signals[:,4+6*i];k=int(np.argmax(local));fmax=float(local[k])
-            assert fmax==stage['per_finger_normal_peaks_N'][i]
+            local=signals[:,(7 if resultant else 4)+6*i];k=int(np.argmax(local));fmax=float(local[k])
+            assert fmax==(stage['detail']['resultant_N']['max'][i]if resultant else stage['per_finger_normal_peaks_N'][i])
             s=select_pose(k,j,poses)
             assert abs(s[0]-signals[k,0]+signals[k,1])<2.e-6
             d.qpos[:]=s[1:];mj.mj_fwdPosition(m,d)
@@ -105,7 +106,7 @@ def capture(model,trial,dest):
                 print(name,phase,i+1,'no object proxy pair',unpaired,flush=True)
             rows.append(dict(phase=phase,finger=i+1,kit=3-i if kit else None,tick=k,time_s=float(signals[k,0]),
                 pose_sha=hashlib.sha256(np.ascontiguousarray(s).tobytes()).hexdigest(),peak_N=fmax,
-                global_peak=fmax==log['maxima_N'][i],proxy=detail,other=unpaired,objects={a:b for a,(b,_) in pairs.items()}))
+                global_peak=bool(fmax==highest[i]),proxy=detail,other=unpaired,objects={a:b for a,(b,_) in pairs.items()}))
     z.close()
     assert len(rows)==3*len(log['stages']) and all(any(e['global_peak']and e['finger']==i for e in rows)for i in (1,2,3))
     rec=dict(case=name,variant=meta['target'],nq=m.nq,model=sha(model/'model_provenance.json'),
@@ -121,4 +122,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('model',type=Path);p.add_argument('trial',type=Path)
     p.add_argument('--out',type=Path,default=base/'验证/平衡/精细指面')
-    u=p.parse_args();capture(u.model.resolve(),u.trial.resolve(),u.out)
+    p.add_argument("--resultant",action="store_true")
+    u=p.parse_args();capture(u.model.resolve(),u.trial.resolve(),u.out,u.resultant)

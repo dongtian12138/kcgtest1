@@ -1,0 +1,62 @@
+"""Match diagnostics to this exact run, not just an identical STOP result."""
+import math
+from 硬件 import read,sha
+def part(k):
+    if '_pad_' in k or 'p0059'in k:return '胶垫'
+    if 'p0058'in k:return '骨架'
+    if 'p0062'in k:return '端部'
+    return '其他末节件'
+def diagnostics(proof,d,tape,strict):
+    tag=d['name'];key=tag+'.json'
+    inp=d['receipt']['current_input'];result=d['receipt']['trial_result']
+    def readif(k,required=False):
+        f=proof/k/key
+        if not f.exists():
+            if strict and required:raise FileNotFoundError(f)
+            return None
+        return read(f)
+    record=readif('合力面',True)
+    restore=readif('反馈',(tape/'finish/trajectory.csv.guard').is_file()and (tape/'finish/trajectory.csv.guard').stat().st_size>0)
+    ext=readif('撤手延长',bool(d['hold']))
+    peak=readif('力峰步长')
+    loc=[None]*3
+    if record:
+        assert record['case']==tag and record['model']==d['model']and record['result']==result
+        for u in record['events']:
+            if not u['global_peak']:continue
+            j=u['kit']-1
+            # Nominal full-speed vector components are stored as float32.
+            if u['peak_N']<d['forces']['峰N'][j]-max(5e-6,d['forces']['峰N'][j]*2e-7):continue
+            assert math.isclose(u['peak_N'],d['forces']['峰N'][j],rel_tol=2e-7,abs_tol=5e-6)
+            loc[j]={'s':u['time_s'],'parts':sorted(set(part(q['hand'])for q in u['proxy'])),
+                    'contacts':len(u['proxy']),'step':u['tick'],'stage':u['phase']}
+    elif strict:raise ValueError(tag)
+    if strict:
+        assert all(z is not None or f<=1e-6 for z,f in zip(loc,d['forces']['峰N'])),tag
+    bridge=hold=step=None
+    if restore:
+        assert restore['name']==tag and restore['model']==d['model']and restore['run']==inp and restore['result']==result
+        x=restore['decision'];assert x['独立重放最大差']==0 and x['采样量化时钟一致']
+        assert (x['报文字段数'],x['重放字段数'])==(43,35)
+        bridge=dict(ticks=x['采样拍数'],alarms=x['报警数'],clears=x['重置数'],permits=x['批准数'],
+                    raw_frames=restore['valid_bridge_packets'],upper_count=restore['raw_max_count'],lower_count=restore['raw_min_count'],
+                    causes=[q['reason']for q in restore['events']])
+    if ext:
+        assert ext['name']==tag and ext['source']==d['model']and ext['from_result']==result
+        assert ext['station_sha']==sha(tape/'finish'/('trajectory.csv.at_'+str(ext['station'])))
+        assert ext['same_first_3s'] and not ext['rescored']and ext['steps']==460800
+        assert ext['quarter_sha']==sha(proof/'撤手延长'/(tag+'.csv'))
+        x=ext['window'][-1];assert x['total']==460800
+        hold=dict(full=x['supported'],unloaded=x['bad_steps'],begin=x['first_bad_s'],
+             low_stop=x['low_stop_N'],low_thread=x['low_thread_N'],pair=x['pair_min'],touching=x['touching_steps'])
+    if peak:
+        assert peak['name']==tag and peak['model']==d['model']and peak['input']==inp and peak['same_steps']
+        assert peak['source']==result and not peak['score_replaced']
+        for suffix,col in [('.csv','table'),('_接触.csv','peak_contacts'),('_窗口.npz','local_series')]:
+            assert sha(proof/'力峰步长'/(tag+suffix))==peak[col]
+        j=peak['kit_digit']-1
+        step=dict(digit=j+1,from_s=peak['interval_s'][0],to_s=peak['interval_s'][1],
+             full=peak['full_peak'],series=[[r['factor'],r['maximum'][j]]+
+               [r['windows'][a][j]if r['windows'][a]else None for a in ('1ms_N','10ms_N','100ms_N')]+[r['impulse'][j]]
+                for r in peak['measured']])
+    return dict(instant=loc,observer=bridge,extension=hold,refine=step)

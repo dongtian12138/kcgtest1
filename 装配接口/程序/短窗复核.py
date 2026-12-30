@@ -7,15 +7,22 @@ import numpy as np,tempfile,subprocess as sp,os,sys,json,csv,argparse
 from 峰段复核 import read,digest,metrics,run
 import mujoco as mj
 base=Path(__file__).resolve().parents[1]
-def compile_window(build,path,coupled=False,source_hz=7680):
+def compile_window(build,path,coupled=False,source_hz=7680,observe=False):
     if source_hz not in (7680,15360):raise ValueError(source_hz)
     if coupled:
         # Optional numerical counterexample. Never installed in the controller.
         plant=(build/'finish/plant.hpp').read_text()
         servo=(base/'程序/对照/同拍求解.hpp').read_text()
-        assert plant.count('mj_step2(m,d);')==1 and plant.count('    void solve(){')==1
-        plant=plant.replace('    void solve(){',servo+'\n    void solve(){')
-        plant=plant.replace('mj_step2(m,d);','if(std::getenv("J35_COMPARE_MOTOR")==nullptr)mj_step2(m,d);else servo_step2();')
+        key='    void solve(){'
+        action='metal_slip();'+('balanced_step();'if '#define J35_FINAL_BALANCE'in plant else'mj_step2(m,d);')
+        assert plant.count(action)==1 and plant.count(key)==1
+        assert plant.count('    void metal_slip(){')==1
+        plant=plant.replace('    void metal_slip(){','    void metal_slip(bool actuator_ready=false){')
+        plant=plant.replace('mj_fwdActuation(m,d);mj_fwdAcceleration(m,d);\n        for(int iter=0;', 'if(!actuator_ready){mj_fwdActuation(m,d);mj_fwdAcceleration(m,d);}\n        for(int iter=0;')
+        plant=plant.replace('mj_fwdActuation(m,d);mj_fwdAcceleration(m,d);\n        Axial eq;','if(!actuator_ready){mj_fwdActuation(m,d);mj_fwdAcceleration(m,d);}\n        Axial eq;')
+        assert plant.count('if(!actuator_ready)')==1
+        plant=plant.replace(key,servo+'\n'+key)
+        plant=plant.replace(action,'if(std::getenv("J35_COMPARE_MOTOR")==nullptr){'+action+'}else servo_step2();')
         (path/'plant.hpp').write_text(plant)
     src=build/'finish';s=(src/'continuous.cpp').read_text()
     anchor='    if(at)Station(source,true).visit(at,p,memory,a,sensor,wrist,out);'
@@ -71,6 +78,12 @@ def compile_window(build,path,coupled=False,source_hz=7680):
         s=s.replace(point,point+'\n            if(index_probe+1==std::atoi(std::getenv("SAMPLE_STEPS")))return;')
         s=s.replace('.visit(at,p,memory,a,sensor,wrist,out);','.visit(at,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);')
     s=s.replace('p.sys.hz!=7680','p.sys.hz!='+str(source_hz))
+    if observe:
+        assert is_L
+        log=(base/'程序/辨识/力峰接触.hpp').read_text()
+        step='p.step(v[0]);'
+        assert s.count(step)==1
+        s=s.replace(step,'std::vector<double> prior_pose(p.d->qpos,p.d->qpos+p.m->nq);'+step+'\n'+log)
     f=path/'probe.cpp';so=path/'probe.so';f.write_text(s)
     sdk=Path(mj.__file__).resolve().parent
     sp.run(['g++','-std=c++17','-march=native','-fPIC','-shared','-O3','-ffp-contract=off',
@@ -102,7 +115,9 @@ def check(build,trial,action,tmp,span,coupled=False,last=None,highest=64,thread=
     first=max(0,j-round(hz*span/1000));end=min(len(q),j+round(hz*span/1000)+1);u=q[first:end]
     home=base/'验证'
     cfg=read(build/'model_provenance.json')
-    if 'metal_sliding'in cfg:home=home/'压力'
+    if 'force_balance'in cfg:home=home/'平衡'
+    elif 'guide_envelope'in cfg:home=home/'导向'
+    elif 'metal_sliding'in cfg:home=home/'压力'
     elif 'blade_history'in cfg or 'tangential'in cfg.get('valley',''):home=home/'静摩擦'
     folder=home/('牙面步长'if thread else '隐式对照' if coupled else '固定指令');folder.mkdir(exist_ok=True,parents=True)
     key=f'{trial.name}_{action}_{span}ms'if last==action else f'{trial.name}_{action}-{last}_{span}ms'
@@ -145,7 +160,7 @@ def check(build,trial,action,tmp,span,coupled=False,last=None,highest=64,thread=
                 if not r['original_window_exact']:raise ValueError('window does not reproduce reference')
             error=max(abs(y[level-1::level,0]-u[:,0]))
             assert error<1.e-7
-            v=metrics(y,hz*level)
+            v=metrics(y,hz*level,exact='force_balance' in cfg)
             if thread:
                 n0=int(v0[:,9].argmax());f0=v0[:,9];acc=np.r_[0.,np.cumsum(f0)]
                 assert np.all(v0[:,0]==v0[:,1]) and np.all(v0[:,0]==v0[:,2])

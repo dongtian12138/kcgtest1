@@ -1,0 +1,115 @@
+{
+ "name": "TE_L27",
+ "result": "7d1347a3f39d8a5c58b4c4d8fa4ab762eba48242b473a189d1cd1c5ba353e0d5",
+ "grade": "STOP_GUARD",
+ "run": "deae520831dd2c4bbfd27e24c62b651dbbba32cf3fbc8a6bd8a6c1c283a3f698",
+ "raw": "afe6da171ea2bae790e1c05a8b71a33f57a4d47bd9f7dacfcbc6cf2f73e5c839",
+ "model": "01d7c9a8ec5a284857b020a82b22fe274591e67384298cd70a1117ea8dd956a0",
+ "program": "004361a64c944555524380e07e88d40da6056cba729171662e0bb7a058d4bc66",
+ "original_reader": "0318ff0a66265f174a02a14c4b52667fbd5b63886a944d569ec59e97f0615cbf",
+ "decision": {
+  "采样拍数": 18164,
+  "独立重放最大差": 0.0,
+  "分配器输出": "9000b6fac28909ded1cca03b80b5a9c2b5cd13d77923238086796f496ac4dc96",
+  "实测与历史输入": "673521b2a9b207fbc1d698f4a28a682439f673a7aefbc225a1748e84e8bb751a",
+  "采样量化时钟一致": true,
+  "报警数": 2,
+  "重置数": 1,
+  "批准数": 0,
+  "报文字段数": 43,
+  "重放字段数": 35,
+  "源码": "652ca9a265752cc8659f545c3889393a7e710e6efff002fdd452a67ca9438076",
+  "说明": "独立编译重放三指力分配及卸力保护。批准数来自实际控制记录。"
+ },
+ "valid_bridge_packets": 75685,
+ "raw_min_count": [
+  0,
+  340,
+  0
+ ],
+ "raw_max_count": [
+  0,
+  0,
+  0
+ ],
+ "events": [
+  {
+   "step": 402176,
+   "control_tick": 12568,
+   "action": 28,
+   "t": 228.8218749992998,
+   "flag": 2,
+   "reason": "sustained_risk",
+   "ADC_kit": [
+    1753,
+    2861,
+    3638
+   ],
+   "instrument_invalid": false,
+   "digital_fullscale_kit": [
+    false,
+    false,
+    false
+   ],
+   "estimated_N": [
+    26.61169659401613,
+    21.35592527270822,
+    30.490289103336387
+   ],
+   "observed_peak_N": [
+    41.236549377441406,
+    27.84461212158203,
+    48.319969177246094
+   ],
+   "observed_mean_N": [
+    33.38727569580078,
+    22.53343391418457,
+    40.25785446166992
+   ],
+   "finger_target_change_rad": [
+    -0.001446848727145733,
+    -0.0013352198124001458,
+    -0.0017204549886720155
+   ]
+  },
+  {
+   "step": 553088,
+   "control_tick": 17284,
+   "action": 43,
+   "t": 248.47187499901386,
+   "flag": 2,
+   "reason": "sustained_risk",
+   "ADC_kit": [
+    2418,
+    2761,
+    2834
+   ],
+   "instrument_invalid": false,
+   "digital_fullscale_kit": [
+    false,
+    false,
+    false
+   ],
+   "estimated_N": [
+    19.441959138714562,
+    23.52203919687129,
+    30.400719713219512
+   ],
+   "observed_peak_N": [
+    22.961246490478516,
+    26.742115020751953,
+    30.734283447265625
+   ],
+   "observed_mean_N": [
+    18.161884307861328,
+    21.544130325317383,
+    29.96794891357422
+   ],
+   "finger_target_change_rad": [
+    -0.001222117689880342,
+    -0.0013647162456611461,
+    -0.0016325195559608874
+   ]
+  }
+ ]
+}
