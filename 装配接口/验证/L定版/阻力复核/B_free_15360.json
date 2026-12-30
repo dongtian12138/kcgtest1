@@ -1,0 +1,208 @@
+{
+  "source": "B_free_15360",
+  "record_sha": "1b767508eea48c948b2931b1849b1de7d2d48f6498c6d24c8a28e077dbbc90b0",
+  "report": "78177e1f88ca177251b379542878fdf5c031eff0689161e2b807c98f7b124653",
+  "fixture": "da5de85027b644d68f1fd5d4c0c7849de89da3139ec0c4cc031373670e551216",
+  "frequency": 15360,
+  "variant": "B",
+  "counterfactual": null,
+  "tighten": 0,
+  "loosen": 3,
+  "shoulder_start_s": 4.5136067708305125,
+  "mesh_clear_s": 9.435286458345617,
+  "travel_deg": 370.51386685588665,
+  "limit_sweep": 40,
+  "metric": "two adjacent means, no amplitude cutoff",
+  "positive_speed_steps": 75795,
+  "bound": {
+    "first_disjoint_step_zero": 148191,
+    "thread_safe_end_s": 9.647916666681658,
+    "guaranteed_angle_deg": 378.326688358765,
+    "last_loaded_step_zero": 144918,
+    "last_loaded_end_s": 9.434830729178945,
+    "last_loaded_angle_deg": 370.4792845610237,
+    "upper_after_mm": -0.0004920765821955096,
+    "remaining_positive_force_steps": 0,
+    "projected": {
+      "profiles": [
+        {
+          "group": "receptacle",
+          "vertices": 9813,
+          "triangles": 19614,
+          "lower_r": 19.570504809240003,
+          "upper_r": 20.535900000100003,
+          "k": 0.6351009270843555,
+          "b": -12.175369713789795,
+          "max_local_abs_z": 9.1160000001,
+          "sector_deg": 0.4996209211295689,
+          "sag_mm": 0.0001951907599893589
+        },
+        {
+          "group": "sleeve",
+          "vertices": 11304,
+          "triangles": 22596,
+          "lower_r": 19.96420217219613,
+          "upper_r": 20.815300000100002,
+          "k": -0.5773502691896184,
+          "b": 18.89300484222685,
+          "max_local_abs_z": 15.3600000001,
+          "sector_deg": 0.4995974209172312,
+          "sag_mm": 0.00019782780386282274
+        }
+      ],
+      "disjoint_through_end_step_zero": 144937,
+      "disjoint_through_end_s": 9.436067708345627,
+      "disjoint_through_end_deg": 370.58919174398136,
+      "steps_later_than_nominal": 12,
+      "bound_mm": 2.3128225381974232e-05,
+      "smallest_positive_mm": 2.3128225381974232e-05,
+      "margin_mm": 1e-09,
+      "checked_pairs_of_steps": 8057,
+      "positive_forces_after": 0,
+      "intersections_after": 0,
+      "force_during_nominal_crossing_N": 0.0,
+      "positive_steps_after_nominal": 0,
+      "peak_after_nominal_N": 0.0,
+      "candidates_after": 181,
+      "preceding_gap_mm": -0.00010925288563390367
+    },
+    "withdrawal": {
+      "band": {
+        "exit_end_s": 9.037695312507221,
+        "end_step_zero": 138818,
+        "angle_deg": 335.1429342766705,
+        "margin_mm": 9.861663596133496e-05,
+        "prior_mm": 6.986333992209381e-05,
+        "zero_through_end": true,
+        "nonzero_after_rows": 0,
+        "peak_after_by_column": [
+          0.0
+        ]
+      },
+      "band_radius": 18.22,
+      "band_front_mm": 8.12,
+      "pin": null
+    },
+    "prior_nominal_deg": 370.51386685588665,
+    "nominal_deg": 370.51964487959873,
+    "projected_script": "ab245dadbf8589d859cb18ff0a9a73445152513a369273282b463371e1164da2",
+    "geometry": [
+      [
+        -0.254,
+        20.535900000000005
+      ],
+      [
+        -6.8754,
+        20.815300000000004
+      ]
+    ],
+    "nominal_clock_s": 9.435286458345617,
+    "from_nominal_crossing_loaded_steps": 0,
+    "from_nominal_crossing_N": 0.0,
+    "end_body_upper_mm": 0.2889974122089676,
+    "end_nut_upper_mm": -1.2601880852310432,
+    "released_midplane": true,
+    "program": "1f55f58b04deef2aca5c880b758268763be4f490d346d2a98d775dd392b453a6",
+    "separation_recount": 3,
+    "last_known_mesh_events": [
+      {
+        "kind": "\u8d77\u52a8",
+        "start_s": 5.253971354166667,
+        "end_s": 5.573567708333333,
+        "duration_ms": 319.5963541666667,
+        "deg": 2.8196813139734305e-08,
+        "deg_end": 0.009681936061730576,
+        "peak_Nm": 1.7669852118692901
+      },
+      {
+        "kind": "\u884c\u7a0b\u4e2d",
+        "start_s": 5.752994791666667,
+        "end_s": 5.777669270833333,
+        "duration_ms": 24.674479166666668,
+        "deg": 42.813466141322905,
+        "deg_end": 42.81647212853492,
+        "peak_Nm": 0.25878265209899937
+      },
+      {
+        "kind": "\u884c\u7a0b\u4e2d",
+        "start_s": 7.106705729166666,
+        "end_s": 7.135807291666667,
+        "duration_ms": 29.1015625,
+        "deg": 162.8141986128519,
+        "deg_end": 162.81715151367166,
+        "peak_Nm": 0.2961469694629657
+      },
+      {
+        "kind": "\u884c\u7a0b\u4e2d",
+        "start_s": 8.447200520833333,
+        "end_s": 8.459895833333333,
+        "duration_ms": 12.6953125,
+        "deg": 282.8148733318311,
+        "deg_end": 282.8170700649276,
+        "peak_Nm": 0.14905978351850713
+      },
+      {
+        "kind": "\u8131\u7259\u540e",
+        "start_s": 9.539322916666666,
+        "end_s": 9.549609375,
+        "duration_ms": 10.286458333333334,
+        "deg": 378.2618418205861,
+        "deg_end": 378.2886576932406,
+        "peak_Nm": 0.03764016127442657
+      },
+      {
+        "kind": "\u8131\u7259\u540e",
+        "start_s": 9.549739583333333,
+        "end_s": 9.562239583333334,
+        "duration_ms": 12.5,
+        "deg": 378.28959272294776,
+        "deg_end": 378.29985175490566,
+        "peak_Nm": 0.037639060929858414
+      },
+      {
+        "kind": "\u8131\u7259\u540e",
+        "start_s": 9.5623046875,
+        "end_s": 9.581380208333334,
+        "duration_ms": 19.075520833333332,
+        "deg": 378.30041222837787,
+        "deg_end": 378.3053228334969,
+        "peak_Nm": 0.03763488184923985
+      },
+      {
+        "kind": "\u8131\u7259\u540e",
+        "start_s": 9.5814453125,
+        "end_s": 9.591471354166666,
+        "duration_ms": 10.026041666666666,
+        "deg": 378.30585271464963,
+        "deg_end": 378.30902987615644,
+        "peak_Nm": 0.037538320571251484
+      },
+      {
+        "kind": "\u8131\u7259\u540e",
+        "start_s": 9.591536458333334,
+        "end_s": 9.602864583333334,
+        "duration_ms": 11.328125,
+        "deg": 378.30955557637367,
+        "deg_end": 378.3113806838347,
+        "peak_Nm": 0.037562108941941084
+      },
+      {
+        "kind": "\u8131\u7259\u540e",
+        "start_s": 9.6251953125,
+        "end_s": 9.6376953125,
+        "duration_ms": 12.5,
+        "deg": 378.31952695096936,
+        "deg_end": 378.3224739709291,
+        "peak_Nm": 0.037290374924553574
+      }
+    ],
+    "event_labels_same": true
+  },
+  "code": "68f6849b739eec6de2d9df2c1e3a96530cebda95bd32e0bdfc6c805a55ced821",
+  "torque": "compliant handle torque, not thread torque",
+  "tables": {
+    "\u539f\u5224\u654f\u611f\u6027": "cc81d77d49ba0e038b12aa16b7ace994bc8f80b6f3704162a0062bd21989b66d",
+    "\u963b\u529b\u4e0b\u964d": "11007644171442bb1de0b8477541fc772ad77b6e5015a6a005c2b0d7056844f0",
+    "\u963b\u529b\u7a81\u51fa\u5ea6": "0e60b58e39d8688810d13c6121b39b7fcb5fc1beec7f040d6bb18ff548933d00"
+  }
+}

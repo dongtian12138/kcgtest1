@@ -327,6 +327,10 @@ def check_suite(L,m,corrected,strict):
     assert report['diagnostics']==sha(ad/'程序/辨识/回放/读诊断.py')
     tags=set(records)
     if corrected:
+        saddle=load(L/'支架贴合.json')
+        assert saddle['assembly_data']==wrist['display'] and 0.<saddle['plate_overlap_mm2']<=saddle['nominal_footprint_mm2']
+        assert saddle['program']==sha(ad/'程序/辨识/回放/支架贴合.py') and saddle['source']==sha(ad/'程序/辨识/回放/腕座.js')
+        assert saddle['body_side_area_mm2']==120. and saddle['coupler_x_clearance_mm']>0.
         voting=load(L/'快速筛查/判据对照.json')
         assert voting['program']==sha(ad/'程序/快速筛查.py') and not voting['rescored']
         for name,signature in voting['vote_files'].items():assert signature==sha(L/'许可路径'/name)
