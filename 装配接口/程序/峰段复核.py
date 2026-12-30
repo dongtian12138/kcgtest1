@@ -42,6 +42,7 @@ def run(build,trial,path,j,rate,so):
     assert digest(source/'carry.npz')==req['initial'] and digest(build/'finish/socket.bin')==req['model']
     assert rate%req['sub']==0 and at.exists()
     env=os.environ;env['J35_LOG']=str(path);env.pop('B4_M2_TRACE',None)
+    if env.get('J35_WINDOW_THREAD')=='1':env['B4_M2_TRACE']=str(path/'thread.f64')
     warnings=[]
     def report(msg):warnings.append(str(msg))
     mj.set_mju_user_warning(report)

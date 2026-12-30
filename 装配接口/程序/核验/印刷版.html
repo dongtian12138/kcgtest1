@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>J599 与 TE D38999 · 双向转动和三指整程核验</title>
+<style>
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box}body{margin:0;color:#173744;background:#e2edef;font:15px/1.65 "Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+article{margin:auto;width:210mm;height:297mm;padding:11mm 13mm;display:flex;flex-direction:column;background:white;page-break-after:always}
+article:last-child{page-break-after:auto}header,footer{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.3px;color:#3c626d}
+footer{border-top:1px solid #c3d5d9;margin-top:auto;padding-top:9px}header{border-top:2px solid #124a53;padding:10px 0 14px;font-weight:550}
+h1,h2,h3,p,figure{margin:0}h1{font-size:29px;line-height:1.4;font-weight:680;letter-spacing:-.8px}h2{font-size:18px;margin:16px 0 4px}h3{font-size:16px;color:#075f63;margin:5px 0}
+p+p{margin-top:6px}.intro{font-size:16px;color:#375b66;margin:8px 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid img{display:block;width:100%;height:207px;object-fit:cover;border-radius:4px}
+.grid p{font-size:14px}b,a{color:#00676a}a{text-decoration-color:#87afb4;text-underline-offset:2px}.sub,figcaption{font-size:13px;color:#52707b;line-height:1.62}
+table{font-size:14px;width:100%;border-collapse:collapse;text-align:right;line-height:1.45;margin:5px 0 10px}th,td{border-bottom:1px solid #d9e5e7;padding:7.5px 8px;white-space:nowrap}
+th{color:#1b535c;background:#edf4f4;font-weight:550}th:first-child,td:first-child{text-align:left}
+.shade{background:#eef5f5;border-left:4px solid #167974;padding:11px 15px;margin-top:12px;font-size:14.5px}
+.grid.gear{margin-top:14px}.grid.gear img{height:167px}figcaption{margin-top:3px}.chart{border-top:1px solid #b6ced1;border-bottom:1px solid #b6ced1;margin:7px 0 0}svg{display:block;max-width:100%}
+.lead{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 10px}.lead div{border-top:2px solid #277074;padding:8px 10px 5px;background:#f1f6f6}.lead strong{font:600 28px Arial;color:#154857;display:block}
+
+article:nth-child(1) table td{padding:6px 8px}
+article:nth-child(2) .grid.gear{margin-top:8px}
+article:nth-child(2) .grid.gear img{height:144px;object-fit:contain;background:#182329}
+article:nth-child(2) svg{height:229px}
+article:nth-child(2) td,article:nth-child(2) th{padding:6px 8px}
+article:nth-child(2) h2{margin-top:10px}
+article:nth-child(3) td,article:nth-child(3) th{padding:6px 8px}
+article:nth-child(4) h2{margin-top:8px;font-size:17px}
+article:nth-child(4) .intro{margin-bottom:4px}
+article:nth-child(4) td,article:nth-child(4) th{font-size:13.5px;padding:5px 8px}
+article:nth-child(4) table{margin-bottom:7px}
+article:nth-child(4) .sub{font-size:12.8px}
+article:nth-child(4){font-size:14.5px;line-height:1.55}article:nth-child(4) .shade{margin-top:9px;padding:8px 13px}
+</style></head><body>
+<article><header><span>电连接器装配研究　/　$edition</span><span>25-35 N　·　01 / 04</span></header>
+<h1>两款连接器，三种装针状态</h1>
+<p class="intro">照片中的 J599 和地面装配程序原用的 TE D38999 分别建模。两者共用互配尺寸与孔阵，各自保留螺套外形、防松机构和质量分布。</p>
+<div class="grid">
+<figure><img src="$artJ" alt="J599 模型侧面"><h3>手持样件　J599 R2.3</h3><p>蓝带对应 J599/26FJ35PN 插头和 J599/20FJ35SN 插座。插头未装针。照片看不清插座孔内的金属套筒，保留 A 和 B。</p></figure>
+<figure><img src="$artT" alt="TE 装配模型分离"><h3>原装配对象　TE D38999 M3.1</h3><p>采用 TE 同料号插头图模的轮廓。原版 M2 的抓握凸包填平了槽口，工作螺纹和金属止挡也需要修订。</p></figure>
+</div>
+<h2>如何选择总装</h2>
+<table><thead><tr><th>配置</th><th>插针</th><th>金属插孔</th><th>金属配合对</th><th>CAD 实体数</th></tr></thead><tbody>
+<tr><td>J599 A　空孔</td><td>0</td><td>0</td><td>0</td><td>441</td></tr>
+<tr><td>J599 B　仅插座装孔</td><td>0</td><td>128</td><td>0</td><td>953</td></tr>
+<tr><td>J599 C　接触件装齐</td><td>128</td><td>128</td><td>128</td><td>1,081</td></tr>
+<tr><td>TE　接触件装齐</td><td>128</td><td>128</td><td>128</td><td>1,082</td></tr></tbody></table>
+<p class="sub">每组金属插孔保留护筒、压接体及两片弹性夹簧。CAD 不含尾罩和导线，线束在相应地面程序中独立加载。孔位数、有效机械接触对与实际出线芯数分别记录。</p>
+<h2>尺寸从哪里来</h2>
+<p><b>手册和互配资料</b>　25 号壳体、128 个 22D 孔位、N 位五键和三头螺纹均有公开依据。工作螺纹导程 7.62 mm，尾部为附件接口。</p>
+<p><b>照片与图模</b>　J599 外径 47.50 mm、法兰厚 3.09 mm 是结合目录和多张照片得到的建模值。TE 插头另从厂家几何提取。照片只提供有限的尺寸约束。</p>
+<p class="shade">制造厂、内部零件的确切版次、止退齿数、预紧、胶料与摩擦没有实测。模型可以用于对照研究，尚不能作为样件加工图或实机限力依据。</p>
+<footer><span>$sources1</span><span>图为 CAD 渲染</span></footer></article>
+<article><header><span>电连接器装配研究　/　$edition</span><span>双向转动　·　02 / 04</span></header>
+<h1>无针版的旋松停顿更明显</h1>
+<p class="intro">用弹性手柄转动已经对接的两端。插头本体有六个自由度，靠五键和导向面接触。转角和轴向运动都由接触求解，未指定每格的停顿次数。</p>
+<figure class="chart">$curve</figure>
+<figcaption>无针 A、B 在这段运动中重合。两向各按操作方向为正。橙色短条表示角速度绝对值低于 0.0775 rad/s 且持续至少 10 ms。本页显示约 42.35° 的手柄行程，只取中段。</figcaption>
+<h2>接触求解器的同驱动对照</h2>
+$dwell
+<p class="sub">转速 1.55 rad/s，扭转刚度 3.5 N·m/rad，阻尼 0.030 N·m·s/rad。上表每秒计算 30,720 步，图每秒取 1,920 点。初始插深约 12.35 mm。停顿阈值用于数值比较，未经人的感知试验标定。</p>
+<div class="grid gear"><figure><img src="$left"><figcaption>J599 按同系列资料建动、静棘轮和波形垫圈。非对称齿面产生不同方向的转动阻力。</figcaption></figure><figure><img src="$right"><figcaption>TE 按 DEUTSCH 专利示例建两排错齿和弹片。该厂没有确认这件料号的完整内部设计。</figcaption></figure></div>
+<p class="shade">两种无针版在三档步长下都是旋紧 0 次、旋松 8 次。转速增至 2.2 rad/s 时，A 的旋松最长低速段只有 9.90 ms。不能由停顿次数反推样件齿数。</p>
+<footer><span>$sources2</span><span>每对试验从相同状态起转</span></footer></article>
+<article><header><span>电连接器装配研究　/　$edition</span><span>原始八组　·　03 / 04</span></header>
+<h1>三指撤手后，金属止口还差多少</h1>
+<p class="intro">旧 TE M2 采用原始归档。两款新模型从托盘重新抓取，按原有逻辑寻键、交接、换抓、旋紧和撤手。中止时按实际执行的部分记录。</p>
+<div class="lead"><div>旧 TE M2<strong>$old / 8</strong></div><div>J599 C 满针<strong>$C / 8</strong></div><div>TE M3.1 满针<strong>$TE / 8</strong></div></div>
+<p class="sub">上方统计撤手保持通过次数。“差”表示撤手后本体距金属止口的距离。“峰”取三指中最高的单指法向力标量和，保留所有积分步。</p>
+$trials
+<p class="sub">中止项未到末段，只计已执行部分的力峰。2042 局部已包含在八例中。相同编号的边缘与局部是不同来料。地面重力 1 g，前段 1,920 Hz，旋进段 7,680 Hz。</p>
+<h2>原来的位置为什么不够</h2>
+<p>旧 M2 把 14.605 mm 当作刚性止挡。本次按互配基准把它作为周边密封初触，金属台肩位于 15.0114 mm。旧模型会提前 0.4064 mm 给出止挡反力。</p>
+<p>新模型中，J599 撤手后距止口 $cg mm，TE 为 $tg mm。两款共 $total 次进入保持，$withdrawn 次手已撤离，$pairs 次保持 128 对有载，$unloaded 次最小止口力为零。</p>
+<div class="shade"><b>红带遮住仍可能没抵实。</b>　按螺套最不利边缘计算，$covered 次保持检查中红带已完全遮住。外观、针孔有载、螺纹承载和金属抵肩分别检查。</div>
+<h2>如何理解中止</h2>
+<p>另有 $halt 次在保持前中止。2042 边缘的 J599 两次试插相距约 49.3°，折返后原逻辑把带符号的差 −49.3° 判为小于 0.5°，报告重复受阻。保留原判。</p>
+<footer><span>$sources3</span><span>八例为固定来料，不能推算批量良率</span></footer></article>
+<article><header><span>电连接器装配研究　/　$edition</span><span>力峰与适用范围　·　04 / 04</span></header>
+<h1>力峰、传扭与保持要分开看</h1>
+<p class="intro">以下为 2042 局部来料。每根手指先按物理步汇总所有触点的法向力，再取最大值。三指峰值通常不同时发生，不能将三列相加当作总握力。</p>
+<h2>基线 4 的四种名义配置</h2>
+$forces
+<p class="sub">F1、F2、F3 按程序编号，力单位为 N。交接与末深单位为 mm。止口列为末三秒最小反力。无针配置只检查机械装配。6 mm 是途经位置，7.85 mm 是名义交接位置。</p>
+<h2>缩短时间步，力峰会改变</h2>
+<p>在各自最重的一步前后截取约 50 ms，重放原来的电机目标。先验证同频逐步一致，再加密积分。只统计同一根手指在这个窗口内的峰值。</p>
+$window
+<p class="sub">最后两列是 5 ms 滑动平均的峰值，仅用于比较冲击持续时间。加密结果也未经过真实手指传感器校准。</p>
+<h2>带传动、指根柔性与线束动力学的 L 模型</h2>
+$hand
+<p class="sub">均装 128 对接触件。套件 1、2、3 对应程序 f3、f2、f1，单位 N。STOP_KEY 为寻键中止，STOP_UNRESOLVED 为松手证据不足，STOP_GUARD 为保护中止。中止时的低峰不能算降峰成绩。</p>
+<h2>实测时优先采集什么</h2>
+<p>同步量螺套相对本体的角度、双向扭矩和本体插深。另量轴向游隙、槽边轮廓与空件质量。这样可以把防松、螺纹、密封与针孔的增量分别核对。</p>
+<div class="shade">绝对扭矩、三指安全握力和实物装配成功率均需实测。此报告不设实机执行限值。</div>
+<footer><span>数据来自随包的逐例记录与同指令短窗复核</span><span>J599 R2.3　/　TE M3.1</span></footer>
+</article></body></html>

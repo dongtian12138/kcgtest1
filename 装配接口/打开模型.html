@@ -13,7 +13,7 @@ p,small,footer{color:var(--muted)}small{font:13px/1.5 ui-monospace,monospace;let
 .grid{margin:21px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 article,section{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
 article{display:flex;flex-flow:column}figure{background:#161f27}img{width:100%;aspect-ratio:19/12;object-fit:cover;display:block}
-header p{max-width:780px}header nav{margin:auto 0;justify-content:flex-start}header a,.action{white-space:nowrap;display:inline-block}
+header p{max-width:730px}header nav{max-width:255px}header nav{margin:auto 0;justify-content:flex-start}header a,.action{white-space:nowrap;display:inline-block}
 .copy,section{padding:20px 22px}.copy{flex:1;display:flex;flex-flow:column;gap:10px}.copy p{margin-bottom:5px}
 nav{display:flex;align-items:center;flex-wrap:wrap;gap:15px;margin-top:auto}
 .action{background:var(--ink);color:white;text-decoration:none;border-radius:7px;padding:9px 15px;font-weight:550}a.action:hover{background:#006958;color:white}
@@ -24,7 +24,7 @@ th,td{padding:10px 11px;border-bottom:1px solid var(--line)}th{background:#eff6f
 .notice{font-size:13.5px}footer{font-size:13px;margin-top:15px}
 .supp{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .supp p{font-size:14px;margin-top:6px}.help{font-size:14px;color:var(--cyan)}
-@media(max-width:800px){main{padding:16px 14px}header{align-items:flex-start;flex-direction:column;gap:7px}.grid,.supp{grid-template-columns:1fr;gap:16px}.copy,section{padding:16px}th,td{padding:8px 6px}td a{margin-right:9px}}
+@media(max-width:800px){main{padding:16px 14px}header{align-items:flex-start;flex-direction:column;gap:7px}header nav{max-width:none}.grid,.supp{grid-template-columns:1fr;gap:16px}.copy,section{padding:16px}th,td{padding:8px 6px}td a{margin-right:9px}}
 @media(max-width:570px){thead{display:none}table,tbody{display:block}tr{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:1fr auto}td{border:0;padding:1px 0}tr td:first-child{font-weight:600}tr td:nth-child(2){grid-row:2;grid-column:1/-1;color:var(--muted)}tr td:nth-child(3){font-size:12px;text-align:right}tr td:nth-child(3)::after{content:" 个实体"}tr td:last-child{grid-row:3;grid-column:1/-1;margin-top:4px;white-space:normal}h2{font-size:19px}nav{gap:12px}}
 </style>
 </head>
@@ -34,12 +34,12 @@ th,td{padding:10px 11px;border-bottom:1px solid var(--line)}th{background:#eff6f
 <div><small>25-35　/　128 孔位　/　N 键位</small>
 <h1>两款圆形电连接器的装配模型</h1>
 <p>实物照片对应 J599。插头没有装针，插座孔内的金属件看不清，保留两种无针状态。原装配程序使用 TE 外形，单独建模。</p></div>
-<nav><a class="action" href="三指地面回放.html">看三指装配回放</a><a href="../J599-R2/J599_模型说明与验证.pdf">八页说明书 ↗</a></nav>
+<nav><a class="action" href="接触与装配核验.html">对比转动和装配结果</a><a href="三指地面回放.html">三指整程回放 ↗</a><a href="双模型核验.pdf">四页核验报告 ↗</a></nav>
 </header>
 <div class="grid">
 <article><figure><a href="../J599-R2/视图/J599_结构与装配.html" aria-label="打开 J599 检视页"><img src="../J599-R2/视图/渲染/R2_profile.png" alt="J599 对接状态的 CAD 渲染，插头在左，方盘插座在右"></a></figure>
 <div class="copy"><h2>J599 <small>R2.3</small></h2>
-<p>从“单孔”切换空孔、仅装插孔、针孔装齐。选“防松组件”看两片端齿和波形垫圈。正反转慢放可切换到照片估计的插深。</p><nav><a class="action" href="../J599-R2/视图/J599_结构与装配.html">打开三维模型</a><a href="../J599-R2/视图/J599_双向启停.html">正反转慢放 ↗</a></nav></div></article>
+<p>从“单孔”切换空孔、仅装插孔、针孔装齐。选“防松组件”看两片端齿和波形垫圈。正反转慢放可切换到照片估计的插深。</p><nav><a class="action" href="../J599-R2/视图/J599_结构与装配.html">打开三维模型</a><a href="../J599-R2/视图/J599_双向启停.html">正反转慢放 ↗</a><a href="../J599-R2/J599_模型说明与验证.pdf">八页说明 ↗</a></nav></div></article>
 <article><figure><a href="../TE-D38999-J35-M3/视图/M3_结构与装配.html" aria-label="打开 TE 检视页"><img src="../TE-D38999-J35-M3/视图/渲染/M3_separated.png" alt="D38999 插头和方形法兰插座分开放置的 CAD 渲染"></a></figure>
 <div class="copy"><h2>TE DEUTSCH D38999 <small>M3.1</small></h2>
 <p>查看装齐的 128 对接触件。选“双排防松”看错开半齿的两排齿怎样推开弹片。选“台架”看螺纹推动、卸载保持和退出。</p><nav><a class="action" href="../TE-D38999-J35-M3/视图/M3_结构与装配.html">打开三维模型</a><a href="验证/同驱动/两款同驱动.csv" download>同驱动数据 ↧</a></nav></div></article>
@@ -58,9 +58,11 @@ th,td{padding:10px 11px;border-bottom:1px solid var(--line)}th{background:#eff6f
 </table>
 </section>
 <section class="supp">
-<div><h3>旋紧和旋松的差别</h3><p>中段同起点试验里，无针版旋紧有起伏，最低角速度仍为 0.654 rad/s。旋松在 8 个参考齿距内有 8 段近停。速度、阻尼和装针状态都能改变结果。</p><p><a href="验证/双向慢转/同轴8秒.csv" download>慢转、红带与抵肩时刻 ↧</a></p></div>
-<div><h3>能从这些模型确认什么</h3><p>壳号、孔位、螺纹互配和主要几何有公开资料。未拆验样件的端齿数、波垫与弹片预压，胶料和摩擦也未实测。两套防松构型均为工程候选。</p><p class="help">台架输入由外部弹簧提供。三指装配另行验证。</p></div>
+<div><h3>旋紧和旋松</h3><p>五键导向的三维试验中，手柄转过约 42°，无针版旋紧有速度起伏，旋松有 8 次持续至少 10 ms 的停顿。转速、阻尼和装针状态会改变计数。</p>
+<nav style="margin-top:9px"><a href="接触与装配核验.html">查看双向曲线</a><a href="验证/双向慢转/同轴8秒.csv" download>慢转数据 ↧</a><a href="验证/原件索引.csv" download>资料索引 ↧</a></nav></div>
+<div><h3>三指装配</h3><p>两款满针模型均从托盘开始，按原判检查撤手后金属止口是否保持受力。红带完全遮住时，止口仍可能没有抵实。</p>
+<nav style="margin-top:9px"><a href="三指地面回放.html">定位到力峰</a><a href="验证/静摩擦/八例/新旧对照.csv" download>八组对照 ↧</a><a href="验证/静摩擦/八例/三指原始峰值.csv" download>逐指力峰 ↧</a></nav></div>
 </section>
-<footer>解压后保留文件夹结构，用支持 WebGL 2 的浏览器打开。图像为 CAD 渲染。模型用于装配研究，不能用作实机限矩或零件加工依据。</footer>
+<footer>解压后请保留文件夹结构，用支持 WebGL 2 的浏览器打开。图像为 CAD 渲染。内部结构采用同系列资料与专利的候选设计。未测样件齿数、预紧、胶料、游隙和摩擦，不能用作实机限矩或加工依据。</footer>
 </main>
 </body></html>
