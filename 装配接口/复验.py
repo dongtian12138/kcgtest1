@@ -39,13 +39,23 @@ def cli():
     p.add_argument('--reference-search',action='store_true',
           help='use the earlier bounded lookup to reproduce the 20 micrometre control')
     p.add_argument('--reference-guide',action='store_true',help='use the earlier chord representation as a geometric control')
+    p.add_argument('--reference-balance',action='store_true',help='control solve without the final equilibrium projection')
+    p.add_argument('--shell',choices=['independent','shared','patches','uniform'],default='independent',
+          help='production reference or a finite-element sensitivity. No trial is re-scored.')
+    p.add_argument('--seal',choices=['reference','soft','hard'],default='reference',
+          help='compare common elastomer shear modulus of 1, 0.6 or 1.4 MPa')
+    p.add_argument('--sub',choices=[4,8],type=int,default=4,
+          help='4 for original 7680 Hz finish. 8 for a separate 15360 Hz trajectory, never substituted for the original.')
     arg=p.parse_args();out=arg.out.resolve();v=arg.model
     if arg.action=='separation' and arg.reference_search:p.error('the separation tests need the new contact search')
+    if arg.sub!=4 and arg.action!='ground':p.error('--sub refines the ground integration only')
+    if arg.shell!='independent'and (arg.reference_guide or arg.reference_balance):
+        p.error('The common shell sensitivity uses the production equilibrium and pilot model.')
     if out.exists() or arg.out.is_symlink():p.error('choose a fresh destination')
     if out.is_relative_to(home):p.error('place the trial outside the delivered interface directory')
     if arg.action=='ground'and arg.hz!=7680:p.error('paired ground cases use 7680 Hz. Use 地面.py for a separate refinement.')
     out.parent.mkdir(exist_ok=True,parents=True)
-    reserve=314 if arg.action=='ground'else 306
+    reserve=314 if arg.action=='ground'else 307
     if shutil.disk_usage(out.parent).free<reserve*2**30:p.error('not enough work space to preserve the 300 GiB reserve')
     out.mkdir()
     reference=out/'frozen';build=out/'model';results=out/'evidence'
@@ -58,11 +68,19 @@ def cli():
         print('Running',Path(script).stem,flush=True)
         sp.run(task,cwd=home,check=True,env=env,stdout=log,stderr=sp.STDOUT if log else None)
     extra=[]if v=='TE'else['--sample']
-    guide_base=build if arg.reference_guide else out/'guide_base'
+    if arg.seal!='reference':
+        extra.extend(['--materials',home/'参量'/('软对照.json'if arg.seal=='soft'else'硬对照.json')])
+    polish=not (arg.reference_balance or arg.reference_guide)
+    geometric=out/'geometry_model' if polish else build
+    guide_base=geometric if arg.reference_guide else out/'guide_base'
     original=guide_base if arg.reference_search else out/'reference_model'
     execute('构建副本.py',reference/'assembly',original,'--model',v,*extra,'--slip',64)
     if not arg.reference_search:execute('程序/分离复查.py',original,guide_base)
-    if not arg.reference_guide:execute('程序/导向包络.py',guide_base,build,'--div',4)
+    if not arg.reference_guide:execute('程序/导向包络.py',guide_base,geometric,'--div',4)
+    equilibrated=build if arg.shell=='independent'else out/'basic_elastic'
+    if polish:execute('程序/步末平衡.py',geometric,equilibrated)
+    if arg.shell!='independent':
+        execute('程序/壳体柔度/series.py',equilibrated,build,'--mode','both'if arg.shell=='shared'else arg.shell)
 
     model=read(build/'model_provenance.json')
     require(model['target']==v and model['control_unchanged'] and model['source_nq']==24,'B4 identity')
@@ -73,7 +91,14 @@ def cli():
         if x['output']:require(x['output']==sha(build/name),name)
     require('geometry_indices'in model and ('guide_envelope'in model)==(not arg.reference_guide),'geometry lookup')
     require(('separation'in model)==(not arg.reference_search),'search selection')
+    require(('force_balance'in model)==polish,'equilibrium law selection')
+    if polish:require(sha(home/'模型/步末平衡.hpp')==model['force_balance']['source'],'equilibrium source')
+    require(('shell_response'in model)==(arg.shell!='independent'),'shell law')
+    modulus={'reference':1.,'soft':.6,'hard':1.4}[arg.seal]
+    require(model['law']['material']['G_ring']==model['law']['material']['G_lip']==modulus,'seal setting')
     rec=dict(action=arg.action,model=v,provenance=sha(build/'model_provenance.json'),input_archive=digest)
+    if arg.shell!='independent'or arg.seal!='reference'or arg.action=='ground':
+        rec.update(shell=arg.shell,seal=arg.seal,finish_sub=arg.sub if arg.action=='ground'else None)
     if v in ('C','TE'):
         execute('程序/八例核查.py',build,reference,out/'runs','--report',results/'八例','--only-check')
     if arg.action=='geometry':
@@ -105,15 +130,22 @@ def cli():
         rec.update(complete=len(rows)==6 and all(not r['error']and not r['warnings']and r['expected']==r['solved']for r in rows))
     if arg.action=='ground':
         tag=v+'_'+arg.case;run=out/'runs'/tag;log=out/'runs'/(tag+'.log')
-        if v in ('C','TE'):
+        if v in ('C','TE') and arg.sub==4:
             execute('程序/八例核查.py',build,reference,run.parent,'--report',results/'八例','--cases',arg.case)
         else:
             run.parent.mkdir(exist_ok=True)
             key,supply,*flags=arg.case.split('_')
             settings=build/('preset.toml'if flags else 'settings.toml')
             with log.open('x')as sink:
-                execute('程序/地面.py',build,run,'--settings',settings,'--id',key,'--supply',supply,'--sub','4','--args','--condition','standard',log=sink)
+                execute('程序/地面.py',build,run,'--settings',settings,'--id',key,'--supply',supply,'--sub',arg.sub,'--args','--condition','standard',log=sink)
         r=read(run/'result.json')
+        active=read(run/'input.json')
+        require(active['sub']==arg.sub and not any(active[k]for k in ('branch','reuse','entry_only','pickup_only','from_grasp','parent')),'from tray')
+        require(active['source']['finish/plant.hpp']==sha(build/'finish/plant.hpp'),'solver pairing')
+        require(active['scene']==read(reference/'运行'/arg.case/'input.json')['scene'],'scene pairing')
+        execute('程序/力峰时间.py','--trial',run,'--out',results/'指力')
+        if (run/'start/carry.npz').is_file():
+            execute('程序/线束回算.py',run,'--out',results/'线束')
         execute('程序/逐步补查.py',run,'--out',results/'逐步')
         execute('程序/接触守恒.py',run,'--out',results/'守恒')
         if not arg.reference_search:

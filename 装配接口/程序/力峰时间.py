@@ -72,12 +72,19 @@ def one(p,out):
     r=dict(trial=p.name,score=meta['outcome'],raw=sha,result=meta['evidence_sha'],steps=len(f),fingers=data)
     (out/(p.name+'.json')).write_text(json.dumps(r,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
     return r
-def batch(root,out):
-    cases=[x['case']for x in read(dest.parents[0]/'八例/C/原始输入核查.json')]
+def batch(root,out,existing=False):
+    cases=[x['case']for x in read(out.parent/'八例/C/原始输入核查.json')]
     names=[m+'_'+k for m in ('C','TE')for k in cases]+[a+'_2042_local'for a in 'AB']
     detail=[];blocks=[]
     for n in names:
-        a=one(root/n,out);row=dict(trial=n,outcome=a['score'])
+        path=out/(n+'.json')
+        if existing and path.is_file():
+            a=read(path)
+            match=read(out.parent/'逐步'/(n+'.json'))
+            assert a['trial']==n and a['result']==match['receipt']and a['score']==match['outcome']
+            assert a['raw']=={k:v['file_sha256']for k,v in match['phases'].items()}
+        else:a=one(root/n,out)
+        row=dict(trial=n,outcome=a['score'])
         for r in a['fingers']:
             m=r['finger']
             flat=dict(trial=n,finger=m,phase=r['phase'],nominal_peak_N=r['peak'],end_s=r['at_s'],
@@ -93,7 +100,8 @@ def batch(root,out):
             w=csv.DictWriter(f,fieldnames=list(items[0]),lineterminator='\n');w.writeheader();w.writerows(items)
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--batch',type=Path);p.add_argument('--trial',type=Path)
+    p.add_argument('--use-checked',action='store_true',help='accept already computed window files only if raw-phase digests match')
     p.add_argument('--out',type=Path,default=dest);u=p.parse_args()
     test()
-    if u.batch:batch(u.batch,u.out)
+    if u.batch:batch(u.batch,u.out,u.use_checked)
     if u.trial:one(u.trial,u.out)

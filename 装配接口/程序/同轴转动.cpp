@@ -95,22 +95,38 @@ struct Bench {
                 for(int u=0;u<std::min(int(mjNISLAND),std::max(int(d->nisland),1));++u)
                     o[36]=std::max(o[36],double(d->solver_niter[u]));
                 const double dt=sys.dt;
+#ifdef J35_SHARED_SHELL
+                const double shared=axial_resultant_N()/shell_rate;
+#endif
                 for(int i=inside.end;i<elastic_start;i++){
                     const auto& c=d->contact[i];
                     const int j=c.efc_address;const auto *v=jac_acc.data()+j;
                     const auto *lambda=d->efc_force+j;
                     const bool thread=kind[i]==THREAD;
                     if(j<0||(!thread&&kind[i]!=STOP))throw std::runtime_error("invalid witness");
+#ifdef J35_SHARED_SHELL
+                    const double L=thread?12.:32.,K=thread?1000.*turn_rate:1.5e8;
+                    const double offset=beta[i]*shared;
+#else
                     const double L=thread?12.:32.,K=thread?8.e7:1.5e8;
+#endif
                     const double mass=m->body_mass[m->geom_bodyid[thread?ring_id:plug_id]];
                     const double C=.7*std::sqrt(K*mass),gap=c.dist+dt*v[0];
+#ifdef J35_SHARED_SHELL
+                    const double expect=max(0.,-K*(gap+offset)-C*(v[0]+max(0.,c.dist)/dt))*.001/L;
+#else
                     const double expect=max(0.,-K*gap-C*(v[0]+max(0.,c.dist)/dt))*.001/L;
+#endif
                     const double f=lambda[0]*.001;
                     if(f< -1.e-8)throw std::runtime_error("negative pressure");
                     o[30]+=std::abs(f-expect);
                     const double vp=d->efc_vel[j]+dt*aJ[j];
                     const double gp=c.dist+dt*vp;
+#ifdef J35_SHARED_SHELL
+                    const double accp=max(0.,-K*(gp+offset)-C*(vp+max(0.,c.dist)/dt))*.001/L;
+#else
                     const double accp=max(0.,-K*gp-C*(vp+max(0.,c.dist)/dt))*.001/L;
+#endif
                     o[37]+=std::abs(f-accp);
                     o[38]+=std::abs(accp-expect);
                     o[39]=max(o[39],std::abs(vp-v[0]));

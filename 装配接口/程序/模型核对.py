@@ -16,11 +16,13 @@ def tab(p,x):
     with p.open('w',encoding='utf-8-sig')as f:
         w=csv.DictWriter(f,fieldnames=list(x[0]),lineterminator='\n');w.writeheader();w.writerows(x)
 def write(p,x):p.write_text(json.dumps(x,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
-def per_load():
+def per_load(version='平衡'):
     cases=[]
     for k,sgn,F in itertools.product(['C','TE'],[-1,1],[20,90,240]):
         name=f'{k}_7680_{sgn}_{F}.json'
-        pre,post=[read(V/version/'传力'/name)for version in ('跨界','导向')]
+        pre,post=[read(V/directory/'传力'/name)for directory in ('跨界',version)]
+        if version in ('导向','平衡'):
+            require(post['source_sha']==read(V/version/'独立环境/构建比对.json')[k]['provenance'],name)
         for r in (pre,post):
             require(not r['error'] and not r['warnings']and r['solved']==r['expected'],name)
             require((r['case'],r['load_N'],r['sign'],r['hz'])==(k,F,sgn,7680),name)
@@ -98,9 +100,9 @@ def cycles(folder,keys,frequencies,require_all=True):
             measured_duration_s=d['stop_time'],solver_steps=metrics.get('peak_solver_steps'),last_correction_N=metrics.get('last_delta_max_N'),
             record=d['record_sha'],clock=d['input_sha256']))
     return rows
-def produce(dest,complete=False):
-    x=per_load();p=boundaries();g=geometry()
-    if complete:c=cycles(V/'导向/装配台架',['A','B','C','TE'],[7680,15360,30720])
+def produce(dest,complete=False,version='平衡'):
+    x=per_load(version);p=boundaries();g=geometry()
+    if complete:c=cycles(V/version/'装配台架',['A','B','C','TE'],[7680,15360,30720])
     else:c=[]
     desk=read(src/'J599-S3/验证/样件审核.json')
     require(desk['conditions']==225,'handheld')
@@ -122,4 +124,6 @@ def produce(dest,complete=False):
     return data
 if __name__=='__main__':
     pa=argparse.ArgumentParser(description=__doc__);pa.add_argument('--full',action='store_true')
-    pa.add_argument('--out',type=Path,default=V/'导向/核验');a=pa.parse_args();produce(a.out,a.full)
+    pa.add_argument('--out',type=Path)
+    pa.add_argument('--version',choices=['导向','平衡'],default='平衡')
+    a=pa.parse_args();produce(a.out or V/a.version/'核验',a.full,a.version)

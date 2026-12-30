@@ -36,12 +36,19 @@ struct LoadCell {
         metal_slip();
         o[18]=last_iterations;o[19]=last_miss_N;
 #endif
+#ifdef J35_FINAL_BALANCE
+        balanced_step();
+#else
         mj_step2(m,d);
+#endif
         for(int i=0;i<mjNWARNING;i++)if(d->warning[i].number)throw std::runtime_error("solver warning");
         // J*v_next, evaluated on the same (pre-step) Jacobian as the reactions.
         double vel[3*capacity]{};
         if(d->nefc>3*int(capacity))throw std::runtime_error("capacity");
         if(d->nefc)mj_mulJacVec(m,d,vel,d->qvel);
+#ifdef J35_SHARED_SHELL
+        const double shared=axial_resultant_N()/shell_rate;
+#endif
         double normal=0.,power=0.,power_pos=0.,cone=0.,open=0.,gap=0.,glide=0.,dry=0.,tangent=0.;
         for(int i=0;i<d->ncon;i++){
             const auto& z=d->contact[i];const int j=z.efc_address;
@@ -58,8 +65,13 @@ struct LoadCell {
             if(f>1.e-8)tangent+=fr;
             // The closed normal law alone does not include the cone's
             // normal adjustment during sliding. Quantify the difference.
+#ifdef J35_SHARED_SHELL
+            const double K=1000.*turn_rate,C=.7*std::sqrt(K*m->body_mass[m->geom_bodyid[ring_id]]);
+            double expected=max(0.,-K*(positive+beta[i]*shared)-C*(vel[j]+max(0.,z.dist)/dt))/12000.;
+#else
             const double K=8.e7,C=.7*std::sqrt(K*m->body_mass[m->geom_bodyid[ring_id]]);
             double expected=max(0.,-K*positive-C*(vel[j]+max(0.,z.dist)/dt))/12000.;
+#endif
             dry+=expected;glide+=std::abs(expected-f);
         }
         o[0]=d->time;o[1]=d->qpos[0]-article::half;o[2]=d->qpos[1];o[3]=d->qvel[1];

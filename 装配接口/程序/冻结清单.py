@@ -14,7 +14,8 @@ def freeze(builds,runs,out):
             x=json.loads(z.read(name))
             tag=name.split('/')[-2];cases[tag]=stable({k:x[k]for k in ('scene','settings','sub')})
     assert len(cases)==8
-    refs=read(BASE/'验证/导向/独立环境/构建比对.json')
+    phase='平衡' if 'force_balance'in read(builds/'A/model_provenance.json')else '导向'
+    refs=read(BASE/'验证'/phase/'独立环境/构建比对.json')
     for v in ('A','B','C','TE'):
         build=builds/v
         launch=read(runs/(v+'_2042_local')/'input.json')

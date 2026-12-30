@@ -98,6 +98,13 @@ def run(folder,hzs,dest,axial=False,rate=1.55,damping=30.,k=3500.,travel=6.95,fo
             if 'mesh_free_by_s'in r:dec=np.unique(np.r_[dec,bound-1,bound])
             if corrected:dec=np.unique(np.r_[dec,a[:,30].argmax(),a[:,31].argmax(),a[:,35].argmax()])
             np.savetxt(b.with_suffix('.csv'),a[dec],delimiter=',',fmt='%.10g',comments='',header='time_s,depth_mm,setback_mm,theta_rad,omega_rad_s,drive_Nm,thread_N,stop_N,pairs,gap_mm,thread_points,internal_N,bearing_N,seal_N,socket_N,EMI_N,yaw_rad,offset_mm,tilt_rad,guide_N,relative_angle_rad,intersections,filled,bisector,covered,projected,sleeve_axial_N,bore_N'+(',corrector_steps,last_update_N,pressure_error_N,open_load_N,max_positive_mm,cone_excess_N,friction_work_J,positive_work_J,solver_iterations,pressure_before_N,integration_delta_N,velocity_delta_mm_s'if corrected else ''))
+        if 'force_balance'in meta:
+            r.update(force_balance=meta['force_balance'],provenance=sha(folder/'model_provenance.json'))
+            save=os.environ.get('J35_RIG_ARRAYS')
+            if save:
+                x=Path(save);x.mkdir(parents=True,exist_ok=True)
+                assert hashlib.sha256(a.tobytes()).hexdigest()==r['record_sha']
+                np.save(x/(b.name+'.npy'),a,allow_pickle=False)
         dump(b.with_suffix('.json'),r)
         print(base,hz,'time',round(d.time,3),'ok',r['cycle_ok'],r.get('hold_min_shoulder_N'),
               'dwell',[r.get(s,{}).get('n')for s in ('tighten','loosen')],r['error'],alerts,'cost',round(time.monotonic()-ti,1),flush=True)
