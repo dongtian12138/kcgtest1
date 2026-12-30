@@ -33,7 +33,7 @@ def capture(model,trial,dest):
     before=read(trial/'input.json');finish=read(trial/'result.json');log=read(record/'summary.json')
     assert sha(trial/'result.json')==log['evidence_sha']
     assert sha(model/'data/grasp.xml')==before['source']['data/grasp.xml']
-    m=mj.MjModel.from_binary_path(str(trial/'start/live.mjb'));d=mj.MjData(m);width=m.nq+1
+    m=mj.MjModel.from_binary_path(str(trial/'start/live.mjb'))if (trial/'start/live.mjb').is_file()else mj.MjModel.from_xml_path(str(model/'data/grasp.xml'));d=mj.MjData(m);width=m.nq+1
     assert m.nq==meta['source_nq'] and m.ngeom==meta['solver']['ngeom']
     kit=m.nq==30
     if kit:assert read(trial/'harness.json')['kit_order']==[3,2,1]

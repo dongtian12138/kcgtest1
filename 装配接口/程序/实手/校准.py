@@ -43,7 +43,7 @@ def transform(source,output):
     if dest.exists() or dest.is_relative_to(src):raise FileExistsError(dest)
     if shutil.disk_usage(dest.parent).free<308*2**30:raise RuntimeError('protect reserve')
     doc=read(src/'model_provenance.json')
-    assert 'kit_bridge'in doc and 'rib_intersection'in doc and 'mount_geometry'not in doc
+    assert 'kit_bridge'in doc and 'mount_geometry'not in doc and doc['source_nq']==30
     L,Z,A,G=points(doc);assert G==doc['glb_sha256']
     rim=front_radius(src)
     with tempfile.TemporaryDirectory(dir=dest.parent)as tmp:

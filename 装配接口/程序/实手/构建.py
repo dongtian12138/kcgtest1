@@ -60,7 +60,7 @@ def build(src,dst,tag):
         call(base/'程序/导向包络.py',q,r,'--div',4)
         call(t/'程序/步末平衡.py',r,b)
         final=read(b/'model_provenance.json')
-        assert final['source_nq']==30 and final['metal_pairs']==128
+        assert final['source_nq']==30 and final['metal_pairs']==(128 if tag in ('C','TE')else 0)
         assert final['control_unchanged'] and final['force_balance']['source']==sha(base/'模型/步末平衡.hpp')
         assert final['geometry_indices']['source']==sha(t/'几何编号.py')
         for k in ('control','challenge','branch'):
@@ -79,5 +79,5 @@ if __name__=='__main__':
     if not __debug__:raise SystemExit('use Python without -O')
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('source',type=Path);p.add_argument('dest',type=Path)
-    p.add_argument('--model',choices=['C','TE'],required=True)
+    p.add_argument('--model',choices=['A','B','C','TE'],required=True)
     a=p.parse_args();build(a.source.resolve(strict=True),a.dest.resolve(),a.model)

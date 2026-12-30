@@ -9,7 +9,7 @@ base=Path(__file__).resolve().parents[1]
 def audit(build,run,log,source,report):
     info=read(build/'model_provenance.json');b=read(run/'input.json');harness=read(run/'harness.json')
     r=read(run/'result.json')
-    assert info['source_nq']==30 and info['control_unchanged']and info['metal_pairs']==128
+    assert info['source_nq']==30 and info['control_unchanged']and info['metal_pairs']==(128 if info['target']in ('C','TE')else 0)
     assert harness['kit_order']==[3,2,1] and harness['mechanical_positions']==128 and b['policy']=='L'
     assert harness['core_count'] in (32,128)
     fixtures=['finish/continuous.cpp','finish/schedule.py','finish/evaluate.py','main.py']

@@ -1,0 +1,231 @@
+{
+  "summary": {
+    "run": "C_L09",
+    "program": "辨识",
+    "part": "C",
+    "cores": 32,
+    "status": "STOP_PICKUP",
+    "reason": "LIFT_A_BACK",
+    "measured": 57437,
+    "simulated_s": 29.91510416664973,
+    "plate_version": "J599-S3.0",
+    "withdrawn": null,
+    "final_logged_body_mm": null,
+    "final_logged_clips": null,
+    "hold_seconds": null,
+    "held_pairs": null,
+    "hold_min_stop_N": null,
+    "solver_warnings": 0,
+    "outside": 0,
+    "normal_kit_1_N": 15.976059913635254,
+    "resultant_kit_1_N": 14.782651031859611,
+    "normal_kit_2_N": 33.86748123168945,
+    "resultant_kit_2_N": 15.384910512431787,
+    "normal_kit_3_N": 11.855813026428223,
+    "resultant_kit_3_N": 12.066991130432003
+  },
+  "source_sha256": {
+    "finish/continuous.cpp": "f0be6296e96ee055389361a4f706fd3e33b9636903a22068b9574753d39a7d59",
+    "finish/schedule.py": "8ef1eb4c8a8a4cc61d95b6b02bbd1e33b8189eda85080940a7ef50340b31b7bb",
+    "finish/evaluate.py": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+    "main.py": "ad3c53379d40e526a8048970ae1b8b7492f10293ac9ead6b3ccbbb1efa77370f"
+  },
+  "raw_order": "f1 f2 f3",
+  "summary_order": "kit 1 to 3 (f3 f2 f1)",
+  "harness": {
+    "GJ_Nm2": 0.0015,
+    "bend_scale": 0.125,
+    "boot_N_m": 8500.0,
+    "boot_Ns_m": 2.0,
+    "boot_bend_Nm_rad": 0.625,
+    "boot_roll_Nm_rad": 0.0625,
+    "bridge_hz": 1000,
+    "bridge_stress": false,
+    "core_count": 32,
+    "counterweight": 1.0,
+    "drag_Ns_m": 0.035,
+    "drive_cap_Nm": 3.888,
+    "fan_length_mm": 25.0,
+    "fan_radius_mm": 8.2,
+    "fan_surplus_kg": 0.0004,
+    "kg_m": 0.067,
+    "kit_order": [
+      3,
+      2,
+      1
+    ],
+    "mechanical_positions": 128,
+    "motor_ratio": [
+      66.66666666666667,
+      240,
+      240,
+      240
+    ],
+    "name": "assist",
+    "nodes": 33,
+    "radius_mm": 3.5,
+    "return_N_m": 0.08,
+    "return_Nm_rad": 0.015,
+    "root_axis": [
+      "f1flex",
+      "f2flex",
+      "f3flex"
+    ],
+    "stride": 240,
+    "terminal_kg": 0.025
+  },
+  "input_sha256": "22aec7f32fe137678103b9e1d19829f0c0cfe635385a1c8aeac6085f6c183e0c",
+  "finger_data_sha256": "b1a3e4046d9300496307240199d52975584a85450baeb93435074bf217a1fc1a",
+  "command_config": {
+    "condition": "standard",
+    "id": 1867,
+    "mode": "earth_uniform_dress",
+    "rule": "sweep"
+  },
+  "model_configuration_sha256": "e5b777ee59356013bc70ed18ea4a9235bf279192a2550e34e42d832dccc91cf2",
+  "last_sample": {},
+  "all_steps_max_normal_error_N": 1.4000416399539972e-06,
+  "all_steps_max_resultant_error_N": 4.573126037854536e-07,
+  "meter": {
+    "trial": "C_L09",
+    "stages": {
+      "transfer": {
+        "file_sha256": "23507bda7c27afcf18f2d5785811bc2f67094e3ad51d17562d4d9ca47255ca00",
+        "Hz": 1920,
+        "steps": 57437,
+        "from_end_s": 0.0005208333333333333,
+        "to_end_s": 29.91510416664973,
+        "sum_normal_peak_N": 52.94030954857146,
+        "per_finger_normal_peaks_N": [
+          11.855813375095238,
+          33.86747983164781,
+          15.976059730007805
+        ],
+        "times_s": [
+          27.827083333318296,
+          27.80781249998498,
+          27.826562499984963
+        ],
+        "max_play_mm": 0.5003612483550373,
+        "detail": {
+          "plug_normal_N": {
+            "max": [
+              11.855813375095238,
+              33.86747983164781,
+              15.976059730007805
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              7.566799852036892,
+              13.652862615121947,
+              7.279620925441995
+            ]
+          },
+          "sleeve_normal_N": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "one_contact_N": {
+            "max": [
+              11.855813375095238,
+              17.264057004655484,
+              12.916608086056872
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              7.535244769319329,
+              7.486373529260506,
+              7.274248706607409
+            ]
+          },
+          "resultant_N": {
+            "max": [
+              12.06699127087201,
+              15.384910539471825,
+              14.78265130760901
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              7.603603408396401,
+              6.547773602091467,
+              7.291603225570474
+            ]
+          },
+          "sleeve_torque_Nmm": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "flange_normal_N": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "measured_steps": 57437,
+    "maxima_N": [
+      11.855813375095238,
+      33.86747983164781,
+      15.976059730007805
+    ],
+    "extrapolated": {
+      "leaf_outside": 0,
+      "shield_outside": 0,
+      "pairing_mismatch": 0
+    },
+    "outcome": "STOP_PICKUP",
+    "simulation_time_s": null,
+    "evidence_sha": "200b86db2ad1e20a0c225f1806cf9a97131dcee150f2907283bd4c1d71739173"
+  }
+}
