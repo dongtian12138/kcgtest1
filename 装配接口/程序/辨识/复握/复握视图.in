@@ -36,6 +36,8 @@ function full(k){
  text+=grid([card('全程最高单指 · N',n(max(c.stage.map(z=>max(z.peak_N))))),card('全程保护触发 · 次',c.alarm.length),card('实际提升 · mm',n(c.retreat)),card('末三秒最低止口 · N',n(w.min_stop_N))])
  text+=tbl(['阶段','F1 / F2 / F3 瞬时峰 · N','最高 1 ms · N','最高 10 ms · N','最高 100 ms · N','法兰接触 · 步'],c.stage.map((v,i)=>[['抓取与搬运','接触寻键','交接至结束'][i],F(v.peak_N),n(max(v.mean_peak_N[1])),n(max(v.mean_peak_N[10])),n(max(v.mean_peak_N[100])),v.fixed_steps]))
  if(c.window)text+='<p>末窗共 '+w.samples+' 步。螺纹最低 '+n(w.min_thread_N)+' 牛，密封最低 '+n(w.min_seal_N)+' 牛，针位承载数 '+w.pin_range.join(' 至 ')+'。'+(c.late_contact?'全程另有手线接触。':'全程手线接触账本为空。')+'</p>'
+ if(c.ext)text+='<p class="'+(c.ext.supported?'pos':'bad')+'">额外 60 秒保持 · '+c.ext.total.toLocaleString()+' 步　止口最低 '+n(c.ext.low_stop_N)+' N　螺纹最低 '+n(c.ext.low_thread_N)+' N　不满足步数 '+c.ext.bad_steps+'</p>'
+ if(c.turns.length)text+='<p>正旋阶段三指共同承环 '+c.ring[3].toLocaleString()+' 步，占 '+n(c.ring[3]*100/c.ring.reduce((a,b)=>a+b,0))+'%。三指同时失载 '+c.ring[0]+' 步。至少一指超过 30 N 的累计时间为 '+n(c.over30,3)+' 秒，超过 15 N 为 '+n(c.over15,3)+' 秒。</p>'
  if(c.turns.length)text+='<details><summary>逐抓查看进给与三指承载</summary>'+tbl(['正旋动作','进给 mm','螺套角 °','三指承力步','两指承力步','零至一指步'],c.turns.map(t=>[t.index,n(t.axial_mm,4),n(t.sleeve_deg,2),t.with_0_to_3_fingers[3],t.with_0_to_3_fingers[2],t.with_0_to_3_fingers[0]+t.with_0_to_3_fingers[1]]))+'</details>'
  if(!c.legit)text+='<aside>原生核验未接受这条记录。只供失败诊断。</aside>'
  $('full').innerHTML=text

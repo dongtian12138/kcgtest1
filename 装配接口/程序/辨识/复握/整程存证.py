@@ -19,7 +19,7 @@ def inputs(project,old,model,trial):
     reg=read(meter/'registration.json')
     ref=setup(project,old,v,no);assert ref==reg['original_registration'] and ref['lab']=='地面'
     assert reg['study']=='regrasp' and not reg['part_of_registered_L_score'] and reg['case']==trial.name
-    assert reg['work']==sha(here/'实手整程.py') and reg['build']==sha(model.parent/'build.json')
+    assert reg['work'] in {sha(here/q)for q in ('实手整程.py','地面整程.py')} and reg['build']==sha(model.parent/'build.json')
     assert reg['changes']==read(model.parent/'build.json')['changes']
     assert reg['controller']==sha(model/'finish/continuous.cpp') and reg['handoff_camera']==sha(model/'finish/光学接口.py')
     assert reg['model']==ref['model'] and reg['evaluator']==ref['evaluator']
@@ -212,7 +212,7 @@ def evidence(project,z,e,tag,out):
             cameras=meter/'camera';image=cameras/'optics.jsonl'
             assert image.exists()
             snap=read(image);view=proof_rows[0];idx=int(view['open'])
-            pair=out/'光学'/(tag+'_full.json');audit=read(pair)
+            pair=out.parent/'光学'/(tag+'_full.json');audit=read(pair)
             assert audit['case']==tag and audit['active']and audit['kind']=='full'
             assert audit['decision']==view and audit['compatible']and audit['driver_log']==sha(image)
             assert audit['snapshot']==sha(cameras/f'exposure_{idx}.npz') and snap['read']==idx

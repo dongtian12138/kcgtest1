@@ -33,6 +33,12 @@ def portal(location,report=False):
     for k,value in dict(topic=topic,ref=ref,prefix=prefix,replay=replay,main=main,app=app,appendix=appendix,variants=body,extra=extra,help=helptext).items():
         text=text.replace('@'+k+'@',value)
     assert not re.search('@[a-z]+@',text)
+    if location in ('local','workspace') and (ad/'地面算法验证.html').exists():
+        next_page='地面复握/装配对照.html'if local else '地面算法验证.html'
+        actions=f'<a href="{next_page}">查看地面新控制 →</a>'
+        if local:actions+='<a href="地面复握/实手回放.html?case=A_L05">A05 实手回放 ↗</a>'
+        note=f'<section class="banner" style="background:#163d4d;margin-bottom:12px"><div><small>地面新控制　/　独立验收</small><h2>从带线抓取到撤手保持</h2><p>无针空座 A05 已完成整程机械承载。原 L 的 128 对承载要求未满足，满针与无针证据分别列出。</p></div><nav>{actions}</nav></section>'
+        text=text.replace('</header>','</header>'+note,1)
     return text
 if __name__=='__main__':
     q=argparse.ArgumentParser();q.add_argument('--local',type=Path);q.add_argument('--report',action='store_true');d=q.parse_args()

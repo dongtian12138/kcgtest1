@@ -16,7 +16,11 @@ def payload(local):
         u=a['force_check'];window=u['window']if u else None
         peaks=a['simultaneous']
         turn=[t for t in a.get('ring_ledger',[])if t['kind']==6]
+        ext=ev/'地面/离手保持'/f.name;loaded=read(ext)if ext.is_file()else None
+        if loaded:assert loaded['evidence']==a['receipt']['trial_result']
+        ring=[sum(x['with_0_to_3_fingers'][j]for x in turn)for j in range(4)]
         cases.append(dict(id=k,title=title[a['variant']],grade=a['grade'],time=a['elapsed'],legit=a['native_ok'],
+           ext=loaded['windows'][-1]if loaded else None,ring=ring,over30=a['forces']['任一超30秒'],over15=a['forces']['任一超15秒'],
            stage=peaks,window=window,mechanical=a['mechanical_observation'],retreat=a.get('actual_retreat_mm'),checks=a['checks'],
            turns=turn,alarm=[v for v in a.get('events',[])if int(v['event'])>0],source=sha(f),reason=a['reason'],key=a['case'],
            pin=a['pin_pairs'],late_contact=bool(a['cable_ledger']['events']),equivalent=a.get('post_hoc_suffix',{}).get('all_equal')))
