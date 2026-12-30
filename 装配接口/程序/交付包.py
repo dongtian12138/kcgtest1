@@ -31,7 +31,7 @@ def publishable(k):
     # Quarantined tray data and any graphics derived from those earlier
     # observer runs must not be mixed with current operating conditions.
     if f in ('原件索引.csv','入口.json','双槽表.json','TE指面.json','J599指面.json'):return True
-    groups=('实物/','平衡/','导向/','尾牙/','L整程/','辨识/实物几何/TE_L05.json','三维旋转/分离证据.json','慢速载荷/','三次/双向慢转/','三次/慢速载荷/',
+    groups=('实物/','平衡/','导向/','尾牙/','双向慢转/','L整程/','辨识/实物几何/TE_L05.json','三维旋转/分离证据.json','慢速载荷/','三次/双向慢转/','三次/慢速载荷/',
             '跨界/传力/','跨界/牙端/','跨界/导程回读/','跨界/边界旋转/','压力/最小分离/','压力/壳体/',
             '压力/导向实体/','压力/起牙/','滑动/传力/')
     return f.startswith(groups)
@@ -140,6 +140,19 @@ def pack(dest,quick,preview=False):
             if f.endswith('.html') and '/程序/' not in f:  # unexpanded templates live under 程序
                 v=Verify(key,z.namelist())
                 v.feed(b.decode());v.close()
+        if not quick:
+            members=set(z.namelist())
+            for entry in members:
+                if not entry.endswith('.md'):continue
+                data=z.read(entry).decode('utf8')
+                for url in re.findall(r'\]\(([^)]+)\)',data):
+                    if url.startswith(('#','http:','https:','data:')):continue
+                    rel=unquote(url.split('#',1)[0])
+                    full=posixpath.normpath(posixpath.join(posixpath.dirname(entry),rel))
+                    assert full in members or any(x.startswith(full+'/')for x in members),(entry,url)
+            for variant in ('mirror','symmetric','shift','flat'):
+                assert f'J35/{I}/验证/平衡/面形对照/{variant}/A_free_7680.json'in members
+            assert not any('/复验/基线4输入' in x or '/交付件/' in x or 'KCG_HandKit' in x for x in members)
     if name.exists()and not quick:raise FileExistsError(name)
     temp.replace(name)
     with name.open('rb')as f:code=hashlib.file_digest(f,'sha256').hexdigest()
