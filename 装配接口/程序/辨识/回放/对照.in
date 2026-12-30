@@ -64,9 +64,17 @@ function follow(p){
   const k=rate+1
   tip+='<details open class="refinement"><summary>同一段指令 · 积分步长复核</summary><p>只看 F'+y.digit+' 在 '+fmt(y.from_s,3)+' 到 '+fmt(y.to_s,3)+' 秒的局部记录。可随上方窗口切换。</p><table><thead><tr><th>频率</th><th>'+ranges[rate]+'峰值</th><th>力模积分</th></tr></thead><tbody>'+y.series.map(x=>'<tr><td>'+x[0]+' ×</td><td>'+num(x[k])+'</td><td>'+fmt(x[5],3)+' N·s</td></tr>').join('')+'</tbody></table><p>1 × 为 7,680 Hz。局部瞬时峰对步长敏感，不能作为实机限力。窗口值也不替换原始峰值。</p></details>'
  }
+ if(p.release){
+  const v=p.release,a=v.actual
+  tip+='<details open><summary>撤手决定 · '+(v.missed?'许可后未抵肩':v.accepts?'曾许可':'未许可')+'</summary><p>螺套净转 '+fmt(v.rotation_deg,2)+'°。完成 '+v.entries+' 次许可判断，'+v.accepts+' 次通过。</p>'+(a?'<p>末次许可对应第 '+a.turn+' 号动作。'+(a.positive?'回矩等效力臂 '+fmt(a.lever_mm,3)+' mm，扣除不确定度 '+fmt(a.uncertainty_mm,3)+' mm 后仍高于 '+fmt(v.reference,3)+' mm 的原参考值。':'满足运动与做功复证条件。')+'</p><p>许可时事后查得止口反力 '+num(a.post_hoc.shoulder_at_vote_N,3)+'。原 M2 同组末窗止口最低 '+num(v.old_min_stop)+'。两者分开计分。</p>':'')+'</details>'
+ }
  if(p.seal){
   const a=p.seal
   tip+='<details><summary>红带、密封与止口</summary><p>本体最深时有 '+a.pin_at_depth+' 对承载。密封法向和最高 '+num(a.peak)+'。'+(a.annular===0?'周边密封的几何间隙至少 '+fmt(a.clearance,3)+' mm。'+(a.lip_steps?'此段的密封反力来自孔周凸台。':''):'周边密封可能参与承力的物理步有 '+a.annular.toLocaleString('zh-CN')+' 个。')+'</p><p>'+(a.edge_steps?'环前沿越过红带后缘的轴向余量最大 '+fmt(a.edge,3)+' mm。其中 '+a.unloaded_steps.toLocaleString('zh-CN')+' 步没有止口反力。':'环前沿尚未从轴向全部越过红带后缘。')+'按整圈和倾角作保守投影。没有用红带图像代替承载检查。</p></details>'
+ }
+ if(p.approach){
+  const v=p.approach
+  tip+='<details open><summary>寻键时的直推检查</summary><p>在 '+v.screened.toLocaleString('zh-CN')+' 个接近对准的控制采样中，'+v.at_six+' 个通过了 6 mm 截面的单点检查。'+(v.at_six?'最长一组连续帧首尾相隔 '+fmt(v.longest_s*1000,1)+' ms。':'')+'</p>'+(v.lp?'<p>取 '+v.lp+' 个姿态各自固定偏心和朝向，只沿轴向平移。'+v.clear+' 个在全段几何检查中无交叠。'+(v.margin_um?'独立解析检查得到 '+v.open+' 个正余量下界，范围为 '+fmt(v.margin_um[0],1)+'–'+fmt(v.margin_um[1],1)+' μm。':'')+'</p>':'')+'<p>这项静态检查只覆盖五个键与导柱，不代表机械手实际完成了进给。</p></details>'
  }
  if(p.optics){
   const x=p.optics

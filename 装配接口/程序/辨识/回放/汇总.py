@@ -110,6 +110,9 @@ def assemble(project,proof,archive,viewer=None,strict=False):
                     周边密封最小几何间隙下界mm=q.get('clearance'),密封总法向和峰N=q.get('peak'),
                     仅孔周密封承载步数=q.get('lip_steps'),仅孔周密封承载阶段峰N=q.get('max_lip_only'),
                     同刻孔周参考和N=q.get('lip_ref'),同刻周边参考和N=q.get('outer_ref'))
+        release=meta['release']or{};approved=release.get('actual')or{}
+        line.update(撤手许可数=release.get('accepts'),许可后未抵肩=release.get('missed'),螺套净转角度=release.get('rotation_deg'),
+                    末次许可动作=approved.get('turn'),许可时止口反力N=(approved.get('post_hoc')or{}).get('shoulder_at_vote_N'))
         items.append(line)
         forces.append(dict(list(line.items())[:5],**{('F'+str(j+1)+'_'+k+'_N'):peak[i][j]
              for i,k in enumerate(['瞬时','1ms','10ms','100ms'])for j in range(3)},

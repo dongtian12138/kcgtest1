@@ -106,4 +106,24 @@ def diagnostics(proof,d,tape,strict):
            max_lip_only=data['peak_solved_in_exclusive_lip_steps_N'],near=deep['min_metal_axial_gap_mm'],
            clearance=data['annulus_mm']-data['upper_annulus_depth_mm'],pin_at_depth=deep['units_loaded'],
            lip_ref=best['lip_reference_N'],outer_ref=best['annulus_reference_N'])
-    return dict(instant=loc,observer=bridge,extension=hold,refine=step,angles=motion,optics=optics,seal=seal)
+    sect=readif('连续导向');cert=readif('解析导向');approach=None
+    if sect and cert:
+        assert cert['continuous']==sha(proof/'连续导向'/key)
+        assert sect['run_id']==d['receipt']['trial_manifest'] and d['grade']==sect['actual']=='STOP_KEY'
+        assert sect['lp_samples']==len(cert['poses'])
+        lines=sect['timing']
+        assert sum(e['count']for e in lines)==sect['endpoint_frame_count']
+        approx=[v['bound_um'] for v in cert['poses'] if v['positive']]
+        approach=dict(screened=sect['near_frames'],at_six=sect['endpoint_frame_count'],lp=sect['lp_samples'],
+             clear=sect['counts']['clear'],unresolved=sect['counts']['borderline'],open=cert['positive_count'],
+             longest_s=max((e['span_s']for e in lines),default=0.),
+             margin_um=[min(approx),max(approx)]if approx else None)
+    flag=readif('撤手条件',bool(d['hold']));release=None
+    if flag:
+        actual=flag['actual'];old=flag['reference']
+        assert actual['input']==inp and actual['result']==result
+        assert old['result']==d['receipt']['original_result']and flag['model']==d['model']
+        release=dict(missed=flag['simulation_approved_without_seating'],reference=actual['reference_mm'],
+            accepts=len(actual['approved']),entries=actual['entries'],actual=actual['approved'][-1] if actual['approved']else None,
+            old_accepted=len(old['approved']),old_min_stop=min(old['hold_stop_N']),rotation_deg=actual['rotation_deg'])
+    return dict(instant=loc,observer=bridge,extension=hold,refine=step,angles=motion,optics=optics,seal=seal,approach=approach,release=release)

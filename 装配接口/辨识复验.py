@@ -58,6 +58,9 @@ def start(L,k,num,model,out,render):
         call('程序/辨识/悬停读数.py',model,f,'--out',out/'核验/标定核对/正式')
     if (f/'start/start.json').is_file():
         call('程序/辨识/寻键读数.py',f,'--out',out/'核验/寻键')
+        if read(f/'result.json')['outcome']=='STOP_KEY':
+            call('程序/辨识/直推检具.py',out/'记录'/key,out/'核验','--trial',f)
+            call('程序/辨识/解析导向.py',out/'记录'/key,out/'核验','--trial',f)
     if read(f/'result.json').get('reason','')in ('LIFT_A_BACK','LIFT_B_BACK'):
         call('程序/辨识/端面读数.py',L,model,f,out/'核验/端面读数')
     if (f/'finish/m2_steps.f64').is_file() and (f/'finish/m2_steps.f64').stat().st_size:
@@ -69,6 +72,7 @@ def start(L,k,num,model,out,render):
         call('程序/辨识/反馈复算.py',L,model,f,out/'核验',out/'反馈')
     call('程序/实手/分段指面.py',model,f,'--out',out/'核验/合力面','--resultant')
     if read(f/'result.json').get('hold'):
+        call('程序/辨识/撤手条件.py',L,f,out/'核验/撤手条件')
         call('程序/辨识/保持复核.py',L,model,f,out/'核验',out/'延长物理量')
     if render:
         call('程序/辨识/回放/导帧.py',L,out,out/'记录',out/'核验',out/'回放','--case',key,'--index')

@@ -215,6 +215,31 @@ def study(strict):
                 assert y['loosen']['n']==len([o for o in y['loosen']['events']if o['kind']=='行程中'])
                 if k in ('A','B'):assert y['loosen']['n']==3
                 assert y['mesh_sha']==load(G/'装配台架'/path.name)['mesh_sha']
+    fixture=load(L/'台架显示.json')
+    assert fixture['display']==sha(ad/'双向转动.html')
+    assert fixture['generator']==sha(ad/'程序/辨识/交付/台架页.py')
+    assert fixture['template']==sha(ad/'程序/辨识/交付/转动.in')
+    app=json.JSONDecoder().raw_decode((ad/'双向转动.html').read_text().split('const book=',1)[1])[0]
+    assert app['total']==len(fixture['checked'])
+    if strict:assert len(fixture['checked'])==12
+    for item in fixture['checked']:
+        model=item['model'];clock=item['hz'];node=app['sets'][model][str(clock)]
+        path=L/'装配台架'/f'{model}_free_{clock}.json'
+        rig=load(path)
+        assert sha(path)==item['trial'] and rig['record_sha']==node['data_sha']
+        for mode in ('tighten','loosen'):
+            v=node[mode];a=rig[mode]
+            assert v['number']==(a['in_travel'] if mode=='tighten'else a['n'])
+            assert len(v['events'])==len(a['events'])
+            for b,c in zip(v['events'],a['events']):
+                close(b['ms'],c['duration_ms']);close(b['deg'],c['deg'])
+            samples=base64.b64decode(v['data'],validate=True)
+            assert len(samples)==v['retained']*36
+            last=-1.
+            for record in struct.iter_unpack('<9f',samples):
+                assert all(map(math.isfinite,record))and last<record[0]
+                last=record[0]
+            close(last,v['duration'],.00001)
     for h,p in load(ad/'模型/显示网格/来源.json').items():
         assert sha(root/p['source'])==h and sha(ad/'模型/显示网格'/(h+'.npz'))==p['display']
     assert load(L/'密封来源.json')['out']==sha(L/'同轴密封参考.csv')
@@ -270,6 +295,18 @@ def study(strict):
             for folder in ('起牙','起牙相位'):
                 test=load(L/folder/key)
                 assert not test['partial']and test['run_id']==truth['trial_manifest']
+        if d['hold']:
+            state=load(L/'撤手条件'/key)
+            assert state['actual']['input']==truth['current_input']
+            assert state['actual']['manifest']==truth['trial_manifest']
+            assert state['reference']['result']==truth['original_result']
+            assert state['actual']['stop_seen']==d['checks']['seat_reaction_seen']
+            assert state['simulation_approved_without_seating']==a['release']['missed']
+        if a.get('approach'):
+            guide=load(L/'连续导向'/key);cert=load(L/'解析导向'/key)
+            assert guide['run_id']==truth['trial_manifest']and cert['continuous']==sha(L/'连续导向'/key)
+            assert sum(guide['counts'].values())==guide['lp_samples']==len(cert['poses'])
+            assert all(g['lp_count']+g['eliminated']==6*930 for g in guide['diagnostics'])
         if d['hold'] and (strict or a.get('extension')):
             y=load(L/'撤手延长'/key)
             assert y['same_first_3s']and y['steps']==460800 and not y['rescored']

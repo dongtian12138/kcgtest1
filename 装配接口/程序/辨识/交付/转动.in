@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>连接环的旋紧和旋松 · L 版独立台架</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e36;--muted:#516b72;--line:#d7e0dd;--frost:#eef3f0;--teal:#006954;--rust:#9a4516}
+body{margin:0;background:#f5f6f2;color:var(--ink);font:14px/1.63 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#12323b;color:white}header div,main{max-width:1320px;margin:auto;padding:0 clamp(14px,3vw,45px)}
+header div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header div{height:56px}header small{color:#d3e8e4}header mark{width:28px;font:bold 18px/28px Georgia;text-align:center;background:#ace5ce;color:var(--ink);border-radius:7px}
+main{padding-top:24px;padding-bottom:36px}a{color:var(--teal)}header a{color:white;text-underline-offset:4px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(23px,2.6vw,32px);line-height:1.4}h2{font-size:18px}h3{font-size:15px}p{color:var(--muted);margin:7px 0}
+.push{margin-left:auto}.filter{justify-content:space-between;gap:10px;margin:20px 0 16px}.tabs{display:flex;gap:3px;background:#e8eeeb;border-radius:9px;padding:3px;flex-wrap:wrap}
+button,select{cursor:pointer;font:inherit;padding:8px 12px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:7px}
+button:focus-visible,select:focus-visible{outline:3px solid #e69b62;outline-offset:1px}
+button:hover{background:#edf3f2}.tabs button{border:0;background:none;padding:7px 13px;white-space:nowrap}
+button:disabled{opacity:.43;cursor:default}.tabs [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 3px #29403824;font-weight:640}
+.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(320px,1fr);gap:14px;align-items:start}
+section,aside,article{border:1px solid var(--line);border-radius:13px;background:white;padding:18px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.stats span,.measures span{font-size:13px;color:var(--muted)}
+.stats .number,.measures b{display:block;font-weight:650;font-size:23px}
+.stats article{padding:12px 16px}.stats .number{color:var(--teal)}.stats small{font-size:14px;font-weight:500;color:var(--muted)}
+#plot{width:100%;height:352px;display:block;touch-action:pan-y;cursor:crosshair}
+.legend{color:var(--muted);font-size:12px;gap:15px;margin:8px 0}
+.swatch:before{content:'';display:inline-block;background:var(--col);width:16px;height:3px;vertical-align:middle;margin-right:5px}
+#clock{flex-grow:1;min-width:125px;accent-color:var(--teal);cursor:ew-resize}
+#toggle{color:white;background:var(--teal);min-width:80px}.measures{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 9px;border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.measures b{font-size:16px}
+#events button{display:block;width:100%;padding:10px 12px;margin-top:9px;text-align:left}
+#events button.active{border-color:#ae622c;background:#fff6eb}
+#events button b{font-size:16px;color:var(--rust)}#events small{display:block;color:var(--muted);font-size:12px;line-height:1.65}
+.light{color:var(--muted);font-size:13px}.notice{margin:10px 0;background:#e3f1ec;padding:10px 13px;color:#25544e;border-radius:8px}
+table{border-collapse:collapse;font-size:13px;width:100%;margin-top:9px}th,td{text-align:right;border-bottom:1px solid var(--line);padding:6px 3px}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:560}tr.current{color:var(--teal);background:#edf7f2;font-weight:640}
+#foot{margin:14px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+#foot p{font-size:13px}details{margin-top:17px;color:var(--muted)}summary{font-weight:650;cursor:pointer;color:var(--ink)}
+.hash{font:11px/1.45 monospace;overflow-wrap:anywhere;display:block;padding:5px 0}hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(max-width:910px){.grid{grid-template-columns:1fr}#foot{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header small{display:none}}
+@media(max-width:560px){main{padding-top:14px}.filter{margin:12px 0}.stats .number{font-size:20px}section,article,aside{padding:13px}.tabs button{padding:6px 8px;font-size:13px}#variants{display:grid;grid-template-columns:1fr 1fr;width:100%}.stats article{padding:10px}.measures{grid-template-columns:1fr 1fr}header div{font-size:13px}#plot{height:308px}.row{gap:7px}#point{font-size:13px}}
+</style></head>
+<body><header><div><mark>L</mark><b>连接器旋转检具</b><small>三维螺纹与密封接触</small><a class="push" href="打开模型.html">返回模型 ↗</a></div></header>
+<main>
+<h1>从旋紧到拆下，连接环在哪里停顿</h1>
+<p>从 L 装配副本中单独取出连接器，去掉手臂和线束，用有弹性的手柄施加转矩。可以切换装针状态和积分频率，查看角度、阻力和承载。</p>
+<div id="notice" class="notice" hidden></div>
+<div class="filter row"><div class="tabs" id="variants"></div><div class="tabs" id="directions"></div><div class="tabs" id="rates"></div></div>
+<div class="stats" id="counts"></div>
+<div class="grid"><section><div class="row"><h2 id="name"></h2><button id="whole" class="push">看完整行程</button></div>
+<div class="legend row"><span class="swatch" style="--col:#006954">驱动力矩</span><span class="swatch" style="--col:#436aaf">实际转角</span><span class="swatch" style="--col:#d77428">行程中近停</span><span class="swatch" style="--col:#aec3bc">起动或终段</span></div>
+<canvas id="plot" aria-label="驱动力矩和转角随时间变化"></canvas>
+<div class="row"><button id="toggle">▶ 播放</button><input id="clock" type="range" min="0" max="1" value="0" step="0.0001" aria-label="行程时间">
+<span id="point"></span><select id="speed" aria-label="播放速度"><option value=".05">0.05×</option><option value=".2">0.2×</option><option value=".5">0.5×</option><option value="1">1×</option></select></div>
+<div id="state" class="measures"></div>
+<p class="light">拖动时间轴或点选曲线。显示的是保留极值的采样点，近停区间则从全部积分步识别。力矩沿本次操作方向取正，实际转角以指令起点为零。</p>
+</section><aside><h2>行程中的近停</h2><p class="light" id="about"></p><div id="events"></div>
+<hr><h3>同一版本的步长对照</h3>
+<table><thead><tr><th>积分频率</th><th>旋紧</th><th>旋松</th><th>抵肩后</th></tr></thead><tbody id="matrix"></tbody></table>
+<p class="light">单位为 Hz。前两列按途中近停次数统计，旋紧后始终有止口力的片段列在最后一栏。</p>
+<details><summary>数据来源和边界</summary><p id="source"></p><code class="hash" id="sha"></code></details>
+</aside></div>
+<section id="foot"><div><h3>如何计数</h3><p>实际转速的绝对值低于驱动速度 5%，连续至少 10 ms。起动、命令终点、脱牙之后和旋紧时已抵肩的低速段另外统计。力矩有峰但保持运动时，不计为近停。</p></div>
+<div><h3>如何理解三次阻力</h3><p>样件无针。A、B 分别代表插座空孔和已装金属插孔。三处等效阻力按使用者反馈建模，位置是模拟相位。不能据此确认零件齿数。TE 采用另一套候选结构。</p></div>
+<div><h3>和带线装配分开</h3><p>这里保留本体六个自由度、套筒转动及轴向游隙。手柄和线缆条件与机器人抓持不同。<a href="双环境核验.html">实手装配结果</a>按原 L 控制器从托盘取件，并独立核对撤手保持。</p></div></section>
+</main>
+<script>
+const book=/*BODY*/{},db=book.sets,$=id=>document.getElementById(id)
+const labels={A:'A · 无针空孔',B:'B · 无针装孔',C:'C · 满针',TE:'TE · 满针'},rates=['7680','15360','30720'],dir={loosen:'旋松',tighten:'旋紧'},args=new URLSearchParams(location.search)
+let variant=Object.hasOwn(db,args.get('model'))?args.get('model'):Object.keys(db)[0],hz=args.get('hz')||'7680',side=args.get('side')==='tighten'?'tighten':'loosen',q,u,data,index=0,sec=0,windowSpan=null,selected=-1,playing=false,then=0,frame=0
+const fmt=(x,n=2)=>Number(x).toFixed(n),nice=x=>Number(x).toLocaleString('zh-CN')
+function buttons(id,options,current,allow,handler){
+ const box=$(id);box.replaceChildren()
+ for(const [key,name]of Object.entries(options)){
+  const b=document.createElement('button');b.textContent=name;b.disabled=!allow(key);b.setAttribute('aria-pressed',String(key===current))
+  b.onclick=()=>{handler(key);load()};box.append(b)
+ }
+}
+function stop(){playing=false;$('toggle').textContent='▶ 播放';cancelAnimationFrame(frame)}
+function find(t){
+ let l=0,r=u.retained-1
+ while(l<r){let m=l+r>>1;if(data[m*9]<t)l=m+1;else r=m}
+ if(l&&data[l*9]-t>t-data[(l-1)*9])l--
+ return l
+}
+function jump(x){
+ const [low,high]=windowSpan||[0,u.duration];sec=Math.max(low,Math.min(high,x));index=find(sec)
+ $('clock').min=low;$('clock').max=high;$('clock').value=sec
+ const a=data.subarray(index*9,index*9+9)
+ $('point').textContent=fmt(a[0],3)+' s'
+ $('state').innerHTML=[['实际转角',fmt(a[1])+'°'],['驱动力矩',fmt(a[2],3)+' N·m'],['螺套转速',fmt(a[3],3)+' rad/s'],['本体插深',fmt(a[4],3)+' mm'],['螺纹法向和',fmt(a[5],1)+' N'],['止口反力',fmt(a[6],1)+' N'],['机械承载对数',Math.round(a[7])+' 对'],['密封法向和',fmt(a[8],1)+' N'],['当前行程',dir[side]]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')
+ draw()
+}
+function choose(j){
+ stop();selected=j
+ for(const b of $('events').querySelectorAll('button'))b.classList.toggle('active',Number(b.dataset.which)===j)
+ $('whole').disabled=j<0
+ if(j<0){windowSpan=null;$('speed').value='1';jump(0);return}
+ const e=u.events[j];windowSpan=[Math.max(0,e.begin_s-.062),Math.min(u.duration,e.end_s+.062)];$('speed').value='.05';jump((e.begin_s+e.end_s)/2)
+}
+function draw(){
+ if(!u)return
+ const c=$('plot'),w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1)
+ if(!w||!h)return
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h)
+ const [l,r]=windowSpan||[0,u.duration],left=49,right=w-13,T=z=>left+(z-l)/(r-l)*(right-left)
+ const first=Math.max(0,find(l)-1),last=Math.min(u.retained-1,find(r)+1)
+ g.font='12px "Noto Sans CJK SC",sans-serif';g.textAlign='left'
+ for(const [key,k,y0,y1,col]of [['驱动力矩  N·m',2,29,h*.44,'#006954'],['实际转角  °',1,h*.55,h-34,'#436aaf']]){
+   let lo=Infinity,hi=-Infinity
+   for(let i=first;i<=last;i++){lo=Math.min(lo,data[i*9+k]);hi=Math.max(hi,data[i*9+k])}
+   if(!windowSpan){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+   const pad=.07*Math.max(.02,hi-lo);hi+=pad;lo-=pad
+   const Y=x=>y1-(x-lo)/(hi-lo)*(y1-y0)
+   g.fillStyle=col;g.textAlign='left';g.fillText(key,left,y0-11)
+   g.textAlign='right'
+   for(let n=0;n<=2;n++){
+    const v=lo+(hi-lo)*n/2,y=Y(v);g.strokeStyle='#e1e8e4';g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke()
+    g.fillStyle='#526b71';g.fillText(fmt(v,k===1&&!windowSpan?0:2),left-6,y+4)
+   }
+   g.save();g.beginPath();g.rect(left,y0,right-left,y1-y0);g.clip()
+   for(const e of u.events){g.fillStyle=e.type==='行程中'?'#df82394d':'#789d9824';g.fillRect(T(e.begin_s),y0,Math.max(2,T(e.end_s)-T(e.begin_s)),y1-y0)}
+   const target=T(u.landmark)
+   g.beginPath();g.setLineDash([4,3]);g.strokeStyle='#667a80';g.moveTo(target,y0);g.lineTo(target,y1);g.stroke();g.setLineDash([])
+   g.strokeStyle=col;g.lineWidth=1.7;g.beginPath()
+   for(let i=first;i<=last;i++){let x=T(data[i*9]),y=Y(data[i*9+k]);if(i>first)g.lineTo(x,y);else g.moveTo(x,y)}
+   g.stroke();let x=T(data[index*9]),y=Y(data[index*9+k])
+   g.lineWidth=1;g.strokeStyle='#142e36';g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()
+   g.fillStyle=col;g.beginPath();g.arc(x,y,3.5,0,2*Math.PI);g.fill();g.restore()
+ }
+ g.textAlign='center';g.fillStyle='#526b71'
+ const n=w<500?3:6
+ for(let k=0;k<=n;k++){g.fillText(fmt(l+(r-l)*k/n,windowSpan?3:1)+(k===n?' s':''),Math.min(right-12,T(l+(r-l)*k/n)),h-11)}
+}
+function load(){
+ stop()
+ if(!db[variant][hz])hz=Object.keys(db[variant])[0]
+ q=db[variant][hz];u=q[side];data=new Float32Array(Uint8Array.from(atob(u.data),x=>x.charCodeAt(0)).buffer)
+ if(data.length!==u.retained*9)throw Error('显示序列长度不符')
+ buttons('variants',labels,variant,k=>!!db[k],k=>variant=k)
+ buttons('directions',dir,side,()=>true,k=>side=k)
+ buttons('rates',Object.fromEntries(rates.map(v=>[v,nice(v)+' Hz'])),hz,k=>!!db[variant][k],k=>hz=k)
+ $('notice').hidden=book.total===12;$('notice').textContent='已核对 '+book.total+' / 12 条独立台架记录。其余组合等待核验。'
+ $('name').textContent=(variant==='TE'?'D38999 M3.1':'J599 S3.0')+' · '+dir[side]
+ $('counts').innerHTML=[['途中近停',u.number,'次'],[side==='loosen'?'到螺纹脱开':'初次金属抵肩',side==='loosen'?fmt(q.exitAngle,1):fmt(u.landmark,3),side==='loosen'?'°':'s'],['本段实转',fmt(u.travel,1),'°'],['本段驱动力矩峰',fmt(u.torque,3),'N·m']].map(([key,n,units])=>'<article><span>'+key+'</span><b class="number">'+n+' <small>'+units+'</small></b></article>').join('')
+ $('about').textContent=u.number?'选择一次近停，放大查看转矩和角度。':'这段行程没有满足持续时间和转速条件的近停。'
+ const box=$('events');box.replaceChildren();let count=0
+ for(const [i,e]of u.events.entries()){
+  if(e.type!=='行程中')continue
+  let b=document.createElement('button');b.dataset.which=i;b.innerHTML='<span class="row"><b>'+fmt(e.deg,2)+'°</b><span class="push">'+fmt(e.ms)+' ms</span></span><small>第 '+(++count)+' 次 · 局部驱动力矩峰 '+fmt(e.torque,3)+' N·m</small>';b.onclick=()=>choose(i);box.append(b)
+ }
+ const more=document.createElement('p');more.className='light'
+ more.textContent='虚线标记'+(side==='loosen'?'螺纹脱开':'初次抵肩')+'。另列 '+(u.events.filter(x=>x.type!=='行程中').map(e=>e.type+' '+fmt(e.ms,1)+' ms').join('，')||'无')+'。'
+ box.append(more)
+ $('matrix').innerHTML=rates.map(k=>{let r=db[variant][k];return '<tr class="'+(k===hz?'current':'')+'"><td>'+nice(k)+'</td>'+(r?'<td>'+r.in_motion_tight+'</td><td>'+r.in_motion_release+'</td><td>'+r.after_contact+'</td>':'<td colspan="3">待核验</td>')+'</tr>'}).join('')
+ $('source').textContent='本次共 '+nice(q.samples)+' 步。最大插深 '+fmt(q.depth,3)+' mm。独立检具卸掉手柄输入时，最低止口反力为 '+fmt(q.holdMin,2)+' N。该数值随材料和时步变化。完整记录摘要如下。'
+ $('sha').textContent=q.data_sha
+ document.documentElement.dataset.active=variant+'-'+hz+'-'+side
+ choose(-1)
+}
+$('whole').onclick=()=>choose(-1)
+$('clock').oninput=e=>{stop();jump(+e.target.value)}
+$('plot').onpointerdown=e=>{stop();let x=e.clientX-e.target.getBoundingClientRect().left;const [l,r]=windowSpan||[0,u.duration];jump(l+(x-49)/(e.target.clientWidth-62)*(r-l))}
+$('toggle').onclick=()=>{
+ if(playing){stop();return}
+ const [l,r]=windowSpan||[0,u.duration];if(sec>=r-1e-6)jump(l)
+ playing=true;$('toggle').textContent='Ⅱ 暂停';then=performance.now()
+ const tick=now=>{if(!playing)return;jump(sec+Math.min(100,now-then)*.001*Number($('speed').value));then=now;if(sec>=r-1e-6)stop();else frame=requestAnimationFrame(tick)}
+ frame=requestAnimationFrame(tick)
+}
+window.addEventListener('resize',draw);load()
+</script></body></html>

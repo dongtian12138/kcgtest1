@@ -204,6 +204,10 @@ def make(final=False):
     hw=sum(a['handwire']for a in allv)
     w+=f'<p>四个模型的 32 个出线位置全部落在对应孔心。按原始 240 Hz 记录核对出线安装点和每段长度，共 {sum(a["wire_frames"]for a in allv):,} 帧，手线几何交叠记录 {hw:,} 帧。另从浏览器数据反解全部 33 个节点，显示坐标采用 0.05 mm 量化。回放降至 24 Hz，力峰仍从每个物理步取值。</p>'
     w+='<p class="note">前段积分 1,920 Hz，旋进与保持 7,680 Hz。指根全桥 1 kHz，数字决策 240 Hz。F2 为掌面方位固定的手指。相机没有获得插头周向键位真值。</p>'
+    if rows.get('TE_L24',{}).get('approach'):
+        z=rows['TE_L24']['approach']
+        assert z['lp']==z['clear']==z['open']==21 and .083<z['longest_s']<.084
+        w+='<h3>为什么找到几何通道仍可能中止</h3><p>轨道 TE L24 有连续 21 个采样姿态通过事后的固定方向直推检具，首尾相隔 83 ms，导柱和键的保守余量下界约 1.3–6.8 μm。实际该段仅插入约 0.465 mm。控制器最终到达搜索边界，未完成入键。</p>'
     sheet('同组输入　/　机械与传感','地面和轨道设置',w,box)
     for env in ['地面','轨道']:
         w=byenv(doc,env)
@@ -233,7 +237,7 @@ def make(final=False):
     w+='<p class="note">本体插深 6 mm 是途经点，7.85 mm 是名义交接位置。实际承力会因预置角、倾角和螺套游隙前后变化。首次承力由逐步牙面反力确定。</p>'
     if 'TE_L01'in rows:
         w+='<h3>另一种中止发生在密封受压之后</h3>'
-        w+='<p>地面 L01 的 TE 满针件最深到 14.585 mm。孔周凸台的法向和约 87.76 N，外围密封仍至少相隔 0.0189 mm，止口反力为零。该力是连接器内部 128 个孔周位置的模拟反力，不能当成手指力。密封分区参照 '+cite(4,'系列 III 规范 §3.4.3.4')+'。</p>'
+        w+='<p>地面 L01 的 TE 满针件最深到 14.585 mm。孔周凸台的法向和约 87.76 N，外围密封间隙下界约 0.0189 mm，止口反力为零。该力是连接器内部 128 个孔周位置的模拟反力，不能当成手指力。密封分区参照 '+cite(4,'系列 III 规范 §3.4.3.4')+'。</p>'
     sheet('逐次起牙相位　/　固定姿态诊断','地面 L05　·　TE M3.1',w,box)
     a=rows['TE_L03']['refine'];b=rows['TE_L05']['refine']
     assert a['digit']==b['digit']==1 and a['series'][-1][0]==64 and b['series'][-1][0]==64
@@ -258,8 +262,15 @@ def make(final=False):
     w+=table(['型号','已核验','交接后记录','曾抵肩','已撤手','原判通过','通过且保持 60 s'],tab,'number compact')
     w+='<p class="note">交接后记录指已经进入后段且有完整的螺纹物理流。原判末窗为 3 秒，即 23,040 步。未到末窗的状态不做撤手后保持试验。</p>'
     extra=[a for a in table_main if a['extension']];replays=[a['observer']for a in allv if a['observer']]
-    if extra:
-        w+=panel(f'有 {len(extra)} 次满针记录实际到达末窗。对原 3 秒逐步复现后延长 57 秒，保留每次共 460,800 步的独立结果。未改写原始成绩。')
+    reached=[x for x in table_main if x['sustain'] is not None]
+    if reached:
+        pending=len(reached)-len(extra)
+        message=f'{len(reached)} 次满针记录达到原 3 秒末窗。'
+        if extra:message+=f'其中 {len(extra)} 次逐步复现原末窗后又观察了 57 秒，每次统计 460,800 步。'
+        if pending:message+=f'另有 {pending} 次尚在复核延长记录。'
+        n_false=sum(bool(x.get('release') and x['release']['missed'])for x in table_main)
+        if n_false:message+=f'有 {n_false} 次程序许可撤手却始终未抵肩，仍保留未完成的判定。'
+        w+=panel(message,bool(n_false))
     else:
         w+=panel('当前已核验的满针工况没有进入末窗。没有可用于判定撤手后 60 秒保持的实际记录。原 M2 的通过记录不能替代。',True)
     w+='<h3>无针插头，带等效线束负载</h3>'
