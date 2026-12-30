@@ -10,7 +10,7 @@ from scipy.spatial import ConvexHull
 import trimesh
 from 峰值 import read,digest
 base=Path(__file__).resolve().parents[1]
-def test(build,trial):
+def test(build,trial,out=None):
     tag=read(build/'model_provenance.json')['target'];G=base.parent/('TE-D38999-J35-M3'if tag=='TE'else'J599-R2')/'模型'
     cad=G/'表面'/('M3_contact.npz' if tag=='TE'else'J599_contact.npz')
     with np.load(cad)as src:body=trimesh.Trimesh(vertices=src['nut_v'].astype(float),faces=src['nut_f'],process=False)
@@ -85,9 +85,14 @@ def test(build,trial):
         hit,dist,face=trimesh.proximity.closest_point(body,np.array([a['point_mm']for a in points]))
         for e,s,z in zip(points,dist,face):
             e.update(distance_to_CAD_mm=float(s),triangle=int(z))
-    out=base/'验证/极值面';out.mkdir(exist_ok=True)
+    out=out or base/'验证/极值面';out.mkdir(exist_ok=True)
     record=dict(trial=trial.name,model=tag,peak_index=int(i),peak_finger_engine=int(finger+1),
        peak_finger_kit_if_L=tiporder if m.nq==30 else None,comparable_pairs=len(pairs),
        nominal_clock_hz=round(1./f[i,1]),CAD_sha256=digest(cad),rows=rows)
     (out/(trial.name+'.json')).write_text(json.dumps(record,indent=2,allow_nan=False))
-if __name__=='__main__':test(Path(sys.argv[1]),Path(sys.argv[2]))
+if __name__=='__main__':
+    import argparse
+    a=argparse.ArgumentParser(description=__doc__)
+    a.add_argument('build',type=Path);a.add_argument('trial',type=Path)
+    a.add_argument('--out',type=Path)
+    v=a.parse_args();test(v.build,v.trial,v.out)

@@ -13,7 +13,8 @@ def swap(f,a,b,count=1):
 def section(f,a,b,repl):
     t=f.read_text();i=t.index(a);j=t.index(b,i+len(a))
     f.write_text(t[:i]+repl+t[j:])
-def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False):
+def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False,elastic=None):
+    if elastic is None:elastic=not (both or fine)
     src=Path(src).resolve(strict=True);dest=Path(dest).resolve()
     if dest.exists()or dest.is_relative_to(src):raise ValueError('choose a new destination outside the original program')
     dest.parent.mkdir(exist_ok=True,parents=True)
@@ -46,10 +47,19 @@ def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False)
         V['guide_and_flange']=material.face_stats
         # A fixed path of unit gradient is a second generalized-force row.
         # It adds neither a body nor an actuator. No external sensor reads it.
-        both=(both or fine) and not material.te
+        both=(both or fine or elastic) and not material.te
+        if fine and elastic:raise ValueError('pick one law for static friction')
         if both:
             swap(front,'</tendon>','  <fixed name="j599_face_phase"><joint joint="spin" coef="1"/></fixed>\n  </tendon>')
             V['valley']='implicit two-flank'
+            if elastic:
+                if base.nuserdata!=0:raise ValueError('user state is occupied')
+                swap(front,'<option ','<size nuserdata="5"/>\n  <option ')
+                V['valley']='two-flank with tangential compliance'
+        if material.te and elastic:
+            if base.nuserdata!=0:raise ValueError('user state is occupied')
+            swap(front,'<option ','<size nuserdata="16"/>\n  <option ')
+            V['blade_history']='two components per tip and four thrust surfaces'
         fresh=MjModel.from_xml_path(str(front))
         assert fresh.nq==base.nq and fresh.nv==base.nv
         assert all(np.allclose(fresh.body(k).mass,[v['mass_g']*.001])for k,v in [('instrumented_tool',material.core),('ring',material.ring)])
@@ -70,15 +80,22 @@ def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False)
                 if gear.count(a)!=1:raise ValueError(a)
                 gear=gear.replace(a,b)
             if fine:
-                edit('const double R=1.e-5;\n            d->efc_R[j]', 'const double R=1.e-8;\n            d->efc_R[j]')
+                edit('            const double R=1.e-5;', '            const double R=1.e-8;')
                 edit('const double Rt=.001;', 'const double Rt=.0001;')
                 V['valley']='two-flank low drift'
             edit('struct Inside {','struct Inside {\n    Valley valley;')
             edit('return loss<0?0.:.001*d->efc_force[loss];','return loss<0?0.:.001*d->efc_force[loss]+valley.moment(d);')
             edit('dh=dh*(1.+','valley.begin(m,d,u,F,cap_Nmm);\n            dh=dh*(1.+')
             edit('if(cap_Nmm>0.){','valley.tune(m,d);\n        if(cap_Nmm>0.){')
-            swap(fn,'mj_step2(m,d);','mj_step2(m,d);valley.restore(m,d);')
-            swap(d/'finish/plant.hpp','mj_step2(m,d);','mj_step2(m,d);inside.valley.restore(m,d);')
+            if elastic:
+                gear='#define J599_PREFLEX\n'+gear+'#undef J599_PREFLEX\n'
+            save='save_stretch(m,d);' if elastic else ''
+            swap(fn,'mj_step2(m,d);','mj_step2(m,d);valley.restore(m,d);'+save)
+            swap(d/'finish/plant.hpp','mj_step2(m,d);','mj_step2(m,d);inside.valley.restore(m,d);'+('inside.'+save if save else ''))
+        if material.te and elastic:
+            gear='#define TE_PREFLEX\n'+gear+'#undef TE_PREFLEX\n'
+            swap(fn,'mj_step2(m,d);','mj_step2(m,d);save_stretch(m,d);')
+            swap(d/'finish/plant.hpp','mj_step2(m,d);','mj_step2(m,d);inside.save_stretch(m,d);')
         section(fn,'struct Inside {','    void solve(',gear)
         fn=d/'physics/empty.hpp'
         if 'model->ngeom != 190' in fn.read_text():
@@ -181,7 +198,11 @@ if __name__=='__main__':
     p.add_argument('--model',choices=['TE','A','B','C'],default='TE')
     p.add_argument('--step',choices=[1.,.5,.25],type=float,default=.5)
     p.add_argument('--materials',type=Path,help='Optional material sensitivities, JSON. Default uses the published reference case.')
-    p.add_argument('--both',action='store_true',help='Use the implicit two-flank valley reaction for J599 only.')
-    p.add_argument('--fine',action='store_true',help='J599 only. Two flanks with reduced numerical slip at rest.')
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument('--single',action='store_true',help='Reproduce the first interface without tangential history or J599 valley reaction.')
+    mode.add_argument('--both',action='store_true',help='Earlier J599 two-flank trial without tangential history.')
+    mode.add_argument('--fine',action='store_true',help='J599 only. Two flanks with reduced numerical slip at rest.')
+    mode.add_argument('--elastic',action='store_true',help='Default: carry bounded tangential deformation at the retaining mechanism and thrust faces.')
     opts=p.parse_args()
-    prepare(opts.source,opts.destination,opts.model,opts.step,read(opts.materials)if opts.materials else None,opts.both,opts.fine)
+    if opts.model=='TE' and (opts.both or opts.fine):p.error('TE has two rows of blades. Use --single or --elastic.')
+    prepare(opts.source,opts.destination,opts.model,opts.step,read(opts.materials)if opts.materials else None,opts.both,opts.fine,not (opts.both or opts.single or opts.fine))

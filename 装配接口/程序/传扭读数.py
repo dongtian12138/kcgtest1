@@ -46,4 +46,7 @@ def evaluate(asset,folder,destination=None):
     print(key,'hand peak / 5ms / 20ms / coaxial nominal at mean and peak detent',np.round([T[k],obs['5']['mean_Nm'],obs['20']['mean_Nm'],float(q['effort_at_mean_lock_Nm']),float(q['effort_at_peak_lock_Nm'])],4),flush=True)
     return rec
 if __name__=='__main__':
-    evaluate(Path(sys.argv[1]),Path(sys.argv[2]))
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('build',type=Path);p.add_argument('run',type=Path);p.add_argument('--out',type=Path)
+    u=p.parse_args();evaluate(u.build,u.run,u.out)

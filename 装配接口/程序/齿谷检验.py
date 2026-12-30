@@ -62,6 +62,7 @@ def probe(folder):
                 if hz==1920 and perturb==0.:samples.extend([[ramp]+z.tolist()for z in q])
     name='双侧'if two else '单侧'
     if 'drift'in json.loads((folder/'model_provenance.json').read_text()).get('valley',''):name+='_低漂移'
+    if m.nuserdata==5:name+='_切向弹性'
     payload=dict(algorithm=name,provenance_sha=sha(folder/'model_provenance.json'),
       coupling_sha=sha(folder/'physics/coupling.hpp'),horizon_s=.025,ramp_start_s=.0125,
       ratio_for_onset=.001,angle_pitch_rad=phase,mu=mu,bearing_mu=.08,rows=rows)

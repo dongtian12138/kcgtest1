@@ -56,7 +56,7 @@ def main():
             answer.append(dict(triangles=e['index'],interval_test=True,exact=ref))
         examples=[]
         base=np.array([[0.,0.,0.],[2.,0.,0.],[0.,2.,0.]])
-        for kind,b in [('coplanar',base),('shared vertex',base+[2.,0.,0.]),('coplanar gap',base+[2.+1e-10,0.,0.]),
+        for kind,b in [('coplanar',base),('shared vertex',base+[2.,0.,0.]),('shared edge',base*[1.,-1.,1.]),('coplanar gap',base+[2.+1e-10,0.,0.]),
               ('line',np.array([[.2,.5,-1.],[1.,.2,1.],[1.,.4,1.]])),('very close',base+[0.,0.,1.e-12])]:
             ok=rule(base,b);assert ok==bool(exact(base,b));examples.append(dict(kind=kind,disjoint=ok))
         rng=np.random.default_rng(599)

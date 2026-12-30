@@ -7,7 +7,7 @@ extern "C" int probe(mjModel*m,mjData*d,double ramp,int n,double*result,char*err
     int j=0;
     using namespace article;
     try{
-        if(m->nq!=24||deutsch)throw std::runtime_error("only B4/J599 here");
+        if(m->nq!=24)throw std::runtime_error("expected B4 coordinates");
         const int s=m->nv-1;
         const double q0=d->qpos[m->nq-1],dt=m->opt.timestep;
         for(;j<n;j++){

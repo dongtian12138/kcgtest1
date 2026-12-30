@@ -70,6 +70,12 @@ def launch(args):
     assert not list((build/'control').glob('*.reject'))
     dest=args.dest.resolve();dest.mkdir(parents=True,exist_ok=True)
     if dest.is_relative_to(build):raise ValueError('keep the trial outside the simulator')
+    if args.report is None:
+        parent=program.parent/'验证'
+        if 'blade_history'in meta or 'tangential'in meta.get('valley',''):parent=parent/'静摩擦'
+        elif 'drift'in meta.get('valley',''):parent=parent/'低漂移'
+        elif 'valley'in meta:parent=parent/'双面'
+        args.report=parent/'八例'
     folder=args.report.resolve()/tag
     folder.mkdir(parents=True,exist_ok=True)
     specs,original=compare_source(args.reference,build)
@@ -97,7 +103,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('build',type=Path);p.add_argument('reference',type=Path)
     p.add_argument('dest',type=Path)
-    p.add_argument('--report',type=Path,default=program.parent/'验证/八例')
+    p.add_argument('--report',type=Path,help='override the version-specific evidence folder')
     p.add_argument('--only-check',action='store_true')
     p.add_argument('--cases',nargs='+',choices=cases,default=cases)
     p.add_argument('--reuse-2042',type=Path);p.add_argument('--log-2042',type=Path)

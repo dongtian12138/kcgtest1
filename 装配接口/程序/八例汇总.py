@@ -1,15 +1,18 @@
 """Join successful and stopped runs by their original scenario. No replacement score."""
 from pathlib import Path
 import json,csv,collections,sys
-folder=Path(__file__).resolve().parents[1]/'验证/八例'
+original=Path(__file__).resolve().parents[1]/'验证/八例'
 def read(f):return json.loads(f.read_text())
 def table(f,rows):
     with f.open('w',encoding='utf-8-sig')as fp:
         w=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n')
         w.writeheader();w.writerows(rows)
-def report():
+def report(version='静摩擦'):
+    folder=original if version=='首轮' else original.parent/version/'八例'
+    # The intermediate valley experiment changed only the J599 mechanism.
+    roots=dict(C=folder,TE=original if version=='双面'else folder)
     old=read(folder/'C/原始输入核查.json')
-    assert old==read(folder/'TE/原始输入核查.json')
+    assert old==read(roots['TE']/'TE/原始输入核查.json')
     assert len(old)==len({a['case'] for a in old})==8 and all(a['sub']==4 and a['unchanged_controller_files']>=15 for a in old)
     keys=[a['case']for a in old]
     groups={x:[]for x in ['C','TE']};allrows=[];per=[];events=[]
@@ -17,26 +20,28 @@ def report():
         name=a['case']
         row={k:a[k]for k in ('case','profile','M2_end_status','M2_end_mm','M2_min_stop_N')}
         for v in groups:
-            d=read(folder/v/name/'原判.json')
+            d=read(roots[v]/v/name/'原判.json')
             assert d['case']==name and d['model']==v and d['raw_steps']>0
             assert d['outcome'] and d['extrapolation']>=0
             if d['outcome'].startswith('STOP_'):
                 assert d['hold_min_stop_N'] is None and d['withdrawn']is None
-                stopped=read(folder/v/name/'终止.json')
+                stopped=read(roots[v]/v/name/'终止.json')
                 assert stopped['result']['outcome']==d['outcome']
                 assert stopped['load']['evidence_sha']==d['file_sha256']
                 assert stopped['load']['measured_steps']==d['raw_steps']
-                assert set(stopped['load']['stages'])=={'transfer','entry'}
-                assert all(stage['Hz']==1920 for stage in stopped['load']['stages'].values())
+                stages=stopped['load']['stages']
+                assert set(stages)<=set(['transfer','entry','finish']) and stages
+                if d['outcome']=='STOP_KEY':assert set(stages)=={'transfer','entry'}
+                assert all(t['Hz']==(7680 if k=='finish' else 1920)for k,t in stages.items())
             else:
-                data=read(folder/v/name/d['key']/'证据.json')
+                data=read(roots[v]/v/name/d['key']/'证据.json')
                 assert d['file_sha256']==data['receipt']['result.json']
                 assert data['controller_same']and data['load_record']['measured_steps']==d['raw_steps']
                 assert data['summary']['status']==d['outcome']
                 stages=data['load_record']['stages']
                 assert {k:t['Hz']for k,t in stages.items()}==dict(transfer=1920,entry=1920,finish=7680)
                 assert sum(t['steps']for t in stages.values())==d['raw_steps']
-                peak=read(folder.parent/'极值面'/(d['key']+'.json'))
+                peak=read(roots[v].parent/'极值面'/(d['key']+'.json'))
                 tick=next(o for o in peak['rows']if o['index']==0)
                 i=peak['peak_finger_engine']
                 assert tick['normal_N']==max(d[f'normal_{j}_N']for j in (1,2,3))==d[f'normal_{i}_N']
@@ -68,9 +73,13 @@ def report():
                      gap_range_mm=span('gap_mm'),covered_range_mm=span('covered_projection_mm'),handoff_range_mm=span('handoff_mm'),
                      reasons=dict(collections.Counter(r['reason']for r in rows)),
                      peak_normal_N=max(d[v+'_max_normal_N']for d in allrows),peak_resultant_N=max(d[v+'_max_resultant_N']for d in allrows))
-        table(folder/v/'原判.csv',rows)
+        if folder==roots[v]:table(folder/v/'原判.csv',rows)
     table(folder/'峰值接触.csv',events)
     table(folder/'新旧对照.csv',allrows);table(folder/'三指原始峰值.csv',per)
     (folder/'汇总.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False))
     print(json.dumps(summary,ensure_ascii=False))
-if __name__=='__main__':report()
+if __name__=='__main__':
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--version',choices=('首轮','双面','静摩擦'),default='静摩擦')
+    ns=p.parse_args();report(ns.version)

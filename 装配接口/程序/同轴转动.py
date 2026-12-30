@@ -42,6 +42,7 @@ def bench(folder,axial):
     src=ET.parse(folder/'data/grasp.xml').getroot()
     root=ET.Element('mujoco')
     for k in ['compiler','option']:root.append(src.find(k))
+    if src.find('size')is not None:root.append(src.find('size'))
     if axial:
         w=ET.SubElement(root,'worldbody')
         def contact(b,name):
@@ -94,6 +95,7 @@ def run(folder,hzs,dest,axial):
     assert sha(asset)==meta['thread']['out_sha']
     mode=('TE'if z.te else key+('_双侧' if 'valley'in meta else '_单侧'))
     if 'drift'in meta.get('valley',''):mode+='_低漂移'
+    if 'tangential'in meta.get('valley','') or 'blade_history' in meta:mode+='_切向弹性'
     if axial:mode+='_理想轴'
     dest.mkdir(parents=True,exist_ok=True)
     rows=[];failures=[]
