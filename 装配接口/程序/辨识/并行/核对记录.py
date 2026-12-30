@@ -46,6 +46,14 @@ def audit():
                     assert v['min_cone_projection']>0 and v['solver_Nm']<=v['corrected_bound_Nm']+1.e-6
                     assert abs(v['axial_credit_Nm']+v['ring_Nm']-v['solver_Nm'])<1.e-8
     for p in (root/'多点').glob('*.json'):
+        if p.name.endswith('_单件距离.json'):
+            r=read(p)
+            assert r['work']==sha(here/'局部实体.py') and r['worker']==sha(here.parent/'读实体.py')
+            assert r['case']=='TE_L25' and len(r['distances'])==8
+            x=next(t for t in r['distances']if t['label']=='normal' and t['step']==1478978)
+            assert all(x['distances'][k]['distance_mm']==0. for k in ('p0058','p0059'))
+            assert x['normal_N']>70 and 31<x['resultant_N']<32
+            continue
         r=read(p);assert r['program']==sha(here/'多点载荷.py')
         for q in r['results']:
             f=q['positions']

@@ -1,0 +1,346 @@
+{
+ "case": "C_L01",
+ "mode": "cruise",
+ "scored": false,
+ "origin": "f591af6c6dbde332fc13e6c84ed39c1d59fbf2476677670ef3ef8cd283a12229",
+ "source": "6778851216dbbc8da09bacbe03e66523702ef27a1966e629601a857c10ec6cc6",
+ "controller": "b7596ad179eaa84dc2f4ccf734449a7db53ec5e75f32e285b5f137fc94f40269",
+ "prior_code": "f0be6296e96ee055389361a4f706fd3e33b9636903a22068b9574753d39a7d59",
+ "build": "ceb5d4f2d7d59be8cd1b5be88d5f5aca85f4d09e036469ab72e06f6d763bf7d4",
+ "program": "8beacd35ab54d5cc781e559d5fb0bb5eab551a81c0b9f0fef268cd0f80dbc661",
+ "signals": {
+  "2.f64": "a18db59f4fc2ef37a86a59e46ba9231bf67d7526b4cbd9014a912ce6c41918e4",
+  "digits.f32": "63a25857c6f84915cb73dfe4779086e7036419c5a9bde86657793b8c89ab42a8",
+  "digits.f32.fixture": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "thread.f64": "6e500af6e65c9d742b1c7446170a02761cad9c9e8fbf7fdb0eecd7396eecc4cc",
+  "trace.csv.poses": "92fa8366699eb476a2eadebdfea7d4efde7b8d77513aa742cc3659afaff4b59b",
+  "trace.csv.forces": "b77e9fa42452b14e6f3dd6678594b4503576cb0d0251f324dc85780704d00d9f",
+  "trace.csv.guard": "c09c9d48912099f740bf795eb50ec6096580be135da514795ddd3a4e4ecf593c",
+  "trace.csv.sensing": "cc9868976bf340fba93d77a1c701c830bc5b604512c39f6789ea37bc915bc574",
+  "trace.csv.events": "83de495dfc2b824e65469d2d8d9d57cb31a3d828638881d0e8a8513ae0b5341c",
+  "trace.csv.qualification": "c50c7688934c133d3481a1ea5f1c592e7a73a58c0abd96a287543b14ec4bb4ae",
+  "trace.csv.reserve": "db3aae8b5dee5972f1066bc487c39d62779980299b865de7e026e0dee5dc8307",
+  "trace.csv.mesh": "c9abcc08998bcdb6c6458e01de16c6e20e3b93376321149bac27645de7cc9653",
+  "bearing.f64": "97a65cff5e2ff94fd19f887658fbc4293f92e51a0b5f8197dd936aa682bb0d7f",
+  "run.json": "1e7d7cf516ee7f73193677e0319b37aed5c2ee9bfbaf54f17344808562a2fe5d"
+ },
+ "local_decision": "recorded",
+ "initial_regrasp": 133,
+ "measurements": {
+  "total_steps": 102363,
+  "since_turn": 102363,
+  "turn": 133,
+  "turn_local_start": 0,
+  "start_depth_mm": 14.589174142954164,
+  "peak_finger_F123_N": [
+   35.945210566277886,
+   39.8581963057266,
+   36.52664458703588
+  ],
+  "peak_phase_F123": [
+   133,
+   133,
+   133
+  ],
+  "mean_peak": {
+   "1": [
+    34.855126428126646,
+    36.41971238076518,
+    31.868856239106776
+   ],
+   "10": [
+    33.06108546174457,
+    34.08872182899554,
+    28.755057363088362
+   ],
+   "100": [
+    30.097177112163838,
+    30.81875145677888,
+    28.55029018520501
+   ]
+  },
+  "flange_peak_N": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "flange_steps": 0,
+  "cable_contact_bytes": 0,
+  "first_stop_step": null,
+  "peak_stop_N": 0.0,
+  "last_touch_plus_one": 72839,
+  "after_release_steps": 29524,
+  "after_release_seconds": 3.8442708333333333,
+  "after_release_thread_N": [
+   209.75194252244515,
+   215.82078734106304
+  ],
+  "after_release_stop_N": [
+   0.0,
+   0.0
+  ],
+  "after_release_depth_mm": [
+   14.69828150814024,
+   14.698391084095164
+  ],
+  "after_release_pin_count": [
+   128.0,
+   128.0
+  ],
+  "after_release_seal_N": [
+   122.39435823810715,
+   122.40492587190157
+  ],
+  "stages": [
+   {
+    "index": 133,
+    "kind": 6,
+    "start": 0,
+    "count": 43378,
+    "peak_N": [
+     35.945210566277886,
+     39.8581963057266,
+     36.52664458703588
+    ],
+    "max_shell_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "depth_mm": 14.698107513116,
+    "feed_mm": 0.10893337016199922,
+    "sleeve_deg": 5.18842835530465,
+    "stop_max_N": 0.0,
+    "ring_3": 42964,
+    "torque_100ms_Nm": [
+     1.2135826349581247
+    ]
+   },
+   {
+    "index": 134,
+    "kind": 0,
+    "start": 43378,
+    "count": 1920,
+    "peak_N": [
+     23.716584152747718,
+     27.901857970107134,
+     25.11811805691715
+    ],
+    "max_shell_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "depth_mm": 14.698113115979,
+    "feed_mm": 5.59994400006758e-06,
+    "sleeve_deg": 3.001164962530743e-05,
+    "stop_max_N": 0.0,
+    "ring_3": 1920,
+    "torque_100ms_Nm": [
+     0.7671694327428226
+    ]
+   },
+   {
+    "index": 135,
+    "kind": 5,
+    "start": 45298,
+    "count": 31567,
+    "peak_N": [
+     29.171031109187446,
+     34.258637503163094,
+     29.838898501059276
+    ],
+    "max_shell_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "depth_mm": 14.698297490299,
+    "feed_mm": 0.0001843713989995166,
+    "sleeve_deg": 0.024068798727814582,
+    "stop_max_N": 0.0,
+    "ring_3": 27400,
+    "torque_100ms_Nm": [
+     0.8614160219397936
+    ]
+   },
+   {
+    "index": 136,
+    "kind": 2,
+    "start": 76865,
+    "count": 7680,
+    "peak_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max_shell_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "depth_mm": 14.698326587734,
+    "feed_mm": 2.9093574999805583e-05,
+    "sleeve_deg": -6.453802334097246e-05,
+    "stop_max_N": 0.0,
+    "ring_3": 0,
+    "torque_100ms_Nm": [
+     0.0
+    ]
+   },
+   {
+    "index": 137,
+    "kind": 0,
+    "start": 84545,
+    "count": 922,
+    "peak_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max_shell_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "depth_mm": 14.698330025034,
+    "feed_mm": 3.4335630001436357e-06,
+    "sleeve_deg": -6.963482654491644e-06,
+    "stop_max_N": 0.0,
+    "ring_3": 0,
+    "torque_100ms_Nm": [
+     0.0
+    ]
+   },
+   {
+    "index": 138,
+    "kind": 3,
+    "start": 85467,
+    "count": 16896,
+    "peak_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max_shell_N": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "depth_mm": 14.698391084095,
+    "feed_mm": 6.105533999978263e-05,
+    "sleeve_deg": -0.00010252105716577623,
+    "stop_max_N": 0.0,
+    "ring_3": 0,
+    "torque_100ms_Nm": [
+     0.0
+    ]
+   }
+  ],
+  "sustained_contact_observation": false
+ },
+ "alarm": [],
+ "votes": [
+  {
+   "turn": "133",
+   "step": "1769115",
+   "condition": "1",
+   "prior": "0",
+   "eligible": "1",
+   "total_capacity": "0.6291890108983029",
+   "balanced_capacity": "0.5890600766851884",
+   "early": "1",
+   "above_work": "1",
+   "old_vote": "1",
+   "retry": "0",
+   "stop": "0",
+   "current": "1",
+   "reverse_count": "0",
+   "reduce_support": "0",
+   "settle_blocks": "0",
+   "request_support": "0",
+   "beyond_detent": "1",
+   "ambiguous": "0",
+   "pressure_test": "0",
+   "observed_decrease": "0",
+   "delta_load_N": "0"
+  }
+ ],
+ "proof": [
+  {
+   "index": "135",
+   "turn": "133",
+   "step": "1743617",
+   "active": "1",
+   "valid": "1",
+   "alarm": "0",
+   "pulse_deg": "3.75",
+   "total_deg": "3.995413517639092",
+   "room_deg": "5.5",
+   "force_target_N": "7.342530540487103",
+   "arm_roll_deg": "3.500000000000002",
+   "net_work_J": "0.04388443802438529",
+   "drive_N": "5.03760051234122",
+   "drive_Nm": "0.750490089881283",
+   "braked_N": "5.482643979812413",
+   "braked_Nm": "-0.1248554368186936",
+   "weak_root_Nm": "1.941215325",
+   "lever_mm": "22.77285143416617",
+   "spread_mm": "3.453432815849211",
+   "excess_mm": "11.73902632098728",
+   "positive": "1",
+   "elastic_relief": "0",
+   "release_cmd_mm": "-0.1787949015208952",
+   "encoder_out_mm": "-0.6000000000000014"
+  }
+ ],
+ "paired.json": {
+  "control_packets": 355,
+  "first_packet": 1666784.0,
+  "streams": {
+   "2.f64": {
+    "rows": 11391,
+    "sha": "3b16a47a454d0e80fdfaac928818b968e75dd9d9521606841f9a6a7f6629e623"
+   },
+   "thread.f64": {
+    "rows": 11392,
+    "sha": "cf9d3be01665d1624f6c8291aaabd0822d6b95415adf020f7671c93b09f1eeac"
+   },
+   "trace.csv.poses": {
+    "rows": 11391,
+    "sha": "f20b46d84c324f7caf4937d0e40f8147a8e6d50973502ae9a0fffef1a342bf0e"
+   },
+   "bearing.f64": {
+    "rows": 11392,
+    "sha": "1399bfbef9d25a28402c54c91219efb65ea08e94338503ab94c6537ef7773453"
+   },
+   "trace.csv.mesh": {
+    "rows": 11392,
+    "sha": "9914053a0f4cb48351cf5a122a8ef99e7fd13e05e3613dbeb25e3c5ae80caf6a"
+   },
+   "trace.csv.guard": {
+    "rows": 392,
+    "sha": "a892e8ed64198821f3ad0a55e6cecdd97decbcd52e25d76c992c626a26c9d529"
+   },
+   "trace.csv.sensing": {
+    "rows": 355,
+    "sha": "f1535ac9aec89a98d70b4d2213142fe78acd9203edf8e2d9d42ca89b85a47a0e"
+   }
+  }
+ },
+ "policy.json": {
+  "at": 118,
+  "first": 133,
+  "name": "C_L01",
+  "trial": "cruise",
+  "station": "17e5e0616181c4ac244ad71498753c50fd5918d6c60649a76ca4f8c03f5cd7ea",
+  "input": "26492c0b65adb87d753405b06f60744b24e5dd668be80abcd298b56087df0c3e",
+  "lib": "eac5df309ee79938e9e181c8901a19f9d6726d0cb5f13a29baa85d7ba6929c92",
+  "offset": 0.0,
+  "target": 26.6,
+  "press": 5.0,
+  "once": true,
+  "scored": false,
+  "parent": "b6330fafff701a9aa5b54e44f53e64740ab93fd41640330942e328a95383138f"
+ }
+}

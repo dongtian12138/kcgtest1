@@ -1,0 +1,179 @@
+{
+ "case": "A_L05",
+ "mode": "shoulder5",
+ "first": 160,
+ "code": "2d537781e2a411ec252bc97aefd056c5c666ab2637018e9a194a952bb9233491",
+ "provenance": {
+  "at": 148,
+  "source": "f0be6296e96ee055389361a4f706fd3e33b9636903a22068b9574753d39a7d59",
+  "station": "c0ffc40c70871aec18e2c4688f41774e4a8dfe657b563107eb2a3edd11bed83a",
+  "model": "5232fded7f1383e3d307a3c600d4a4a65393b8570f1648e4969e9d4894a5dd6b",
+  "manifest": "58ed4ad7e276a3dbaa9da3de64b0a8c2237715076ea07a9a6b13c4f658a8629c",
+  "wrapper": "44db2ae0f4a299b9b0392f2df88420ab44f9ff46cc68b748035154eaad10902d",
+  "experiment": "52317ef289d13548a6665ac747e652914e7d3328097870d961efee4078f6dc1f",
+  "patched": "24391e3a02f694116fece856d815427888898c8e4d11df15b3f4d11b8cc9d762",
+  "lib": "c9b30afad11cfbf4c0a7abcdad6633108cb5a9fea165dba6317171644e13916c",
+  "rate": 7680,
+  "scored": false,
+  "extra": {
+   "抓纹带.py": "3b46cb675b35072c125ca317834834d08c8d334d8a9eac85c92b8024f06db57b",
+   "换握测高.py": "0c1f9327779e857864a2a45242c971adca73c91ee4f6149a766c41907175878d",
+   "换握实验.py": "52317ef289d13548a6665ac747e652914e7d3328097870d961efee4078f6dc1f",
+   "几何.py": "49f9abc42c9383d22283a98931a6e7eddd168c118b0f1bfbc7fa7ae5eca20163",
+   "相交.cu": "6df15e78e1f35aaa7f6e418c4633a0520d98ee193bc8cf8d85b47a7ea083985d",
+   "并行接口.hpp": "b227137c6f20e3d47f1d36dc164f6b23bd70ec3ab5618070b7dd67ba0547d3e8"
+  },
+  "device": "9ec05de94f583b70fe750cf9c0852b7face30b54660371c661679f69efb5b3b1",
+  "guard": "8b5d2472a646fb33fd2b8f2b3f1a70437e80800235f25b4b8ffc25cfbf8b42d8"
+ },
+ "policy": {
+  "at": 148,
+  "first": 160,
+  "name": "A_L05",
+  "trial": "shoulder5",
+  "station": "ba42422023e9b62b83cb3740bcfeb2f242554a4b06319dbb9853d1d22173bd3f",
+  "input": "518bf9426b038e0d85b2c4244a13daff462d91ea9c91139c1d641ccb5ba2f6ac",
+  "lib": "c9b30afad11cfbf4c0a7abcdad6633108cb5a9fea165dba6317171644e13916c",
+  "offset": 0.0,
+  "target": 26.6,
+  "press": 5.0,
+  "once": true,
+  "scored": false
+ },
+ "frames": 118912,
+ "scored": false,
+ "shared": {},
+ "returned": {
+  "code": -1,
+  "decision": "guard released"
+ },
+ "plan": [
+  {
+   "action": "163",
+   "time_s": "2.40807",
+   "sweep_deg": "17.5",
+   "open_angle_rad": "0.532171",
+   "phase_deg": "0"
+  }
+ ],
+ "votes": [
+  {
+   "turn": "163",
+   "step": "2121275",
+   "condition": "0",
+   "prior": "0",
+   "eligible": "1",
+   "total_capacity": "0.6210514517854414",
+   "balanced_capacity": "0.5999773532593903",
+   "early": "1",
+   "above_work": "0",
+   "old_vote": "0",
+   "retry": "0",
+   "stop": "0",
+   "current": "0",
+   "reverse_count": "0",
+   "reduce_support": "0",
+   "settle_blocks": "0",
+   "request_support": "0",
+   "beyond_detent": "0",
+   "ambiguous": "0",
+   "pressure_test": "0",
+   "observed_decrease": "0",
+   "delta_load_N": "0"
+  }
+ ],
+ "alarms": [
+  {
+   "step": "2092576",
+   "index": "163",
+   "event": "2",
+   "peak_N": "30.92539416505938",
+   "fast_N": "31.22212618186248",
+   "bend_Nm": "2.680285397918016",
+   "flag": "1",
+   "quiet_ticks": "0"
+  }
+ ],
+ "rim": [
+  {
+   "index": "160",
+   "step": "2059968",
+   "success": "1",
+   "attempt": "11",
+   "reference": "-0.1282439936802842",
+   "observed": "-7.703094701842162",
+   "advance": "7.574849497043069",
+   "delta": "0.06520213587727852",
+   "axial_N": "3.106447235690192",
+   "minB_Nm": "0.06025942862499423",
+   "spread_mm": "0.3430211337551032",
+   "n": "60",
+   "peak_N": "3.358669854862385",
+   "travel": "4.062113489629162",
+   "operating": "26.6",
+   "near": "1",
+   "reject": "0"
+  }
+ ],
+ "turn": {
+  "index": 163,
+  "steps": 16096,
+  "window": 768,
+  "command_deg": 3.599324120360706,
+  "wrist_deg": 3.0,
+  "wrist_dz_mm": -0.3999999999999986,
+  "spin_deg": 0.9837712948534135,
+  "feed_mm": 0.01824187809900124,
+  "lead_mm": 0.020823159074397253,
+  "spin_after_open_deg": 0.9819210347856788,
+  "feed_after_open_mm": 0.018264372830000042,
+  "depth_after_open_mm": 15.012422138215,
+  "wrist_force_avg_N": 2.552593645345689,
+  "wrist_moment_avg_Nm": 0.380236918446708,
+  "trigger": 2,
+  "authorized": false,
+  "stop_max_N": 153.3706210848309,
+  "forces_F123_peak_N": [
+   42.93480342829476,
+   38.70692221174981,
+   36.42489755304713
+  ],
+  "forces_F123_100ms_N": [
+   30.006726157166515,
+   28.290408116828832,
+   26.167108363935995
+  ],
+  "forces_F123_10ms_N": [
+   35.60172839901356,
+   34.13429714305789,
+   29.274442548552898
+  ],
+  "peak_torque_Nm": 1.8578528500962093,
+  "peak_100ms_Nm": 1.2601040007401825,
+  "torque_at_100ms_F123_Nm": [
+   0.42618464799877476,
+   0.46447991952236745,
+   0.3694394332190403
+  ],
+  "simultaneous_step": 89381,
+  "repeat_height_mm": null
+ },
+ "sha": {
+  "2.f64": "3e2dad192f5fc706bd35e15fdd3f9c1760c792a57f1c5796105d47414d713d3a",
+  "trace.csv.qualification": "843d28d1c3368e3d7f61d104acaa68b465117a3e886b862327ba72045e5b4cc4",
+  "trace.csv.mesh": "c01305c0d785a2c01c795a418a0a49629a381b976aa15db80578308e6384e1e3",
+  "run.json": "2b1a0dba6c727ec814dc3407ce9acbe00b41341fdede99c67dac5917f582bcb2",
+  "trace.csv.forces": "25c8e032ddb23c2481e2f980e89f0a83f67519783ecc33b2c4d97390edc1fa87",
+  "bearing.f64": "04d928ebf34b2f46d73092b37fa7d4170d8873f00fbdd102748e6381f3710a7d",
+  "trace.csv.engagement": "3e08af15ee85b2b2e117e8518027290fb801cfd64cd759f77d56a029ecdbbc76",
+  "trace.csv.datum": "24e84b8f581011d0d236de71124cbde49be4a9ae002484ce6e31c830e703c8a4",
+  "trace.csv.sensing": "fca9a8f74e1820637ef291ffe9d1a4f8672b64c4762f6395891428d58e9cbf69",
+  "trace.csv.events": "d0713951c5285b352e37a54aace44dcb6051a32c02f888172e201dddbbaba9eb",
+  "trace.csv.poses": "7a949ef916ae7a50e1fd4e12b1cd40dedc7a2242884b7a5b3b31619a51b02e08",
+  "trace.csv.reserve": "9a83a89f18f1b26a8670b2a07132a1dcd73ee7daff74f7ebda8d463a7ef32b41",
+  "trace.csv.plan": "841057d3a1fa35ffc3bf126a432a93d04527c12df3adcba7c732006967492ac0",
+  "thread.f64": "9febab4af55ab0c50cbc5c04c82935f1d6a12315194f1920cda632d13246195b",
+  "trace.csv.policy": "9cfb3436e9fc9aa394c0184ec12b8370068da4dace7f6e2025aa7b17737143ee",
+  "trace.csv.guard": "25c404e375ecb2926538f99e047dd4b7abee8f8cc64cdad560c7c39dd679f14b"
+ }
+}
