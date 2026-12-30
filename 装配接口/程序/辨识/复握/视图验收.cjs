@@ -6,8 +6,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pa
   const p=await b.newPage({viewport:{width:1240,height:980},offline:true})
   const errors=[];p.on('pageerror',e=>errors.push(String(e)));p.on('request',r=>{if(r.url().startsWith('http'))errors.push(r.url())})
   await p.goto(pathToFileURL(path.resolve(file)).href);await p.waitForSelector('#tabs button',{timeout:10000})
-  assert.equal(await p.locator('#tabs button').count(),7)
-  for(let n=6;n>=0;n--){await p.locator('#tabs button').nth(n).click();assert.equal(await p.locator('#chart svg rect').count(),6);assert((await p.locator('#trace tbody tr').count())>=20);assert(!/undefined|NaN/.test(await p.locator('main').innerText()))}
+  assert.equal(await p.locator('#tabs button').count(),8)
+  for(let n=7;n>=0;n--){await p.locator('#tabs button').nth(n).click();assert.equal(await p.locator('#chart svg rect').count(),6);assert((await p.locator('#trace tbody tr').count())>=20);assert(!/undefined|NaN/.test(await p.locator('main').innerText()))}
   for(let i=(await p.locator('#peaktools button').count())-1;i>=0;i--){
    await p.locator('#peaktools button').nth(i).click();assert.equal(await p.locator('#replaypeak tbody tr').count(),7)
   }
@@ -17,7 +17,11 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pa
   assert((await p.locator('#travel tbody tr').count())>=7)
   assert.equal(await p.locator('#reversal tbody tr').count(),8)
   assert((await p.locator('#limits').innerText()).includes('60°'))
+  assert.equal(await p.locator('#gripcompare tbody tr').count(),3)
+  assert.equal(await p.locator('#forceC tbody tr').count(),2)
+  assert((await p.locator('#forceTE tbody tr').count())>=2)
   const ids=await p.locator('#full button').count()
+  assert.equal(await p.locator('#rollup tbody tr').count(),ids)
   for(let idx=ids-1;idx>=0;idx--){
    await p.locator('#full button').nth(idx).click()
    assert(!/undefined|NaN/.test(await p.locator('#full').innerText()))

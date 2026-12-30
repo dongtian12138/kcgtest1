@@ -29,7 +29,7 @@ def payload(local):
            turns=turn,alarm=[v for v in a.get('events',[])if int(v['event'])>0],source=sha(f),reason=a['reason'],key=a['case'],
            pin=a['pin_pairs'],late_contact=bool(a['cable_ledger']['events']),equivalent=a.get('post_hoc_suffix',{}).get('all_equal')))
     for name,desc in [('A_L05_active','复握'),('A_L05_shift','回腕偏移 0.2°'),('A_L05_brake','腕机限转'),
-            ('C_L01_active','复握'),('TE_L09_active','复握'),('TE_L09_phase','按槽位复位'),('TE_L09_rear','复位并外移')]:
+            ('C_L01_active','复握'),('TE_L09_active','复握'),('TE_L09_phase','按槽位复位'),('TE_L09_rear','复位并外移'),('TE_L09_pair','两指对槽')]:
         f=ev/'终检'/(name+'.json');r=read(f)
         assert r['scored']==False and r['fresh_start']==False
         g=r['terminal'];k=r['case'];s=r['second'];t=g['stages'];hold=r['hold']
@@ -66,7 +66,22 @@ def payload(local):
         travel.append(dict(label=u['label'],case=u['trial'],negative=len(u['commanded_negative']),
            reset=g.get('hand_seat_deg'),nut=g.get('ring_body_deg'),loaded=h.get('ring_body_deg'),
            excursion=u['largest_backward']['ring_body']['ring_body_deg'],intra=u['max_within_step_deg']))
-    return dict(epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
+    rep=read(ev/'对槽/同姿方案.json')
+    te=[]
+    for key,label in [('replay','两指对槽'),('carry','主旋保持原握力目标'),('paced','依载荷推进指令')]:
+        if key not in rep['cases']:continue
+        trial,stats=rep['cases'][key]
+        te.append(dict(label=label,p=stats['peak'],under=stats['over30_s'],ms=max(stats['mean_ms']['100']),
+             travel=trial['retained_since_turn_mm'],after=trial['after_open_mm'],stop=trial['stop_peak_N'],
+             command=trial['wrist_cmd_deg'],actual=trial['shots']['223']['sleeve_deg'],
+             proof=trial['shots']['225']['sleeve_deg'],duration=stats['steps']/7680,
+             release=int(trial['last_decision']['release'])))
+    cr=read(ev/'恒握/C_L01.json')
+    cf=[dict(label=label,p=r['peak_by_finger_N'],ms=max(x['mean_ms']['100']),travel=r['retained_mm'],
+       after=r['last_mm'],stop=r['peak_stop_N'],release=int(r['gate']['release']),duration=x['steps']/7680)for r,x,label in
+       zip([cr['before'],cr['after']],cr['loads'],['原增握','保持原握力目标'],strict=True)]
+    grip=read(ev/'抓取对照/A_L09.json')
+    return dict(assay=te,constant=cf,grip=grip['profiles'],epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
        turns=turns,pulls=[q for q in jig['pulls']if q['hz']==64000 and q['pull_N']==20])
 def generate(path,local):
     j=json.dumps(payload(local),separators=(',',':'),ensure_ascii=False,allow_nan=False)

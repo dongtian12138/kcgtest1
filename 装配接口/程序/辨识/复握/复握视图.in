@@ -4,9 +4,19 @@
 @media(max-width:850px){.pair{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}header>div,main{padding:18px 14px}section{padding:16px}h1{font-size:23px}.num{font-size:20px}}
 </style>
 <header><div><div><span>J599　/　TE 　·　带线插头　地面仿真</span><h1>装配、承载与撤手</h1></div><a id="baseline">原 L 双环境记录 ↗</a></div></header><main>
-<section><h2>托盘起步的连续装配</h2>
+<section><h2>从托盘到撤手，哪些来料保持住了</h2>
+<div id="rollup"></div>
+<p>每一行各自从托盘启动。重复来料用于控制版本对照，不合并成总体通过率。未撤离就停下的记录也保留在表中。</p>
+<details><summary>查看 A09 的两处读数修正</summary><div id="gripcompare"></div><p>第一步对试提外环高度的离散量去倾斜。第二步把合指前采样移到可见固定侧壁，原策略据此同时调整接近位置、抓取朝向和预紧。两版修正均以 A09 的失败诊断为依据。</p></details></section>
+<section><h2>逐次查看整程与回放</h2>
 <aside id="limits"><b>适用范围</b>　J599 S3 未复现无针样件换向时约 60° 的周向空程。下方机械承载仅限当前仿真。外环、手掌和本体的转动已分开核对。</aside><div id="full"></div></section>
 <section><h2>同一起点的末段对照</h2><p>各短段从一次已记录的正旋前恢复状态。可查看从第一抓到开指、复握和退出的动作。末段有承载也不能计作一次完整装配。</p><div id="tabs" class="tabs"></div><div id="summary" aria-live="polite"></div><div class="pair"><div><h3>三指受力 · N</h3><div class="legend">深色为两抓瞬时峰，青色为复握主旋起的瞬时峰，竖线分别标示 15 和 30 牛。</div><div class="scroll"><div id="chart"></div></div></div><div><h3>从第一次开手到第二次开手</h3><div id="detail"></div></div></div><div id="trace"></div><div class="sub" id="ref"></div></section>
+<section><h2>两款满针件的同姿态对照</h2>
+<p>从合指完成后到开手。首列为控制动作，各行共用同一件接头当次已闭合的状态。这里不包括重新定位时的合指峰值，也不代表整程许可。</p>
+<h3>TE09　两个活动指借力于槽侧</h3><div id="forceTE"></div>
+<p>改握位置前后的两抓和上表起点不同。对槽方案在闭指阶段达到过 31.52 N，任何从闭指后才改变的策略都无法消除该次峰值。</p>
+<h3>J599 C01　同一份握力规划</h3><div id="forceC"></div>
+<small>开手后仍未抵肩。前进量为本体相对插座的实际进给，各列由存档复算。</small></section>
 <section><h2>无针、有插孔的单抓对照</h2><p>同一 B05 的第 208 动作起点。两支在改变动作前保持 11,553 个物理步相同。此处只报告这一抓，不与上表的双抓试验合并。</p><div id="b"></div></section>
 <section><h2>短时力峰随步长的变化</h2>
 <p>围绕各次整程最高单指力取约 12 毫秒。保持电机指令，重新积分同一小段。下表不会覆盖原整程力峰。最高的指和时刻都可能改变。</p>
@@ -75,5 +85,13 @@ function refine(i){
 }
 D.pulses.forEach((q,i)=>{let b=document.createElement('button');b.textContent=q.case+' · '+q.label+' · 动作 '+q.stroke;b.onclick=()=>refine(i);$('peaktools').append(b)})
 refine(0);jig('A')
+const byName=[...D.full].sort((x,y)=>x.trial.localeCompare(y.trial)||x.id.length-y.id.length||y.id.localeCompare(x.id))
+const mechanical=new Set(D.full.filter(x=>x.mechanical).map(x=>x.key))
+const extended=new Set(D.full.filter(x=>x.mechanical&&x.ext&&x.ext.supported).map(x=>x.key))
+$('rollup').innerHTML='<p class="pos">无针空座已有 '+mechanical.size+' 种来料在撤手后持续承载，其中 '+extended.size+' 种完成 60 秒复核。</p><p>满针 J599 与 TE 还没有整程通过记录。无针版本的原 L 终判保留。</p>'+tbl(['来料','控制版本','原 L 结果','末 3 秒机械承载','60 秒最低止口 N','单指峰 N','超 30 N 秒'],byName.map(x=>[x.trial,x.method,x.grade,x.mechanical?'有':'未证实',x.ext?n(x.ext.low_stop_N):'—',n(max(x.stage.map(r=>max(r.peak_N)))),n(x.over30,3)]))
+$('gripcompare').innerHTML=tbl(['A09 版本','合指前纠偏 mm','闭指预紧 rad','闭指倾角 °','试提后倾角 °','光学结论'],D.grip.map(x=>[x.version,x.correction?F(x.correction.center):'未取得',n(x.preload,4),n(x.grip_inclination_deg,3),n(x.proof_inclination_deg,3),x.optical]))
+const forceRows=a=>tbl(['方案','保留进给 mm','止口最大 N','F1 / F2 / F3 峰 N','最高 100 ms N','观察时长 s','撤手许可'],a.map(r=>[r.label,n(r.travel,5),n(r.stop),F(r.p),n(r.ms),n(r.duration),r.release?'是':'否']))
+$('forceTE').innerHTML=forceRows(D.assay)
+$('forceC').innerHTML=forceRows(D.constant)
 const query=new URLSearchParams(location.search);full(Math.max(0,D.full.findIndex(s=>s.id===query.get('case'))));show(0)
 </script></html>
