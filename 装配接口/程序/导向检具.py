@@ -5,7 +5,7 @@ import numpy as np,os,sys,json,mujoco as mj,xml.etree.ElementTree as ET,copy
 base=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(base))
 from 接口几何 import Model,read
-def check(xml,k):
+def check(xml,k,dest=None):
     Z=Model(k);S=Z.S;m=mj.MjModel.from_xml_path(str(xml));d=mj.MjData(m);ix=m.joint('payload').qposadr[0]
     i=m.body('socket').mocapid[0];d.mocap_pos[i]=[0.,0.,1200.];d.mocap_quat[i]=[1.,0.,0.,0.]
     data=[]
@@ -51,11 +51,12 @@ def check(xml,k):
         assert abs(touch(21.2,0,a+b*1.48)+.02)<.0001
     r=dict(model=k,source_nq=m.nq,colliders=m.ngeom,flange_cells=len(keys),holes=holes,plate_z_mm=[z0,z1],
        test_radius_mm=1.5,axial_levels=65,nominal_positive_yaw_contact_deg=yhi,poses=data)
-    file=base/'验证'/('导向_'+k+'_'+str(m.nq)+'.json')
+    folder=dest or base/'验证';folder.mkdir(exist_ok=True,parents=True)
+    file=folder/('导向_'+k+'_'+str(m.nq)+'.json')
     file.write_text(json.dumps(r,indent=2))
     print(k,m.nq,m.ngeom,len(keys),yhi,[d for d in data if not d['ok']],flush=True)
     assert all(e['free']for e in holes)and all(e['ok']for e in data)
 if __name__=='__main__':
     Z=Path(sys.argv[1])
-    if Z.is_dir():check(Z/'data/grasp.xml',read(Z/'model_provenance.json')['target'])
+    if Z.is_dir():check(Z/'data/grasp.xml',read(Z/'model_provenance.json')['target'],Path(sys.argv[2])if len(sys.argv)>2 else None)
     else:check(Z,sys.argv[2])
