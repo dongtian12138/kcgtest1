@@ -1,0 +1,547 @@
+{
+  "summary": {
+    "key": "C_2037_local",
+    "model": "C",
+    "metal_pair_count": 128,
+    "geometry": "J599-R2.3",
+    "id": 2037,
+    "scene": "earth_local_dress",
+    "gravity": -9.81,
+    "G_ring": 1.0,
+    "G_lip": 1.0,
+    "solver_hz": 7680,
+    "total_steps": 1316481,
+    "simulated_s": 246.2824218732769,
+    "checkpoint_mm": 6.1540642994205,
+    "handoff_mm": 7.353127897946933,
+    "trigger": "reaction",
+    "strokes": 9,
+    "net_deg": 354.54286765830847,
+    "held_min_pairs": 128,
+    "end_mm": 14.47549546282,
+    "end_to_nominal_metal_mm": 0.5359045371800004,
+    "red_first_body_mm": 14.193943143,
+    "hold_min_axial_band_cover_mm": 0.28687340394446775,
+    "hold_min_shoulder_N": 0.0,
+    "hold_min_thread_N": 69.537607309611,
+    "hold_s": 3.0,
+    "held_hand_steps": 0,
+    "withdrawn": true,
+    "minimum_hand_fixture_mm": 1.6328291202539287,
+    "minimum_cable_reserve_mm": 1.5098689778088383,
+    "peak_normal_1_N": 43.82158441256837,
+    "peak_normal_2_N": 32.61597814122987,
+    "peak_normal_3_N": 45.97904018395643,
+    "peak_resultant_1_N": 48.05411763632401,
+    "peak_resultant_2_N": 35.76621228486873,
+    "peak_resultant_3_N": 50.41995382609995,
+    "peak_total_normal_N": 110.8138310476532,
+    "max_clip_sum_loss_N": 0.1627155067287,
+    "warnings": 0,
+    "table_outside": 0,
+    "status": "INCOMPLETE",
+    "failed": "seat_reaction_seen"
+  },
+  "scope": "full 128-pair controller evaluation",
+  "controller_same": true,
+  "law": {
+    "terminal_sha256": "f4075cb51d9fda63ccd4feb132dba777e8deb3177515a58ea9686a9c0003f454",
+    "axis_moment": "d8dfd477735bc1f1c732c36848a10aa5843e0cbb266927775b5359be699b36db",
+    "variant": "C",
+    "material": {
+      "G_lip": 1.0,
+      "G_ring": 1.0,
+      "mu_thread": 0.12,
+      "mu_bearing": 0.08,
+      "mu_shield": 0.1,
+      "mu_pin": 0.25
+    },
+    "config": "a11b3711032278e0221cd9616b745adaab289e367a9a374b4561329d42cc6f9c",
+    "lip": "f969af3f88fdb5c2731dd4189afc93792dcc2dbb95be1375a484a585f62acbb9",
+    "sha256": "fcc4220f1e1c4802902e3989591c2a8a66145e12cb6eb66b5729606554b8b2b5"
+  },
+  "hold": {
+    "band_sum_N": 128.92104455883816,
+    "depth_mm": [
+      14.475487784822,
+      14.475495969084
+    ],
+    "duration_s": 3.0,
+    "hand_contact_steps": 0,
+    "leaf_sum_N": 279.5730150176763,
+    "nut_span_deg": 0.0020882113422727683,
+    "pin_sites_in_loaded_groups_min": 128,
+    "seal_sum_N": 52.565934188037346,
+    "speed_peak_mm_s": 0.0027087079167782,
+    "steps": 23040,
+    "stop_normal_sum_N": [
+      0.0,
+      0.0
+    ],
+    "thread_normal_sum_N": [
+      69.537607309611,
+      74.111673729219
+    ]
+  },
+  "checks": {
+    "crossed_shoulder": true,
+    "early_clear": true,
+    "lift_observed": true,
+    "line_travel": true,
+    "mesh_consistent": true,
+    "opened_and_withdrawn": true,
+    "pins_and_threads_retained": true,
+    "ring_gripped": true,
+    "rotation_and_advance": true,
+    "sampled_geometry_clear": true,
+    "seat_reaction_seen": false,
+    "support_before_open": true,
+    "thread_loaded": true,
+    "unexpected_pair_free": true
+  },
+  "motion": {
+    "digit_penetration_mm": 0.035124175947262,
+    "guide_penetration_mm": 0.10348875541688,
+    "max_clamp_N": 110.81383104765,
+    "max_equivalent_load_loss_N": 0.1627155067287,
+    "max_equivalent_lost_couple_Nmm": 5.4359231171897,
+    "max_play_mm": 0.50176139537582,
+    "no_ring_during_rotation_steps": 2,
+    "only_one_or_fewer_steps": 28,
+    "original_lookup_first_s": null,
+    "original_lookup_longest_within_action": 0,
+    "original_lookup_over_steps": 0,
+    "peak_body_speed_mm_s": 20.758309283933,
+    "peak_filtered_axial_N": 19.628883681801,
+    "peak_filtered_twist_Nmm": 755.70694655256,
+    "peak_later_sensor_N": 34.562408989677,
+    "peak_later_sensor_Nm": 4.3647309117594,
+    "peak_post_handoff_drive_Nm": 4.0,
+    "peak_stop_N": 0,
+    "solver_hz": 7680,
+    "thread_penetration_mm": 0.000173123698493,
+    "twist_deg": 7.473935678379601
+  },
+  "cable_peak_deg": 7.52986756349164,
+  "receipt": {
+    "input.json": "23d61f1ee43628b7920d4918349da3981c1d97bd2daba71d92fe663369b95f84",
+    "result.json": "4e0b4b6eba17cfb7c55a978899311038d9f6acf1b6f9fe03248e776a609cd536",
+    "clearance.json": "1bc7958393925d35746a8542fc420d849724fbe9ea8c14ceb6b74eb3312480c9",
+    "finish/trajectory.csv": "4aef9cbfb41e8ee3d77a9c793019c795af260863f4ec42e072c0453072d4282a",
+    "finish/trajectory.csv.poses": "cce3759b2df08f866838a9c340fe19569b693787c699e49a615f5e0968cd73f6"
+  },
+  "load_record": {
+    "trial": "C_2037_local",
+    "stages": {
+      "transfer": {
+        "file_sha256": "eac9de44653829f4c3754406a10da1dbd5e1f98c28e2164c31d11e0113ec189c",
+        "Hz": 1920,
+        "steps": 94184,
+        "from_end_s": 0.0005208333333333333,
+        "to_end_s": 49.05416666663233,
+        "sum_normal_peak_N": 8.545730951100964,
+        "per_finger_normal_peaks_N": [
+          3.0021769187249316,
+          2.689898192850973,
+          3.1802653735882993
+        ],
+        "times_s": [
+          27.415624999985337,
+          27.369270833318712,
+          26.78072916665258
+        ],
+        "max_play_mm": 0.5002620422529732,
+        "detail": {
+          "plug_normal_N": {
+            "max": [
+              3.0021769187249316,
+              2.689898192850973,
+              3.1802653735882993
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              2.847688467989815,
+              2.6898060227759233,
+              3.165855486317792
+            ]
+          },
+          "sleeve_normal_N": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "one_contact_N": {
+            "max": [
+              3.0021769187249316,
+              2.689898192850973,
+              3.1802653735882993
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              2.847688467989815,
+              2.6898060227759233,
+              3.165855486317792
+            ]
+          },
+          "resultant_N": {
+            "max": [
+              3.0842836619227314,
+              2.719037781974759,
+              3.224111688053716
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              2.8762640460977735,
+              2.714510711191625,
+              3.207691780085126
+            ]
+          },
+          "sleeve_torque_Nmm": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "flange_normal_N": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "entry": {
+        "file_sha256": "2b215d0c358e5e35f1f2432fb30f73eb3feb1772c7666e8147af9d56f163fa34",
+        "Hz": 1920,
+        "steps": 97472,
+        "from_end_s": 49.05468749996566,
+        "to_end_s": 99.8208333337415,
+        "sum_normal_peak_N": 9.223112134025094,
+        "per_finger_normal_peaks_N": [
+          3.325950608512715,
+          2.78429569218931,
+          3.394812154660332
+        ],
+        "times_s": [
+          78.70416666680596,
+          75.89739583343689,
+          74.13072916674773
+        ],
+        "max_play_mm": 0.500114843042006,
+        "detail": {
+          "plug_normal_N": {
+            "max": [
+              3.325950608512715,
+              2.78429569218931,
+              3.394812154660332
+            ],
+            "min": [
+              2.6639906807020672,
+              2.2178596741186403,
+              2.784386392337633
+            ],
+            "q999": [
+              3.3044216888390174,
+              2.7556569290419084,
+              3.366895814394304
+            ]
+          },
+          "sleeve_normal_N": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "one_contact_N": {
+            "max": [
+              3.325950608512715,
+              2.78429569218931,
+              3.394812154660332
+            ],
+            "min": [
+              2.6639906807020672,
+              2.2178596741186403,
+              2.784386392337633
+            ],
+            "q999": [
+              3.3044216888390174,
+              2.7556569290419084,
+              3.366895814394304
+            ]
+          },
+          "resultant_N": {
+            "max": [
+              3.4169122606387,
+              2.8604435867252596,
+              3.4876571059518264
+            ],
+            "min": [
+              2.733845066811098,
+              2.278516071007121,
+              2.837319840753955
+            ],
+            "q999": [
+              3.3945436665268547,
+              2.83102158007326,
+              3.4584817701798647
+            ]
+          },
+          "sleeve_torque_Nmm": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "flange_normal_N": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "finish": {
+        "file_sha256": "d0460dc5ff3c26fc114a94173891017637ee5e47327830c8df77ef712405e5b4",
+        "Hz": 7680,
+        "steps": 1124825,
+        "from_end_s": 99.82096354207484,
+        "to_end_s": 246.2824218732769,
+        "sum_normal_peak_N": 110.8138310476532,
+        "per_finger_normal_peaks_N": [
+          43.82158441256837,
+          32.61597814122987,
+          45.97904018395643
+        ],
+        "times_s": [
+          205.54830729053631,
+          206.18085937386044,
+          207.31432291551062
+        ],
+        "max_play_mm": 0.5017613953758224,
+        "detail": {
+          "plug_normal_N": {
+            "max": [
+              43.82158441256837,
+              32.61597814122987,
+              45.97904018395643
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              38.9821292895438,
+              29.527779820927538,
+              36.89681454069412
+            ]
+          },
+          "sleeve_normal_N": {
+            "max": [
+              43.82158441256837,
+              32.61597814122987,
+              45.97904018395643
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              38.9821292895438,
+              29.527779820927538,
+              36.89681454069412
+            ]
+          },
+          "one_contact_N": {
+            "max": [
+              43.55683517021491,
+              32.61597814122987,
+              45.97904018395643
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              37.71339460544184,
+              29.527779820927538,
+              32.66403711884583
+            ]
+          },
+          "resultant_N": {
+            "max": [
+              48.05411763632401,
+              35.76621228486873,
+              50.41995382609995
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              42.611913338041134,
+              32.373247574078384,
+              40.16424942103873
+            ]
+          },
+          "sleeve_torque_Nmm": {
+            "max": [
+              319.511533707308,
+              266.68569696711677,
+              327.62933117633963
+            ],
+            "min": [
+              -220.8390993159498,
+              -250.84696815040607,
+              -212.1380456117059
+            ],
+            "q999": [
+              288.3222868669125,
+              238.94313727126027,
+              312.3244423623126
+            ]
+          },
+          "flange_normal_N": {
+            "max": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q999": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "time_alignment_s": 0.0,
+        "same_frame_peak_abs_error_N": 4.999982650133461e-10,
+        "decimated_peak_N": [
+          41.995091416,
+          31.17512348,
+          41.138740785
+        ],
+        "decimated_samples": 11983,
+        "release_finger_contact_steps": 0
+      }
+    },
+    "measured_steps": 1316481,
+    "maxima_N": [
+      43.82158441256837,
+      32.61597814122987,
+      45.97904018395643
+    ],
+    "extrapolated": {
+      "leaf_outside": 0,
+      "shield_outside": 0,
+      "pairing_mismatch": 0
+    },
+    "outcome": "INCOMPLETE",
+    "simulation_time_s": 246.2824218732769,
+    "evidence_sha": "4e0b4b6eba17cfb7c55a978899311038d9f6acf1b6f9fe03248e776a609cd536"
+  },
+  "geometry": {
+    "triangles": 256,
+    "projected_area_mm2": 887.4283818922938,
+    "minimum_triangle_mm2": 0.1199370795610637,
+    "z_mm": [
+      -23.07,
+      -19.98
+    ],
+    "cutouts": 5,
+    "max_slot_chord_mm": 0.006026612551734831,
+    "wall_cells": 238,
+    "wall_end_mm": 13.843,
+    "guide_max_chord_mm": 0.002856343920307686,
+    "pilot_chord_mm": 0.0013431045899036285,
+    "max_lug_chord_mm": 0.0017164815439079104
+  },
+  "state_archived_as": "C_2037_local"
+}

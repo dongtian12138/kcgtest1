@@ -144,7 +144,7 @@ def replay():
         for row in struct.iter_unpack('<126I',raw[pos:pos+4*m]):
             last=[a^b for a,b in zip(last,row)]
             h.update(struct.pack('<126I',*last))
-        h.update(raw[off:off+4*n]);assert h.hexdigest()==trial['id_record']
+        h.update(raw[off:off+4*n]);assert h.hexdigest()==trial['packed_record']
     print('replay: all six pose/force streams and 18 simultaneous peak frames matched')
 def page(summary,rows):
     s=(ad/'接触与装配核验.html').read_text(encoding='utf-8')

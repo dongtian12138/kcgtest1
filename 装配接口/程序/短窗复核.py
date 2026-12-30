@@ -90,7 +90,10 @@ def check(build,trial,action,tmp,span,coupled=False,last=None,highest=64):
     assert abs(len(q)/hz-(stop-start))<1.e-7
     j,k=np.unravel_index(q[:,[4,10,16]].argmax(),(len(q),3))
     first=max(0,j-round(hz*span/1000));end=min(len(q),j+round(hz*span/1000)+1);u=q[first:end]
-    folder=base/'验证'/('隐式对照' if coupled else '固定指令');folder.mkdir(exist_ok=True,parents=True)
+    home=base/'验证'
+    cfg=read(build/'model_provenance.json')
+    if 'blade_history'in cfg or 'tangential'in cfg.get('valley',''):home=home/'静摩擦'
+    folder=home/('隐式对照' if coupled else '固定指令');folder.mkdir(exist_ok=True,parents=True)
     key=f'{trial.name}_{action}_{span}ms'if last==action else f'{trial.name}_{action}-{last}_{span}ms'
     r=dict(trial=trial.name,model=tag,action=action,last_action=last,peak_reference_s=float(q[j,0]),finger=int(k+1),
       interval=[float(u[0,0]-1./hz),float(u[-1,0])],dt_ref_s=1./hz,held_commands=int(end-first),observations=[])

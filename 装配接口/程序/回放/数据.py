@@ -35,8 +35,8 @@ def savegeom(k,v,t):
 def robot():
     out=[]
     for i,k in enumerate(roster):
-        f=R/'B4-C-12/replay/meshes'/(k+'.npz')
-        assert sha(f)==sha(R/'B4-TE-12/replay/meshes'/f.name)
+        f=R/'B4-C-16/replay/meshes'/(k+'.npz')
+        assert sha(f)==sha(R/'B4-TE-16/replay/meshes'/f.name)
         p=np.load(f,allow_pickle=False)
         out.append(savegeom(k,p['v'].astype(float),p['t']))
     return out
@@ -74,8 +74,10 @@ def compact(P,Q):
     return np.concatenate((P,Rotation.from_matrix(Q.reshape(-1,3,3)).as_quat().reshape(*P.shape[:-1],4)),axis=-1)
 def trial(k):
     code=k.split('-')[1];name=k+'-2042-local';p=R/'runs'/name
+    if code in ('C','TE'):
+        name=code+'_2042_local';p=R/'弹性试验'/name
     log=p.with_name(name+'-meter');r=read(p/'result.json');m=read(log/'summary.json')
-    document=read(root/'验证/地面'/name/'证据.json')['summary']
+    document=read(root/'验证/静摩擦/地面'/name/'证据.json')['summary']
     assert m['evidence_sha']==sha(p/'result.json')and r['outcome']==document['status']
     cfg=read(p/'pickup/parameters.json')
     motion=np.load(p/'path.npz',allow_pickle=False)
@@ -163,7 +165,7 @@ def trial(k):
     hold=float(r['hold']['duration_s'])
     start={str(x):float(y) for x,y in zip(labels[:17],np.r_[0.,e[:16]/1920.])}
     assert len(ticks)==r['n_turns']
-    meta=dict(id=code,key=k,events=event,G=document['G_lip'],model=Z.spec['version'],result=r['outcome'],steps=int(check),
+    meta=dict(id=code,key=k,run_name=name,events=event,G=document['G_lip'],model=Z.spec['version'],result=r['outcome'],steps=int(check),
               socket=compact(O.xpos,S).tolist(),table=cfg['table'],first=first,transfer=pickup,stage=stage,
               start=start,settle=last-hold,held=hold,t=last,grips=ticks,mm=float(D[-1]),turn=float(r['net_nut_deg']),
               measured_peak=peak.tolist(),peak_t=peak_at.tolist(),min_force=float(r['hold']['stop_normal_sum_N'][0]),
@@ -176,11 +178,14 @@ def trial(k):
     if kinematic not in clips:
         clips[kinematic]=dict(x=binary(encoded,'<u4'),trace=binary(metrics),n=len(t))
     meta.update(clips[kinematic]);meta['id_record']=kinematic
+    # Runtime sliders contain float32 channels. Preserve the full-input checksum
+    # above for source deduplication and a second one readable by an offline user.
+    meta['packed_record']=hashlib.sha256(payload.tobytes()+metrics.astype('<f4').tobytes()).hexdigest()
     print(k,'frames',len(t),'final',round(D[-1],5),'draw gap ms',round(np.diff(t).max()*1.e3,2),'steps',check,flush=True)
     return meta
 if __name__=='__main__':
     clips={}
-    meta={'cases':[trial(k)for k in ['B4-C-12','B4-TE-12','B4-A-12','B4-B-12','B4-A-11G06','B4-B-11G06']]}
+    meta={'cases':[trial(k)for k in ['B4-C-16','B4-TE-16','B4-A-16','B4-B-16','B4-A-16G06','B4-B-16G06']]}
     meta['robot']=robot()
     meta['J']=outer('C');meta['T']=outer('TE')
     meta['empty']=[p for p in outer('A')if p['name']=='P26_lip']

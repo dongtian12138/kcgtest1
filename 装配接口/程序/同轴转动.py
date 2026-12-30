@@ -77,12 +77,14 @@ def bench(folder,axial):
             m.geom_solref[j,0]=.0012
             m.geom_solimp[j,:2]=[.998,.9999]
     return m
-def run(folder,hzs,dest,axial):
+def run(folder,hzs,dest,axial,depth0=12.35,speed=1.55,damping=.030,stiffness=3.5):
     meta=read(folder/'model_provenance.json');key=meta['target']
     assert meta['source_nq']==24
     z=Model(key);sys.path.insert(0,str(z.model))
     D=import_module(('te38999' if z.te else 'j599')+'.dynamics')
-    speed=1.55;step=2*np.pi/68;depth0=12.35
+    if not (np.isfinite([depth0,speed,damping,stiffness]).all() and speed>0 and stiffness>0 and damping>=0):raise ValueError('drive scalars')
+    if any(h<=0 for h in hzs):raise ValueError('frequency')
+    step=2*np.pi/68
     # Keep the B4 build's actual registration of the two sets of teeth.
     # Move the initial depth by less than half a tooth equivalent in mm to put the ring at a valley.
     zero=D.G.intervals(0)[1][1]+D.G.backlash*.5
@@ -105,7 +107,7 @@ def run(folder,hzs,dest,axial):
             d.qpos[-2:]=[z.half,phi]
             d.qpos[0 if axial else 2]=-depth
             W=np.arange(round(hz*(.05+10.*step/speed)))/hz
-            plan=np.column_stack([phi+sign*np.clip((W-.04)*speed,0.,step*10),np.full_like(W,3.5),np.full_like(W,.030)])
+            plan=np.column_stack([phi+sign*np.clip((W-.04)*speed,0.,step*10),np.full_like(W,stiffness),np.full_like(W,damping)])
             a=np.zeros((len(W),21));error=ct.create_string_buffer(256)
             alerts={}
             def collect(message):alerts[message]=alerts.get(message,0)+1
@@ -141,12 +143,19 @@ def run(folder,hzs,dest,axial):
             with (dest/(mode+'.csv')).open('w',encoding='utf-8-sig')as f:
                 u=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');u.writeheader();u.writerows(rows)
     rec=dict(stopped=failures,nq=m.nq,description='ideal axial guide'if axial else'6 DOF plug, 2 DOF ring. Guide mu 0.32',mass_kg=m.body_mass.tolist(),handle_deg=360*8/68,speed_rad_s=speed,
-        stiffness_Nm_rad=3.5,damping_Nms_rad=.030,files={f:sha(folder/f)for f in ['physics/coupling.hpp','finish/plant.hpp','physics/mate_tables.hpp','finish/socket.bin','data/grasp.xml']})
+        stiffness_Nm_rad=stiffness,damping_Nms_rad=damping,requested_depth_mm=depth0,files={f:sha(folder/f)for f in ['physics/coupling.hpp','finish/plant.hpp','physics/mate_tables.hpp','finish/socket.bin','data/grasp.xml']})
     (dest/(mode+'.json')).write_text(json.dumps(rec,indent=2))
     if failures:raise SystemExit(2)
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('build',type=Path);p.add_argument('--hz',type=int,nargs='+',default=[7680,15360,30720])
+    p.add_argument('build',type=Path);p.add_argument('--hz',type=int,nargs='+',default=[15360,30720])
     p.add_argument('--out',type=Path,default=home/'验证/三维旋转')
     p.add_argument('--axial',action='store_true')
-    u=p.parse_args();run(u.build.resolve(),u.hz,u.out.resolve(),u.axial)
+    p.add_argument('--depth',type=float,default=12.35,help='starting depth in mm, adjusted to nearest indexed gear position')
+    p.add_argument('--speed',type=float,default=1.55,help='handle rate in rad/s')
+    p.add_argument('--damping',type=float,default=.030,help='handle damping in N m s/rad')
+    p.add_argument('--stiffness',type=float,default=3.5,help='handle stiffness in N m/rad')
+    u=p.parse_args()
+    if (u.depth,u.speed,u.damping,u.stiffness)!=(12.35,1.55,.030,3.5) and u.out==home/'验证/三维旋转':
+        p.error('choose --out for an alternative handle history')
+    run(u.build.resolve(),u.hz,u.out.resolve(),u.axial,u.depth,u.speed,u.damping,u.stiffness)
