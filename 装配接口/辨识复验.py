@@ -81,7 +81,7 @@ def start(L,k,num,model,out,render):
         call('程序/辨识/撤手条件.py',L,f,out/'核验/撤手条件')
         call('程序/辨识/回矩窗口.py',f,out/'核验')
         call('程序/辨识/制动位姿.py',model,f,out/'核验')
-        call('程序/辨识/保持复核.py',L,model,f,out/'核验',out/'延长物理量')
+        call('程序/辨识/校正保持.py',L,model,f,out/'核验',out/'延长物理量')
     if render:
         call('程序/辨识/回放/导帧.py',L,out,out/'记录',out/'核验',out/'回放','--case',key,'--index')
         call('程序/辨识/回放/出线复核.py',L,out/'回放',out/'核验',out/'记录','--case',key)

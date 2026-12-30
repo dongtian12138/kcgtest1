@@ -1,0 +1,96 @@
+{
+ "name": "TE_L14",
+ "result": "2910a9903abef3a238e662ecaa391f3bb34f9f5d5da0b94567ff705438104b41",
+ "manifest": "57c079f6cc5defec059a01bf5cb9de088b0eca61020d8adb6856a6c6d89b78b9",
+ "model": "01d7c9a8ec5a284857b020a82b22fe274591e67384298cd70a1117ea8dd956a0",
+ "program": "9d22b1b436948dd8b4f365ac4af0c253599b9cd587b5f2ed54387df926e15126",
+ "approved": "fa0b9094b4eaae7791d0e5d9ecf72cf4e1061a8d8b8c886ad8d554c8ff818f2d",
+ "registration": {
+  "reserve": "1ee773831eeba9c6483f418fc76b32506d15dd15e414f151c77e94f45c6edebc",
+  "guard": "00eb0170f726bbc1cd7cf202635b8a555a45026155461101db4993b8973cfc51",
+  "sensing": "71577e1af5f79ae72b22fac750f0e51dc9e5889acac589e45201f7ed29e2d3c5",
+  "qualification": "7a8fcd8a74a3ff43b34d12fbca4fb9a6362aeb0bb1c3920c7ff46bdb282c5223"
+ },
+ "source": "a61b32c9b6d8d463c7589c4871e5f62cd3185d06db7f44af30d529a086fd4050",
+ "packets_Hz": 240,
+ "reference_mm": 7.580392297329672,
+ "authority": 1,
+ "windows": [
+  {
+   "turn": 133,
+   "probe": 135,
+   "used_for_approval": false,
+   "unloaded": {
+    "first": 1536640,
+    "last": 1537568,
+    "packets": 30
+   },
+   "moving": {
+    "first": 1665280,
+    "last": 1671008,
+    "packets": 180
+   },
+   "brake": {
+    "first": 1677952,
+    "last": 1678688,
+    "packets": 24
+   },
+   "settle_blocks": 0,
+   "packets": 600,
+   "offset_N_Nm": [
+    0.9181168471220914,
+    0.00020138304579008935
+   ],
+   "sigma_N": 0.07925830088414326,
+   "sigma_Nm": 0.005,
+   "positive": false,
+   "braked_N": 17.165797219143474,
+   "braked_Nm": 0.08941210657062297,
+   "drive_N": 20.21438171763758,
+   "drive_Nm": 0.5528376268279309,
+   "lever_mm": -5.208736036501099,
+   "spread_mm": 0.9592677987080586,
+   "excess_mm": -13.74839613253883,
+   "net_work_J": 0.029055099316365553
+  },
+  {
+   "turn": 148,
+   "probe": 150,
+   "used_for_approval": true,
+   "unloaded": {
+    "first": 1740224,
+    "last": 1741152,
+    "packets": 30
+   },
+   "moving": {
+    "first": 1857440,
+    "last": 1863168,
+    "packets": 180
+   },
+   "brake": {
+    "first": 1874720,
+    "last": 1875456,
+    "packets": 24
+   },
+   "settle_blocks": 6,
+   "packets": 744,
+   "offset_N_Nm": [
+    1.0096696615015905,
+    0.001549028129409345
+   ],
+   "sigma_N": 0.05,
+   "sigma_Nm": 0.005,
+   "positive": true,
+   "braked_N": 18.157622701431766,
+   "braked_Nm": -0.28267531260598977,
+   "drive_N": 22.552831700555995,
+   "drive_Nm": 0.5819998694858339,
+   "lever_mm": 15.567859144011193,
+   "spread_mm": 0.96265782324634,
+   "excess_mm": 7.02480902343518,
+   "net_work_J": 0.036291878905632485
+  }
+ ],
+ "max_abs_reconstruction_error": 2.1316282072803006e-14,
+ "scope": "L return lever and work from wrist and roll packets. No internal contact information or new score."
+}

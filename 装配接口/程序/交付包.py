@@ -13,8 +13,8 @@ H='J599-R2';S='J599-S3';M='TE-D38999-J35-M3';I='装配接口'
 sys.path.insert(0,str(ad/'程序/辨识/交付'))
 from 入口 import portal
 list_quick=[f'{I}/{x}'for x in [
-    '双模型核验.pdf','接触与装配核验.html','双环境核验.html','止推修正核验.html','双向转动.html','验证/原件索引.csv','验证/实物/投影直径.csv',
-    '验证/L定版/逐例整程.csv','验证/L定版/逐例指力.csv','验证/L定版/逐例接触和线束.csv',
+    '双模型核验.pdf','接触与装配核验.html','双环境核验.html','止推修正核验.html','止推对照.html','双向转动.html','验证/原件索引.csv','验证/实物/投影直径.csv',
+    '验证/L定版/逐指峰值部位.csv','验证/L定版/逐例整程.csv','验证/L定版/逐例指力.csv','验证/L定版/逐例接触和线束.csv',
     '验证/L整程/逐例整程.csv','验证/L整程/逐例指力.csv','验证/L整程/逐例接触和线束.csv',
     '验证/L整程/逐指峰值部位.csv','验证/L整程/逐次起牙相位.csv','验证/L整程/同轴密封参考.csv']]
 list_quick+=[f'{g}/视图/{k}-license.txt'for g in [M,S]for k in ['three','fflate']]

@@ -17,11 +17,13 @@ fs.mkdirSync(output,{recursive:true})
     }
     for(const id of ids){
       const row=catalog.find(x=>x.id===id);assert(row,id)
-      const u=pathToFileURL(path.join(base,'实手回放.html'));u.searchParams.set('case',id);u.searchParams.set('view','line')
+      const u=pathToFileURL(path.join(base,'实手回放.html'));u.searchParams.set('case',id);u.searchParams.set('view','wrist')
       await p.goto(u.href,{waitUntil:'domcontentloaded'});await wait(id)
       async function shot(v){
         await p.waitForFunction(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))
         const info=await p.evaluate(()=>({variant:document.body.dataset.variant,track:document.body.dataset.loaded,station:document.body.dataset.orbit==='true',n:document.body.dataset.pinCount,channel:document.querySelector('#metric').options.length,source:document.body.dataset.cad,clipped:document.body.scrollWidth-innerWidth,phase:document.querySelector('#phase').textContent,status:document.querySelector('#result').textContent,geometry:window.K_GEOMETRY.shapes.length,lead:window.K_GEOMETRY.wiring.wired_xy_mm.length,w:document.querySelector('#viewer').width,h:document.querySelector('#viewer').height}))
+        const wrist=await p.evaluate(()=>[document.body.dataset.wristMount,Number(document.body.dataset.wristError)])
+        assert.equal(wrist[0],'registered');assert(wrist[1]<1.e-6);info.wristError=wrist[1]
         assert.equal(info.track,id);assert.equal(info.variant,row.variant)
         assert.equal(info.station,row.lab==='轨道');assert.equal(info.geometry,21);assert.equal(info.lead,32);assert.equal(info.clipped,0)
         assert(info.w>0&&info.h>0&&info.phase.length&&info.status.length)
@@ -30,8 +32,8 @@ fs.mkdirSync(output,{recursive:true})
         await p.screenshot({path:path.join(output,file),fullPage:true,timeout:130000})
         records.push({...info,file});console.log(id,v,info.status,info.phase)
       }
-      await shot('line')
-      for(const v of (row.lab==='轨道'?['station','wide','hand','root','cut']:['wide','hand','root','join'])){
+      await shot('wrist')
+      for(const v of (row.lab==='轨道'?['wide','station','line','hand','root','cut']:['wide','line','hand','root','join'])){
         await p.locator('[data-v="'+v+'"]').click();await shot(v)
       }
       await p.locator('#heavy').click();await shot('peak')

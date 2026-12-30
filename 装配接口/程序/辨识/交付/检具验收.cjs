@@ -18,7 +18,7 @@ fs.mkdirSync(dest,{recursive:true})
     await tab.screenshot({path:path.join(dest,'整圈-'+width+'.png'),fullPage:true})
   }
   await tab.setViewportSize({width:1280,height:940})
-  const cfg=JSON.parse(fs.readFileSync(path.join(ad,'验证/L整程/台架显示.json'),'utf8'))
+  const cfg=JSON.parse(fs.readFileSync(path.join(ad,fs.existsSync(path.join(ad,'验证/L定版/台架显示.json'))?'验证/L定版/台架显示.json':'验证/L整程/台架显示.json'),'utf8'))
   for(const r of cfg.checked){
     await tab.locator('#variants button').nth(['A','B','C','TE'].indexOf(r.model)).click()
     await tab.locator('#rates button').nth([7680,15360,30720].indexOf(r.hz)).click()

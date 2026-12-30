@@ -24,6 +24,8 @@ OUT=/path/to/new-study
 
 ## 打开新的实手回放
 
+回放还需要腕部机器人侧的原总装表面。默认在 L 相邻的 J 工程下查找 `J/data/surfaces.npz`，也可通过 `--mount-source /path/to/surfaces.npz` 指定。仅从中提取腕部安装段，继续使用 L 实手与新连接器。详见[腕部接口](../腕部接口.md)。
+
 ```bash
 "$P" 装配接口/装配回放.py "$L" "$OUT" --assets /path/to/node_modules
 ```

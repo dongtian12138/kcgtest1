@@ -25,6 +25,12 @@ def run(primary,viewer,again,proof):
         return y,x,t
     assert clean(primary)==clean(secondary)
     assert sha(traces[0]/'0.f64')==sha(traces[1]/'0.f64')
+    pressure=None
+    if (proof/'全程止推'/(tag+'.json')).is_file():
+        pressure=sha(traces[0]/'bearing.f64')
+        assert pressure==sha(traces[1]/'bearing.f64')
+        assert pressure==read(proof/'全程止推'/(tag+'.json'))['trace']==read(again/'核验/全程止推'/(tag+'.json'))['trace']
+
     # Compare decoded data and clip. The receipts must still identify
     # their own launches even when all samples are byte-identical.
     probes=[]
@@ -44,7 +50,7 @@ def run(primary,viewer,again,proof):
     assert ref==new
     data=dict(test=tag,case_outcome=ref['grade'],decision=ref['reason'],matched_file_count=len(u)-len(delta),
          other_files=delta,excluded_metadata=['wall','binary','seconds','dependent digests'],
-         exact_full_sensor_rows=ref['steps'],same_clip=True,aligned_diagnostics=checks,
+         same_bearing_stream=pressure,exact_full_sensor_rows=ref['steps'],same_clip=True,aligned_diagnostics=checks,
          launchers=[sha(base/'辨识复验.py'),sha(base/'程序/辨识/整程.py')],script=sha(Path(__file__)),
          input=sha(primary/'input.json'),output=sha(primary/'result.json'),manifests=[sha(r/'manifest.json')for r in roots],
          observations=sha(traces[0]/'0.f64'),resultant=ref['forces']['峰N'])

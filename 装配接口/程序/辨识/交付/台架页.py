@@ -62,12 +62,16 @@ def run(folder,strict):
         summary.append(meta)
     assert data
     if strict:assert len(data)==4 and all(len(a)==3 for a in data.values())
-    obj={'sets':data,'total':len(summary)}
+    obj={'sets':data,'total':len(summary),'corrected_bearing':ev.name=='L定版'}
     out=(here/'转动.in').read_text().replace('/*BODY*/{}',json.dumps(obj,allow_nan=False,ensure_ascii=False,separators=(',',':')))
-    result=root/'双向转动.html';result.write_text(out)
+    result=root/('双向转动.html'if ev.name=='L定版'else'止推修正前检具.html')
+    result.write_text(out)
+    if ev.name=='L整程'and not (root/'验证/L定版/台架显示.json').is_file():
+        (root/'双向转动.html').write_text(out)
     (ev/'台架显示.json').write_text(json.dumps(dict(checked=summary,display=sha(result),generator=sha(Path(__file__)),template=sha(here/'转动.in')),allow_nan=False,ensure_ascii=False,indent=1)+'\n')
     print('Fixture view',len(summary),len(out),sum(int(v['reference_identical'])for v in summary),'matching traces')
 if __name__=='__main__':
     if not __debug__:raise SystemExit('enable assertions')
-    p=argparse.ArgumentParser();p.add_argument('raw',type=Path);p.add_argument('--strict',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('raw',type=Path);p.add_argument('--strict',action='store_true');p.add_argument('--corrected',action='store_true');a=p.parse_args()
+    if a.corrected:ev=root/'验证/L定版'
     run(a.raw,a.strict)

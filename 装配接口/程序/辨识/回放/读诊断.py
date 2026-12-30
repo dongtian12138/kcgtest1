@@ -43,7 +43,7 @@ def diagnostics(proof,d,tape,strict):
                     causes=[q['reason']for q in restore['events']])
     if ext:
         assert ext['name']==tag and ext['source']==d['model']and ext['from_result']==result
-        assert ext['station_sha']==sha(tape/'finish'/('trajectory.csv.at_'+str(ext['station'])))
+        assert ext['station_sha']==sha(tape/'finish'/('trajectory.csv.at_'+str(ext['station'])) if ext['station'] else tape/'start/carry.npz')
         assert ext['same_first_3s'] and not ext['rescored']and ext['steps']==460800
         assert ext['quarter_sha']==sha(proof/'撤手延长'/(tag+'.csv'))
         x=ext['window'][-1];assert x['total']==460800

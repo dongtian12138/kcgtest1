@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>连接环止推接触 ｜ 同一起点的闭环复算</title>
+<style>
+*{box-sizing:border-box}body{--ink:#132e37;--muted:#526971;--teal:#00665f;--rust:#ae4820;--rule:#d1dcdb;--card:#fff;--page:#f4f6f3;background:var(--page);color:var(--ink);font:15px/1.65 'Noto Sans CJK SC','Microsoft YaHei',sans-serif;margin:0;font-variant-numeric:tabular-nums}header,section{border-bottom:1px solid var(--rule)}header{background:#133a40;color:white}.line,.inner{max-width:1160px;margin:auto;padding:15px 24px}.line,.split,.legend,.step,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.line,.split{justify-content:space-between}.line{font-size:14px;letter-spacing:1px}.badge{color:#9ce1ce}.inner{padding:24px 24px 60px}.skip{color:#fff;text-decoration:none}.tabs{gap:4px}.tabs button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}button,select{font:inherit;color:var(--ink);border:1px solid #acc0bf;background:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#096b64;background:#eff7f5}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d59235;outline-offset:2px}.kicker{font-weight:650;color:var(--teal);font-size:13px;letter-spacing:.08em}h1,h2,h3,p{margin:0}h1{font:650 clamp(23px,3.5vw,35px)/1.4 'Noto Sans CJK SC',sans-serif;margin:4px 0}h2{font-size:20px}h3{font-size:16px}small,.muted{font-size:13px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.cards article{background:var(--card);padding:14px 18px 16px;border:1px solid var(--rule);border-radius:10px}.figures{font-size:clamp(18px,2.2vw,26px);font-weight:690;white-space:nowrap}.old{color:var(--rust)}.new{color:var(--teal)}.arrow{font-size:.85em;color:var(--muted);padding:0 8px}.plot{background:white;border:1px solid var(--rule);border-radius:12px;padding:16px 19px}.legend{font-size:13px;margin:5px 0 7px}.legend b:before{display:inline-block;width:22px;vertical-align:middle;content:"";border-top:3px solid var(--teal);margin-right:6px}.legend b.old:before{border-top:3px dashed var(--rust)}canvas{width:100%;height:286px;touch-action:pan-y;display:block;cursor:crosshair}#slide{width:100%;accent-color:var(--teal);cursor:pointer;margin:14px 0;display:block}.step{gap:6px}.step button{font-size:13px;padding:6px 10px}.read{font-family:ui-monospace,monospace;display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:25px;padding:22px 0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}td,th{padding:5px 8px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:550}td{font-variant-numeric:tabular-nums}#why{padding:15px 2px 5px}.hint{padding:14px 16px;background:#e4efea;border-radius:8px;margin:12px 0}.note{font-size:14px;color:var(--muted);margin:10px 0}#axis{font-size:13px;color:var(--muted)}details{padding:16px 0}summary{font-weight:600;cursor:pointer}code{overflow-wrap:anywhere;font-size:12px}.key{display:inline-block;color:var(--teal);background:#e6eeea;border-radius:4px;padding:1px 6px;font-size:13px}#spot{font-size:16px;font-weight:600}svg{display:block;width:100%;max-width:490px;margin:auto}svg text{font:14px 'Noto Sans CJK SC',sans-serif;fill:var(--ink)}.wrap{overflow-x:auto}
+@media(max-width:760px){.line,.inner{padding:13px}.grid{grid-template-columns:1fr;gap:10px}.cards{grid-template-columns:1fr;gap:6px;margin:12px 0}.cards article{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;padding:7px 10px}.cards article>small:last-child{grid-column:span 2}.cards .figures{text-align:right}.plot{padding:12px}canvas{height:245px}.plot .split{gap:6px}button,select{padding:5px 10px}.step{gap:4px}.step button{font-size:12px;padding:6px}.line{font-size:12px}table{font-size:13px}td,th{padding:5px 3px}#spot{font-size:14px}.badge{display:none}}
+</style></head>
+<body>
+<header><div class="line"><strong>三指带线装配　<span class="badge">L 版差压复证</span></strong><span>同一起点的闭环复算　/　局部动作</span></div></header>
+<main class="inner">
+<div class="split"><div><div class="kicker">连接环内部　·　止推面</div><h1>轴向间隙与传力</h1></div>
+<div class="tabs" role="group" aria-label="连接器与工况"><button type="button" id="c">J599 · L05</button><button type="button" id="te">TE · L09</button></div></div>
+<p id="case" class="muted"></p>
+<div class="cards" id="cards"></div>
+<section class="plot">
+<div class="split">
+<div><h2 id="title">止推面载荷</h2><div class="legend"><b class="old">原接触</b><b class="new">修正后</b><span id="axis"></span></div></div>
+<select aria-label="曲线物理量" id="metric"></select>
+</div>
+<canvas id="plot" role="img" aria-label="物理量随时间的曲线，用下方滑块逐步读取"></canvas>
+<input id="slide" type="range" aria-label="按 7680 Hz 的物理步查看" min="0" step="1" value="0">
+<div class="split"><output class="read" id="spot" for="slide"></output><div class="step">
+<button id="prev" aria-label="前一积分步">−1 步</button><button id="next" aria-label="后一积分步">+1 步</button>
+<button id="worst">原误差最大处</button><button id="scale" aria-pressed="false">放大前后 20 ms</button>
+</div></div></section>
+<section class="grid">
+<div><div class="split"><h3>所选时刻</h3><small>单位随量标明</small></div>
+<table><thead><tr><th>物理量</th><th class="old">原接触</th><th class="new">修正后</th></tr></thead><tbody id="values"></tbody></table>
+<p class="note">轴向间隙取离两面更近的一侧。正值表示分离，负值表示受压。两条曲线采用各自的动力学结果。某条运动已经结束时，该列显示长横线。</p>
+</div>
+<div><h3>两处承力要分开看</h3>
+<svg viewBox="0 0 460 163" role="img" aria-label="连接环经内部止推面向插头传递轴向力，外壳止口仍可能与插座分离">
+<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00665f" d="M0 0L7 3.5 0 7Z"/></marker></defs>
+<rect x="7" y="7" width="446" height="149" rx="9" fill="#f7f9f8" stroke="#d1dcdb"/>
+<path d="M26 52H303V63H92V80H65V63H26Z" fill="#8faeab"/>
+<path d="M37 99H92V77H120V99H231V130H37Z" fill="#315660"/>
+<path d="M280 98H309V77H425V130H280Z" fill="#7f9298"/>
+<path d="M306 49l6 12 6-12 6 12 6-12 6 12 6-12 6 12 6-12" stroke="#8faeab" stroke-width="5" fill="none"/>
+<path d="M306 74l6-12 6 12 6-12 6 12 6-12 6 12 6-12 6 12" stroke="#7f9298" stroke-width="4" fill="none"/>
+<path d="M92 77V82" stroke="#dd7029" stroke-width="6"/>
+<path d="M124 86H196" stroke="#00665f" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M231 96V130M280 96V130" stroke="#00665f" stroke-width="3"/>
+<path d="M240 113H271M240 109V117M271 109V117" stroke="#00665f" stroke-width="2"/>
+<text x="23" y="33">连接环</text><text x="101" y="33">内部止推面</text>
+<path d="M137 38L92 72" fill="none" stroke="#b8551b"/>
+<text x="301" y="33">工作螺纹</text>
+<text x="108" y="119" style="fill:white">插头本体</text>
+<text x="335" y="118" style="fill:white">插座</text>
+<text x="211" y="149">外壳止口</text></svg>
+<small>轴向受力示意，位置与间距不按比例。</small>
+<p class="hint" id="why"></p>
+<p class="note">模型用连接环与插头本体之间的轴向相对位移，独立计算止推面应有的弹性反力。金属止口受力则由插头与插座的实际接触决定。这两段局部动作均未进入金属止口压紧区。</p>
+</div>
+</section>
+<div class="grid"><div><h3>每根手指的合力峰值</h3><table><thead><tr><th>手指</th><th class="old">原接触 N</th><th class="new">修正后 N</th></tr></thead><tbody id="peaks"></tbody></table></div>
+<div><h3>对照范围</h3><p class="note" id="scope"></p><p class="note">从原动作开始前的同一状态重算，两版保留同一控制程序、地面环境、测量噪声和线束。窗口结果供诊断，整机通过与否按从托盘开始的独立运行判断。</p></div></div>
+<details><summary>计算与来源</summary><p>每一侧有两个止推采样点，单点法向刚度为 40,000 N/mm。弹性参考力取超出 ±0.5 mm 轴向游隙的压缩量乘以 80,000 N/mm。单步误差先对四个点分别取绝对值再相加。开隙计数同时要求步末间隙大于 10⁻⁷ mm、反力大于 10⁻⁵ N。该数值带不改变求解。曲线用单精度值显示，卡片峰值取原始双精度记录。材料刚度、摩擦和间隙没有样件标定。</p><p>起点快照 SHA-256<br><code id="snap"></code></p><p>控制程序 SHA-256<br><code id="ctrl"></code></p></details>
+</main>
+<script>
+const table=/*PAIRS*/{}, $=x=>document.getElementById(x), Hz=7680
+const spec=[['止推面法向和','N',3],['按轴向位移复算','N',3],['止推压力绝对误差和','N',6],['开隙时仍有的压力','N',5],['内部轴向间隙','μm',5],['螺套相对本体净转角','°',4],['本体插深','mm',5],['螺纹法向和','N',3],['F1 合力','N',3],['F2 合力','N',3],['F3 合力','N',3],['金属止口法向和','N',3]]
+let current,channel=2,step=0,zoom=false,left=0,right=0
+const ink=['#ae4820','#00665f']
+function unpack(o){if(!o.v)o.v=new Float32Array(Uint8Array.from(atob(o.data),c=>c.charCodeAt(0)).buffer);return o}
+function at(o,m,i){return o.v[i*spec.length+m]}
+function label(x){return x.toLocaleString('zh-CN')}
+function card(name,a,b,sub){return '<article><small>'+name+'</small><div class="figures"><span class="old">'+a+'</span><span class="arrow">→</span><span class="new">'+b+'</span></div><small>'+sub+'</small></article>'}
+function choose(k){
+ current=table[k]
+ const [a,b]=current.pairs.map(unpack)
+ $('c').setAttribute('aria-pressed',k==='C');$('te').setAttribute('aria-pressed',k==='TE')
+ $('case').textContent=current.title+'　｜　1 秒 7,680 步'
+ $('scope').textContent='原段 '+label(a.rows)+' 步，修正后 '+label(b.rows)+' 步。'+(a.rows!==b.rows?'反馈使两次运动的结束时刻相差 '+(1000*Math.abs(a.rows-b.rows)/Hz).toFixed(3)+' 毫秒。':'以相同动作编号和相同积分频率比较。')
+ $('snap').textContent=current.station;$('ctrl').textContent=current.controller
+ $('cards').innerHTML=card('止推压力误差峰值 · N',a.delta.toFixed(2),b.delta<.001?b.delta.toExponential(2):b.delta.toFixed(3),'按同一步末轴向压缩量核对')+card('开隙带压 · 物理步数',label(a.count),label(b.count),'只统计缝隙和载荷均超过数值带的步')+card('本体段末插深 · mm',a.final[6].toFixed(3),b.final[6].toFixed(3),'闭环运行各自达到的末态')
+ $('why').textContent=k==='C'?'J599 在这一段没有开隙带压。原模型在止推面已接触时产生额外压力。修正后，相同动作内的进给和三指峰值均有变化。':'TE 的原记录中，止推面已分开仍有法向压力。修正接触后，这一段的开隙带压消失，螺套净转和指力变化较小。'
+ $('peaks').innerHTML=a.f.map((v,i)=>'<tr><td>F'+(i+1)+'</td><td>'+v.toFixed(3)+'</td><td>'+b.f[i].toFixed(3)+'</td></tr>').join('')
+ $('slide').max=Math.max(a.rows,b.rows)-1
+ zoom=false;channel=2;$('metric').value=channel;move(a.peaks[2])
+}
+function move(i){
+ step=Math.max(0,Math.min(Number($('slide').max),Math.round(i)))
+ $('slide').value=step;$('scale').setAttribute('aria-pressed',zoom);$('scale').textContent=zoom?'查看整段':'放大前后 20 ms'
+ $('spot').textContent=((step+1)/Hz).toFixed(6)+' s  ·  第 '+label(step+1)+' 步'
+ $('values').innerHTML=[channel,...[4,0,1,2,3,5,6,7,11,8,9,10].filter(j=>j!==channel)].map(j=>{
+   let [name,u,d]=spec[j];let cells=current.pairs.map(o=>step<o.rows?((Math.abs(at(o,j,step))<1.e-5&&at(o,j,step)!==0)?at(o,j,step).toExponential(2):at(o,j,step).toFixed(d)):'—')
+   return '<tr><td>'+(j===channel?'<span class="key">'+name+'</span>':name)+' <small>'+u+'</small></td><td>'+cells[0]+'</td><td>'+cells[1]+'</td></tr>'}).join('')
+ draw()
+}
+function draw(){
+ if(!current)return
+ const canvas=$('plot'),box=canvas.getBoundingClientRect(),ratio=Math.min(2,devicePixelRatio||1),w=box.width,h=box.height
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
+ const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio)
+ let [nm,unit,d]=spec[channel];$('title').textContent=nm+' · '+unit;$('axis').textContent='横轴为动作段经过时间（s）'
+ let end=Number($('slide').max);left=zoom?Math.max(step-154,0):0;right=zoom?Math.min(step+154,end):end
+ let minimum=0,maximum=0
+ for(let o of current.pairs){for(let i=left;i<=right&&i<o.rows;i++){let v=at(o,channel,i);minimum=Math.min(minimum,v);maximum=Math.max(maximum,v)}}
+ if(channel===6){minimum=Math.min(...current.pairs.map(o=>o.minimum[6]))-.02;maximum=Math.max(...current.pairs.map(o=>o.maximum[6]))+.02}
+ if(maximum<=minimum)maximum=minimum+1
+ let gap=maximum-minimum;maximum+=gap*.08;if(minimum<0)minimum-=gap*.04
+ let L=w<480?50:70,R=w-16,T=15,B=h-28,X=i=>L+(i-left)/(right-left)*(R-L),Y=v=>B-(v-minimum)/(maximum-minimum)*(B-T)
+ ctx.font='12px system-ui, sans-serif';ctx.textAlign='right'
+ for(let n=0;n<=4;n++){
+  let v=minimum+(maximum-minimum)*n/4,y=Y(v)
+  ctx.fillStyle='#50686e';ctx.fillText(gap<.001?v.toExponential(0):v.toFixed(gap>15?1:2),L-6,y+4)
+  ctx.strokeStyle='#dfE6E4';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke()
+ }
+ let nx=w<450?3:6
+ for(let n=0;n<=nx;n++){let i=left+(right-left)*n/nx;ctx.textAlign=n===nx?'right':'center';ctx.fillText(((i+1)/Hz).toFixed(zoom?3:2),X(i),B+20)}
+ current.pairs.forEach((o,j)=>{
+  let last=Math.min(o.rows-1,right),width=Math.max(Math.ceil((right-left)/(R-L)),1)
+  ctx.beginPath();ctx.strokeStyle=ink[j];ctx.lineWidth=j?1.6:1.25;ctx.setLineDash(j||width>1?[]:[7,3])
+  for(let i=left;i<=last;i+=width){
+    let lo=i,hi=i
+    for(let t=i+1;t<=Math.min(last,i+width-1);t++){if(at(o,channel,t)<at(o,channel,lo))lo=t;if(at(o,channel,t)>at(o,channel,hi))hi=t}
+    for(let q of lo===hi?[lo]:[Math.min(hi,lo),Math.max(hi,lo)])ctx.lineTo(X(q),Y(at(o,channel,q)))
+  }
+  ctx.stroke();ctx.setLineDash([])
+ })
+ ctx.strokeStyle='#526c73';ctx.beginPath();ctx.moveTo(X(step),T);ctx.lineTo(X(step),B);ctx.stroke()
+ current.pairs.forEach((o,j)=>{if(step<o.rows){ctx.fillStyle=ink[j];ctx.beginPath();ctx.arc(X(step),Y(at(o,channel,step)),4,0,2*Math.PI);ctx.fill()}})
+ canvas.onclick=e=>move(left+(e.offsetX-L)/(R-L)*(right-left))
+}
+spec.forEach(([title,u],i)=>$('metric').add(new Option(title+' · '+u,i)))
+$('metric').onchange=e=>{channel=Number(e.target.value);move(step)}
+$('slide').oninput=e=>move(+e.target.value);$('scale').onclick=()=>{zoom=!zoom;move(step)}
+$('c').onclick=()=>choose('C');$('te').onclick=()=>choose('TE')
+$('prev').onclick=()=>move(step-1);$('next').onclick=()=>move(step+1)
+$('worst').onclick=()=>{channel=2;$('metric').value=channel;move(current.pairs[0].peaks[2])}
+window.addEventListener('resize',draw);choose('C')
+</script></body></html>

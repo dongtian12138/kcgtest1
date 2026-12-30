@@ -220,9 +220,9 @@ def materials(L,strict):
             if hit is None:assert z>x['max_depth_mm']
             else:assert a['previous_depth_mm']<z<=hit['depth_mm']
     if files:assert len(starts)==1
-def study(strict):
-    L=V/'L整程'
-    materials(L,strict)
+def study(strict,corrected):
+    L=V/('L定版'if corrected else'L整程')
+    if not corrected:materials(L,strict)
     m=load(L/'环境比对.json')
     assert m['case_count']==32 and len(m['cases'])==32 and set(m['environments'])=={'地面','轨道'}
     registration=load(L/'独立复建.json')
@@ -246,21 +246,33 @@ def study(strict):
         assert j['pin_pairs']==(0 if k in ('A','B')else 128) and j['link_error_mm']<1.e-6
         for hz in (7680,15360,30720):
             path=L/'装配台架'/f'{k}_free_{hz}.json'
-            if strict:assert path.is_file(),path
+            if strict and corrected:assert path.is_file(),path
             if path.is_file():
                 y=load(path);assert y['source_nq']==30 and y['source_sha']==b and y['isolated']
                 assert y['cycle_ok'] and not y['alerts'] and y['end_clear']and y['hold_min_shoulder_N']>0
                 assert not y['tighten']['in_travel']
                 assert y['loosen']['n']==len([o for o in y['loosen']['events']if o['kind']=='行程中'])
-                if k in ('A','B'):assert y['loosen']['n']==3
+                if k in ('A','B'):
+                    # The no-pin target is a falsifiable validation point.
+                    assert y['loosen']['n']==3,(path,'manual no-pin observation not matched')
                 assert y['mesh_sha']==load(G/'装配台架'/path.name)['mesh_sha']
+    if corrected and not (L/'台架显示.json').is_file():
+        assert not strict
+    else:fixture_view(L,corrected,strict)
+    for h,p in load(ad/'模型/显示网格/来源.json').items():
+        assert sha(root/p['source'])==h and sha(ad/'模型/显示网格'/(h+'.npz'))==p['display']
+    assert load(L/'密封来源.json')['out']==sha(L/'同轴密封参考.csv')
+    check_suite(L,m,corrected,strict)
+def fixture_view(L,corrected,strict):
     fixture=load(L/'台架显示.json')
-    assert fixture['display']==sha(ad/'双向转动.html')
+    page=ad/('双向转动.html'if corrected else'止推修正前检具.html')
+    assert fixture['display']==sha(page)
     assert fixture['generator']==sha(ad/'程序/辨识/交付/台架页.py')
     assert fixture['template']==sha(ad/'程序/辨识/交付/转动.in')
-    app=json.JSONDecoder().raw_decode((ad/'双向转动.html').read_text().split('const book=',1)[1])[0]
+    app=json.JSONDecoder().raw_decode(page.read_text().split('const book=',1)[1])[0]
+    assert app['corrected_bearing']==corrected
     assert app['total']==len(fixture['checked'])
-    if strict:assert len(fixture['checked'])==12
+    if strict and corrected:assert len(fixture['checked'])==12
     for item in fixture['checked']:
         model=item['model'];clock=item['hz'];node=app['sets'][model][str(clock)]
         path=L/'装配台架'/f'{model}_free_{clock}.json'
@@ -279,18 +291,31 @@ def study(strict):
                 assert all(map(math.isfinite,record))and last<record[0]
                 last=record[0]
             close(last,v['duration'],.00001)
-    for h,p in load(ad/'模型/显示网格/来源.json').items():
-        assert sha(root/p['source'])==h and sha(ad/'模型/显示网格'/(h+'.npz'))==p['display']
-    assert load(L/'密封来源.json')['out']==sha(L/'同轴密封参考.csv')
+def check_suite(L,m,corrected,strict):
     report=load(L/'统计.json');records=report['data']
+    assert report['corrected_bearing']==corrected
+    wrist=load(L/'腕部安装.json');face=load(L/'腕部贴合.json')
+    assert wrist['builder']==sha(ad/'程序/辨识/回放/腕座.py') and wrist['relative_dofs']==0
+    assert face['wrist_file']==wrist['display']==load(L/'场景构建.json')['wrist']
+    assert face['script']==sha(ad/'程序/辨识/回放/安装核对.py')
+    assert len(face['seats'])==3 and face['arm_face_shared_mm2']>300.
+    for pair in [*face['seats'],face['flange'],face['plate']]:
+        assert pair[0]['intersects']and not pair[2]['intersects']and pair[2]['gap_mm']>1.e-8
+        assert pair[1]['intersects']or 0.<=pair[1]['gap_mm']<=1.e-8
     assert report['paired'] and len(report['labels'])==32
     assert report['script']==sha(ad/'程序/辨识/回放/汇总.py')
     assert report['diagnostics']==sha(ad/'程序/辨识/回放/读诊断.py')
     tags=set(records)
     if strict:
         assert tags==set(p.stem for p in (L/'导帧').glob('*.json'))==set(p.stem for p in (L/'整程').glob('*.json'))
-        for v in ('C','TE'):assert set(v+'_L%02d'%k for k in range(1,33))<=tags
-        for v in ('A','B'):assert {r['env']for r in records.values()if r['model']==v}=={'地面','轨道'}
+        if corrected:
+            expected={f'{v}_L{i:02}'for i in range(1,33)for v in ('C','TE')}|{'A_L05','B_L05','A_L07','B_L07'}
+            assert tags==expected,sorted(expected-tags)
+        else:
+            # All legacy trials in the frozen roster are retained, separately
+            # from corrected scores. Unstarted originals were not run.
+            expected=set(load(L/'原止推对照清单.json')['cases'])
+            assert len(expected)==34 and tags==expected,sorted(expected-tags)
     for file in ('逐例整程','逐例指力','逐例接触和线束'):
         rows=csvrows(L/(file+'.csv'))
         assert len(rows)==len(tags) and tags==set(row['配置']+'_L'+row['编号']for row in rows)
@@ -318,6 +343,25 @@ def study(strict):
         assert audit['case']==view['payload'] and audit['frames']==view['n']and audit['channels']==78
         assert audit['nodes']==33 and audit['trial']==truth['trial_manifest']
         assert audit['coordinate_error_mm']<.0250001 and audit['peak_error_N']<.0001
+        hand=load(L/'手臂安装'/key)
+        assert hand['model']==d['model'] and hand['wrist']==wrist['display'] and hand['frames']==view['n']
+        assert hand['rigid_error_mm']<1.e-8 and hand['source']==view['payload']
+        if corrected:
+            camera=load(L/'腕座视场'/key);volume=load(L/'腕座净空'/key)
+            assert camera['mount']==volume['mount']==wrist['display']
+            assert camera['record']==truth['current_input'] and volume['source']==truth['trial_manifest']
+            assert camera['code']==sha(ad/'程序/辨识/回放/腕座视野.py')
+            assert volume['program']==sha(ad/'程序/辨识/回放/腕座净空.py')
+            assert volume['last_physics_step']==d['steps'] and volume['relative_dofs']==0
+            if camera['unresolved_exposures']:assert (L/'相机二查'/key).is_file(),case
+            if volume['unresolved']:assert (L/'腕座二查'/key).is_file(),case
+            bearing=load(L/'全程止推'/key);assert bearing['model']==d['model']and bearing['source']==a['result']
+            assert bearing['records']==d['steps']==sum(u['steps']for u in bearing['stages'].values())
+            assert bearing['records']==a['bearing']['steps']and not bearing['rescored']
+            assert bearing['code']==sha(ad/'程序/辨识/全程止推.py')
+            close(bearing['pressure_high_N'],a['bearing']['peak'],1.e-10)
+            assert bearing['clear_gap_steps']==a['bearing']['clear']==sum(u['force_in_clear_gap_steps']for u in bearing['stages'].values())
+            assert bearing['samples']==sha(L/'全程止推'/(case+'.csv'))
         if a.get('self_distance'):
             s=load(L/'线束自距'/key);e=a['self_distance']
             assert s['input']==truth['current_input']and s['run']==truth['trial_manifest']
@@ -371,25 +415,35 @@ def study(strict):
             assert guide['run_id']==truth['trial_manifest']and cert['continuous']==sha(L/'连续导向'/key)
             assert sum(guide['counts'].values())==guide['lp_samples']==len(cert['poses'])
             assert all(g['lp_count']+g['eliminated']==6*930 for g in guide['diagnostics'])
-        if d['hold'] and (strict or a.get('extension')):
+        if d['hold'] and ((strict and corrected) or a.get('extension')):
             y=load(L/'撤手延长'/key)
             assert y['same_first_3s']and y['steps']==460800 and not y['rescored']
             assert y['source']==d['model'] and y['from_result']==a['result']
         if d['passed']:
-            assert d['pin_pairs']==128 and d['released']and d['force_check']['fully_supported']
+            assert d['pin_pairs']==128 and d['released']and d['force_check'].get('original_contact_window',d['force_check']['fully_supported'])
             assert d['hold']['steps']==23040 and all(d['checks'].values())
     for v in ('C','TE','A','B'):
         q=report['totals'][v];batch=[r for r in records.values()if r['model']==v]
         assert len(batch)==q['completed'] and sum(a['pass_all']for a in batch)==q['passed']
-    page=(ad/'双环境核验.html').read_text()
+    page=(ad/('止推修正核验.html'if corrected else'双环境核验.html')).read_text()
     live=json.JSONDecoder().raw_decode(page.split('const record=',1)[1])[0]
     assert live.pop('linked')==False and live==report
     src=(ad/'接触与装配核验.html').read_text()
-    assert sha(L/'统计.json')[:24]in src and src.count('class="sheet"')==10
+    if not corrected:assert sha(L/'统计.json')[:24]in src
+    assert src.count('class="sheet"')>=10
     file=(ad/'双模型核验.pdf').read_bytes()
     assert file.startswith(b'%PDF-')and len(file)>250000 and b'file:/'not in file
     print('L verification',len(records),'matched trials and replay packets;',sum(q['pass_all']for q in records.values()),'passed')
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('--strict',action='store_true')
     opt=a.parse_args()
-    files();static();local();turns();study(opt.strict)
+    files();static();local();turns();study(opt.strict,False);study(opt.strict,True)
+    evidence=load(V/'L定版/同窗显示.json')
+    assert evidence['display']==sha(ad/'止推对照.html')
+    assert evidence['script']==sha(ad/'程序/辨识/交付/止推页.py')and evidence['layout']==sha(ad/'程序/辨识/交付/止推.in')
+    for key,tag in [('C','C_L05_13_13'),('TE','TE_L09_58_61')]:
+        a=load(V/'L整程/同窗止推'/(tag+'_original.json'));b=load(V/'L定版/同窗止推'/(tag+'_corrected.json'))
+        assert a['station']==b['station']==evidence['inputs'][key]['station']
+        assert a['reference']==b['reference'] and a['unchanged_controller']==b['unchanged_controller']
+        for h in a['samples'].values():assert h['original_prefix_rows']==h['rows']
+        assert b['peak_abs_pressure_error_N']<.0001 and b['steps_open_at_1e_7_mm']==0

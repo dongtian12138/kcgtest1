@@ -140,7 +140,7 @@ function load(){
  buttons('variants',labels,variant,k=>!!db[k],k=>variant=k)
  buttons('directions',dir,side,()=>true,k=>side=k)
  buttons('rates',Object.fromEntries(rates.map(v=>[v,nice(v)+' Hz'])),hz,k=>!!db[variant][k],k=>hz=k)
- $('notice').hidden=book.total===12;$('notice').textContent='已核对 '+book.total+' / 12 条独立台架记录。其余组合等待核验。'
+ $('notice').hidden=book.corrected_bearing&&book.total===12;$('notice').textContent=book.corrected_bearing?'已核对 '+book.total+' / 12 条止推修正后的独立台架记录。其余组合等待核验。':'这是内部止推修正前的独立转动对照。旧止推面会产生附加压力，不能用此处的数值标定实物。'
  $('name').textContent=(variant==='TE'?'D38999 M3.1':'J599 S3.0')+' · '+dir[side]
  $('counts').innerHTML=[['途中近停',u.number,'次'],[side==='loosen'?'到螺纹脱开':'初次金属抵肩',side==='loosen'?fmt(q.exitAngle,1):fmt(u.landmark,3),side==='loosen'?'°':'s'],['本段实转',fmt(u.travel,1),'°'],['本段驱动力矩峰',fmt(u.torque,3),'N·m']].map(([key,n,units])=>'<article><span>'+key+'</span><b class="number">'+n+' <small>'+units+'</small></b></article>').join('')
  $('about').textContent=u.number?'选择一次近停，放大查看转矩和角度。':'这段行程没有满足持续时间和转速条件的近停。'

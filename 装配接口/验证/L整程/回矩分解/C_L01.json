@@ -1,0 +1,91 @@
+{
+ "name": "C_L01",
+ "origin": "f5a96e433533d580df9db3246a2bc88bb434612131bf23b5a4e56b7127a215ff",
+ "model": "f5de75985ecad7f04856572e9a707cc030e82de62dcd2cbec66cab424edc2230",
+ "station": 133,
+ "action": 135,
+ "replay_start_step_zero_based": 1629280,
+ "verified": {
+  "thread.f64": {
+   "rows": 70785,
+   "sha": "17821af9bb90d025d047908d59a1d099c2602e53b7fd9111b26cdfed1a972f04"
+  },
+  "trace.csv.guard": {
+   "rows": 2212,
+   "sha": "b9c5c559e9b8259fa039f6406339df7eccaff225413596ca761b556dccbf55b6"
+  },
+  "trace.csv.poses": {
+   "rows": 70785,
+   "sha": "8d19a596dd477b5de1bb99732f82e7d7696ce3346786ab4875116fd2c11abcc9"
+  },
+  "trace.csv.sensing": {
+   "rows": 2212,
+   "sha": "9da6e8e450fdef80cd56bdb2f225fe5df213aad04221a49fabcb4aad1cd404ad"
+  }
+ },
+ "steps": 33400,
+ "Hz": 7680,
+ "spin_sha": "d6f7dd25701db862cc816ce37e7013849cd3163a56fc3b9c485ff8e6ce62b7a6",
+ "control": "f0be6296e96ee055389361a4f706fd3e33b9636903a22068b9574753d39a7d59",
+ "original": "df6e0b262c852fbeb0b14842557f173eecfb7830a6152bbdb620c18eec8728a7",
+ "cpp": "fcc5c88fc087f83abb66d48374645b882e3b0d8d4da7a9300a4dd2d8e5035019",
+ "program": "760baa887af58c670ece9b9f43b68834b3108583c4732aacdcaafc23a4331b88",
+ "observer": "0c749770d5c8354fbfd3b88fd5a80a99b1668878fa191b248bf368d8464b2d31",
+ "observer_plant": "fe0225e34861acb4b381f8494fc7a9746690655fc12645b8822fa7db8ed5eff4",
+ "brake_csv": "23fde1f1977b66151d07b41b2dc568a08b2f1a7959f8d76ae581617e072eaae8",
+ "joint_projection_error_Nm": 7.7021722333370235e-16,
+ "peak_abs_moment_residual_Nm": 5.820248710747491e-10,
+ "drive": {
+  "first_step": 1672448,
+  "last_step": 1678176,
+  "count": 5729,
+  "time_s": [
+   347.11966147580114,
+   347.8654948092864
+  ],
+  "angle_deg": 0.009584913029169478,
+  "torque_Nm": {
+   "fingers": 0.6438068466256376,
+   "thread": -0.4190400730714602,
+   "thrust": -0.19702138440929673,
+   "lock_contact": -0.001012332503874416,
+   "lock_friction": -0.02673305669861683,
+   "stop": 0.0,
+   "other": 0.0,
+   "smooth": -1.0986613909127237e-14,
+   "Ma": -5.842555015047159e-11,
+   "lock": -0.027745389202491245
+  },
+  "peak_abs_moment_residual_Nm": 3.412296642443284e-10,
+  "stop_max_N": 0.0,
+  "thread_mean_N": 128.3817278065532,
+  "seal_mean_N": 90.46387540041604
+ },
+ "brake": {
+  "first_step": 1685120,
+  "last_step": 1685856,
+  "count": 737,
+  "time_s": [
+   348.7696614761373,
+   348.86549480949014
+  ],
+  "angle_deg": -0.0010467800509979565,
+  "torque_Nm": {
+   "fingers": -0.42578668428821836,
+   "thread": 0.19529895303753897,
+   "thrust": 0.21195146900478024,
+   "lock_contact": -0.0010121843604526336,
+   "lock_friction": 0.01954843734883357,
+   "stop": 0.0,
+   "other": 0.0,
+   "smooth": -1.0986660473293001e-14,
+   "Ma": -9.257631605278889e-09,
+   "lock": 0.01853625298838094
+  },
+  "peak_abs_moment_residual_Nm": 8.519221083147566e-11,
+  "stop_max_N": 0.0,
+  "thread_mean_N": 140.57372266599828,
+  "seal_mean_N": 90.49551791340677
+ },
+ "scope": "Mean over simulated physics steps from first to last packet of each window. Pre-step spin sign. Not a wrist estimate or a force limit."
+}
