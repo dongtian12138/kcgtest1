@@ -19,8 +19,10 @@ def build(base,dest,old,ev):
 function note(){const x=window.groundProof[document.body.dataset.loaded];document.getElementById('mechanics').textContent=x||''}
 new MutationObserver(note).observe(document.body,{attributeFilter:['data-loaded']});note()
 </script></body>''')
-    if dest.name=='提前':
-        h=h.replace('地面复握','提前换抓').replace('装配对照.html','../装配对照.html')
+    labels={'提前':('提前换抓','_E'),'静置':('探测前复核','_S')}
+    label,ending=labels.get(dest.name,('地面复握',''))
+    if ending:
+        h=h.replace('地面复握',label).replace('装配对照.html','../装配对照.html')
     assert '机械观察.js'in h
     (dest/'实手回放.html').write_text(h)
     for f in ['硬件.js','腕座.js','轨道.js','接头-A.js','接头-B.js','接头-C.js','接头-TE.js']:
@@ -29,11 +31,11 @@ new MutationObserver(note).observe(document.body,{attributeFilter:['data-loaded'
         assert sha(path)==sha(src/f)
     js=(src/'装配.js').read_text()
     assert 'L 差压复证'in js
-    js=js.replace('L 差压复证','提前换抓' if dest.name=='提前'else'地面复握')
-    if dest.name=='提前':
+    js=js.replace('L 差压复证',label)
+    if ending:
         key='"装配对照.html?case="+i.id'
         assert js.count(key)==1
-        js=js.replace(key,'"../装配对照.html?case="+i.id+"_E"')
+        js=js.replace(key,'"../装配对照.html?case="+i.id+"'+ending+'"')
     js=js.replace('撤手后复核未通过','INCOMPLETE · 原判未通过')
     (out/'装配.js').write_text(js)
 def render(L,e,t,ev,show,tag):

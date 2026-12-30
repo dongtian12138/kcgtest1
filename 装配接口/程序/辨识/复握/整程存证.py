@@ -191,7 +191,7 @@ def evidence(project,z,e,tag,out):
     if reg['late']>0:
         y=np.memmap(meter/'2.f64','<f8','r').reshape(-1,22)
         result['ring_ledger']=grasp_ledger(fin/'trajectory.csv.forces',y,bool(hold))
-    for k in ['regrasp','qualification','reserve','events','forces','datum','preload','transfer_state','departure']:
+    for k in ['regrasp','qualification','reserve','events','forces','datum','preload','transfer_state','departure','pair']:
         file=fin/('trajectory.csv.'+k)
         if file.exists():
             rows=table(file)
@@ -206,7 +206,36 @@ def evidence(project,z,e,tag,out):
         proof_rows=[q for q in result['regrasp']if q['release']=='1']
         initial=[q for q in result['regrasp']if q['original']=='1'and q['repeat']=='0']
         if hold:
-            assert len(proof_rows)==len(initial)==1 and int(proof_rows[0]['turn'])==int(initial[0]['turn'])+15
+            assert len(proof_rows)==1
+            last_turn=int(proof_rows[0]['turn'])
+            swapped=[r0 for r0 in result.get('pair',[]) if int(r0['turn'])==last_turn and r0['opposite']=='1']
+            if swapped:
+                from 复探前读数 import band
+                assert len(swapped)==1 and not initial and read(model.parent/'build.json')['pair_source']==sha(here/'静置复核.py')
+                last,=swapped
+                assert last['permission']==last['prior_work']==last['work']==last['ok']=='1' and last['regular']=='0'
+                assert proof_rows[0]['original']=='1'
+                prev,=[s0 for s0 in result['pair']if int(s0['turn'])==last_turn-15]
+                assert prev['permission']==prev['ok']=='0'and prev['work']=='1'
+                samples=np.memmap(fin/'trajectory.csv.guard','<f8','r').reshape(-1,78)
+                assert sha(fin/'trajectory.csv.pair')==read(r/'manifest.json')['finish/trajectory.csv.pair']
+                for i0 in [last_turn-15,last_turn]:
+                    after,=[v0 for v0 in result['qualification'] if int(v0['turn'])==i0]
+                    began,=[v0 for v0 in result['preload'] if int(v0['turn'])==i0]
+                    before,=[v0 for v0 in result['pair'] if int(v0['turn'])==i0]
+                    assert all(after[k]=='1'for k in ('condition','eligible','above_work'))
+                    assert all(began[k]=='1'for k in ('transfer','stable','quiet','observable','armed'))and began['pause']=='0'
+                    assert all(after[k]=='0'for k in ('ambiguous','stop','pressure_test'))
+                    assert not any(int(v0['event'])>0 and i0-3<=int(v0['index'])<=i0+5 for v0 in result['events'])
+                    w=samples[samples[:,1]==i0+1][-24:]
+                    assert len(w)==24 and np.all(w[:,2]==0.)and np.all(np.diff(w[:,0])==32.)
+                    fixed_est=band((w[:,16:19].mean(0),float(began['bridge_band_Nm'])))
+                    assert abs(fixed_est-float(after['balanced_capacity']))<1.e-9 and abs(float(before['stationary'])-fixed_est)<1.e-9
+                    assert fixed_est>=.55
+                result['witness_order']='measured_work_then_work_and_acceptance'
+            else:
+                assert len(initial)==1 and last_turn==int(initial[0]['turn'])+15
+                result['witness_order']='acceptance_then_measured_work'
             assert all(proof_rows[0][k]=='1'for k in ('valid','balanced','work','views','repeat'))
             assert proof_rows[0]['ambiguous']=='0'
             cameras=meter/'camera';image=cameras/'optics.jsonl'

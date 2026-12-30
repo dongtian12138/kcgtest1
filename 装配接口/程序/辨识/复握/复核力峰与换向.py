@@ -19,7 +19,7 @@ def check(folder):
         for p in sorted(pulses):
             b=read(p)
             assert b['source']==sha(f)and b['referenced']==doc['digest']['2.f64']
-            assert b['driver']in {sha(here/k)for k in ('瞬态复验.py','单抓多窗.py')}
+            assert b['driver']in {sha(here/k)for k in ('瞬态复验.py','单抓多窗.py','承载峰窗.py')}
             assert b['unchanged'] and b['original_rate']==7680
             assert [r['factor']for r in b['rows']]==[1,2,4,8,16,32,64]
             for r in b['rows']:
@@ -68,4 +68,4 @@ def axes():
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('enable assertions')
     axes()
-    for root in (v/'地面',v/'提前验证/地面'):check(root)
+    for root in (v/'地面',v/'提前验证/地面',v/'静置验证/地面'):check(root)

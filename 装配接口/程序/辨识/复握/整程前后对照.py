@@ -68,6 +68,22 @@ def read_grasps(r):
            open_depth_mm=float(last['depth1']),feed_mm=float(last['depth1'])-float(z['depth1']) if i-10 in steps else None,
            stop_open_N=float(last['min_stop'])))
     return out
+def record_if_ready(r,out):
+    """Existing raw binary streams are either on line or verified in XZ."""
+    out.mkdir(exist_ok=True,parents=True)
+    target=out/(r.name+'.json')
+    if (r/'digits.f32').is_file():
+        entries=read_grasps(r)
+        obj=dict(source=sha(r/'manifest.json'),measurement=sha(r.with_name(r.name+'-meter')/'summary.json'),
+                 driver=sha(Path(__file__)),rows=entries)
+        if target.exists():assert read(target)==obj
+        else:target.write_text(json.dumps(obj,indent=1,ensure_ascii=False,allow_nan=False)+'\n')
+    else:
+        obj=read(target)
+        assert obj['source']==sha(r/'manifest.json')and obj['measurement']==sha(r.with_name(r.name+'-meter')/'summary.json')
+        assert obj['driver']==sha(Path(__file__))
+        entries=obj['rows']
+    return entries
 def compare(root,v,tag):
     first=root/'终检版';second=root/'提前整程'
     a,b=[x/'整程'/tag for x in (first,second)]
@@ -88,7 +104,7 @@ def compare(root,v,tag):
         for r in ('提前','接续'):
             agreement.append(paired(b,first/r/'A'/tag))
     report=dict(case=tag,source=[sha(f)for f in records],code=sha(Path(__file__)),input_equal=True,
-        agreement=agreement,primary=summary(old),early=summary(new),earlier_windows=read_grasps(a),early_windows=read_grasps(b))
+        agreement=agreement,primary=summary(old),early=summary(new),earlier_windows=record_if_ready(a,v/'地面/逐抓载荷'),early_windows=record_if_ready(b,v/'提前验证/地面/逐抓载荷'))
     out=v/'提前验证/同来料';out.mkdir(exist_ok=True,parents=True)
     (out/(tag+'.json')).write_text(json.dumps(report,ensure_ascii=False,indent=1,allow_nan=False)+'\n')
     print(tag,summary(old),summary(new),[(x['steps'],x['all_equal'])for x in agreement])

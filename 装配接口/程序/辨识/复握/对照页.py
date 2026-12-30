@@ -8,9 +8,10 @@ def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
 def payload(local):
     data=[];cases=[]
     title={'A':'J599 · 无针空座','B':'J599 · 无针有插孔','C':'J599 · 满针','TE':'TE · 满针'}
-    files=[(f,False)for f in sorted((ev/'地面/整程').glob('*.json'),key=lambda x:(x.stem!='A_L05',x.stem))]
-    files+=[(f,True)for f in sorted((ev/'提前验证/地面/整程').glob('*.json'))]
-    for f,early in files:
+    methods=[('静置验证','探测前复核','静置/','_S'),('提前验证','提前换抓','提前/','_E'),('','复握','','')]
+    files=[(f,label,folder,subdir,suffix)for folder,label,subdir,suffix in methods for f in sorted(
+        (ev/folder/'地面/整程').glob('*.json'),key=lambda x:(x.stem!='A_L05',x.stem))]
+    for f,label,folder,subdir,suffix in files:
         a=read(f);k=a['name'];proof_dir=f.parent.parent
         if local:
             if not(proof_dir/'显示回读'/f.name).exists():continue
@@ -21,7 +22,8 @@ def payload(local):
         ext=proof_dir/'离手保持'/f.name;loaded=read(ext)if ext.is_file()else None
         if loaded:assert loaded['evidence']==a['receipt']['trial_result']
         ring=[sum(x['with_0_to_3_fingers'][j]for x in turn)for j in range(4)]
-        cases.append(dict(id=(k+'_E'if early else k),trial=k,early=early,label=k+(' · 提前换抓'if early else ' · 复握'),title=title[a['variant']],grade=a['grade'],time=a['elapsed'],legit=a['native_ok'],
+        cases.append(dict(id=k+suffix,trial=k,method=label,folder=folder+'/' if folder else '',
+           subdir=subdir,label=k+' · '+label,title=title[a['variant']],grade=a['grade'],time=a['elapsed'],legit=a['native_ok'],
            ext=loaded['windows'][-1]if loaded else None,ring=ring,over30=a['forces']['任一超30秒'],over15=a['forces']['任一超15秒'],
            stage=peaks,window=window,mechanical=a['mechanical_observation'],retreat=a.get('actual_retreat_mm'),checks=a['checks'],
            turns=turn,alarm=[v for v in a.get('events',[])if int(v['event'])>0],source=sha(f),reason=a['reason'],key=a['case'],
@@ -47,7 +49,25 @@ def payload(local):
     for k,v in old['results'].items():
         f=root/'验证/L定版/整程'/(k+'.json')
         assert v['record']==sha(f)
-    return dict(episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']))
+    jig=read(ev/'轴向/换向分解.json')
+    turns=[q for q in jig['returns']if q['initial_reference_deg']==103 and q['hz']==64000]
+    pulses=[]
+    for base_dir,cap in [(ev/'地面','复握'),(ev/'提前验证/地面','提前换抓'),(ev/'静置验证/地面','探测前复核')]:
+        for file in sorted((base_dir/'瞬态').glob('*_peak_*.json')):
+            row=read(file)
+            if not len(row['rows'])==7:continue
+            pulses.append(dict(case=row['case'],label=cap,stroke=row['stage'],data=[dict(level=q['factor'],
+                peak=q['peak_N'],ms=q['average_peak_1ms_N'],long=q['average_peak_10ms_N'],integral=sum(q['impulse_Ns']))for q in row['rows']]))
+    match=read(ev/'轴向/双向边界.json')
+    travel=[]
+    for u in read(ev/'轴向/实转与回腕.json')['motion']:
+        g=u['largest_open_reset']or {}
+        h=u['largest_loaded_reversal']or {}
+        travel.append(dict(label=u['label'],case=u['trial'],negative=len(u['commanded_negative']),
+           reset=g.get('hand_seat_deg'),nut=g.get('ring_body_deg'),loaded=h.get('ring_body_deg'),
+           excursion=u['largest_backward']['ring_body']['ring_body_deg'],intra=u['max_within_step_deg']))
+    return dict(epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
+       turns=turns,pulls=[q for q in jig['pulls']if q['hz']==64000 and q['pull_N']==20])
 def generate(path,local):
     j=json.dumps(payload(local),separators=(',',':'),ensure_ascii=False,allow_nan=False)
     page=here.joinpath('复握视图.in').read_text().replace('@@data@@',j.replace('</','<\\/'))

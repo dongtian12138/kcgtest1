@@ -8,6 +8,22 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pa
   await p.goto(pathToFileURL(path.resolve(file)).href);await p.waitForSelector('#tabs button',{timeout:10000})
   assert.equal(await p.locator('#tabs button').count(),7)
   for(let n=6;n>=0;n--){await p.locator('#tabs button').nth(n).click();assert.equal(await p.locator('#chart svg rect').count(),6);assert((await p.locator('#trace tbody tr').count())>=20);assert(!/undefined|NaN/.test(await p.locator('main').innerText()))}
+  for(let i=(await p.locator('#peaktools button').count())-1;i>=0;i--){
+   await p.locator('#peaktools button').nth(i).click();assert.equal(await p.locator('#replaypeak tbody tr').count(),7)
+  }
+  for(let i of ['#jb','#ja']){
+   await p.locator(i).click();assert.equal(await p.locator('#displacement tbody tr').count(),4);assert.equal(await p.locator('#load tbody tr').count(),2)
+  }
+  assert((await p.locator('#travel tbody tr').count())>=7)
+  assert.equal(await p.locator('#reversal tbody tr').count(),8)
+  assert((await p.locator('#limits').innerText()).includes('60°'))
+  const ids=await p.locator('#full button').count()
+  for(let idx=ids-1;idx>=0;idx--){
+   await p.locator('#full button').nth(idx).click()
+   assert(!/undefined|NaN/.test(await p.locator('#full').innerText()))
+   const a=await p.locator('#full a').getAttribute('href')
+   assert(fs.existsSync(decodeURIComponent(new URL(a,p.url()).pathname)),a)
+  }
   const links=await p.locator('a').evaluateAll(t=>t.map(el=>el.href))
   for(let h of links)assert(fs.existsSync(decodeURIComponent(new URL(h).pathname)),h)
   fs.mkdirSync(output,{recursive:true})
