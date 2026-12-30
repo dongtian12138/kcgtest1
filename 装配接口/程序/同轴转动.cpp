@@ -21,7 +21,7 @@ struct Bench {
         sock=Pose{R3{1.,0.,0.,0.,1.,0.,0.,0.,1.},V3{}};
         socket_inv=sock.inverse();
     }
-    void advance(double*o,double target,double k,double damp){
+    void advance(double*o,double target,double k,double damp,const double*external=nullptr){
         const int nq=m->nq,nv=m->nv;
         const bool axial=nq==3;
         auto core_yaw=[&](){
@@ -36,6 +36,19 @@ struct Bench {
         // joint uses body angular velocities. Positive spin is around -core Z.
         d->qfrc_applied[nv-1]=tau*1000000.;
         if(!axial)d->qfrc_applied[5]=-tau*1000000.;
+        if(external){
+            // Axial load at the sleeve joint origin. The screw motion is
+            // entirely determined by constraints, not by the fixture input.
+            const double F=external[1],dash=external[6];
+            double a[3]={0.,0.,1.};
+            if(!axial){double R[9];mju_quat2Mat(R,d->qpos+3);a[0]=R[2];a[1]=R[5];a[2]=R[8];}
+            const double vbody=axial?d->qvel[0]:mju_dot3(a,d->qvel);
+            const double f=F-dash*(d->qvel[nv-2]-vbody);
+            if(axial)d->qfrc_applied[0]=-1000.*(external[0]+f);
+            else for(int i=0;i<3;i++)d->qfrc_applied[i]=-1000.*(external[0]+f)*a[i];
+            d->qfrc_applied[nv-2]=1000.*f;
+            if(external[2]!=0.)throw std::runtime_error("couple input must use handle");
+        }
         mj_step1(m,d);
         body=Pose::body(d,m->geom_bodyid[plug_id]);
         ring=Pose::body(d,m->geom_bodyid[ring_id]);
@@ -68,6 +81,50 @@ struct Bench {
         o[16]=core_yaw();o[17]=axial?0.:std::hypot(d->qpos[0],d->qpos[1]);
         o[18]=axial?0.:2.*std::asin(std::hypot(d->qpos[4],d->qpos[5]));
         o[19]=forces[GUIDE];o[20]=d->qpos[nq-1];
+        if(external){
+            o[21]=mesh.cross.active;o[22]=mesh.cross.filled;o[23]=nsheet;
+            o[24]=mesh.cross.covered;o[25]=mesh.cross.projected;
+            o[26]=d->qfrc_applied[nv-2]*.001;o[27]=forces[BORE];
+#ifdef J35_RESOLVE_METAL
+            o[28]=last_iterations;o[29]=last_miss_N;
+            if(inside.end<elastic_start){
+                jac_acc.resize(d->nefc);
+                mj_mulJacVec(m,d,jac_acc.data(),d->qvel);
+                std::vector<double> aJ(d->nefc);
+                mj_mulJacVec(m,d,aJ.data(),d->qacc);
+                for(int u=0;u<std::min(int(mjNISLAND),std::max(int(d->nisland),1));++u)
+                    o[36]=std::max(o[36],double(d->solver_niter[u]));
+                const double dt=sys.dt;
+                for(int i=inside.end;i<elastic_start;i++){
+                    const auto& c=d->contact[i];
+                    const int j=c.efc_address;const auto *v=jac_acc.data()+j;
+                    const auto *lambda=d->efc_force+j;
+                    const bool thread=kind[i]==THREAD;
+                    if(j<0||(!thread&&kind[i]!=STOP))throw std::runtime_error("invalid witness");
+                    const double L=thread?12.:32.,K=thread?8.e7:1.5e8;
+                    const double mass=m->body_mass[m->geom_bodyid[thread?ring_id:plug_id]];
+                    const double C=.7*std::sqrt(K*mass),gap=c.dist+dt*v[0];
+                    const double expect=max(0.,-K*gap-C*(v[0]+max(0.,c.dist)/dt))*.001/L;
+                    const double f=lambda[0]*.001;
+                    if(f< -1.e-8)throw std::runtime_error("negative pressure");
+                    o[30]+=std::abs(f-expect);
+                    const double vp=d->efc_vel[j]+dt*aJ[j];
+                    const double gp=c.dist+dt*vp;
+                    const double accp=max(0.,-K*gp-C*(vp+max(0.,c.dist)/dt))*.001/L;
+                    o[37]+=std::abs(f-accp);
+                    o[38]+=std::abs(accp-expect);
+                    o[39]=max(o[39],std::abs(vp-v[0]));
+                    if(gap>0.&&f>1.e-8){o[31]+=f;o[32]=max(o[32],gap);}
+                    if(c.dim==3){
+                        const double norm=std::hypot(lambda[1],lambda[2])*.001;
+                        o[33]=max(o[33],norm-f*c.friction[0]);
+                        const double work=(lambda[1]*v[1]+lambda[2]*v[2])*1.e-6*dt;
+                        o[34]+=work; o[35]+=max(0.,work);
+                    }
+                }
+            }
+#endif
+        }
     }
 };
 }
@@ -76,6 +133,22 @@ extern "C" int operate(mjModel*m,mjData*d,const char*path,int n,const double*com
     try{
         auto t=std::make_unique<mating::Bench>(m,d,path);
         for(;i<n;i++,out+=21,command+=3)t->advance(out,command[0],command[1],command[2]);
+    }catch(const std::exception&e){std::snprintf(err,256,"%s",e.what());}
+    return i;
+}
+extern "C" int full_turn(mjModel*m,mjData*d,const char*path,int n,const double*command,double*out,char*err){
+    int i=0;
+    try{
+        auto t=std::make_unique<mating::Bench>(m,d,path);
+        #ifdef J35_RESOLVE_METAL
+        constexpr int stride=40;
+#else
+        constexpr int stride=28;
+#endif
+        for(;i<n;i++,out+=stride,command+=7){
+            t->advance(out,command[4],.001*command[3],.001*command[5],command);
+            if(out[1]<=0. && out[1]-out[2]<=0.){++i;break;}
+        }
     }catch(const std::exception&e){std::snprintf(err,256,"%s",e.what());}
     return i;
 }

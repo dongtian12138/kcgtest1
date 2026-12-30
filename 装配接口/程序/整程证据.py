@@ -9,7 +9,7 @@ def check(build,run,log,out):
     r=read(run/'result.json');meta=read(build/'model_provenance.json')
     clearance=read(run/'clearance.json')
     assert meta['control_unchanged']
-    mark=Model(meta['target']);s=mark.S
+    mark=Model.from_build(meta);s=mark.S
     assert mark.npairs==meta['metal_pairs']
     for k,v in meta['diff'].items():
         fn=build/k
@@ -80,7 +80,8 @@ def check(build,run,log,out):
           'red',round(row['hold_min_axial_band_cover_mm'],4),'peak',peaks.round(3),'warn',flags,'range',u['extrapolated'],flush=True)
     return row
 def combine(folder):
-    rows=[read(n)['summary']for n in sorted(folder.glob('*/证据.json'))]
+    rows=[read(n)['summary']for n in sorted(folder.glob('*/证据.json')) if 'hold' in read(n)]
+    if not rows:return
     with (folder/'汇总.csv').open('w',encoding='utf-8-sig')as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
 if __name__=='__main__':

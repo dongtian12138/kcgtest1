@@ -73,9 +73,11 @@ def envelope(Z,D):
                         per_finger_pure_rotation_N=upper[i]/(R*ref*3),per_finger_optimal_axial_N=needed[i]))
     return summaries,output
 if __name__=='__main__':
+    sample='--sample' in sys.argv
+    if sample:out=base/'验证/三次/慢速载荷';out.mkdir(parents=True,exist_ok=True)
     cases=[]
     for k in ['A','B','C','TE']:
-        z=Model(k)
+        z=Model(k,sample and k!='TE')
         D=np.unique(np.r_[np.linspace(10.,z.S['shoulder'],1251),14.605,14.623526162972,14.638254899983,14.65,14.68,14.7,14.80,14.90])
         r,p=envelope(z,D)
         print(k,[(v['G_MPa'],round(v['peak_at_mm'],4),round(v['effort_at_peak_lock_Nm'],3),round(v['per_finger_pure_rotation_N'],2))for v in r[1::3]])

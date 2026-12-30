@@ -9,14 +9,16 @@ from urllib.parse import unquote,urlsplit
 from pathlib import PurePosixPath
 import posixpath
 ad=Path(__file__).resolve().parents[1];root=ad.parent
-H='J599-R2';M='TE-D38999-J35-M3';I='装配接口'
+H='J599-R2';S='J599-S3';M='TE-D38999-J35-M3';I='装配接口'
 list_quick=[f'{I}/三指地面回放.html',f'{H}/J599_模型说明与验证.pdf',f'{H}/视图/J599_结构与装配.html',f'{H}/视图/J599_双向启停.html',
  f'{M}/视图/M3_结构与装配.html',f'{H}/视图/渲染/R2_profile.png',f'{M}/视图/渲染/M3_separated.png',
  f'{I}/验证/同驱动/两款同驱动.csv',f'{I}/验证/双向慢转/同轴8秒.csv']
 list_quick+=[f'{I}/{x}'for x in ['双模型核验.pdf','接触与装配核验.html','验证/原件索引.csv',
  '验证/静摩擦/八例/新旧对照.csv','验证/静摩擦/八例/三指原始峰值.csv','验证/静摩擦/地面/汇总.csv']]
 list_quick+=[f'{H}/模型/实测/{x}'for x in ['README.md','力矩记录.csv','角度阶次.py']]
-list_quick+=[f'{g}/视图/{k}-license.txt'for g in [H,M]for k in ['three','fflate']]
+list_quick+=[f'{g}/视图/{k}-license.txt'for g in [H,M,S]for k in ['three','fflate']]
+list_quick+=[f'{S}/{x}'for x in ['视图/J599_结构与装配.html','视图/J599_三次卡顿.html','视图/渲染/S3_profile.png','验证/所有试算.csv']]
+list_quick+=[f'{I}/验证/三次/双向慢转/同轴8秒.csv']
 def sha(s):return hashlib.sha256(s).hexdigest()
 class Verify(HTMLParser):
     def __init__(self,name,members):
@@ -39,19 +41,19 @@ def index(quick):
     return s.encode()
 def files(quick):
     if quick:return list_quick
-    fl=sp.check_output(['git','ls-files','-z','--',H,M,I,'模型核验/数据/牙面截面.csv'],cwd=root).decode().strip('\0').split('\0')
+    fl=sp.check_output(['git','ls-files','-z','--',H,S,M,I,'模型核验/数据/牙面截面.csv'],cwd=root).decode().strip('\0').split('\0')
     assert f'{I}/模型/双槽22D.npz'in fl and all(f in fl for f in list_quick)
-    assert not sp.check_output(['git','diff','HEAD','--name-only','--',H,M,I],cwd=root).strip()
-    unknown=sp.check_output(['git','ls-files','--others','--exclude-standard','-z','--',H,M,I],cwd=root)
+    assert not sp.check_output(['git','diff','HEAD','--name-only','--',H,S,M,I],cwd=root).strip()
+    unknown=sp.check_output(['git','ls-files','--others','--exclude-standard','-z','--',H,S,M,I],cwd=root)
     if unknown:raise ValueError('uncommitted deliverables: '+unknown.decode()[:300])
     return fl
 def step_only(dest):
     parts={
-        'J599_A_empty.step':root/H/'模型/CAD/J599_pair.step',
-        'J599_B_sockets.step':root/H/'模型/CAD/J599_pair_socket_metal.step',
-        'J599_C_128_pairs.step':root/H/'模型/CAD/J599_pair_full.step',
+        'J599_A_empty.step':root/S/'模型/CAD/J599_pair.step',
+        'J599_B_sockets.step':root/S/'模型/CAD/J599_pair_socket_metal.step',
+        'J599_C_128_pairs.step':root/S/'模型/CAD/J599_pair_full.step',
         'TE_M31_128_pairs.step':root/M/'模型/CAD/M3_pair.step'}
-    note="""25-35 N    /    J599 R2.3    /    TE D38999 M3.1
+    note="""25-35 N    /    J599 S3.0    /    TE D38999 M3.1
 
 J599_A_empty.step       无针插头 + 空孔插座                         441 个实体
 J599_B_sockets.step     无针插头 + 128 组金属插孔                  953 个实体
@@ -63,7 +65,8 @@ TE_M31_128_pairs.step   装配程序所用 TE 外形，128 对装齐       1,082
 CAD 不含线缆和尾罩。颜色、动画检视、接触力表和机器人接口另见完整工程包。
 
 手持样件只有插头未装针已经确认，插座内的金属插孔不能由照片判定。
-内部防松件按公开同系列记录和专利示例重建。齿数、预压与摩擦未做实物标定。
+J599 按样件反馈约旋松一圈出现三次卡顿，内置每圈三个阻力区的等效端面。实物齿数未知。
+TE 采用另一种双排齿和双片弹簧的候选结构。两款预压与摩擦均未做实物标定。
 这些文件仅供装配研究，不能直接用作加工图或实机操作限值。
 """
     dest.mkdir(exist_ok=True,parents=True);tmp=dest/'J35-STEP.part';name=dest/'J35-STEP.zip'

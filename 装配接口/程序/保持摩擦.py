@@ -12,7 +12,12 @@ def run(d,dest,seconds):
     m=mj.MjModel.from_xml_path(str(d/'data/grasp.xml'));assert m.nuserdata==5
     m.opt.gravity[:]=0.;hz=1920;m.opt.timestep=1./hz
     md=mj.MjData(m);md.qpos[-9:-6]=[-1100.,-1000.,1500.]
-    md.qpos[-6:-2]=[1.,0.,0.,0.];md.qpos[-2:]=[.5,.38*np.pi/34]
+    md.qpos[-6:-2]=[1.,0.,0.,0.];md.qpos[-2]=.5
+    meta=json.loads((d/'model_provenance.json').read_text())
+    p=base.parent/('J599-S3' if 'observed_turn'in meta else 'J599-R2')/'模型'
+    s=json.loads((p/'spec.json').read_text())
+    assert sha(p/'spec.json')==meta['law']['config']
+    md.qpos[-1]=.38*2.*np.pi/s['ratchet']['count']
     begin=md.qpos[-1];alerts={}
     def advance(data,n,tau=0.):
         a=np.empty((n,8));err=ct.create_string_buffer(256)
@@ -37,7 +42,6 @@ def run(d,dest,seconds):
             again=advance(cp,hz//16,-1.)
             assert np.array_equal(seq,again)and np.array_equal(snapshot(md),snapshot(cp))
         finally:mj.set_mju_user_warning(old)
-    p=base.parent/'J599-R2/模型';s=json.loads((p/'spec.json').read_text())
     L=s['ratchet'];R=.5*(L['face_ri']+L['face_ro']);b=.5*(s['shell']['nut_lip_r']+s['shell']['collar_r'][0])
     slope=L['height']*L['count']/(2.*np.pi*L['broad_fraction'])
     f=q[-1,6];cam=.35*6000*R*R;thrust=.35*80000*b*b;mu=.16

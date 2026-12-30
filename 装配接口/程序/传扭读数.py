@@ -28,7 +28,8 @@ def evaluate(asset,folder,destination=None):
     assert len(N)==s['stages']['finish']['steps']and np.all(abs(np.diff(t)-steps[1:])<1.e-9)
     W=torques[1:]*delta[:,None]
     bend=meta['law']['material']
-    comp=[r for r in csv.DictReader((base/'验证/慢速载荷/边界对照.csv').open(encoding='utf-8-sig'))if r['model']==meta['target'] and float(r['G_MPa'])==bend['G_ring']==bend['G_lip']and float(r['mu_thread'])==bend['mu_thread']]
+    reference=base/('验证/三次'if 'observed_turn'in meta else '验证')
+    comp=[r for r in csv.DictReader((reference/'慢速载荷/边界对照.csv').open(encoding='utf-8-sig'))if r['model']==meta['target'] and float(r['G_MPa'])==bend['G_ring']==bend['G_lip']and float(r['mu_thread'])==bend['mu_thread']]
     assert len(comp)==1
     q=comp[0]
     obs={}

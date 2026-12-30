@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><title>两款连接器 · 接触与装配核验</title>
+<style>
+:root{color-scheme:light dark;--back:#f3f6f6;--sheet:#fff;--ink:#112b36;--dim:#4d6671;--blue:#006480;--faint:#e8f3f6;--orange:#a34710;--edge:#cedadc;--wear:#fbefe1;--teal:#176958;--caption:#62757a}
+@media(prefers-color-scheme:dark){:root{--back:#0c151b;--sheet:#132229;--ink:#ecf4f7;--dim:#abc0ca;--blue:#82dbf2;--faint:#173841;--orange:#ffc286;--edge:#32474e;--wear:#482d16;--teal:#93d8ba;--caption:#adbdc0}}
+*{box-sizing:border-box}body{color:var(--ink);background:var(--back);margin:0;font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1200px;margin:auto;padding:25px 30px 60px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3.2vw,34px);line-height:1.34;letter-spacing:.01em}h2{font-size:20px;line-height:1.45}h3{font-size:16px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+header,nav,.flex,.spread,.tags,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px}header,.spread{justify-content:space-between}header{padding:0 0 18px;border-bottom:1px solid var(--edge)}header nav{gap:16px;font-size:14px}.brow{font-weight:600;letter-spacing:.08em;color:var(--blue);margin-bottom:6px;font-size:13px}.intro{margin:18px 0;max-width:70em}#preview{background:var(--wear);padding:10px 12px;margin:14px 0}
+button,select{font:inherit;font-size:14px;line-height:1.4;color:var(--ink);background:var(--sheet);border:1px solid var(--edge);padding:8px 12px;cursor:pointer;border-radius:5px;white-space:nowrap}button[aria-pressed=true]{font-weight:600;border-color:var(--blue);background:var(--faint);color:var(--blue)}button:hover,select:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible{outline:2px solid var(--orange)}.sheet{border:1px solid var(--edge);background:var(--sheet);border-radius:10px;padding:19px 21px;min-width:0;margin-top:16px}
+small,.minor,.hint,footer,summary{font-size:13px;color:var(--dim)}.hint{margin-top:10px}.tags{gap:7px}.controls{gap:18px;margin:16px 0 13px}.panel{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:22px}.panel aside{min-width:0;border-left:1px solid var(--edge);padding-left:18px}.em{color:var(--blue);font-variant-numeric:tabular-nums;font-size:20px;font-weight:600}.gauge{font-weight:600;font-size:14px;color:var(--orange)}canvas{display:block;width:100%;height:220px;cursor:crosshair;touch-action:pan-y}.line{display:flex;align-items:center;gap:15px;margin:4px 0}.line input{flex:1;min-width:60px;accent-color:var(--blue)}.line output{min-width:68px;text-align:right;color:var(--dim)}.note{margin-top:12px;border-left:3px solid var(--orange);padding:9px 12px;background:var(--wear);font-size:13px}#stages{margin-top:9px}#stages button{padding:5px 10px;font-size:13px}
+dl{margin:9px 0;font-size:14px}dl div{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--edge);padding:7px 0;gap:8px}dt{color:var(--dim)}dd{margin:0;font-weight:550;text-align:right}
+table{margin-top:9px;width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}td,th{text-align:right;padding:10px 8px;border-bottom:1px solid var(--edge)}th{font-weight:500;color:var(--dim);font-size:13px}td:first-child,th:first-child{text-align:left}td b{font-weight:550}tr.active>td{background:var(--faint)}th span,td small{display:block}thead button{padding:0}.soft{color:var(--orange)}.ok{color:var(--teal)}.cellBtn{border:none;background:none;padding:3px 0;text-align:left;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:19px}.split>div{min-width:0}.split p{font-size:14px}.scroll{max-width:100%;overflow-x:auto;padding-bottom:2px}.scroll table{white-space:nowrap}.detail{padding-top:18px}.detail h3{font-size:17px}.datum{margin-top:12px;background:var(--faint);padding:12px 15px;border-radius:6px}.datum p{margin:2px 0}.left{text-align:left}.metric{font-size:19px;color:var(--blue);font-weight:550}.regular{font-size:14px;color:var(--ink)}
+summary{cursor:pointer;padding:10px 0}details{margin-top:12px}footer{padding:18px 0 0}code{font-size:.9em}
+@media(max-width:950px){.panel{grid-template-columns:1fr;gap:13px}.panel aside{border-left:0;border-top:1px solid var(--edge);padding:12px 0 0}.panel dl{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px}.split{grid-template-columns:1fr}.controls{gap:10px}main{padding:19px}}
+@media(max-width:600px){main{padding:15px 9px 30px}.sheet{padding:14px 11px}.panel dl{grid-template-columns:1fr}h2{font-size:18px}button,select{font-size:13px;min-height:40px;padding:7px 9px}.tags{gap:6px}.tags button{flex-grow:1}.controls{margin:12px 0}table,th{font-size:12px}td,th{padding:8px 6px}canvas{height:200px}.em{font-size:18px}.narrowHide{display:none}.line{gap:7px}.intro{font-size:14px}#stages button{min-height:38px}.scroll{scrollbar-width:thin}.gridlong{min-width:634px}.cellBtn{white-space:normal;font-size:12px}#cases td:first-child{overflow-wrap:anywhere}#grades{table-layout:fixed}#grades th:first-child{width:25%}.sheet details{margin-top:6px}}
+</style></head>
+<body><main>
+<header><div><div class="brow">地面装配研究　 /　 25-35 N　 /　 基线 4</div><h1>接触与装配核验</h1></div><nav><a href="打开模型.html">模型总览</a><a href="../J599-S3/视图/J599_三次卡顿.html">手持样件</a><a href="三指地面回放.html">三指回放</a></nav></header>
+<p id="preview" hidden>预览 · 部分整程仍在计算。空白项尚无判定。</p>
+<p class="intro">J599 按旋松约一圈出现三次明显卡顿的观察拟合。TE 采用独立的双排防松结构。两者都用同一套机械臂程序检验。几何与计算核查可以支持仿真对照，实物的绝对握力和扭矩还需标定。</p>
+<section class="sheet">
+<div class="spread"><h2>01　整圈旋合、卸载和拆下</h2><span class="minor">三维检具 · 8 个自由度 · 不含机械手</span></div>
+<div class="controls"><div class="tags" id="models"><button data-k="A">J599 A　空孔</button><button data-k="B">J599 B　装孔</button><button data-k="C">J599 C　满针</button><button data-k="TE">TE　满针</button></div>
+<label class="minor">积分频率　<select id="hz" aria-label="积分频率"></select></label></div>
+<div class="panel"><div>
+<div class="spread"><b id="directions" class="em"></b><label class="minor"><select id="field" aria-label="图示读数"><option value="5">驱动力矩　N·m</option><option value="1">本体深度　mm</option><option value="7">止口轴向力　N</option><option value="6">牙面法向力之和　N</option><option value="2">螺套退量　mm</option><option value="4">螺套角速度　rad/s</option></select></label></div>
+<canvas id="graph" aria-label="全程力矩、位移和接触反力曲线"></canvas>
+<div class="line"><input type="range" id="slide" min="0" step="1" aria-label="完整转动的模拟时间"><output id="at"></output></div>
+<div class="tags" id="stages"></div>
+<p class="hint">图中的短竖线标记旋松近停。横轴为经过时间。扫描曲线显示抽样时刻，近停和极值读取逐步记录。全部读数来自施加弹性驱动的试验，未给定本体进给速度。</p>
+</div><aside>
+<h3 id="station"></h3><dl id="reading"></dl><p class="minor" id="angle"></p>
+</aside></div>
+<div class="scroll"><table class="gridlong"><thead><tr><th>积分频率</th><th>旋紧低速段<span>全部 / 已抵肩</span></th><th>旋松途中<span>近停次数</span></th><th>牙面最大压入<span>μm</span></th><th>保持最小肩力<span>N</span></th><th>结果</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p class="note" id="turnnote"></p>
+<details><summary>怎样读近停、接触力和穿入保护</summary>
+<div class="split"><div><h3>近停是运动指标</h3><p>弹性手柄的转速为 1.55 rad/s，刚度 3.5 N·m/rad，阻尼 0.030 N·m·s/rad。螺套速度绝对值低于手柄转速的 5% 且持续至少 10 ms 记一段。起步、终点和螺纹脱开后的停转单列。旋紧时另列整段已经承受金属止口压力的次数。</p></div><div><h3>接触量的边界</h3><p>牙面读数是多个局部法向压力的标量和，方向可以相互抵消。止口反力、三指法向力和外部扭矩分别计算。原 20 μm 穿入保护一直保留。通过保护只说明这次积分没有越界。</p></div></div>
+</details></section>
+<section class="sheet">
+<div class="spread"><h2>02　三指手从托盘到撤手</h2><a class="minor" href="三指地面回放.html">查看 2042 的三指动作 ↗</a></div>
+<p class="hint">相同八组输入、相同控制和判定程序。选某一行查看指力和停止原因。6 mm 为途中记录点，7.85 mm 为名义交接位。撤手后金属止口持续承载才计入完成。</p>
+<div class="datum" id="score"></div>
+<table id="grades"><thead><tr><th>工况</th><th>旧 TE M2</th><th>J599 C</th><th>TE M3.1</th></tr></thead><tbody id="cases"></tbody></table>
+<div id="single" class="detail"></div>
+</section>
+<section class="sheet">
+<div class="spread"><h2>03　单项力学校验</h2><span class="minor">不以装配得分反推材料参数</span></div>
+<div class="split detail"><div><h3>牙面对轴向载荷的传递</h3><div class="metric" id="moment"></div>
+<p>在螺套上施加已知轴向载荷和弹性驱动，单独核对导程、平均扭矩和摩擦功。这个试验移除了针孔、密封、止退件和手指。此表采用滑动迭代上限 8 次的独立受力对照，整圈采用上限 64 次。</p>
+<div class="scroll"><table><thead><tr><th>外载 N</th><th>方向</th><th>导程 mm</th><th>扭矩 N·m</th><th>偏差</th></tr></thead><tbody id="laws"></tbody></table></div>
+</div><div><h3>分区边界会不会制造卡顿</h3><div class="metric" id="sector"></div><p>转动接触计算的分区边界，保持几何和加载不动。下表比较同一段工作牙的两种计算方式。接触特征改为检查相邻分区中确实共享顶点的牙面，交界处的假停顿就能被识别。</p>
+<table><thead><tr><th>边界偏角</th><th>修正前位置</th><th>修正后位置</th></tr></thead><tbody id="zones"></tbody></table>
+</div></div>
+<p class="hint" id="lawNote"></p>
+</section>
+<footer>页面只读取已完成的记录。压力和速度均为模拟值。手持样件的插座是否装入金属插孔未知，A 与 B 并列。C 为额外的满针配置。TE 的内部齿形采用公开候选结构。具体制造公差、摩擦、预紧和密封刚度未在实物上测量。</footer>
+</main><script type="application/json" id="proof">@@DATA@@</script>
+<script>
+const payload=JSON.parse(document.getElementById('proof').textContent),el=s=>document.getElementById(s),round=(v,n=2)=>v==null?'—':Number(v).toFixed(n)
+const marks={SEATED_AND_LOADED:'持续抵肩',SEATED_THEN_RELAXED:'抵肩后卸载',STOP_KEY:'寻键中止',STOP_ROTATION:'旋进中止',STOP_TRANSFER:'交接中止',INCOMPLETE:'未完成'}
+const label=v=>v?(marks[v]||v):'待计算'
+const name={A:'J599 A',B:'J599 B',C:'J599 C',TE:'TE M3.1'},num=x=>x.toLocaleString('zh-CN')
+const cell=(s,tag='td')=>'<'+tag+'>'+s+'</'+tag+'>'
+const tr=(s,active=false)=>'<tr'+(active?' class="active"':'')+'>'+s+'</tr>'
+let key='A',frequency='7680',id='2042_local',series,ref,evt,which=0
+el('preview').hidden=!payload.preview
+function nearest(t){
+ let i=0,j=series.length-1
+ while(i+1<j){let m=(i+j)>>1;if(series[m][0]<t)i=m;else j=m}
+ return Math.abs(series[j][0]-t)<Math.abs(series[i][0]-t)?j:i
+}
+function details(pairs){return pairs.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')}
+function chart(){
+ const c=el('graph'),W=c.clientWidth,H=c.clientHeight,dpr=Math.min(3,devicePixelRatio||1),g=c.getContext('2d'),css=getComputedStyle(document.documentElement),color=n=>css.getPropertyValue('--'+n).trim()
+ c.width=W*dpr;c.height=H*dpr;g.scale(dpr,dpr)
+ let L=48,R=W-12,T=17,B=H-29
+ const f=Number(el('field').value),end=series.at(-1)[0],vals=series.map(p=>p[f])
+ let low=Math.min(...vals,0),high=Math.max(...vals,.01)
+ const total=high-low
+ low-=.045*total;high+=.045*total
+ const x=t=>L+t/end*(R-L),y=v=>B-(v-low)/(high-low)*(B-T)
+ const line=(x1,y1,x2,y2,col,w=.85)=>{g.beginPath();g.strokeStyle=color(col);g.lineWidth=w;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+ g.font='11px system-ui';g.textBaseline='middle';g.textAlign='right'
+ for(let i=0;i<5;i++){
+  const v=low+(high-low)*i/4
+  line(L,y(v),R,y(v),'edge');g.fillStyle=color('dim');g.fillText(round(v,total>100?0:total>3?1:2),L-6,y(v))
+ }
+ if(low<0&&high>0)line(L,y(0),R,y(0),'dim',1)
+ for(const [i,e]of evt.entries()){
+  g.fillStyle=color('wear');g.fillRect(x(e.start_s),T,Math.max(2,x(e.end_s)-x(e.start_s)),B-T)
+  line(x(e.start_s),T,x(e.start_s),T+10,'orange',1.4)
+ }
+ let left=x(ref.reverse_start_s);g.fillStyle=color('dim');g.textAlign='center'
+ for(let i=0;i<=5;i++){g.textAlign=i==0?'left':i==5?'right':'center';g.fillText(round(i*end/5,1)+(i==5?' s':''),x(i*end/5),B+15)}
+ if(left<R){g.fillStyle=color('dim');g.textAlign='center';g.fillText('开始旋松',left,9);g.setLineDash([4,4]);line(left,T,left,B,'dim');g.setLineDash([])}
+ g.beginPath();g.strokeStyle=color('blue');g.lineWidth=1.35
+ series.forEach((p,i)=>i?g.lineTo(x(p[0]),y(p[f])):g.moveTo(x(p[0]),y(p[f])));g.stroke()
+ const point=series[which];line(x(point[0]),T,x(point[0]),B,'ink')
+ g.fillStyle=color('orange');g.beginPath();g.arc(x(point[0]),y(point[f]),3.4,0,Math.PI*2);g.fill()
+}
+function at(i){
+ which=Math.max(0,Math.min(i,series.length-1));const q=series[which]
+ el('slide').value=which;el('at').textContent=round(q[0],3)+' s'
+ const n=evt.findIndex(e=>q[0]>=e.start_s&&q[0]<=e.end_s)
+ let phase=q[0]>ref.reverse_start_s?(q[0]>ref.mesh_free_by_s?'脱开':'旋松'):q[0]>=ref.first_shoulder_s?'抵肩与卸载':'旋紧'
+ if(n>=0)phase='旋松 · 第 '+(n+1)+' 次近停'
+ el('station').textContent=name[key]+'　'+phase
+ el('reading').innerHTML=details([['本体深度',round(q[1],3)+' mm'],['螺套退量',round(q[2],3)+' mm'],['驱动力矩',round(q[5],3)+' N·m'],['止口反力',round(q[7],2)+' N'],['有载针孔',q[8]+' 对'],['牙面法向力之和',round(q[6],2)+' N']])
+ el('angle').textContent=n<0?'近停位置均以开始旋松为零点。':'位置 '+round(evt[n].deg,1)+'°，持续 '+round(evt[n].duration_ms,2)+' ms。'
+ el('stages').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===which)))
+ chart()
+}
+function load(){
+ let source=payload.states[key];const keys=Object.keys(source)
+ if(!keys.includes(frequency))frequency=keys[0]
+ el('hz').innerHTML=keys.map(t=>'<option value="'+t+'">'+num(+t)+' Hz</option>').join('');el('hz').value=frequency
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k==key)))
+ const sel=source[frequency];series=sel.draw;ref=sel.record;evt=(ref.loosen?.events||[]).filter(e=>e.kind==='行程中')
+ el('directions').textContent=ref.cycle_ok?'旋紧途中 '+ref.tighten.in_travel+' 次　旋松途中 '+ref.loosen.in_travel+' 次':'该次未完成'
+ el('slide').max=series.length-1;el('stages').replaceChildren()
+ function append(text,t){if(!Number.isFinite(t)||t>series.at(-1)[0])return
+ let b=document.createElement('button');b.textContent=text;b.dataset.i=nearest(t);b.onclick=()=>at(+b.dataset.i);el('stages').append(b)}
+ append('旋紧',2);append('抵肩',ref.first_shoulder_s);append('卸载',ref.reverse_start_s-.25)
+ evt.forEach((e,i)=>append('近停 '+(i+1),(e.start_s+e.end_s)/2))
+ append('脱开',ref.mesh_free_by_s)
+ el('rates').innerHTML=keys.map(f=>{let d=source[f].record,b=d.tighten;return tr(cell(num(d.hz)+' Hz')+cell(b?b.n+' / '+b.on_stop:'—')+cell(d.loosen?.in_travel??'—')+cell(round(d.interference_um,3))+cell(round(d.hold_min_shoulder_N,2))+cell(d.cycle_ok?'拆下完成':d.error||'未完成'),frequency===f)}).join('')
+ const caution=key=='TE'?'TE 的结果单独计算，没有把手持 J599 的三次阻力设到 TE 上。':key=='C'?'C 是装齐接触件的预测。旋松时针孔阻力可能让一次过坡出现多个低速段。':'A、B 只知道手持样件约一圈卡三次。初始相位、阻矩大小和具体齿形没有实测。'
+ el('turnnote').textContent=caution+' 当前档的旋松近停起点为 '+(evt.length?evt.map(e=>round(e.deg,1)+'°').join('、'):'无')+'。保持载荷会受积分步长和驱动预紧影响。'
+ at(nearest(evt.length ? 0.5*(evt[0].start_s+evt[0].end_s):ref.reverse_start_s))
+ const m=key==='TE'?'TE':'C',arr=payload.force.filter(x=>x.case===m),p=payload.sector.filter(x=>x.model===m)
+ el('moment').textContent='平均扭矩最大相对偏差 '+round(100*Math.max(...arr.map(x=>x.relative_error)),3)+'%'
+ el('laws').innerHTML=arr.map(x=>tr(cell(x.load_N)+cell(x.sign>0?'旋进':'旋出')+cell(round(x.lead_mm_rev,4))+cell(round(x.prediction_Nm,4))+cell(round(x.relative_error*100,2)+'%'))).join('')
+ el('sector').textContent='出现长停顿的试验从 '+p.filter(x=>x.before_n).length+' 组降至 '+p.filter(x=>x.after_n).length+' 组'
+ el('zones').innerHTML=p.map(x=>tr(cell(x.phase_deg+'°')+cell(x.before_angles.split(' ').filter(Boolean).map(v=>round(+v,1)+'°').join('、')||'无')+cell(x.after_angles||'无'))).join('')
+ el('lawNote').textContent='这里显示 '+(m=='TE'?'TE 的独立对照。':'J599 满针配置的螺纹与分区对照。三种装针状态共用工作螺纹。')+' 计算核对无法确定实际材料摩擦、预紧或允许载荷。'
+}
+function select(ident){
+ id=ident
+ const cases=payload.cases
+ function score(k){return cases.filter(r=>(k==='old'?r.old:r[k]?.status)==='SEATED_AND_LOADED').length}
+ const present=cases.reduce((n,r)=>n+Number(!!r.C)+Number(!!r.TE),0)
+ el('score').textContent='旧 TE M2 归档 '+score('old')+'/8。'+(present===16?'J599 C '+score('C')+'/8，TE M3.1 '+score('TE')+'/8。每个判定均从本次原始结果读取。':'新版已收齐 '+present+' / 16 份原判，尚未汇总。')
+ function nameOf(c){return c.split('_')[0]+' '+(c.includes('preset')?'大角程':c.includes('uniform')?'均匀':c.includes('edge')?'边缘':'局部')}
+ const status=t=>'<span class="'+(t==='SEATED_AND_LOADED'?'ok':t?'soft':'minor')+'">'+label(t)+'</span>'
+ el('cases').innerHTML=cases.map(x=>tr(cell('<button class="cellBtn" data-id="'+x.id+'">'+nameOf(x.id)+'</button>')+cell(status(x.old))+['C','TE'].map(m=>cell(status(x[m]?.status)+(x[m]?.gap!=null?'<small>'+round(x[m].gap,3)+' mm</small>':''))).join(''),x.id===id)).join('')
+ el('cases').querySelectorAll('button').forEach(b=>{b.onclick=()=>select(b.dataset.id);b.setAttribute('aria-pressed',String(b.dataset.id===id))})
+ const q=cases.find(r=>r.id===id)
+ el('single').innerHTML='<h3>'+nameOf(id)+' · 逐指峰值</h3><div class="split">'+['C','TE'].map(k=>{
+ let r=q[k];if(!r)return '<div><p class="hint">'+name[k]+' 尚无结果</p></div>'
+ return '<div><p class="hint"><b>'+name[k]+'</b>　'+label(r.status)+' · '+num(r.steps)+' 步</p><dl>'+details([['法向峰值 F1 / F2 / F3',r.N.map(v=>round(v)).join(' / ')+' N'],['合力峰值 F1 / F2 / F3',r.net.map(v=>round(v)).join(' / ')+' N'],['实际交接深度',r.handoff==null?'—':round(r.handoff,3)+' mm'],['撤手后止口最小反力',r.hold==null?'未进入保持':round(r.hold,2)+' N'],['保持期有载接触件',r.pairs==null?'—':r.pairs+' 对']])+'</dl></div>'
+ }).join('')+'</div><p class="minor">每指独立取峰，不一定同时发生。法向力按各接触点标量求和，合力按向量相加。表中的毫米数为本体距名义金属止口的剩余距离。</p>'
+}
+el('field').onchange=chart;el('hz').onchange=()=>{frequency=el('hz').value;load()}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{key=b.dataset.k;load()})
+el('graph').onpointermove=e=>{if(e.pointerType!='mouse'&&!e.buttons)return;const r=e.target.getBoundingClientRect();at(nearest((e.clientX-r.left-48)/(r.width-60)*series.at(-1)[0]))}
+el('slide').oninput=()=>at(+el('slide').value);window.onresize=chart
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',chart)
+load();select(id)
+</script></body></html>

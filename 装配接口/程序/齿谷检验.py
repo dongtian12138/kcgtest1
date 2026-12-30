@@ -16,12 +16,17 @@ def build(folder,td):
     run=c.CDLL(str(lib)).probe
     run.argtypes=[c.c_void_p,c.c_void_p,c.c_double,c.c_int,c.c_void_p,c.c_char_p];run.restype=c.c_int
     return run
-def probe(folder):
+def probe(folder,destination=None):
+    meta=json.loads((folder/'model_provenance.json').read_text())
+    sample='observed_turn'in meta
+    dest=destination or (root/'验证/压力/静置' if 'metal_sliding' in meta else root/'验证/跨界/齿谷' if sample else dst)
+    src=root.parent/('J599-S3'if sample else 'J599-R2')/'模型'
+    assert meta['target']!='TE' and sha(src/'spec.json')==meta['law']['config']
     m=mj.MjModel.from_xml_path(str(folder/'data/grasp.xml'))
     two=mj.mj_name2id(m,mj.mjtObj.mjOBJ_TENDON,'j599_face_phase')>=0
     assert m.nq==24 and m.joint('spin').qposadr[0]==23
-    table=np.loadtxt(root.parent/'J599-R2/模型/力学/spring.csv',delimiter=',',skiprows=1)
-    spec=json.loads((root.parent/'J599-R2/模型/spec.json').read_text())
+    table=np.loadtxt(src/'力学/spring.csv',delimiter=',',skiprows=1)
+    spec=json.loads((src/'spec.json').read_text())
     L=spec['ratchet'];R=.5*(L['face_ri']+L['face_ro']);phase=2*np.pi/L['count']
     mid=L['broad_fraction'];h=L['height'];mu=.16
     collar=.5*(spec['shell']['nut_lip_r']+spec['shell']['collar_r'][0])
@@ -66,11 +71,15 @@ def probe(folder):
     payload=dict(algorithm=name,provenance_sha=sha(folder/'model_provenance.json'),
       coupling_sha=sha(folder/'physics/coupling.hpp'),horizon_s=.025,ramp_start_s=.0125,
       ratio_for_onset=.001,angle_pitch_rad=phase,mu=mu,bearing_mu=.08,rows=rows)
-    dst.mkdir(parents=True,exist_ok=True)
-    (dst/(name+'齿谷.json')).write_text(json.dumps(payload,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
-    np.savetxt(dst/(name+'齿谷.csv'),np.array(samples),delimiter=',',fmt='%.12g',comments='',
+    dest.mkdir(parents=True,exist_ok=True)
+    (dest/(name+'齿谷.json')).write_text(json.dumps(payload,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
+    np.savetxt(dest/(name+'齿谷.csv'),np.array(samples),delimiter=',',fmt='%.12g',comments='',
          header='ramp_Nm_s,t_s,play_mm,angle_change_rad,rate_rad_s,applied_Nm,internal_Nm,thrust_N,phase_row_Nm')
     print(name,'zero max',max(a['peak_no_drive_rad_s']for a in rows if not a['ramp_Nm_s']),
           'onsets',[(a['hz'],round(a['onset_Nm'],5)if a['onset_Nm']is not None else None,round(a['analytic_Nm'],5))for a in rows if a['ramp_Nm_s']],flush=True)
 if __name__=='__main__':
-    for f in sys.argv[1:]:probe(Path(f))
+    import argparse
+    p=argparse.ArgumentParser()
+    p.add_argument('folders',type=Path,nargs='+')
+    p.add_argument('--out',type=Path);a=p.parse_args()
+    for f in a.folders:probe(f,a.out)

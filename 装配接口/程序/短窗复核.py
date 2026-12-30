@@ -7,7 +7,8 @@ import numpy as np,tempfile,subprocess as sp,os,sys,json,csv,argparse
 from 峰段复核 import read,digest,metrics,run
 import mujoco as mj
 base=Path(__file__).resolve().parents[1]
-def compile_window(build,path,coupled=False):
+def compile_window(build,path,coupled=False,source_hz=7680):
+    if source_hz not in (7680,15360):raise ValueError(source_hz)
     if coupled:
         # Optional numerical counterexample. Never installed in the controller.
         plant=(build/'finish/plant.hpp').read_text()
@@ -69,6 +70,7 @@ def compile_window(build,path,coupled=False):
     if is_L:
         s=s.replace(point,point+'\n            if(index_probe+1==std::atoi(std::getenv("SAMPLE_STEPS")))return;')
         s=s.replace('.visit(at,p,memory,a,sensor,wrist,out);','.visit(at,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);')
+    s=s.replace('p.sys.hz!=7680','p.sys.hz!='+str(source_hz))
     f=path/'probe.cpp';so=path/'probe.so';f.write_text(s)
     sdk=Path(mj.__file__).resolve().parent
     sp.run(['g++','-std=c++17','-march=native','-fPIC','-shared','-O3','-ffp-contract=off',

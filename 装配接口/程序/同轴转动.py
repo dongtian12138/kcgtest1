@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import tempfile,subprocess as sp
 from importlib import import_module
 from 物理回读 import sdk,home,read,sha,Model,mj
-def build(d,axial):
+def build(d,axial,cycle=False):
     nq=3 if axial else 9
     with tempfile.TemporaryDirectory()as scratch:
         td=Path(scratch)
@@ -35,7 +35,7 @@ def build(d,axial):
             '-I'+str(td),'-I'+str(d/'finish'),'-I'+str(d/'control'),'-I'+str(sdk/'include'),
             str(sdk/'libmujoco.so.3.3.7'),'-Wl,-rpath,'+str(sdk),'-o',str(so)],check=True)
         lib=ct.CDLL(str(so))
-    f=lib.operate
+    f=lib.full_turn if cycle else lib.operate
     f.restype=ct.c_int;f.argtypes=[ct.c_void_p,ct.c_void_p,ct.c_char_p,ct.c_int,ct.c_void_p,ct.c_void_p,ct.c_char_p]
     return f
 def bench(folder,axial):
@@ -80,7 +80,9 @@ def bench(folder,axial):
 def run(folder,hzs,dest,axial,depth0=12.35,speed=1.55,damping=.030,stiffness=3.5):
     meta=read(folder/'model_provenance.json');key=meta['target']
     assert meta['source_nq']==24
-    z=Model(key);sys.path.insert(0,str(z.model))
+    z=Model.from_build(meta)
+    if z.sample:raise ValueError('Use 整圈转动.py for S3. A 42-degree window is too short to verify the reported catches.')
+    sys.path.insert(0,str(z.model))
     D=import_module(('te38999' if z.te else 'j599')+'.dynamics')
     if not (np.isfinite([depth0,speed,damping,stiffness]).all() and speed>0 and stiffness>0 and damping>=0):raise ValueError('drive scalars')
     if any(h<=0 for h in hzs):raise ValueError('frequency')
@@ -92,17 +94,21 @@ def run(folder,hzs,dest,axial,depth0=12.35,speed=1.55,damping=.030,stiffness=3.5
     phi=round((depth0-zero)/D.h/pitch)*pitch
     depth=zero+phi*D.h
     assert abs(depth-depth0)<.09 and D.G.signed(depth,phi)>0.
-    m=bench(folder,axial);go=build(folder,axial)
+    go=build(folder,axial)
     asset=folder/'finish/socket.bin'
     assert sha(asset)==meta['thread']['out_sha']
     mode=('TE'if z.te else key+('_双侧' if 'valley'in meta else '_单侧'))
     if 'drift'in meta.get('valley',''):mode+='_低漂移'
     if 'tangential'in meta.get('valley','') or 'blade_history' in meta:mode+='_切向弹性'
     if axial:mode+='_理想轴'
+    if 'thread_witness' in meta and dest==home/'验证/三维旋转':dest=home/'验证/逐牙/三维旋转'
     dest.mkdir(parents=True,exist_ok=True)
     rows=[];failures=[]
     for hz in hzs:
         for sign in (1,-1):
+            # A penetration stop can interrupt contact setup before tune()
+            # restores the temporary tendon. Always start from a fresh model.
+            m=bench(folder,axial)
             m.opt.timestep=1./hz;d=mj.MjData(m)
             d.qpos[-2:]=[z.half,phi]
             d.qpos[0 if axial else 2]=-depth

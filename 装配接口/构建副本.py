@@ -13,13 +13,24 @@ def swap(f,a,b,count=1):
 def section(f,a,b,repl):
     t=f.read_text();i=t.index(a);j=t.index(b,i+len(a))
     f.write_text(t[:i]+repl+t[j:])
-def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False,elastic=None):
+def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False,elastic=None,local_support=False,sample=None,foundation=False,forecast_um=None,incident=False,slip=None,legacy=False):
+    if sample is None:sample=variant!='TE' and not (both or fine)
+    explicit=local_support or foundation or forecast_um is not None or incident or slip is not None
+    if legacy and explicit:raise ValueError('choose either the historical or a specified metal law')
+    if not explicit and not legacy and not (both or fine) and elastic is not False:
+        slip=64
+    if slip is not None:
+        if slip not in (0,1,2,4,8,16,32,64):raise ValueError('sliding correction iterations')
+        incident=True
+    if incident:
+        if foundation or local_support or forecast_um is not None:raise ValueError('choose a single contact method')
+        foundation=True;local_support=True;forecast_um=20
     if elastic is None:elastic=not (both or fine)
     src=Path(src).resolve(strict=True);dest=Path(dest).resolve()
     if dest.exists()or dest.is_relative_to(src):raise ValueError('choose a new destination outside the original program')
     dest.parent.mkdir(exist_ok=True,parents=True)
     if shutil.disk_usage(dest.parent).free<305*2**30:raise RuntimeError('retaining 300 GiB free space')
-    material=Model(variant)
+    material=Model(variant,sample)
     if not (src/'physics/coupling.hpp').is_file()or sha(src/'finish/insert_load.hpp')!='7afba12996c8befc5c51137c37fedf06203b8ad3af6f4377c195c07d1828e12a':
         raise ValueError('unsupported insert source')
     if not (src/'finish/socket.bin').is_file()or sha(src/'finish/socket.bin')!='a32949f1e69be52bb66bc18832a05fee65a1e5bc82bba04f2178826316c0a1af':
@@ -41,6 +52,9 @@ def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False,
         if base.nq not in (24,30)or base.joint('play').qposadr[0]!=base.nq-2 or base.joint('spin').qposadr[0]!=base.nq-1:raise ValueError('joint layout')
         V=dict(version=material.spec['version'],target=variant,metal_pairs=material.npairs,source_nq=base.nq,
          definition_sha256=sha(material.model/'parts.json'),glb_sha256=sha(material.glb))
+        if sample:
+            V['observed_turn']={'equivalent_order':material.L['count'],'supplier_confirmed':False,
+              'calibration':sha(material.model.parent/'样件记录.json'),'hardware_state':variant}
         V['grip_parts']=material.scene(front,front)
         from 导向 import audit
         audit(d,material.keys,material.S)
@@ -134,6 +148,11 @@ def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False,
         swap(cross,'           cross.orphan++;continue;',
                    '           if(certified_disjoint(a,b)){--cross.active;continue;}\n           cross.orphan++;continue;')
         V['crossing_recheck']='strict separated projection intervals only'
+        if local_support:
+            from 程序.局部牙侧 import install
+            install(d/'finish',d/'finish',incident)
+            if incident:V['incident_support']=sha(root/'模型/跨界牙侧.hpp')
+            V['thread_witness']='sector and half-pitch span, support-cone priority'
         fn=d/'finish/insert_load.hpp'
         prefix=fn.read_text().split('struct Profile {')[0].replace('#include "points.hpp"','#include "points.hpp"\n#include "mate_tables.hpp"')
         fn.write_text(prefix+(root/'模型/插芯.hpp').read_text())
@@ -154,6 +173,23 @@ def prepare(src,dest,variant='TE',step=.5,properties=None,both=False,fine=False,
         swap(fn,'auto p=rel.apply({17.5*std::cos(a),17.5*std::sin(a),0.});','auto p=rel.apply({19.335*std::cos(a),19.335*std::sin(a),article::shoulder});')
         swap(fn,'auto g=p[2]+14.60499966;', 'auto g=p[2];')
         swap(fn,'g,.26,0.);','g,.26,0.,.0006);')
+        if forecast_um is not None and (not foundation or forecast_um not in (2,20,80)):
+            raise ValueError('a predictive candidate horizon requires the compliant normal law')
+        if foundation:
+            if not local_support:raise ValueError('use --local-support for the metal compliance model')
+            law=root/'模型/金属接触.hpp'
+            swap(fn,'    void solve(){',law.read_text()+'    void solve(){')
+            swap(fn,'mj_makeConstraint(m,d); inside.tune(m,d);','mj_makeConstraint(m,d); inside.tune(m,d); metal_rows();')
+            swap(fn,'g,.26,0.,.0006);','g,.26,mesh.skin,.0006);')
+            if forecast_um is not None:
+                swap(d/'finish/surface.hpp','radius=.16,skin=.002;',f'radius=.16,skin={forecast_um*.001:.6f};')
+            if slip is not None:
+                mfile=root/'模型/滑动修正.hpp'
+                head=mfile.read_text().replace('J35_SLIP_COUNT',str(slip))
+                swap(fn,'    void solve(){',head+'    void solve(){')
+                swap(fn,'        mj_step2(m,d);','        metal_slip();mj_step2(m,d);')
+                V['metal_sliding']=dict(sha=sha(mfile),corrector_iterations=slip)
+            V['metal_law']=dict(source=sha(law),forecast_um=forecast_um or 2,thread_N_per_mm_per_turn=80000.,seat_N_per_mm=150000.,damping_ratio=.35)
         if base.nq==24:
             swap(fn,'            else if(f>=0){','            else if(f>=0&&(x==sys.shell||y==sys.shell)){type=OTHER;row.unknown++;}\n            else if(f>=0){')
         swap(fn,'        loaded=__builtin_popcountll(ids[0])+__builtin_popcountll(ids[1]);','''        // Pure reporting. The spin joint is clockwise in the original ring frame.
@@ -203,6 +239,18 @@ if __name__=='__main__':
     mode.add_argument('--both',action='store_true',help='Earlier J599 two-flank trial without tangential history.')
     mode.add_argument('--fine',action='store_true',help='J599 only. Two flanks with reduced numerical slip at rest.')
     mode.add_argument('--elastic',action='store_true',help='Default: carry bounded tangential deformation at the retaining mechanism and thrust faces.')
+    p.add_argument('--local-support',action='store_true',help='Keep a certified vertex/edge witness for each missing turn where one exists.')
+    version=p.add_mutually_exclusive_group()
+    version.add_argument('--sample',action='store_true',help='J599 only. Use the S3 sample profile with three equivalent events per turn.')
+    version.add_argument('--r2',action='store_true',help='Use the archived J599 68-period hypothesis, only for comparison.')
+    p.add_argument('--foundation',action='store_true',help='Use the implicit thread and shoulder spring law with --local-support.')
+    p.add_argument('--forecast-um',type=int,choices=[2,20,80],help='Positive-gap candidate distance in micrometres. The force reference stays at zero gap.')
+    p.add_argument('--incident',action='store_true',help='Compliant metal contact with adjacent-sector mesh feature checks.')
+    p.add_argument('--slip',type=int,choices=[0,1,2,4,8,16,32,64],help='Use incident supports and the De Saxce normal correction. Zero means previous step velocity only.')
+    p.add_argument('--legacy-metal',action='store_true',help='Historical numerical-relaxation thread contacts, for comparisons only.')
     opts=p.parse_args()
+    if opts.model=='TE' and (opts.sample or opts.r2):p.error('keep the TE-specific retention model')
+    profile=opts.model!='TE' and not opts.r2 and (opts.sample or not (opts.both or opts.fine or opts.single))
+    print('J599 S3'if profile else 'TE M3.1' if opts.model=='TE' else 'J599 R2 comparison',flush=True)
     if opts.model=='TE' and (opts.both or opts.fine):p.error('TE has two rows of blades. Use --single or --elastic.')
-    prepare(opts.source,opts.destination,opts.model,opts.step,read(opts.materials)if opts.materials else None,opts.both,opts.fine,not (opts.both or opts.single or opts.fine))
+    prepare(opts.source,opts.destination,opts.model,opts.step,read(opts.materials)if opts.materials else None,opts.both,opts.fine,not (opts.both or opts.single or opts.fine),opts.local_support,profile,opts.foundation,opts.forecast_um,opts.incident,opts.slip,opts.legacy_metal)

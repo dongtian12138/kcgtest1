@@ -36,10 +36,18 @@ def merge(lst):
     for v,t in lst:x.append(v);y.append(t+count);count+=len(v)
     return np.vstack(x).astype('<f4'),np.vstack(y).astype('<i4')
 class Model:
-    def __init__(self,variant):
+    @classmethod
+    def from_build(cls,meta):
+        obj=cls(meta['target'],sample='observed_turn' in meta)
+        if sha(obj.model/'spec.json')!=meta['law']['config']:
+            raise ValueError('the model definition does not match this build')
+        return obj
+    def __init__(self,variant,sample=False):
         if variant not in ('TE','A','B','C'):raise ValueError(variant)
         self.variant=variant;self.te=variant=='TE'
-        self.model=root.parent/('TE-D38999-J35-M3'if self.te else 'J599-R2')/'模型'
+        if sample and self.te:raise ValueError('No J599 observations apply to TE')
+        self.sample=sample
+        self.model=root.parent/('TE-D38999-J35-M3'if self.te else ('J599-S3'if sample else 'J599-R2'))/'模型'
         self.tag={'A':'empty','B':'socket','C':'populated','TE':'populated'}[variant]
         self.npairs=128 if self.tag=='populated' else 0
         self.spec=read(self.model/'spec.json')

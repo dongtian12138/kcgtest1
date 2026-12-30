@@ -33,4 +33,9 @@ def meter(dst):
             }
         }''')
             s=s.replace('std::ofstream m2log;','std::ofstream m2log,range_log;')
+            if '#define J35_RESOLVE_METAL' in s:
+                sig='    void readout(){'
+                assert s.count(sig)==1
+                s=s.replace(sig,(root/'模型/压力记录.hpp').read_text()+sig)
+                s=s.replace(mark,mark+'\n        if(const char* meter_path=std::getenv("J35_LOG"))audit_metal(meter_path);')
         p.write_text(s)

@@ -11,6 +11,8 @@ def report(version='静摩擦'):
     folder=original if version=='首轮' else original.parent/version/'八例'
     # The intermediate valley experiment changed only the J599 mechanism.
     roots=dict(C=folder,TE=original if version=='双面'else folder)
+    if version=='三次':
+        roots['TE']=original.parent/'逐牙'/'八例'  # identical unsmoothed thread method in these two batches
     old=read(folder/'C/原始输入核查.json')
     assert old==read(roots['TE']/'TE/原始输入核查.json')
     assert len(old)==len({a['case'] for a in old})==8 and all(a['sub']==4 and a['unchanged_controller_files']>=15 for a in old)
@@ -73,7 +75,7 @@ def report(version='静摩擦'):
                      gap_range_mm=span('gap_mm'),covered_range_mm=span('covered_projection_mm'),handoff_range_mm=span('handoff_mm'),
                      reasons=dict(collections.Counter(r['reason']for r in rows)),
                      peak_normal_N=max(d[v+'_max_normal_N']for d in allrows),peak_resultant_N=max(d[v+'_max_resultant_N']for d in allrows))
-        if folder==roots[v]:table(folder/v/'原判.csv',rows)
+        if folder==roots[v]or version=='三次':table(roots[v]/v/'原判.csv',rows)
     table(folder/'峰值接触.csv',events)
     table(folder/'新旧对照.csv',allrows);table(folder/'三指原始峰值.csv',per)
     (folder/'汇总.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False))
@@ -81,5 +83,5 @@ def report(version='静摩擦'):
 if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--version',choices=('首轮','双面','静摩擦'),default='静摩擦')
+    p.add_argument('--version',choices=('首轮','双面','静摩擦','三次','跨界','压力'),default='静摩擦')
     ns=p.parse_args();report(ns.version)

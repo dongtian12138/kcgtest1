@@ -34,15 +34,15 @@ th,td{padding:10px 11px;border-bottom:1px solid var(--line)}th{background:#eff6f
 <div><small>25-35　/　128 孔位　/　N 键位</small>
 <h1>两款圆形电连接器的装配模型</h1>
 <p>实物照片对应 J599。插头没有装针，插座孔内的金属件看不清，保留两种无针状态。原装配程序使用 TE 外形，单独建模。</p></div>
-<nav><a class="action" href="接触与装配核验.html">对比转动和装配结果</a><a href="三指地面回放.html">三指整程回放 ↗</a><a href="双模型核验.pdf">四页核验报告 ↗</a></nav>
+<nav><a class="action" href="../J599-S3/视图/J599_三次卡顿.html">S3 整圈对照</a><a href="三指地面回放.html">R2 历史回放 ↗</a><a href="双模型核验.pdf">R2 历史核验 ↗</a></nav>
 </header>
 <div class="grid">
-<article><figure><a href="../J599-R2/视图/J599_结构与装配.html" aria-label="打开 J599 检视页"><img src="../J599-R2/视图/渲染/R2_profile.png" alt="J599 对接状态的 CAD 渲染，插头在左，方盘插座在右"></a></figure>
-<div class="copy"><h2>J599 <small>R2.3</small></h2>
-<p>从“单孔”切换空孔、仅装插孔、针孔装齐。选“防松组件”看两片端齿和波形垫圈。正反转慢放可切换到照片估计的插深。</p><nav><a class="action" href="../J599-R2/视图/J599_结构与装配.html">打开三维模型</a><a href="../J599-R2/视图/J599_双向启停.html">正反转慢放 ↗</a><a href="../J599-R2/J599_模型说明与验证.pdf">八页说明 ↗</a></nav></div></article>
+<article><figure><a href="../J599-S3/视图/J599_结构与装配.html" aria-label="打开 J599 检视页"><img src="../J599-S3/视图/渲染/S3_profile.png" alt="J599 对接状态的 CAD 渲染，插头在左，方盘插座在右"></a></figure>
+<div class="copy"><h2>J599 <small>S3.0</small></h2>
+<p>切换无针、仅装插孔和满针。选“台架”逐次定位旋松时的三处卡顿。防松面按手持反馈拟合，不能由此读出实物齿数。</p><nav><a class="action" href="../J599-S3/视图/J599_结构与装配.html">打开三维模型</a><a href="../J599-S3/视图/J599_三次卡顿.html">三次卡顿 ↗</a><a href="../J599-R2/J599_模型说明与验证.pdf">旧版 R2 资料 ↗</a></nav></div></article>
 <article><figure><a href="../TE-D38999-J35-M3/视图/M3_结构与装配.html" aria-label="打开 TE 检视页"><img src="../TE-D38999-J35-M3/视图/渲染/M3_separated.png" alt="D38999 插头和方形法兰插座分开放置的 CAD 渲染"></a></figure>
 <div class="copy"><h2>TE DEUTSCH D38999 <small>M3.1</small></h2>
-<p>查看装齐的 128 对接触件。选“双排防松”看错开半齿的两排齿怎样推开弹片。选“台架”看螺纹推动、卸载保持和退出。</p><nav><a class="action" href="../TE-D38999-J35-M3/视图/M3_结构与装配.html">打开三维模型</a><a href="验证/同驱动/两款同驱动.csv" download>同驱动数据 ↧</a></nav></div></article>
+<p>查看装齐的 128 对接触件。选“双排防松”看错开半齿的两排齿怎样推开弹片。选“台架”看螺纹推动、卸载保持和退出。</p><nav><a class="action" href="../TE-D38999-J35-M3/视图/M3_结构与装配.html">打开三维模型</a><a href="验证/三次/双向慢转/同轴8秒.csv" download>慢转试算 ↧</a></nav></div></article>
 </div>
 <section id="assembly">
 <h2>选择装配状态</h2>
@@ -50,17 +50,17 @@ th,td{padding:10px 11px;border-bottom:1px solid var(--line)}th{background:#eff6f
 <table>
 <thead><tr><th>版本</th><th>内部配置</th><th>实体数</th><th>模型文件</th></tr></thead>
 <tbody>
-<tr><td>J599 · A</td><td>插头无针，插座空孔</td><td>441</td><td><a href="../J599-R2/模型/CAD/J599_pair.FCStd" download>FreeCAD</a><a href="../J599-R2/模型/CAD/J599_pair.step" download>STEP</a><a href="../J599-R2/模型/交换/J599_pair.glb" download>GLB</a></td></tr>
-<tr><td>J599 · B</td><td>插头无针，插座装 128 组金属插孔</td><td>953</td><td><a href="../J599-R2/模型/CAD/J599_pair_socket_metal.FCStd" download>FreeCAD</a><a href="../J599-R2/模型/CAD/J599_pair_socket_metal.step" download>STEP</a><a href="../J599-R2/模型/交换/J599_pair_socket_metal.glb" download>GLB</a></td></tr>
-<tr><td>J599 · C</td><td>128 根金属针和 128 组金属插孔</td><td>1,081</td><td><a href="../J599-R2/模型/CAD/J599_pair_full.FCStd" download>FreeCAD</a><a href="../J599-R2/模型/CAD/J599_pair_full.step" download>STEP</a><a href="../J599-R2/模型/交换/J599_pair_full.glb" download>GLB</a></td></tr>
+<tr><td>J599 · A</td><td>插头无针，插座空孔</td><td>441</td><td><a href="../J599-S3/模型/CAD/J599_pair.FCStd" download>FreeCAD</a><a href="../J599-S3/模型/CAD/J599_pair.step" download>STEP</a><a href="../J599-S3/模型/交换/J599_pair.glb" download>GLB</a></td></tr>
+<tr><td>J599 · B</td><td>插头无针，插座装 128 组金属插孔</td><td>953</td><td><a href="../J599-S3/模型/CAD/J599_pair_socket_metal.FCStd" download>FreeCAD</a><a href="../J599-S3/模型/CAD/J599_pair_socket_metal.step" download>STEP</a><a href="../J599-S3/模型/交换/J599_pair_socket_metal.glb" download>GLB</a></td></tr>
+<tr><td>J599 · C</td><td>128 根金属针和 128 组金属插孔</td><td>1,081</td><td><a href="../J599-S3/模型/CAD/J599_pair_full.FCStd" download>FreeCAD</a><a href="../J599-S3/模型/CAD/J599_pair_full.step" download>STEP</a><a href="../J599-S3/模型/交换/J599_pair_full.glb" download>GLB</a></td></tr>
 <tr><td>TE · M3.1</td><td>128 对接触件，TE 壳体和独立防松机构</td><td>1,082</td><td><a href="../TE-D38999-J35-M3/模型/CAD/M3_pair.FCStd" download>FreeCAD</a><a href="../TE-D38999-J35-M3/模型/CAD/M3_pair.step" download>STEP</a><a href="../TE-D38999-J35-M3/模型/交换/M3_pair.glb" download>GLB</a></td></tr>
 </tbody>
 </table>
 </section>
 <section class="supp">
-<div><h3>旋紧和旋松</h3><p>五键导向的三维试验中，手柄转过约 42°，无针版旋紧有速度起伏，旋松有 8 次持续至少 10 ms 的停顿。转速、阻尼和装针状态会改变计数。</p>
-<nav style="margin-top:9px"><a href="接触与装配核验.html">查看双向曲线</a><a href="验证/双向慢转/同轴8秒.csv" download>慢转数据 ↧</a><a href="验证/原件索引.csv" download>资料索引 ↧</a></nav></div>
-<div><h3>三指装配</h3><p>两款满针模型均从托盘开始，按原判检查撤手后金属止口是否保持受力。红带完全遮住时，止口仍可能没有抵实。</p>
+<div><h3>旋紧和旋松</h3><p>旋松约一圈有三次明显卡顿，来自手持样件反馈。独立台架保留起动、密封退出和脱开后的记录。下方可比较更换防松面前后的表现。</p>
+<nav style="margin-top:9px"><a href="../J599-S3/视图/J599_三次卡顿.html">查看双向曲线</a><a href="../J599-S3/验证/所有试算.csv" download>225 组记录 ↧</a><a href="验证/原件索引.csv" download>资料索引 ↧</a></nav></div>
+<div><h3>三指装配 · R2 历史对照</h3><p>两款满针模型均从托盘开始，按原判检查撤手后金属止口是否保持受力。红带完全遮住时，止口仍可能没有抵实。</p>
 <nav style="margin-top:9px"><a href="三指地面回放.html">定位到力峰</a><a href="验证/静摩擦/八例/新旧对照.csv" download>八组对照 ↧</a><a href="验证/静摩擦/八例/三指原始峰值.csv" download>逐指力峰 ↧</a></nav></div>
 </section>
 <footer>解压后请保留文件夹结构，用支持 WebGL 2 的浏览器打开。图像为 CAD 渲染。内部结构采用同系列资料与专利的候选设计。未测样件齿数、预紧、胶料、游隙和摩擦，不能用作实机限矩或加工依据。</footer>

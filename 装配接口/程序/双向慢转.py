@@ -6,10 +6,11 @@ from pathlib import Path
 import sys,json,csv,numpy as np
 from dataclasses import asdict
 root=Path(__file__).resolve().parents[1]
-sys.path[:0]=[str(root.parent/k/'模型')for k in ('J599-R2','TE-D38999-J35-M3')]
+sample='--sample' in sys.argv
+sys.path[:0]=[str(root.parent/k/'模型')for k in ('J599-S3'if sample else 'J599-R2','TE-D38999-J35-M3')]
 from j599 import dynamics as J
 from te38999 import dynamics as T
-out=root/'验证/双向慢转'
+out=root/('验证/三次/双向慢转'if sample else '验证/双向慢转')
 def times(v):return [float(t)for t in v]
 def once(key,n=256,duration=8.,keep=False):
     dyn=T if key=='TE' else J

@@ -21,8 +21,12 @@ def compile_query(asset):
         assert np.array_equal(out[:,20],out[:,21]) and np.isfinite(out).all()
         return out
     return lib,err,query
-def test(asset,thread_check=True):
-    meta=read(asset/'model_provenance.json');tag=meta['target'];model=Model(tag)
+def test(asset,thread_check=True,out=None):
+    if out is None:
+        info=read(asset/'model_provenance.json')
+        out=home/'验证'/('压力/检具' if 'metal_sliding'in info else '跨界/检具' if 'incident_support'in info else '三次/检具' if 'observed_turn'in info else '逐牙' if 'thread_witness'in info else '')
+    out.mkdir(parents=True,exist_ok=True)
+    meta=read(asset/'model_provenance.json');tag=meta['target'];model=Model.from_build(meta)
     sys.path.insert(0,str(model.model))
     dyn=import_module(('te38999' if model.te else 'j599')+'.dynamics')
     lib,err,query=compile_query(asset)
@@ -53,7 +57,7 @@ def test(asset,thread_check=True):
             off.append([depth,0,0,0,dx,0.])
     dev=np.array(off)
     v=np.array([query([s])[0]for s in off])
-    np.savetxt(home/'验证'/(tag+'_侧偏.csv'),np.c_[dev[:,[0,4]],v],delimiter=',',comments='',header='D_mm,offset_mm,'+','.join(k+'_'+f for k in ('band','bore','clip','seal') for f in ('x_N','y_N','z_N','pressure_N','radial_N'))+',wet,groups,loss_N,loss_Nmm,leaf_oob,band_oob,wrong')
+    np.savetxt(out/(tag+'_侧偏.csv'),np.c_[dev[:,[0,4]],v],delimiter=',',comments='',header='D_mm,offset_mm,'+','.join(k+'_'+f for k in ('band','bore','clip','seal') for f in ('x_N','y_N','z_N','pressure_N','radial_N'))+',wet,groups,loss_N,loss_Nmm,leaf_oob,band_oob,wrong')
     if thread_check:
         g=dyn.G
         q=[]
@@ -72,7 +76,7 @@ def test(asset,thread_check=True):
         exe=asset/'finish/socket.bin'
         assert sha(exe)==meta['thread']['out_sha']
         if lib.thread(len(q),ct.c_void_p(a.ctypes.data),str(exe).encode(),ct.c_void_p(rows.ctypes.data),err):raise ValueError(err.value.decode())
-        np.savetxt(home/'验证'/(tag+'_三维碰牙.csv'),np.c_[a,rows],delimiter=',',header='body_depth_mm,phi_rad,play_mm,min_gap_mm,count,cross,covered,orphan,projected',comments='')
+        np.savetxt(out/(tag+'_三维碰牙.csv'),np.c_[a,rows],delimiter=',',header='body_depth_mm,phi_rad,play_mm,min_gap_mm,count,cross,covered,orphan,projected',comments='')
         bad=(rows[1::2,0]>=0.)|(rows[0::2,0]<=0.)
         s=dict(samples=len(q),pairs=len(bad),mismatched=int(bad.sum()),first_wrong=a[1::2][bad][:3].tolist(),
             crossed=int((rows[:,2]>0).sum()),orphan=int(rows[:,4].sum()),uncovered=int(np.sum(rows[:,2]!=rows[:,3])))
@@ -80,7 +84,14 @@ def test(asset,thread_check=True):
         print('mesh',s,flush=True)
         assert not any(s[t]for t in ['mismatched','orphan','uncovered'])
     if prm.get('G_lip',1.)!=1.:tag+='_'+str(prm['G_lip'])
-    (home/'验证'/(tag+'_空间检具.json')).write_text(json.dumps(stats,indent=2))
+    (out/(tag+'_空间检具.json')).write_text(json.dumps(stats,indent=2))
     assert stats['seal_force']['abs_max_N']<.05 and stats['pin_radial']['abs_max_N']<.2 and stats['pin_elastic']['abs_max_N']<.2
     return stats
-if __name__=='__main__':test(Path(sys.argv[1]).resolve(), '--skip-thread'not in sys.argv)
+if __name__=='__main__':
+    import argparse
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('asset',type=Path)
+    ap.add_argument('--out',type=Path)
+    ap.add_argument('--skip-thread',action='store_true')
+    args=ap.parse_args()
+    test(args.asset.resolve(),not args.skip_thread,args.out)

@@ -1,0 +1,69 @@
+{
+  "trial": "B_2042_local",
+  "outcome": "STOP_TRANSFER",
+  "reason": "unresolved thread penetration",
+  "receipt": "1e0ad32a9ba82902e293523caae2ad0cb4b72e745c11fb74d058976d50e4e69b",
+  "starts_from_tray": true,
+  "phases": {
+    "transfer": {
+      "file_sha256": "517604527653d96e4ffab7a068462bd8a6c6fd3e3d75993efe9324c28d71d937",
+      "steps": 93326,
+      "Hz": 1920
+    },
+    "entry": {
+      "file_sha256": "5a27e3845e05d36c59257adb617c1690197fe4768eab9a13bdea42625b1a9ddc",
+      "steps": 291664,
+      "Hz": 1920
+    },
+    "finish": {
+      "file_sha256": "ee0fdd5eef8f2054e745f9ec0e462778b464fdf6e46df47141bc44675392ffea",
+      "steps": 825820,
+      "Hz": 7680
+    }
+  },
+  "thread": {
+    "run": "B_2042_local",
+    "hz": 7680,
+    "steps": 825820,
+    "touch_steps": 513203,
+    "triangle_intersection_steps": 1169,
+    "fill_steps": 1,
+    "added_contacts": 1,
+    "first_fill_step": 825531,
+    "peak_step": 824823,
+    "Nmax": 192.678214126497,
+    "mean_5ms_N": 140.23788445705156,
+    "peak_count": 33,
+    "peak_filled": 0,
+    "maximum_intersection_um": 18.459720264125195,
+    "thread_sha": "e20f14ed8f1daf1bd32ed2e2474909dfccac8384d010459109f31f1510d7aac0"
+  },
+  "exception": {
+    "t": 308.04427084284,
+    "min_d_mm": -0.02347956748454485,
+    "bound_mm": 0.02,
+    "depth": 14.74632996804138,
+    "play": 0.5016093283106339,
+    "spin": 8.894466497444588,
+    "active": 15017.0,
+    "covered": 15017.0,
+    "filled": 21.0
+  },
+  "model_files": {
+    "data/grasp.xml": "70b5797077822fc65574b6c8c20df9e91c3a6e31413e530b58670f0bfccc1801",
+    "finish/crossing.hpp": "8e8a4f58c526733ebb468e8470a9927aede8561e7e50374ab43e5531784a63c7",
+    "finish/plant.hpp": "a00a7bc385195dbcfb15656d6646477d7e99bbd23a4290a95a491bb20b12c98a",
+    "finish/socket.bin": "f922e14d33dbc7b67b23f957f74b0eb6933af022fd93805dc08200536cc693be",
+    "finish/surface.hpp": "0a1a16d2152d95fdd84c6e5bc66d5d430ac791c54292d240f702c7e0de3683e5",
+    "physics/coupling.hpp": "289aff6d0cf6e73a95f85358cd454b45e429f8630df7b616aa71c442a9979d48",
+    "physics/mate_tables.hpp": "2ac4c9cff637ff4b5dde01e7b7653ab6df3f9d36c7e8228d81825426ea1235a6"
+  },
+  "scene": {
+    "condition": "standard",
+    "id": 2042,
+    "mode": "earth_local_dress",
+    "rule": "sweep"
+  },
+  "input_sha": "4b28af3a6c1ada71cd331b763d38439246f789def22187f977d7d999fa58e58c",
+  "carry_sha": "06269e631974e4479da356d0ccb79a4f105c10007bc6f402a8709e39107a6472"
+}

@@ -11,7 +11,9 @@ import trimesh
 from 峰值 import read,digest
 base=Path(__file__).resolve().parents[1]
 def test(build,trial,out=None):
-    tag=read(build/'model_provenance.json')['target'];G=base.parent/('TE-D38999-J35-M3'if tag=='TE'else'J599-R2')/'模型'
+    meta=read(build/'model_provenance.json')
+    tag=meta['target'];G=base.parent/('TE-D38999-J35-M3'if tag=='TE'else 'J599-S3' if 'observed_turn'in meta else 'J599-R2')/'模型'
+    assert digest(G/'spec.json')==meta['law']['config']
     cad=G/'表面'/('M3_contact.npz' if tag=='TE'else'J599_contact.npz')
     with np.load(cad)as src:body=trimesh.Trimesh(vertices=src['nut_v'].astype(float),faces=src['nut_f'],process=False)
     raw=trial/'finish/trajectory.csv.poses'
