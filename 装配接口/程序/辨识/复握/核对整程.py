@@ -69,5 +69,9 @@ def check(p):
     print(tag,r['grade'],r['mechanical_observation'],r['native_ok'],r['steps'],r['forces']['峰N'])
 if __name__=='__main__':
     if not __debug__:raise SystemExit('assertions required')
-    cases=sorted((ev/'整程').glob('*.json'));assert cases
-    for case in cases:check(case)
+    roots=[ev,ev.parent/'提前验证/地面'];count=0
+    for ev in roots:
+        for case in sorted((ev/'整程').glob('*.json')):
+            if not(ev/'显示回读'/case.name).exists():raise ValueError('ground replay pending: '+case.name)
+            check(case);count+=1
+    assert count

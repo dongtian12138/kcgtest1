@@ -38,8 +38,14 @@ def describe(group,press,turn,previous):
                 max_stop_N=max(float(q[2]['max_stop'])for k,q in group.items()if turn<=k<=turn+5))
 def audit(z,dest,tag):
     v=tag.split('_')[0];e=z/'新策略/终检版'
-    p=e/'提前'/v/tag;first={'A':88,'C':103}[v]
-    trial=z/'记录'/tag;prev=trial/'finish'
+    p=e/'提前'/v/tag
+    first=int(table(p/'trace.csv.forces')[0]['index'])
+    trial=(e/'整程'/tag if v=='A'and not (z/'记录'/tag).exists() else z/'记录'/tag)
+    prev=trial/'finish'
+    assert not read(trial/'input.json')['reuse'] and read(trial/'input.json')['policy']=='L'
+    if (p/'receipt.json').exists():
+        assert read(p/'receipt.json')['source']==sha(trial/'manifest.json')
+        assert read(p/'receipt.json')['station']==first
     ref=io(prev,'trajectory.csv');now=io(p)
     assert min(now)==first and now[first][2]==ref[first][2]
     start=ref[first][0];change=first+12;phase=first+15

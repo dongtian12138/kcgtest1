@@ -19,6 +19,8 @@ def build(base,dest,old,ev):
 function note(){const x=window.groundProof[document.body.dataset.loaded];document.getElementById('mechanics').textContent=x||''}
 new MutationObserver(note).observe(document.body,{attributeFilter:['data-loaded']});note()
 </script></body>''')
+    if dest.name=='提前':
+        h=h.replace('地面复握','提前换抓').replace('装配对照.html','../装配对照.html')
     assert '机械观察.js'in h
     (dest/'实手回放.html').write_text(h)
     for f in ['硬件.js','腕座.js','轨道.js','接头-A.js','接头-B.js','接头-C.js','接头-TE.js']:
@@ -27,7 +29,13 @@ new MutationObserver(note).observe(document.body,{attributeFilter:['data-loaded'
         assert sha(path)==sha(src/f)
     js=(src/'装配.js').read_text()
     assert 'L 差压复证'in js
-    (out/'装配.js').write_text(js.replace('L 差压复证','地面复握'))
+    js=js.replace('L 差压复证','提前换抓' if dest.name=='提前'else'地面复握')
+    if dest.name=='提前':
+        key='"装配对照.html?case="+i.id'
+        assert js.count(key)==1
+        js=js.replace(key,'"../装配对照.html?case="+i.id+"_E"')
+    js=js.replace('撤手后复核未通过','INCOMPLETE · 原判未通过')
+    (out/'装配.js').write_text(js)
 def render(L,e,t,ev,show,tag):
     ad=here.parents[2];old=ad/'验证/L定版'
     build(t,show,old,ev)
@@ -47,7 +55,7 @@ def render(L,e,t,ev,show,tag):
         u=read(record)
         if not (ev/'显示回读'/record.name).exists():continue
         if u['mechanical_observation']:
-            line='末三秒持续承载，止口最低 %.2f N。'%u['force_check']['stop_min_N']
+            line='已核实撤离后持续机械承载。'
         else:line='未证实撤离后持续承载。'
         if u['pin_pairs']==0:line='无针机械试验。'+line+'原 L 评分要求 128 对承载。'
         if not u['native_ok']:line+='原生核验未通过。'

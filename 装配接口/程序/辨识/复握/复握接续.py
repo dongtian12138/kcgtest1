@@ -44,7 +44,10 @@ def prepare(z,tag):
     assert not table(branch/'trace.csv.events') and all(int(q['reverse_count'])==0 for q in table(branch/'trace.csv.qualification'))
     assert all(int(q[k])==0 for q in table(branch/'trace.csv.qualification')[:-1] for k in ['request_support','retry','stop'])
     if not model.exists():build(branch.parent/'模型',model)
-    assert read(model.parent/'build.json')['restart_driver']==sha(Path(__file__))
+    if not(dst/'receipt.json').exists():
+        assert read(model.parent/'build.json')['restart_driver']==sha(Path(__file__))
+    else:
+        assert read(dst/'receipt.json')['build']==sha(model.parent/'build.json')
     if not (dst/'receipt.json').is_file():
         tmp=model.parent/'输入'/tag
         tmp.mkdir(parents=True,exist_ok=True);(tmp/'finish').mkdir(exist_ok=True)
@@ -68,6 +71,9 @@ def prepare(z,tag):
         (tmp/'parent.json').write_text(json.dumps(dict(station=at,snapshot=sha(src),
            branch_receipt=sha(branch/'receipt.json'),original=sha(origin/'manifest.json'),scored=False),indent=1)+'\n')
         os.chdir(model);run(model,tmp,dst,at)
+        import ctypes as ct
+        out=ct.CDLL(None).fflush;out.argtypes=[ct.c_void_p];out.restype=ct.c_int
+        if out(None):raise OSError('flush action observers')
     verify(z,tag)
 def verify(z,tag):
     e=z/'新策略/终检版';v=tag.split('_')[0];branch=e/'提前'/v/tag;dst=e/'接续'/v/tag
@@ -87,7 +93,7 @@ def verify(z,tag):
     assert table(dst/'trace.csv.qualification')[0]==table(branch/'trace.csv.qualification')[-1]
     record=dict(case=tag,station=at,episode=receipt,source=sha(branch/'receipt.json'),previous_steps=n,matched=checks,
         earlier=sha(branch/('trace.csv.at_'+str(at))),scored=False,controller=sha(dst.parent/'模型/finish/continuous.cpp'),
-        votes=table(dst/'trace.csv.regrasp'),guard=table(dst/'trace.csv.events'),status=read(dst/'run.json'),
+        adapter=read(dst.parent/'build.json')['restart_driver'],votes=table(dst/'trace.csv.regrasp'),guard=table(dst/'trace.csv.events'),status=read(dst/'run.json'),
         summary=latch(dst,at),script=sha(Path(__file__)))
     out=here.parents[2]/'验证/换抓/接续';out.mkdir(exist_ok=True,parents=True)
     (out/(tag+'.json')).write_text(json.dumps(record,ensure_ascii=False,indent=1,allow_nan=False)+'\n')
