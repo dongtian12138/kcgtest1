@@ -77,7 +77,7 @@ def launch(v,t,j,last,mode):
     assert earlier and int(earlier[-1]['index'])<j
     # P01 has no independent stored seal flags. Limit pilot initial states
     # to the loading side, or replay from before first shoulder crossing.
-    if not (first/f'trajectory.csv.seal_{j}').exists():
+    if 'p.interface.reversed[n]'not in (m/'finish/station.hpp').read_text():
         assert all(float(r['max_stop'])==0. for r in earlier)
         assert max(float(r['max_depth']) for r in earlier)<15.0114
     prior=sum(r['record']=='turn'and float(r['command_deg'])<0 for r in past if int(r['index'])<j)

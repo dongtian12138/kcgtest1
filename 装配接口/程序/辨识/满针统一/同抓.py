@@ -1,0 +1,81 @@
+"""Isolate a shorter branch within a bounded diagnostic. Keep the actual
+checkpoint and all loads in the source, hard-disable trial grading."""
+from 试段 import *
+def from_probe(v,t,parent,start,last,j,end,mode):
+    u,g,out=paths(v,t)
+    point,origin,_=points(v,t,start,last,parent)
+    shared=read(point/'登记.json')
+    assert shared['parent']==v and shared['case']==t and not shared['scored']
+    assert start<=j<=last and j<=end
+    f=origin/f'trace.csv.at_{j}'
+    assert f.is_file()and f.stat().st_size>8192
+    r=lines(origin/'trace.csv.forces')
+    turns=lines(origin/'trace.csv.policy')
+    assert max(int(x['index'])for x in r)>=j-1
+    begin=sum(int(a['steps'])for a in r if 0<=int(a['index'])<j)
+    assert not any(float(a['command_deg'])<0 for a in turns if a['record']=='turn'and int(a['index'])<j)
+    prior=shared['reverse']
+    work=D/v/'同抓'/parent/mode/idname(t,j,end)
+    k=O/v/'同抓'/parent/mode/(idname(t,j,end)+'.json')
+    return work,k,shared,begin,prior,f,origin
+def launch2(v,t,parent,start,last,j,end,mode):
+    p,g,_=paths(v,t)
+    x,ev,r,begin,prior,f,src=from_probe(v,t,parent,start,last,j,end,mode)
+    root=x/t;d=x/'记录';m=cmodel(v)
+    assert not d.exists()
+    safety(D,309)
+    lib=tool(v,mode)
+    y={}
+    for k,z in r['inputs'].items():
+        if 'trajectory.csv.at_'in k or 'trajectory.csv.seal_'in k:continue
+        h=root/k;h.parent.mkdir(parents=True,exist_ok=True)
+        if not h.exists():h.symlink_to(p/k)
+        assert sha(h)==z
+        y[k]=z
+    h=root/'finish'/f'trajectory.csv.at_{j}'
+    if not h.exists():h.symlink_to(f)
+    assert sha(h)==sha(f)
+    y['finish/'+h.name]=sha(h)
+    doc=dict(version=v,case=t,source_mode=parent,locked=sha(src.parent/'登记.json'),start=j,at=begin,
+       last=end,candidate=mode,program=read(lib.parent/'build.json'),scored=False,time=now(),signals=y,code=sha(Path(__file__)))
+    write(x/'登记.json',doc)
+    d.mkdir()
+    os.environ.update(J35_LAST_SLICE=str(end),J35_SLICE=str(prior))
+    print(mode,'from',parent,t,j,end,'unscored',flush=True)
+    call(m,root,d,j,lib)
+    write(d/'receipt.json',dict(scored=False,registration=sha(x/'登记.json'),source=sha(f),lib=sha(lib)))
+    compare(v,t,parent,start,last,j,end,mode)
+def compare(v,t,parent,start,last,j,end,mode):
+    x,ev,r,begin,prior,f,origin=from_probe(v,t,parent,start,last,j,end,mode)
+    event=read(x/'登记.json');assert event['signals'][f'finish/trajectory.csv.at_{j}']==sha(f)
+    d=x/'记录';a=raw(d/'2.f64',22);h=raw(d/'thread.f64',18)
+    assert len(a)==len(h)
+    b=raw(origin/'2.f64',22)[begin:]
+    assert len(a)and len(b)and np.array_equal(a[0],b[0])
+    w=raw(d/'trace.csv.guard',78)
+    old=raw(origin/'trace.csv.guard',78);offset=int(np.searchsorted(old[:,0],w[0,0]));old=old[offset:]
+    common=min(len(a),len(b));diff=np.flatnonzero((a[:common].view('u8')!=b[:common].view('u8')).any(1))
+    initial=int(diff[0])if len(diff)else common
+    n=min(len(w),len(old));dif=np.flatnonzero((w[:n].view('u8')!=old[:n].view('u8')).any(1))
+    clean=int(dif[0])if len(dif)else n
+    if mode==parent:
+        assert initial==len(a) and clean==len(w)
+    r=lines(d/'trace.csv.forces')
+    assert sum(int(y['steps'])for y in r if int(y['index'])>=0)==len(a)
+    a0=a[:,[19,13,7]]
+    alerts=lines(d/'trace.csv.events');votes=lines(d/'trace.csv.regrasp')
+    eligible=any(int(x['release'])for x in votes)
+    stop=bool(eligible and r[-1]['index']=='-1' and (h[-23040:,13]==128).all()and (h[-23040:,9:11]>0.).all()
+           and not a[-23040:,[16,10,4,9,15,21]].any() and (h[-23040:,14]>0.).all())
+    from 受力全窗 import worst
+    y=blocks(d)
+    out=dict(entry=event,receipt=sha(d/'receipt.json'),steps=len(a),prefix=initial,matched_packets=clean,scored=False,
+        depth=float(h[-1,16]),stop_N=float(h[-1,10]),contact=int(h[-1,13]),held3=stop,open=eligible,alerts=alerts,grips=y,
+        peak=a0.max(0).tolist(),mean100=[worst(q,100)[0]for q in a0.T],fixture=int((a[:,[21,15,9]]>0).any(1).sum()),
+        result=read(d/'run.json')['decision'],transfer=lines(d/'trace.csv.qualification'))
+    write(ev,out)
+    print(mode,j,end,initial,len(a),round(out['depth'],6),round(out['stop_N'],2),eligible,stop,len(alerts),np.round(out['peak'],2),np.round(out['mean100'],2))
+    for m in y[-6:]:print(m['index'],round(m['advance_mm'],5),round(m['relative_deg'],3),round(m['torque100_Nm'],3),round(sum(m['normal']),3))
+if __name__=='__main__':
+    assert __debug__;method,v,t,parent=sys.argv[1:5]
+    globals()[method](v,t,parent,*map(int,sys.argv[5:9]),sys.argv[9])

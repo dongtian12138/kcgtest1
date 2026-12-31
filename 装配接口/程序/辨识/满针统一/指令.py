@@ -33,7 +33,10 @@ def trial(v,mode,s):
         return once(s,key,"        if(mode==1||mode==4||mode==3||mode==2||mode==12||mode==6 || (mode==9 && j>0 && table[COL*(j-1)]==6)){")
     raise KeyError(mode)
 def propose(v,mode):
-    return trial(v,mode,(cmodel(v)/'finish/continuous.cpp').read_text())
+    data=(cmodel(v)/'finish/continuous.cpp').read_text()
+    if v=='P01':return trial(v,mode,data)
+    from 调度 import shape
+    return shape(mode,data)
 
 def sweep(s,rule):
     # Use the remainder of the measured cable sector in the initial motion.

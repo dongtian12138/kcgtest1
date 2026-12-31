@@ -1,0 +1,74 @@
+"""Verified reversible storage of specified closed high-rate pilot logs.
+Leave all station checkpoints, comparison evidence and input files intact.
+Use 'restore VERSION [mode...]' before a downstream branch needs a raw stream."""
+from 封存 import *
+allowed={'2.f64','pressure.f64','thread.f64','digits.f32','digits.f32.hand','digits.f32.split','digits.f32.contact','bearing.f64',
+    'trace.csv.mesh','trace.csv.poses','trace.csv.guard','trace.csv.allocation','trace.csv.sensing','loom.f64','separation.f64',
+    'trace.csv','trace.csv.ticks','trace.csv.bridge','orbit.f64'}
+def find(v,modes):
+    assert v.startswith('P')and v[1:].isdigit()
+    for cat in ('试段','同抓'):
+        for x in (O/v/cat).glob(('*/*/'if cat=='同抓'else'*/')+'C_L*.json'):
+            if modes and x.parent.name not in modes:continue
+            z=read(x)
+            if not ('streams'in z or 'grips'in z):continue
+            old=D/x.relative_to(O).with_suffix('')/'记录'
+            if not (old/'receipt.json').exists():continue
+            assert old.resolve()==old and (old/'run.json').exists()and not read(old/'run.json')['warnings']
+            r=read(old/'receipt.json')
+            assert not r['scored']and r['registration']==sha(old.parent/'登记.json')
+            if 'streams'in z:assert z['inputs']==r['registration'] and not z['score']
+            else:assert z['receipt']==sha(old/'receipt.json')and not z['scored']
+            for name in sorted(allowed):
+                f=old/name
+                if f.exists() and f.stat().st_blocks*512>2**20:
+                    assert not f.is_symlink()and f.resolve()==f
+                    if name in z.get('streams',{}):assert sha(f)==z['streams'][name]['sha']
+                    yield f
+
+def execute(op,v,*modes):
+    assert v.startswith('P')and v[1:].isdigit()and op in ('pack','restore','verify')
+    folder=D/v/'试段存储';folder.mkdir(exist_ok=True)
+    table=folder/'清单.json'
+    with (folder/'操作锁').open('a')as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        doc=read(table)if table.exists()else{}
+        if op=='pack':
+            assert modes
+            for f in sorted(find(v,()if modes==('*',)else modes),key=lambda f:-f.stat().st_size):
+                base=f.relative_to(D/v).as_posix();a=f.stat()
+                assert stat.S_ISREG(a.st_mode)and a.st_uid==os.getuid()
+                if a.st_nlink!=1 or not archive.closed(f):continue
+                assert shutil.disk_usage(D).free-a.st_size>304*2**30
+                h=sha(f);target=folder/(h+'.zst')
+                row=dict(transform=f.name,sha=h,method='diff-zstd',mode=stat.S_IMODE(a.st_mode),
+                    mtime=a.st_mtime_ns,atime=a.st_atime_ns,size=a.st_size,store=target.relative_to(archive.d).as_posix())
+                if not target.exists():
+                    tmp=target.with_suffix('.partial')
+                    with tmp.open('xb')as out,sp.Popen(['zstd','-q','-T1','-6','-c'],stdin=sp.PIPE,stdout=out)as proc,f.open('rb')as stream:
+                        with proc.stdin:pair=archive.coded(stream,proc.stdin,f.name,False)
+                        assert proc.wait()==0 and pair==(h,a.st_size)
+                        out.flush();os.fsync(out.fileno())
+                    if tmp.stat().st_blocks>=a.st_blocks:tmp.unlink();continue
+                    tmp.rename(target)
+                row['packed']=sha(target)
+                if base in doc:assert doc[base]['sha']==h and doc[base]['packed']==row['packed']
+                archive.unpack(row)
+                c=f.stat()
+                assert a.st_ino==c.st_ino and c.st_nlink==1 and c.st_mtime_ns==a.st_mtime_ns and archive.closed(f)and sha(f)==h
+                doc[base]=row;archive.save(table,doc);f.unlink()
+                if len(doc)%50==0:print(v,len(doc),'archived',round(shutil.disk_usage(D).free/2**30,2),flush=True)
+        else:
+            for base,row in doc.items():
+                f=D/v/base
+                if modes and f.parents[2].name not in modes:continue
+                assert f.resolve()==f and f.is_relative_to(D/v) and f.parent.name=='记录'and f.name in allowed
+                if op=='verify':archive.unpack(row);continue
+                if f.exists():assert sha(f)==row['sha'];continue
+                assert shutil.disk_usage(D).free-row['size']>305*2**30
+                temp=f.with_name(f.name+'.restore')
+                with temp.open('xb')as h:archive.unpack(row,h);h.flush();os.fsync(h.fileno())
+                assert sha(temp)==row['sha']
+                os.chmod(temp,row['mode']);os.utime(temp,ns=(row['atime'],row['mtime']));temp.rename(f)
+        print(op,v,len(doc),'free GiB',round(shutil.disk_usage(D).free/2**30,3))
+if __name__=='__main__':assert __debug__;execute(*sys.argv[1:])
