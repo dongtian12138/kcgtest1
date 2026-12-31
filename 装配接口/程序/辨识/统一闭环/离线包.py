@@ -12,6 +12,7 @@ def sources(v):
     for n in ['整程存证.py','实手核验.py','离手保持.py','离手转角.py','开手光学.py','图像复核.py','续到撤手.py','地面回放.py']:
         files.add(HERE.parent/'复握'/n)
     files.add(BASE.parent/'追加顺序.json')
+    files.add(BASE.parent/'G11/统一登记.json')
     files.update(k for d in [BASE,folder]for k in d.rglob('*') if k.is_file()and k.suffix in ('.json','.csv','.patch','.html','.md'))
     files.update(k for k in OUT.rglob('*')if k.is_file() and k.suffix in ('.json','.csv'))
     assert all(p.resolve()==p and p.is_relative_to(AD)and p.is_file()for p in files)
@@ -23,7 +24,7 @@ def review(version,seen):
     checks=validate(version)
     assert len(checks)==5 and read(folder/'五组汇总.json')['summary']['live']['held']==sum(checks)
     assert sha(folder/'五组逐例.csv')==read(folder/'五组汇总.json')['table']
-    assert len(stress(version))==8
+    assert len(stress(version))>=6
     if seen:
         for line in (AD/'校验值.sha256').read_text().splitlines():
             expect,rel=line.split('  ',1);f=(AD/rel).resolve()

@@ -1,0 +1,517 @@
+--- a/control/load_guard.hpp
++++ b/control/load_guard.hpp
+@@ -23,7 +23,10 @@
+         const auto i=x.index;
+         const bool first=last_index!=i;
+         const auto travel=sub(x.old,x.q);
+-        gap=first?travel:lowpass(gap,travel,.045);
++        // The settled grip continues into the loaded probe. Keep the
++        // 45 ms lag matched to bridge history across that boundary.
++        const bool continued=(x.mode==5. && x.proof==1. && last_index>=0.);
++        gap=first&&!continued?travel:lowpass(gap,travel,.045);
+         e.measure(x,gap);
+         // Match the response times of measured axial and radial
+         // components only during the loaded probe. Reset at entry.
+--- a/finish/continuous.cpp
++++ b/finish/continuous.cpp
+@@ -1,3 +1,6 @@
++using ViewFn=int(*)(const double*,double,int,double);
++static thread_local ViewFn choose_view=nullptr;
++extern "C" void install_view(ViewFn f){choose_view=f;}
+ using DepthFn=int(*)(const double*,const double*,const double*,const double*,int,double);
+ static thread_local DepthFn depth_camera=nullptr;
+ extern "C" void install_depth(DepthFn f){depth_camera=f;}
+@@ -236,9 +239,33 @@
+     timeline<<"index,step,hit,evidence,drop_N,light_N,light_Nm,minB_Nm,final_N,final_Nm,final_minB,final_maxB,old_ready,new_ready,alarm\n"<<std::setprecision(16);
+     std::ofstream packets(std::string(log)+".bridge",std::ios::binary);
+     packets.exceptions(std::ios::badbit|std::ios::failbit);
++    // Samples of resisted torque while driving, not the commanded
++    // angle or any internal contact quantity. Do not carry a peak into
++    // the next grip or splice the two windows across their pause.
++    // One torque window. Compensate the control filter delay only if
++    // the command and the encoder both demonstrate forward motion over
++    // 24 packets (two angular ticks). Otherwise retain the quiet estimate.
++    // Both channels are from the same already delivered wrist transducer.
++    struct LoadTest {
++        double m[12]{},raw[12]{},roll[24]{},goal[24]{};
++        double sum=0.,measured=0.,crest=0.;
++        int n=0;
++        void sample(double quiet,double input,double actual,double target){
++            sum+=quiet-m[n%12];m[n%12]=quiet;
++            measured+=input-raw[n%12];raw[n%12]=input;
++            roll[n%24]=actual;goal[n%24]=target;
++            ++n;
++            const bool forward=n>=24 &&
++                std::min(roll[n%24]-actual,goal[n%24]-target)>=.20-1.e-8;
++            if(n>=12)crest=std::max(crest,(forward?measured:sum)/12.);
++        }
++    };
++    LoadTest approach_window{},pulse_window{};
++    double planned_extent=0.;
++    constexpr double fixture_reference=1.028000;
+     std::ofstream vote(std::string(log)+".qualification");
+     vote.exceptions(std::ios::badbit|std::ios::failbit);
+-    vote<<"turn,step,condition,prior,eligible,total_capacity,balanced_capacity,early,above_work,old_vote,retry,stop,current,reverse_count,reduce_support,settle_blocks,request_support,beyond_detent,ambiguous,pressure_test,observed_decrease,delta_load_N\n"<<std::setprecision(16);
++    vote<<"turn,step,condition,prior,eligible,total_capacity,balanced_capacity,early,above_work,old_vote,retry,stop,current,reverse_count,reduce_support,settle_blocks,request_support,beyond_detent,ambiguous,pressure_test,observed_decrease,delta_load_N,approach_peak_Nm,pulse_peak_Nm,required_Nm,actual_work_J,required_J,moving_Nm,reference_Nm,extent_deg,approach_n,challenge_n\n"<<std::setprecision(16);
+     std::ofstream proof_state(std::string(log)+".preload");
+     proof_state.exceptions(std::ios::badbit|std::ios::failbit);
+     proof_state<<"index,turn,assisted,armed,loaded_N,loaded_Nm,relieved_N,relieved_Nm,observable,transfer,lever_mm,spread_mm,excess_mm,positive,stable,quiet,accepted,pause,early_F,late_F,early_M,late_M,max_open_rad,min_opening_Nm,early_root_Nm,late_root_Nm,bridge_band_Nm\n"<<std::setprecision(16);
+@@ -293,14 +320,10 @@
+     int retained=-1;
+     int reversed_sectors=0;
+     bool repeat_backoff=false;
+-    bool next_supported_test=false,changed_support=false;
+     int extra_settle=0;
+-    double prior_support=0.,prior_noise=0.;
+-    bool challenge_support=false;
+     bool reverse_next=false,reverse_done=false,loaded_drag=false;
+     GripReserve reserve_guard{};
+-    bool confirm_once=false,reject_traction=false,early_brake=false;
+-    bool uncertain=false,abort_clear=false;
++    bool early_brake=false,abort_clear=false;
+     for(int i=0;i<count;i++){
+         const auto* action=table+i*COL;
+         if(int(action[0])==10)final_escape=action[4];
+@@ -309,12 +332,16 @@
+            sweep,return_z,tests,sample_height,recent,recorded,open_twist,lifted,last_climb,loss_angle,history,reference,reg,mark]=memory;
+     a.dt=1./240.;
+ 
++    auto required_moment=[&](){return fixture_reference+3.*std::hypot(reference.sm,reference.sm);};
++    auto attained=[&](){return std::max(approach_window.crest,pulse_window.crest)>required_moment();};
++    auto service=[&](){return last_unload[7]*.001+3.*reference.sm;};
++    auto required_work=[&](){
++        const auto& p=clamp.challenge;
++        return service()*(std::max(0.,p.start-p.settled.q)+.20)*rad;
++    };
+     auto high_work=[&](){
+-        const auto& trial_pulse=clamp.challenge;
+-        const double allowance=std::max(0.,trial_pulse.start-trial_pulse.settled.q)+.20;
+-        const double threshold=.55+3.*reference.sm;
+-        return early_brake && trial_pulse.moving.m>threshold &&
+-               trial_pulse.work>threshold*allowance*rad && clamp.high.torque>threshold;
++        const auto& proof=clamp.challenge;
++        return proof.active && proof.moving.m>service() && proof.work>required_work();
+     };
+     if(at<0||at>=count)throw std::runtime_error("action out of range");
+     if(at)Station(source,true).visit(at,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);
+@@ -322,24 +349,21 @@
+     // Save only the increment of the requested trajectory here. It is
+     // never reconstructed from actual shell depth or from a contact flag.
+ 
+-    // defer the first permission until a second independent grip
+     std::ofstream decisions(std::string(log)+".regrasp");
+     decisions<<"open,turn,original,repeat,valid,balanced,work,ambiguous,views,release\n";
+-    int verification=-1,views=-2;
+-    bool gap_deferred=false,positive_gap=false;
++    int views=-2;
++    bool positive_gap=false;
+     std::ofstream gap_log(std::string(log)+".gap");
+     gap_log<<"open,reacquire,repeated,clear,alarm,reliable,work,permit"<<std::endl;
+-    int shoulder=-1,previous_work=-1;
++    int shoulder=-1;
+     if(at && table[at*COL]==6. && mark.high && mark.bearing && mark.chosen==26.6)shoulder=at;
+     std::ofstream pairs(std::string(log)+".pair");
+     pairs<<"open,turn,step,moving,stationary,prior_work,work,ok,regular,opposite,permission"<<std::setprecision(16)<<std::endl;
+     double moving_estimate=0.;
+     std::ofstream loaded(std::string(log)+".shoulder");
+     loaded<<"measure,tick,advance,increment,mean_spread_mm,old,new"<<std::setprecision(16)<<std::endl;
+-    std::vector<double> scheduled;
++    // One continuous, sensed maneuver per grasp.
+     for(int j=at;j<count;j++){
+-        if(verification>=0 && j==verification+6 && !torqued)
+-            throw std::runtime_error("transfer inconclusive");
+         // The axial registration has finished before the next closure.
+         // No high grip is entered while in backoff or guard recovery.
+         if(shoulder>=0 && j==shoulder-2){
+@@ -348,9 +372,7 @@
+         }
+         const bool flat=shoulder>=0 && j>=shoulder-2 && j<=shoulder+5;
+         tripod::flat_finish=flat;
+-        tripod::fresh_proof=gap_deferred && verification>=0 && (j==verification || j==verification+2);
+-        if(verification>=0 && j==verification-2 && shoulder!=verification)
+-            throw std::runtime_error("transfer inconclusive");
++        tripod::fresh_proof=false;
+         if(j>=3)channels.application=0.;
+         const auto* r=table+COL*j;
+         auto* m=out+COL*j;
+@@ -388,7 +410,15 @@
+             // the shell advances. Consistent height gains outside the
+             // float rule out this recovery. One isolated low increment
+             // requires independent support from this turn's wrench.
+-            reverse_next=mark.count>=2. && mark.advance<1.+.35 && mark.stalled>0. &&
++            // A queued rewind and the next operating load share a
++            // direction decision. Use the newest already observed turn.
++            bool feeding=false;
++            for(int k=j-1;k>=0;k--)if(table[k*COL]==6.){
++                const auto* prev=out+k*COL;
++                feeding=prev[16]>0. && prev[0]==0. && prev[19]>=.35 && !loaded_drag;
++                break;
++            }
++            reverse_next=!feeding && mark.count>=2. && mark.advance<1.+.35 && mark.stalled>0. &&
+                   !mark.bearing && !reverse_done && (loaded_drag || mark.stalled>=2.);
+             if(repeat_backoff && !reg.active && !bridge.bad)reverse_next=true;
+             if(reverse_next)rescue.shift=-rad*r[7];
+@@ -402,6 +432,15 @@
+             rescue.stroke[2]*=-1.;
+             rescue.stroke[12]+=std::abs(rescue.stroke[2])*7.62/360.;
+             r=rescue.stroke.data();reverse_done=true;reverse_next=false;
++        }
++        std::array<double,COL> working{};
++        if(mode==6 && r[2]>0. && flat && clamp.challenge.active &&
++           !clamp.challenge.violation && clamp.challenge.moving.n==180 &&
++           clamp.challenge.moving.m>3.*reference.sm){
++            const double extent=std::min(r[2],12.+last_unload[10]);
++            std::copy_n(r,COL,working.begin());
++            working[1]*=std::sqrt(extent/r[2]);working[2]=extent;
++            r=working.data();N=std::lround(r[1]/dt);
+         }
+         if(mode==6 || (mode==9 && j>0 && table[COL*(j-1)]==6)){
+             std::string key=std::string(log)+".at_"+std::to_string(j);
+@@ -426,7 +465,8 @@
+             // withdrawal from the first reference and the lead odometer
+             // agree to within the available compliance. Neither certifies load.
+             const bool approach=mark.high&&mark.bearing&&r[2]>0.;
+-            changed_support=false;extra_settle=0;
++            extra_settle=0;
++            approach_window={};pulse_window={};planned_extent=r[2];
+             views=-2;positive_gap=false;moving_estimate=0.;reserve_guard={};early_brake=false;motion.begin();
+             clamp.begin(approach && (motion.plausible(r[17])||mark.advance>=r[11]));
+             provisional={};transition={};
+@@ -434,8 +474,6 @@
+               <<grip_history.allowance<<','<<existing<<','<<skip<<','<<z_origin-sensor.q[2]<<','
+               <<history.center(0.)<<','<<clamp.enabled<<','<<motion.mm()<<','<<motion.minimum(r[17])<<','<<approach<<'\n';
+         }
+-        if(j==verification && (mode!=6 || r[2]<0. || !mark.high || mark.chosen!=26.6))
+-            throw std::runtime_error("transfer inconclusive");
+         const bool close=clamp.enabled;
+         const bool support=mode==6 && close && r[2]>0.;
+         const double thrust=mode==6?(support?(flat?5.:24.):r[3]):0.;
+@@ -523,6 +561,18 @@
+         m[11]=1.e6;m[12]=1.e6;m[13]=1.e6;
+         const bool open_test=mode==3&&engaged&&r[4]>0.&&r[4]<10.&&r[7]==0.;
+         if(open_test){N+=p.sys.hz;release.reset();}
++        // Observe from the cable-sector midpoint, after the actual lift.
++        // Never move a loaded hand just to repair a missing camera view.
++        const bool inspect_open=open_test && release.armed && !reg.active && !bridge.bad &&
++                       provisional.transfer && provisional.observable && high_work() &&
++                       reserve_guard.eligible(bridge.band()) && attained();
++        bool center_open=false;
++        double view_time=0.;
++        if(inspect_open){
++            for(int k=0;k<count;k++)if(table[k*COL]==8.)view_time=table[k*COL+1];
++            if(view_time<=0.||!channel.valid)throw std::runtime_error("no cable view");
++            N+=std::lround(view_time/dt);
++        }
+         auto& test=clamp.challenge;
+         bool yielding=false;
+         double light_origin=0.;
+@@ -535,11 +585,9 @@
+             Station(key,false).visit(j,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);
+         }
+         if(mode==5 && release.station>=0){
+-            const auto* plan=table+COL*release.station;
+-            const double room=plan[2]-out[COL*release.station+16];
++            const double room=planned_extent-out[COL*release.station+16];
+             test.begin(clamp.enabled&&release.armed,room,last_unload[10],
+                        clamp.high.axial,reference.ref_f,r[2]);
+-            changed_support=test.active&&next_supported_test;
+             if(test.active)N+=std::lround((transfer_j::duration+3.25)/dt);
+         }
+         tripod::Output load_report{};
+@@ -602,6 +650,7 @@
+                     if(test.n<transfer_j::length){
+                         if(test.n>=transfer_j::length-48&&test.n<transfer_j::length-24)
+                             before_brake.add(F,T,packet.roll,bridge.raw);
++                        pulse_window.sample(packet.moment-reference.ref_m,(sensor.measured[5]-a.bias[5])*.001-reference.ref_m,packet.roll,a.goal[5]/rad);
+                         test.observe(F,T,packet.roll,bridge.raw);
+                         decision=test.n==transfer_j::length;
+                     }else{
+@@ -675,6 +724,7 @@
+                 reserve_guard.add(bridge.smooth);
+                 moving_estimate=reserve_guard.balanced(bridge.band());
+                 curve.observe(packet,reference,.001*r[7],r[19],r[23]);
++                if(support && r[2]>0. && age>build_time)approach_window.sample(packet.moment-reference.ref_m,(sensor.measured[5]-a.bias[5])*.001-reference.ref_m,packet.roll,a.goal[5]/rad);
+                 inputs.sample(packet);
+                 if(r[2]<0.)backoff.sample(packet.roll,sensor.measured[5]*.001);
+             }
+@@ -761,6 +811,8 @@
+                 if(spread)a.goal[2]=start[2]-ramp*tripod::hover;
+                 if(spread)a.goal[5]=start[5]+smooth(age/(.5*r[1]))*(channel.center-start[5]);
+                 else if(r[7]!=0.)a.goal[5]=start[5]+ramp*(window_start-start[5]);
++                else if(inspect_open && center_open && age>r[1] && !reg.active && !bridge.bad)
++                    a.goal[5]=start[5]+smooth((age-r[1])/view_time)*(channel.center-start[5]);
+             }else if(mode==4){
+                 // Commands are applied once per control packet below.
+             }else if(mode==8){
+@@ -780,11 +832,8 @@
+                 // deceleration, still respecting the 56 degree cable sweep.
+                 const double envelope=r[2]*smooth((moving+.5*brake_time)/r[1]);
+                 const bool reserve=envelope>=r[2]-last_unload[10];
+-                // Re-seat only within one pawl pitch (7.5 deg), with
+-                // the normal speed ramp, full brake and proof reserve.
+-                const bool one_pitch=confirm_once && std::abs(envelope)>=360./48.-std::abs(r[2])*1.875*dt/r[1];
+-                if((support||confirm_once) && brake_start<0. && brake_time>0. &&
+-                   (jam>=.10 || reserve || one_pitch) && moving+brake_time<r[1])brake_start=moving;
++                if(support && brake_start<0. && brake_time>0. &&
++                   (jam>=.10 || reserve) && moving+brake_time<r[1])brake_start=moving;
+                 if(brake_start>=0.){
+                     const double x=std::clamp((moving-brake_start)/brake_time,0.,1.);
+                     scale_time=1.-smooth(x);
+@@ -799,6 +848,11 @@
+                 if(support && tripod::flat_finish){
+                     fraction=std::clamp((26.2-tripod::max3(reg.model.risk))/
+                         (26.2-21.4),0.,1.);
++                    const double test_rate=1.875*transfer_j::stroke/transfer_j::move_s;
++                    const double P=last_unload[7]*.001*test_rate;
++                    const double burden=std::abs(.001*f[5]-reference.ref_m);
++                    const double demand=burden*std::abs(requested_rate)*scale_time;
++                    if(demand>P)fraction=std::min(fraction,P/demand);
+                     removed+=(1.-fraction)*std::max(0.,ramp-previous_ramp);
+                     previous_ramp=ramp;
+                     ramp-=removed;
+@@ -978,14 +1032,7 @@
+                 }else if(test.active && age<off && !test.violation){
+                     // Retain the same finger setpoints. No inward motion
+                     // beyond the height of the ordinary braked grasp.
+-                    // Once the normal moving sample has ended,
+-                    // remove assisted thrust above the friction-free axial
+-                    // component of the three nominal chamfer contacts.
+-                    const double follow=.55*std::tan(.29)/(.001*tripod::radius*tripod::mu);
+-                    const double finish=changed_support?std::min(test.target,reference.ref_f+follow):test.target;
+-                    const double scale=smooth((age-1.5)/(transfer_j::move_s-1.5));
+-                    const double demand=test.target+scale*(finish-test.target);
+-                    if(age>=transfer_j::move_s)test.target=finish;
++                    const double demand=test.target;
+                     const double v=std::clamp((f[2]-demand)*r[3],-r[4],r[4]);
+                     a.goal[2]=std::clamp(a.goal[2]+dt*v,start[2],start[2]+r[5]);
+                     test.travel=test.command(age);
+@@ -1080,10 +1127,15 @@
+             }
+             // Acquire only while the hand is open. Leave 0.5 seconds of
+             // the existing quiet interval before acting on the depth result.
+-            if(open_test && i+1==N-p.sys.hz/2 &&
+-               ((verification>=0 && j==verification+5) ||
+-                (previous_work>=0 && release.station==previous_work+15 &&
+-                 release.station==shoulder && release.armed && high_work()))){
++            // The encoder packet is consumed by the optical frontend only.
++            // Keep both optical screens unchanged. No image chooses the motion.
++            if(inspect_open && i+1==std::lround((r[1]-.25)/dt) && !reg.active && !bridge.bad){
++                if(!choose_view)throw std::runtime_error("missing view selector");
++                const int aim=choose_view(d->qpos,start[5]-channel.center,j,d->time);
++                if(aim<0)throw std::runtime_error("unknown optical pose");
++                center_open=aim==1;
++            }
++            if(inspect_open && i+1==N-p.sys.hz/2 && !reg.active && !bridge.bad){
+                 if(!depth_camera)throw std::runtime_error("no registered optical channel");
+                 views=depth_camera(d->qpos,d->mocap_pos,d->mocap_quat,p.wire.y,j,d->time);
+                 if(views<0)throw std::runtime_error("optical reconstruction failed");
+@@ -1144,9 +1196,6 @@
+         if(open_test){
+             if(release.station<0)throw std::runtime_error("missing grasp observation");
+             const auto u=clamp.decide(provisional,release,bridge,reference.sf,reference.sm);
+-            // Repeated proof compares work over a known positive motion.
+-            // It is applicable only following one positive transfer vetoed
+-            // for imbalance, not an alternate scalar threshold on all tests.
+             const double band=bridge.band();
+             const bool robust=reserve_guard.eligible(band);
+             const double joint=3.*tripod::mu*.001*tripod::radius*
+@@ -1155,51 +1204,18 @@
+             const bool work=high_work();
+             const bool valid=release.armed && u.observable && u.transfer && u.stable &&
+                  u.quiet && !bridge.bad && !reg.active && !proof.violation;
+-            const bool retest=confirm_once;
+-            // When the brake lever crosses its mechanical reference
+-            // but not its uncertainty margin, require a separate loaded
+-            // motion and positive-work test before allowing withdrawal.
+-            const bool nominal=u.lever>transfer_j::reverse_arm;
+-            // Both measurements may be supported by the *external*
+-            // axial servo. Require one witness beyond the forward screw
+-            // scale unless an independent motion/work path is present.
+-            constexpr double tangent=.00762/(2.*M_PI*.020);
+-            constexpr double raising=.020*(tripod::mu+tangent)/(1.-tripod::mu*tangent);
+-            const bool assisted_brake=u.lever-u.spread<=1000.*raising;
+-            const bool assisted_return=transition.moment-3.*reference.sm<=
+-                                raising*(std::abs(transition.force)+3.*reference.sf);
+-            // 0.500 Nm is the existing dry detent comparison.
+-            // This only guards the affirmative brake branch. It cannot
+-            // replace the 0.55 Nm grasp reserve or the strict work path.
+-            const double detent=.500+3.*reference.sm;
+-            const double excursion=std::max(0.,proof.start-proof.settled.q)+.20;
+-            const bool beyond_detent=early_brake && proof.moving.m>detent &&
+-                  proof.work>detent*excursion*rad && clamp.high.torque>detent;
+-            const bool altered_probe=challenge_support;
+-            const double reduction=altered_probe?prior_support-proof.settled.f:0.;
+-            const bool different=altered_probe && changed_support && retest &&
+-                    reduction>3.*std::hypot(prior_noise,reference.sf);
+-            const bool ambiguous=valid && robust && u.positive && !beyond_detent &&
+-                                 assisted_brake && assisted_return;
+-            const bool ok=release.passed=valid && robust && !ambiguous && (!altered_probe || different) &&
+-                                 (u.positive || ((retest || nominal) && work));
+-            // If the moving probe did work but no clean release evidence
+-            // followed, change support on the next qualification only.
+-            // This request cannot, by itself, grant withdrawal.
+-            next_supported_test=(valid && robust && work && !ok && !changed_support) ||
+-                                 (ambiguous && !retest);
+-            const bool weak=u.accepted && !robust;
+-            confirm_once=!retest && (ambiguous || (weak && joint>=.55)) && valid && j<count-10;
+-            reject_traction=(retest && !ok)||((weak||ambiguous)&&!confirm_once);
+-            challenge_support=ambiguous && confirm_once;
+-            prior_support=proof.settled.f;prior_noise=reference.sf;
+-            vote<<release.station<<','<<step<<','<<valid<<','<<retest<<','<<robust<<','<<joint
++            // Transfer, measured work, the sustained torque test and
++            // the simultaneous view are complementary. None can be reused.
++            if(!reg.active && (!u.quiet || !u.stable || bridge.bad || proof.violation))denied=true;
++            const bool ok=valid && robust && work && attained();
++            release.passed=ok && inspect_open && views==1;
++            torqued=release.passed;
++            vote<<release.station<<','<<step<<','<<valid<<",0,"<<robust<<','<<joint
+                 <<','<<reserve_guard.balanced(band)<<','<<early_brake<<','<<work<<','<<u.accepted
+-                <<','<<confirm_once<<','<<reject_traction<<','<<ok<<','<<reversed_sectors<<','<<changed_support
+-                <<','<<extra_settle<<','<<next_supported_test<<','<<beyond_detent<<','<<ambiguous
+-                <<','<<altered_probe<<','<<different<<','<<reduction<<'\n';
++                <<",0,0,"<<ok<<','<<reversed_sectors<<",0,"<<extra_settle<<",0,"<<attained()
++                <<",0,0,0,0,"<<approach_window.crest<<','<<pulse_window.crest<<','<<required_moment()
++                <<','<<proof.work<<','<<required_work()<<','<<proof.moving.m<<','<<service()<<','<<planned_extent<<','<<approach_window.n<<','<<pulse_window.n<<'\n';
+             vote.flush();
+-            uncertain=u.pause&&!reg.active;
+             const auto& h=release.early;const auto& b=release.late;
+             proof_state<<j<<','<<release.station<<','<<test.active<<','<<release.armed<<','<<clamp.high.axial<<','<<clamp.high.torque
+                        <<','<<clamp.unloaded.axial<<','<<clamp.unloaded.torque<<','<<u.observable<<','<<u.transfer
+@@ -1208,53 +1224,11 @@
+                        <<std::max(h.maxerr,b.maxerr)<<','<<flexion::low(clamp.opened.B)<<','
+                        <<flexion::top(h.ab)<<','<<flexion::top(b.ab)<<','<<bridge.band()<<'\n';
+             proof_state.flush();
+-            const bool ordinary=verification>=0 && release.station==verification;
+-            const bool complete=valid && robust && !ambiguous && work &&
+-                                !altered_probe && !reject_traction && !uncertain;
+-            const bool prior=previous_work>=0 && release.station==previous_work+15 && release.station==shoulder;
+-            // Earlier work and close images still trigger a camera veto.
+-            // A new force test must follow the first accepted transfer.
+-            const bool retry=ordinary;
+-            const bool second=retry && complete && views==1;
+-            decisions<<j<<','<<release.station<<','<<ok<<','<<retry<<','<<valid<<','<<robust
+-                    <<','<<work<<','<<ambiguous<<','<<views<<','<<second<<std::endl;
++            decisions<<j<<','<<release.station<<','<<ok<<",0,"<<valid<<','<<robust
++                    <<','<<work<<",0,"<<views<<','<<release.passed<<std::endl;
+             pairs<<j<<','<<release.station<<','<<step<<','<<moving_estimate<<','<<reserve_guard.balanced(band)
+-                 <<','<<prior<<','<<complete<<','<<ok<<','<<ordinary<<','<<0<<','<<second<<std::endl;
+-            previous_work=complete && !ok && views!=0 && release.station==shoulder?release.station:-1;
+-            // A clean, fully released hand can start another grip. The old
+-            // pair is discarded. A guard intervention, missing views,
+-            // unresolved load or insufficient reserve still requires a stop.
+-            const bool unloaded=ordinary && views==1 && valid && robust && !work &&
+-                !ambiguous && !uncertain && !altered_probe && !reject_traction &&
+-                !confirm_once && !ok && !second;
+-            const bool renew=((retry && positive_gap && complete) || (unloaded && j+31<count-10)) &&
+-                !reg.active && !bridge.bad && !gap_deferred && j+16<count-10;
+-            gap_log<<j<<','<<renew<<','<<retry<<','<<positive_gap<<','<<reg.active<<','<<valid<<','<<work<<','<<second<<std::endl;
+-            if(renew){
+-                verification=-1;previous_work=-1;gap_deferred=true;
+-                release.passed=false;torqued=false;
+-            }
+-            if(renew){
+-                // Keep next_supported_test, all guard latches, measured
+-                // uncertainty and the original physical time history.
+-            }else if(ok && verification<0 && views!=0){
+-                if(j+16>=count-10 || !valid || !robust || reg.active || bridge.bad)
+-                    throw std::runtime_error("transfer inconclusive");
+-                verification=j+10;
+-                if(scheduled.empty())scheduled.assign(table,table+count*COL);
+-                double* v=scheduled.data()+verification*COL;
+-                constexpr double span=12.+5.5;
+-                if(v[0]!=6. || v[2]<span || scheduled[(j+3)*COL+7]<span)
+-                    throw std::runtime_error("transfer inconclusive");
+-                v[1]*=std::sqrt(span/v[2]);v[2]=span;
+-                table=scheduled.data();
+-                release.passed=false;torqued=false;
+-            }else if(retry){
+-                release.passed=second;
+-                torqued=second;
+-            }else if(ok || j>=count-10){
+-                release.passed=false;torqued=false;
+-            }
++                 <<",0,"<<work<<','<<ok<<",0,0,"<<release.passed<<std::endl;
++            gap_log<<j<<",0,0,"<<positive_gap<<','<<reg.active<<','<<valid<<','<<work<<','<<release.passed<<std::endl;
+         }
+         if(zero_window){
+             reference.commit();
+@@ -1272,8 +1246,6 @@
+         }
+         if(denied)
+             throw std::runtime_error(reg.quiet>=20.?"guard released":"release not verified");
+-        if(reject_traction && open_test)
+-            throw std::runtime_error("insufficient grip reserve");
+         if(abort_clear && open_test)
+             throw std::runtime_error("no thread acquisition");
+         if(mode==1) {
+@@ -1381,7 +1353,6 @@
+             }
+         }
+         if(mode==12&&mark.reject)throw std::runtime_error("rim unconfirmed");
+-        if(uncertain)throw std::runtime_error("transfer inconclusive");
+         if(mode==1&&m[0]==0.)throw std::runtime_error("no handoff");
+         if(!verbose && (mode==1 || mode==6)){
+             const char* what=mode==1?"交接":(r[2]<0.?"反转复探":"正向旋进");
+--- a/finish/光学接口.py
++++ b/finish/光学接口.py
+@@ -22,6 +22,35 @@
+     obj=json.loads(content.split('=',1)[1][:-1])
+     raw=gzip.decompress(base64.b64decode(obj['geom']))
+     return {g['name']:np.frombuffer(raw,dtype='<f4',offset=g['offset'],count=g['triangles']*9).reshape(-1,3,3).astype(float)for g in obj['layers']},obj
++def planner(empty,profile):
++    from types import SimpleNamespace
++    from 后环测高 import points
++    from twin.estimate import fit_rim
++    from twin.route import CENTER
++    from twin import proof
++    from twin.camera import shadow
++    origin,axes,_,_=fit_rim(points(empty,CENTER),True)
++    # Ray plane of the nominal terminal rear annulus, in the camera
++    # calibration from before insertion. No occupied image is read.
++    calib=empty[2];frame=np.linalg.inv(CENTER)@calib
++    v=empty[1]@frame[:3,:3].T@axes;o=(frame[:3,3]-origin)@axes
++    depth=(profile[0]-profile[1]-o[2])/v[:,:,2]
++    xy=o[:2]+v[:,:,:2]*depth[:,:,None]
++    radius=np.linalg.norm(xy,axis=2)
++    keep=(radius>8.6)&(radius<15.28)&(depth>20.)
++    tile=SimpleNamespace(dirs=empty[1][keep].reshape(-1,1,3),shape=(int(keep.sum()),1),T=calib)
++    az=np.arctan2(xy[:,:,1][keep],xy[:,:,0][keep]);angles=np.linspace(-np.pi,np.pi,13)
++    def sample(enc,delta):
++        q=enc.copy();q[6]+=delta
++        mask=shadow(tile,calib,proof.fk(q),False).reshape(-1)>depth[keep]
++        n=np.histogram(az[mask],angles)[0]
++        return int(np.sum(n>=4)),int(mask.sum())
++    def quality(enc,delta):
++        # Prefer the closest posture when both have adequate support.
++        orig=sample(enc,0.);mid=sample(enc,delta)
++        return (int(orig[0]<8 and mid>orig),orig,mid)
++    return quality
++
+ def install(code,m,trial,output):
+     p=Path(trial);out=Path(output);out.mkdir(exist_ok=True,parents=True)
+     sdk=ct.CDLL(str(code))
+@@ -94,4 +123,23 @@
+             traceback.print_exc();return -1
+     wrapped=callback(sample)
+     sdk.install_depth.argtypes=[callback];sdk.install_depth.restype=None;sdk.install_depth(wrapped)
+-    return wrapped,sdk
++    choose=planner(empty,profile)
++    selector=ct.CFUNCTYPE(ct.c_int,tp,ct.c_double,ct.c_int,ct.c_double)
++    # Warm only the kinematic camera resources before the real-time path.
++    proof.model()
++    from twin.camera import robot_arm,digits
++    robot_arm();digits()
++    def plan(a,delta,op,clock):
++        started=time.perf_counter()
++        try:
++            enc=proof.encode(np.ctypeslib.as_array(a,shape=(21,)))
++            selection,stay,mid=choose(enc,delta)
++            with (out/'view_plan.jsonl').open('a')as f:
++                f.write(json.dumps(dict(action=op,clock=clock,cost_s=time.perf_counter()-started,encoded=enc.tolist(),change_rad=delta,selection=selection,stay=stay,mid=mid))+'\n')
++            return selection
++        except Exception:
++            traceback.print_exc();return -1
++    projected=selector(plan)
++    sdk.install_view.argtypes=[selector];sdk.install_view.restype=None
++    sdk.install_view(projected)
++    return wrapped,sdk,projected

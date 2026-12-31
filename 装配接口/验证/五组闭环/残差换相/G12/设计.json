@@ -1,0 +1,74 @@
+{
+ "version": "G12",
+ "driver": "5d9f8224bb3c812c8ab45b92a89ace22a88f47cfacb1dbe69452cd87db6981e4",
+ "reference": "165c8999609359b1ba2fbdfcb79e56dec6c87eeeca530b29f050337418ac6aa9",
+ "samples": 8000,
+ "six_col_offset": 4000,
+ "inputs": [
+  {
+   "name": "A_L01_223_258",
+   "reference": "d01420a4bc28ee0cb5b76a8cebd50a4e2a38141564166978df846b16a56328ee",
+   "station": "54ca60f9ef34cbd1a653237a0a818e77af999a1a742bd17ad3e92a0b5eaa5427",
+   "begin": 223,
+   "last": 258,
+   "tag": "A_L01",
+   "primary": true,
+   "lib": "ca9dbf1edf9a0357f50df425bbde4a4bbc86bf50012b9471df71d9a8d82967ba"
+  },
+  {
+   "name": "A_L05_253_288",
+   "reference": "a1c11365ef18153bd8e70a6a0dcdd0dccbb503518e497a525c4d608961886072",
+   "station": "681fb2da40f2790b776f52e1f09f0e63bd56b64f741472940dce2ae4e2566c6e",
+   "begin": 253,
+   "last": 288,
+   "tag": "A_L05",
+   "primary": true,
+   "lib": "ca9dbf1edf9a0357f50df425bbde4a4bbc86bf50012b9471df71d9a8d82967ba"
+  },
+  {
+   "name": "A_L09_253_288",
+   "reference": "8dfe80e419a878b37b8eafc4664c29b37a7df1e6aac81ac18e3e4b5cd12b5d79",
+   "station": "160d0f11df24000f2822dd95b10e27b02f07595fd48ae06eb39a668cc1248124",
+   "begin": 253,
+   "last": 288,
+   "tag": "A_L09",
+   "primary": true,
+   "lib": "ca9dbf1edf9a0357f50df425bbde4a4bbc86bf50012b9471df71d9a8d82967ba"
+  },
+  {
+   "name": "A_L13_418_453",
+   "reference": "30d2f918123035333a2d94c51d0b920299f832b6a9b7d4760587421c01a81a5d",
+   "station": "c6eb114118a3f39c6beb68cc8745e50772990de6bfba34a4f688679352546a6b",
+   "begin": 418,
+   "last": 453,
+   "tag": "A_L13",
+   "primary": true,
+   "lib": "ca9dbf1edf9a0357f50df425bbde4a4bbc86bf50012b9471df71d9a8d82967ba"
+  },
+  {
+   "name": "A_L17_238_243",
+   "reference": "a94e9bbff86e6c4cf6f5dee14923e649714483186adc0398c191c68b97504e7f",
+   "station": "2d2873f92cbb5bc4ae8e1ebb789db885098cbf33f76e428e5aa520150edb001b",
+   "begin": 238,
+   "last": 243,
+   "tag": "A_L17",
+   "primary": false,
+   "lib": "ca9dbf1edf9a0357f50df425bbde4a4bbc86bf50012b9471df71d9a8d82967ba"
+  },
+  {
+   "name": "A_L17_253_288",
+   "reference": "4c2d95c967e2a0cc13f3abbe423bca23364780d3a0eba5441b77c91abebcfd28",
+   "station": "9df43447271d71368845e4225c87d45ec66387c5e33c891e5f662634d1eb20e7",
+   "begin": 253,
+   "last": 288,
+   "tag": "A_L17",
+   "primary": true,
+   "lib": "ca9dbf1edf9a0357f50df425bbde4a4bbc86bf50012b9471df71d9a8d82967ba"
+  }
+ ],
+ "original": "28b0dbbddb05d15c25406a66fcbfe877a842b9cfb5801728854d71393de20e4c",
+ "alternate": "eddb20eb7fb607d158c16d45e82602203ab19374be681104ca60aea8fde2c02b",
+ "binary_loader": "1fd48fd0b809f2eeb7d8517e237f5b88f08358cbd3ed92f480b71e042cb71df0",
+ "patch": false,
+ "purpose": "Run all registered pilot windows once more. Circularly shift future 960 Hz 6D residual samples by half of the existing sequence together. Keep every previous packet, state, noise amplitude, controller and physical law. No tray score or prevalence estimate."
+}
