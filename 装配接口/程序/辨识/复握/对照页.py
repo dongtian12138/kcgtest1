@@ -100,7 +100,18 @@ def payload(local):
                 feed=trial['retained_mm'],peak=max(w['peak_finger_F123_N']),hold=max(w['mean_peak']['100']),valid=trial['gate']['valid']=='1',
                 release=trial['gate']['release']=='1',stop=w['peak_stop_N']))
     envelope=next(q['frames']for q in read(ev/'合力/法压上界.json')['cases']if q['case']=='随环限转')
-    return dict(cx=c_cases,cap=envelope,renew=end,views=face,assay=te,constant=cf,grip=grip['profiles'],epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
+    multi=ev/'联试验证/地面/峰段核查/汇总.json'
+    check=read(multi)['levels']if multi.is_file()else []
+    switch=[]
+    if (multi.parent/'敏感峰.json').exists():
+        d=read(multi.parent/'敏感峰.json')
+        for k in [1,64,128,256]:
+            z=next(t for t in d['levels']if t['factor']==k)
+            switch.append(dict(factor=k,lead=0.,peak=z['peak'],at=z['peak_at_us'][2]))
+        for f in sorted(multi.parent.glob('提前切换*.json'),reverse=True):
+            a=read(f);z=a['records'][-1]
+            switch.append(dict(factor=z['factor'],lead=a['earlier_s']*1000,peak=z['peak'],at=z['time_F3_us']))
+    return dict(switchways=switch,check=check,cx=c_cases,cap=envelope,renew=end,views=face,assay=te,constant=cf,grip=grip['profiles'],epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
        turns=turns,pulls=[q for q in jig['pulls']if q['hz']==64000 and q['pull_N']==20])
 def generate(path,local):
     j=json.dumps(payload(local),separators=(',',':'),ensure_ascii=False,allow_nan=False)

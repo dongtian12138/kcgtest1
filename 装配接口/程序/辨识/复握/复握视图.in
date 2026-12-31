@@ -6,7 +6,7 @@
 <header><div><div><span>J599　/　TE 　·　带线插头　地面仿真</span><h1>装配、承载与撤手</h1></div><a id="baseline">原 L 双环境记录 ↗</a></div></header><main>
 <section><h2>从托盘到撤手，哪些来料保持住了</h2>
 <div id="rollup"></div>
-<p>每一行各自从托盘启动。重复来料用于控制版本对照，不合并成总体通过率。未撤离就停下的记录也保留在表中。</p>
+<p>每行从托盘独立起步。A05 有两个版本达到机械条件，计为一种来料。各控制版本的开发对照不能作为总体成功率。</p>
 <details><summary>查看 A09 的两处读数修正</summary><div id="gripcompare"></div><p>第一步对试提外环高度的离散量去倾斜。第二步把合指前采样移到可见固定侧壁，原策略据此同时调整接近位置、抓取朝向和预紧。两版修正均以 A09 的失败诊断为依据。</p></details></section>
 <section><h2>逐次查看整程与回放</h2>
 <aside id="limits"><b>适用范围</b>　J599 S3 未复现无针样件换向时约 60° 的周向空程。下方机械承载仅限当前仿真。外环、手掌和本体的转动已分开核对。</aside><div id="full"></div></section>
@@ -29,7 +29,13 @@
 <section><h2>无针、有插孔的单抓对照</h2><p>同一 B05 的第 208 动作起点。两支在改变动作前保持 11,553 个物理步相同。此处只报告这一抓，不与上表的双抓试验合并。</p><div id="b"></div></section>
 <section><h2>短时力峰随步长的变化</h2>
 <p>围绕各次整程最高单指力取约 12 毫秒。保持电机指令，重新积分同一小段。下表不会覆盖原整程力峰。最高的指和时刻都可能改变。</p>
-<div id="peaktools" class="tabs"></div><div id="replaypeak"></div></section>
+<div id="peaktools" class="tabs"></div><div id="replaypeak"></div>
+<h3>A09　原始曲线上全部超过 30 N 的位置</h3>
+<p>688 个采样点共 74 个连续区段。各自向两边扩展约 6 ms，合并成 14 个窗口。下表只覆盖这 0.317 秒。它包含其他峰值，从不同起点恢复，和上方的单一窗口分开读。</p>
+<div id="checkAll"></div>
+<small>细分 64 倍后的 37.84 N 出现在切换步长后的首个原始步内。在 14 个窗口中只看原超限区段，去掉两端扩展的 6 ms，最高值为 32.92 N。表中超出时间只统计已选窗口，不能代替重新计算的全程数据。</small>
+<details><summary>同一段指令，提前切换步长会怎样</summary><div id="switchways"></div>
+<p>固定第 253 动作的同一段 20.96 ms 物理时间。首行保持原步长。其余各行只改变改用细步长的时刻及倍率。起点后数微秒的峰值随切换时刻改变，不能作为真机载荷。</p></details></section>
 <section><h2>换抓时有没有真的反拧</h2>
 <p>正号表示旋紧。下表比较张指时手掌回转最多的一段与环的实际变化。连续带载一栏在各动作内只取连续记录到指环法向力的样本。总回退按进入旋进后相对于此前最高角度的最大回落计算，包含卸力和停留。</p><div id="travel"></div>
 <p>记录按位姿采样，未穷举步间极值。反拧指令次数、手掌回腕角度和带载环回退各自独立。不得在每次换抓后固定补转 60°。</p></section>
@@ -83,6 +89,8 @@ $('travel').innerHTML=tbl(['来料 · 版本','反拧指令','回腕 °','同期
 $('reversal').innerHTML=tbl(['配置','起始位置','回转方向','实转量 °','环对座 mm','本体对座 mm','环对本体 mm'],D.reverse.map(r=>[r.build,r.start==='catch_plus_10'?'首卡后约 10°':'中段约 100°',r.return_sign>0?'旋紧':'旋松',n(r.turn_actual_deg,3),n(r.nut_delta_mm,4),n(r.core_delta_mm,4),n(r.relative_delta_mm,4)]))
 $('turnC').innerHTML=tbl(['动作','主旋腕转 °','螺套实转 °','开手保留 mm','单指峰 N','100 ms 均值峰 N','转移有效','止口峰 N'],D.cx.map(x=>[x.label,n(x.command,1),n(x.ring,3),n(x.feed,5),n(x.peak),n(x.hold),x.valid?'是':'否',n(x.stop)]))
 $('capC').innerHTML=tbl(['仿真时刻 s','总法压 N','法向贡献 N·m','实传 N·m','放宽上界 N·m','加权滑速 mm/s'],D.cap.map(x=>[n(x.t0),n(x.normal_sum_N),n(x.normal_Nm,3),n(x.measured_Nm,3),n(x.relaxed_Nm,3),n(x.slip_mm_s,3)]))
+$('checkAll').innerHTML=tbl(['细分倍率','F1 / F2 / F3 峰 N','1 ms 均值峰 N','10 ms 均值峰 N','超 30 N 毫秒','超限窗口数'],D.check.map(q=>[q.factor+' 倍',F(q.peak),n(max(q.peak1)),n(max(q.peak10)),n(q.over30_s*1000,3),q.windows_over30+' / 14']))
+$('switchways').innerHTML=tbl(['细分倍率','提前切换 ms','F1 / F2 / F3 峰 N','F3 峰距比较窗起点 μs'],D.switchways.map(q=>[q.factor+' 倍',n(q.lead),F(q.peak),n(q.at)]))
 function checkGap(i){
  $('gaptools').innerHTML=D.views[0].series.map((r,j)=>'<button onclick="checkGap('+j+')" aria-pressed="'+(i===j)+'">'+n(r.gap,3)+' mm</button>').join('')
  $('seen').innerHTML=grid(D.views.map(q=>card(q.label+' · 双视图检出',q.series[i].both+' / '+q.series[i].count)))
@@ -106,7 +114,7 @@ const sequence=['复握','提前换抓','探测前复核','试提投影','合指
 const byName=[...D.full].sort((x,y)=>x.trial.localeCompare(y.trial)||sequence.indexOf(x.method)-sequence.indexOf(y.method))
 const mechanical=new Set(D.full.filter(x=>x.mechanical).map(x=>x.key))
 const extended=new Set(D.full.filter(x=>x.mechanical&&x.ext&&x.ext.supported).map(x=>x.key))
-$('rollup').innerHTML='<p class="pos">无针空座已有 '+mechanical.size+' 种来料在撤手后持续承载，其中 '+extended.size+' 种完成 60 秒复核。</p><p>满针 J599 与 TE 还没有整程通过记录。无针版本的原 L 终判保留。</p>'+tbl(['来料','控制版本','原 L 结果','末 3 秒机械承载','60 秒最低止口 N','单指峰 N','超 30 N 秒'],byName.map(x=>[x.trial,x.method,x.grade,x.mechanical?'有':'未证实',x.ext?n(x.ext.low_stop_N):'—',n(max(x.stage.map(r=>max(r.peak_N)))),n(x.over30,3)]))
+$('rollup').innerHTML='<p class="pos">无针空座有 '+extended.size+' 种来料通过离手 60 秒承载复核。</p><p>满针 J599 与 TE 尚无整程通过记录。无针版没有 128 对接触件，原 L 终判保留 INCOMPLETE 或实际停止原因。</p>'+tbl(['来料','控制版本','原 L 结果','末 3 秒机械承载','60 秒最低止口 N','单指峰 N','超 30 N 秒'],byName.map(x=>[x.trial,x.method,x.grade,x.mechanical?'有':'未证实',x.ext?n(x.ext.low_stop_N):'—',n(max(x.stage.map(r=>max(r.peak_N)))),n(x.over30,3)]))
 $('gripcompare').innerHTML=tbl(['A09 版本','合指前纠偏 mm','闭指预紧 rad','闭指倾角 °','试提后倾角 °','光学结论'],D.grip.map(x=>[x.version,x.correction?F(x.correction.center):'未取得',n(x.preload,4),n(x.grip_inclination_deg,3),n(x.proof_inclination_deg,3),x.optical]))
 const forceRows=a=>tbl(['方案','保留进给 mm','止口最大 N','F1 / F2 / F3 峰 N','最高 100 ms N','观察时长 s','撤手许可'],a.map(r=>[r.label,n(r.travel,5),n(r.stop),F(r.p),n(r.ms),n(r.duration),r.release?'是':'否']))
 $('forceTE').innerHTML=forceRows(D.assay)

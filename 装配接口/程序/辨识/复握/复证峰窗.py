@@ -56,7 +56,8 @@ def run(e,o,tag):
     archive=read(o/'整程'/f.name);rec=tr/'finish';log=tr.with_name(tag+'-meter')/'2.f64'
     assert archive['native_ok']and d['trajectory']==sha(tr/'manifest.json') and sha(log)==d['digest']['2.f64']
     assert all(sha(m/k)==v for k,v in read(tr/'input.json')['source'].items())
-    assert archive['controller']==sha(m/'finish/continuous.cpp')
+    assert archive['mission']==sha(m/'finish/continuous.cpp')
+    assert archive['controller']==sha(m/'control/load_guard.hpp')
     votes=table(rec/'trajectory.csv.regrasp');renew=table(rec/'trajectory.csv.gap')
     assert trace(votes,renew)['permitted']==archive['witness_epochs']['permitted']
     raw=np.memmap(log,'<f8',mode='r').reshape(-1,22)
@@ -87,7 +88,7 @@ def run(e,o,tag):
         root=e/'多窗'/tag/str(k);root.mkdir(parents=True,exist_ok=True)
         offsets=[int(i-start-pad)for _,i in targets]
         first=min(offsets);last=max(offsets)+2*pad+1
-        stamp=dict(code=sha(Path(__file__)),input=sha(f),model=archive['controller'],event=sha(station),indices=offsets,
+        stamp=dict(code=sha(Path(__file__)),input=sha(f),model=archive['mission'],guard=archive['controller'],event=sha(station),indices=offsets,
                 turn=turn,scheduled=schedule,renewed=canceled,prior_commands=sha(rec/'trajectory.csv.regrasp'),
                 observer=sha(Path(core.original.__file__)),driver=sha(Path(core.__file__)))
         if (root/'capture.json').exists():

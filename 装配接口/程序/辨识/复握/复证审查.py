@@ -95,7 +95,7 @@ def evidence():
     assert a['from_tray']and not a['same_trial_states_used']
     goal=z/'地面/整程/A_L09.json'
     if not goal.exists():return
-    r=load(goal);assert r['native_ok'] and not r['part_of_registered_L_score']and r['controller']==a['control']
+    r=load(goal);assert r['native_ok'] and not r['part_of_registered_L_score']and r['mission']==a['control']and r['controller']==a['force']
     if r.get('gap'):
         t=trace(r['regrasp'],r['gap'])
         assert json.loads(json.dumps(t))==r['witness_epochs']

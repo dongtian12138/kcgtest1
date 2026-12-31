@@ -71,4 +71,20 @@ def check():
         z.extend(y['observations'])
     assert len(z)==144
     print('C01 同起点四次，原始止口均未承力。角度码一致',len(z),'读数冷热分列')
-if __name__=='__main__':assert __debug__;check()
+
+def adjacent():
+    x=tied(r/'相邻回握.json',code=here/'相邻核查.py',record=r/'相邻登记.json',previous=r/'回落对照.json')
+    y=tied(r/'相邻登记.json',prefix=r/'回落对照.json',version=here/'相邻再握.py')
+    assert not y['scored']and not x['scored'] and x['registered'] and x['full_additional_window']
+    assert len(x['shared'])==8 and x['shared']['2.f64']['common']==83611
+    h=read(r/'回落对照.json')['actual'];a=x['second'];c=x['all_following']
+    assert x['turns'][0]==h['gate']and x['turns'][1]==a['gate']
+    assert x['turns'][0]['views']=='0'and x['turns'][1]['views']=='-2'and not any(int(q['release'])for q in x['turns'])
+    assert math.isclose(a['final_mm']-h['final_mm'],x['retained_including_opening_mm'])
+    assert not x['met_position_comparison'] and max(c['peak_finger_F123_N'])>peak(h)
+    assert c['peak_stop_N']==0 and not c['flange_steps']and not x['alarms']
+    assert math.isclose(float(x['alignment'][0]['shift_deg'])+float(x['alignment'][0]['available']),56.)
+if __name__=='__main__':
+    assert __debug__
+    check()
+    adjacent()
