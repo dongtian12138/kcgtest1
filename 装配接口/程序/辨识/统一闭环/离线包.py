@@ -45,7 +45,9 @@ def review(version,seen):
 def export(v):
     review(v,False)
     title='J599-'+v+'-五组离线核验'
-    dest=W/'交付件/同版地面';path=dest/(title+'.zip');part=path.with_suffix('.partial')
+    dest=W/'交付件/同版地面'
+    dest.mkdir(exist_ok=True,parents=True)
+    path=dest/(title+'.zip');part=path.with_suffix('.partial')
     files=sources(v);rel=Path('验证/同版地面')/v
     docs=f'''# J599 {v} 五组同版验证
 
