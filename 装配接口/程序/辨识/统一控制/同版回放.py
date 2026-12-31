@@ -8,7 +8,7 @@ from 地面回放 import render
 def edit(f,v):
     code=Path(f).read_text()
     src='装配对照.html'
-    title={'V7':'V7 原协议','V8':'V8 统一参数'}[v]
+    title={'V7':'V7 原协议','V8':'V8 统一参数','V9':'V9 顺序复证','V10':'V10 修正版'}[v]
     assert src in code and '地面复握'in code
     code=code.replace('地面复握',title)
     if f.suffix=='.js':

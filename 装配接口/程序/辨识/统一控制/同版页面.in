@@ -11,14 +11,14 @@ figure{margin:10px 0 16px}svg{width:100%;display:block;min-width:530px}footer{co
 @media(max-width:830px){main,header>div{padding:18px 13px}section{padding:15px 13px}.tiles{grid-template-columns:1fr}.tile,.tile[aria-pressed=true]{padding:11px 13px}.split{grid-template-columns:1fr;gap:3px}.n{font-size:22px}h2{font-size:18px}th,td{padding:8px}header>div{padding-bottom:24px}.tabs button{font-size:14px}body{font-size:14px}}
 </style>
 <header><div><small>J599　/　无针空座　·　地面原精度　·　32 芯线束</small>
-<div class="row"><h1>三种来料，同版装配核验</h1><div class="tabs" id="methods"><button data-i="0">V8 统一参数</button><button data-i="1">V7 原协议</button></div></div>
+<div class="row"><h1>三种来料，同版装配核验</h1><div class="tabs" id="methods"></div></div>
 <div id="launch"></div></div></header>
 <main><section><div id="summary" aria-live="polite"></div><div class="tiles" id="cases"></div>
 <p class="hint">条形图显示本体深度，满刻度为名义止口 15.0114 mm。到达该位置仍须检验实际反力、撤离和保持。</p>
 <div id="tbl"></div></section>
 <section id="detail"></section>
 <section><h2>是否真的只用一套控制</h2>
-<p>旧协议给 A01 和 A05 使用短弧参数，给 A09 使用长弧参数。V8 统一了全部寻键与旋进参数，保留每项任务指定的搜索范围、扭转预算和时限。</p><div id="params"></div><details><summary>展开运行文件校验值</summary><div id="identity"></div></details></section>
+<p>旧协议给 A01 和 A05 使用短弧参数，给 A09 使用长弧参数。从 V8 开始，三条统一全部寻键与旋进参数，保留每项任务规定的搜索范围、扭转预算和时限。V9 还要求首次认可后重新抓取、独立测功。</p><div id="params"></div><details><summary>展开运行文件校验值</summary><div id="identity"></div></details></section>
 <section><h2>如何判断成功</h2><p>机械整程从托盘独立起步，要求试提、搬运、接触寻键、越肩、持续进给、抵肩、松开及撤手。随后核对 3 秒末窗，并在原轨迹终段复现一致后延长到 60 秒。手指不能继续托住插头，止口和螺纹都要保持承力。</p><aside>原 L 评分还要求 128 对接触件承载，本次无针空座不具备该条件。原评分、机械承载、指力参考分列。任一组失败都保留。三种来料在开发时已见过，无法据此估算未见来料的成功率。</aside><p>按实体手 F1、F2、F3 编号，峰值为单指三维接触合力最大值。30 N 为本轮分析参考，15 N 来自手册，当前数据不能用于真机放行。图像和力均为仿真值。</p></section>
 <footer>实验室重力 · 机械臂与指根传动 · 接触寻键 1,920 Hz · 旋进 7,680 Hz · 传感控制 240 Hz　<span id="back"></span></footer></main>
 <script>
@@ -27,7 +27,9 @@ const $=k=>document.getElementById(k), N=(v,d=2)=>v==null?'—':Number(v).toFixe
 const frame=(headers,body)=>'<div class="scroll"><table><thead><tr>'+headers.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const key=u=>u.name.replace('_L','')
 const input=new URLSearchParams(location.search)
-let v=input.get('version')==='V7'?1:0,k=Math.max(0,data.sets[v].cases.findIndex(u=>u.name===input.get('case')))
+const tagName=g=>g.name+' '+(g.extra?'新增来料':({V7:'原协议',V8:'统一参数',V9:'顺序复证',V10:'修正版'}[g.name]||''))
+$('methods').innerHTML=data.sets.map((g,i)=>'<button data-i="'+i+'">'+tagName(g)+'</button>').join('')
+let v=Math.max(0,data.sets.findIndex(t=>t.name===input.get('version')&&(!input.get('case')||t.cases.some(u=>u.name===input.get('case'))))),k=Math.max(0,data.sets[v].cases.findIndex(u=>u.name===input.get('case')))
 function details(){
  const group=data.sets[v],u=group.cases[k],path='验证/同版地面/'+group.name+'/地面/整程/'+u.name+'.json'
  document.querySelectorAll('.tile').forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
@@ -36,7 +38,8 @@ function details(){
  if(u.canview)c+='<a class="jump" href="'+group.name+'/实手回放.html?case='+u.name+'">打开实手回放 ↗</a>'
  else if(!data.local&&u.source)c+='<a href="'+path+'">查看原始核验摘要 ↗</a>'
  c+='</div>'
- if(u.grade_L)c+='<p>原判 <b>'+u.grade_L+'</b>　'+(u.mechanical?'撤手后 3 秒机械承载成立。':'未完成 3 秒机械承载验证。')+(u.why?'　'+u.why:'')+(u.verified_native?'':'　原核验器拒绝该停止记录，按失败保留。')+'</p>'
+ if(u.grade_L)c+='<p>原判 <b>'+u.grade_L+'</b>　'+(u.mechanical?'撤手后 3 秒机械承载成立。':'未完成 3 秒机械承载验证。')+(u.why?'　'+u.why:'')+(u.original_checks?.seat_reaction_seen===false?'　记录中止口从未承载。':'')+(u.verified_native?'':'　原核验器拒绝该停止记录，按失败保留。')+'</p>'
+ if(u.grade_L && u.proof_window?.permitted)c+='<p class="hint">发出撤手许可的两次开手动作 '+u.proof_window.permitted.first+'、'+u.proof_window.permitted.second+'。'+(u.proof_window.canceled_at?'此前开手动作 '+u.proof_window.canceled_at+' 已作废前一对证据。':'')+'</p>'
  if(u.turns.length){
   const x=i=>48+(i+1)*595/u.turns.length,y=d=>202-(Math.min(16,Math.max(5,d))-5)*15
   let svg='<svg viewBox="0 0 695 245" role="img" aria-label="每段结束后本体进给深度">'
@@ -51,26 +54,28 @@ function details(){
  if(r)info.push(['预检选择偏置',N(r.selected,1)+'°'],['实际搜索指令范围',N(r.interval[0],1)+'° 至 '+N(r.interval[1],1)+'°'],['寻键指令最大扭转',N(r.command_twist,2)+'°'],['寻键实际最大扭转',N(r.actual_twist,2)+'°'],['最小预检关节余量',N(r.preflight_margin,2)+'°'])
  let more=[['每次主旋申请',u.actual['turn.span']+'°'],['旋进尝试预算',u.actual['turn.steps']+' 次']]
  if(w)more.push(['合指前测得偏心',N(w.measured,3)+' mm'],['取件预紧目标',N(w.target,4)+' rad'])
- if(t)more.push(['动作表总行数',t.n])
+ if(t)more.push(['动作表总行数',t.n],['走线观察',({visible_sector:'可见扇区',tube:'圆柱拟合',boot_tangent:'出线方向'}[t.method]||'未判定')+'　'+N(t.relative,2)+'°'])
+ if(u.wire)info.push(['整程最大扭转',N(u.wire.final_peak_deg,3)+'°'],['剩余扭转量',N(u.wire.remaining_deg,3)+'°'])
  if(u.F)more.push(['撤手抬升',u.actual_withdrawal==null?'—':N(u.actual_withdrawal)+' mm'],['保护触发次数',u.alarm])
  c+='<div class="split"><div>'+frame(['接触寻键','任务与测量'],info)+'</div><div>'+frame(['取件及旋进','指令与核验'],more)+'</div></div>'
  if(r&&r.first_screen==='CABLE_LIMIT')c+='<p class="hint">初始偏置方案需 '+N(r.initial_cable_need)+'°，已在执行前被拒绝。重新检查整个对称区间后才执行。</p>'
+ if(u.sat)c+='<p class="hint">交接后 F1、F2、F3 各自达到闭合驱动上限 3.888 N·m 的累计时长为 '+u.sat.map(z=>N(1000*z,1)).join('、')+' ms。此值不能相加当作螺套扭矩。</p>'
  $('detail').innerHTML=c
 }
 function show(){
  const g=data.sets[v],cases=g.cases,held=cases.filter(u=>u.confirmed).length,waiting=cases.filter(u=>['pending','review'].includes(u.state)).length
  document.querySelectorAll('#methods button').forEach((b,i)=>b.setAttribute('aria-pressed',v===i))
- $('launch').textContent=(data.live?'进度快照　'+data.asof.replace('T',' ')+'　':'整程复核　')+'当前显示 '+g.name+'　·　'+g.profiles+' 套运动参数'
- $('summary').innerHTML='<b>'+(waiting?'已核实离手 60 秒承载 '+held+' 组，另有 '+waiting+' 组待核验':'三组中有 '+held+' 组通过离手 60 秒机械承载复核')+'</b>'+(g.equal?'这三组按同一份寻键和旋进参数运行。':'控制程序相同，原协议仍按来料选择两套运动参数。')
+ $('launch').textContent=(data.live?'进度快照　'+data.asof.replace('T',' ')+'　':'整程复核　')+'当前显示 '+tagName(g)+'　·　'+g.profiles+' 套运动参数'
+ $('summary').innerHTML='<b>'+(waiting?'已核实离手 60 秒承载 '+held+' 组，另有 '+waiting+' 组待核验':'已通过离手 60 秒机械承载复核　'+held+' / '+cases.length)+'</b>'+(g.extra?'新增来料单列，结果未合并至前三组。':g.equal?'这三组按同一份寻键和旋进参数运行。':'控制程序相同，原协议仍按来料选择两套运动参数。')
  $('cases').innerHTML=cases.map((u,i)=>'<button class="tile '+u.state+'" onclick="selectTrial('+i+')" aria-pressed="'+(i===k)+'"><span class="row"><b>'+key(u)+'</b><span class="pill">'+u.progress+'</span></span><span class="n">'+N(u.height,3)+'</span> mm<div class="bar"><i style="width:'+Math.min(100,Math.max(0,(u.height||0)/15.0114*100))+'%"></i></div><small>'+u.scene+'</small></button>').join('')
- $('tbl').innerHTML=frame(['来料','状态','正旋段','末 3 秒止口最低 N','60 秒止口最低 N','60 秒牙面最低 N','单指峰 N','仿真时长 s'],cases.map(u=>[key(u),u.progress,u.nturn??'—',N(u.minimum_stop),N(u.hold),N(u.hold_thread),N(max(u.F)),N(u.elapsed,1)]))
+ $('tbl').innerHTML=frame(['来料','状态','正旋段','末 3 秒止口最低 N','60 秒止口最低 N','60 秒牙面最低 N','单指峰 N','100 ms 峰 N','仿真时长 s'],cases.map(u=>[key(u),u.progress,u.nturn??'—',N(u.minimum_stop),N(u.hold),N(u.hold_thread),N(max(u.F)),N(max(u.F100)),N(u.elapsed,1)]))
  const labels={'seek.axis_shift_deg':'偏置申请 °','seek.close_limit':'寻键附加闭合上限 rad','seek.close_preset':'寻键附加闭合预设 rad','seek.redundancy_negative':'负向肘部增益','seek.redundancy_positive':'正向肘部增益','turn.span':'主旋申请角 °','turn.steps':'尝试预算'}
  $('params').innerHTML=frame(['生效设置',...cases.map(key)],Object.keys(labels).map(a=>[labels[a],...cases.map(u=>u.actual[a])]))
  $('identity').innerHTML='<p>构建源文件摘要 <code>'+g.native+'</code></p>'+frame(['来料','运动参数前 16 位','动作表前 16 位','执行库前 16 位'],cases.map(u=>[key(u),u.controller.slice(0,16),u.plan?.actions.slice(0,16)??'待记录',u.plan?.compiled.slice(0,16)??'待记录']))+'<p class="hint">对照的是全部生效设置，包含默认值。按测量选择的偏置和实际旋转量允许不同。</p>'
  details()
 }
 function selectTrial(index){k=index;details()}
-document.querySelectorAll('#methods button').forEach((b,i)=>b.onclick=()=>{v=i;show()})
+document.querySelectorAll('#methods button').forEach((b,i)=>b.onclick=()=>{v=i;k=Math.min(k,data.sets[v].cases.length-1);show()})
 $('back').innerHTML=data.local?'<a href="../打开模型.html">模型与报告 ↗</a>':'<a href="同版装配.md">试验说明 ↗</a>'
 show()
 </script></html>

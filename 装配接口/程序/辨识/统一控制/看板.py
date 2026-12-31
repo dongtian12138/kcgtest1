@@ -22,6 +22,10 @@ def result(data,i,folder,u,show):
         f=show/i/'新策略/联试整程/整程'/tag
         cfg=tail(f/'finish/trajectory.csv',48)
         if cfg:
+            rd=f/'finish/trajectory.csv.forces'
+            if rd.exists():
+                rows=[x for x in table(rd) if x['act']=='6'and x.get('max_stop') and x.get('spin1')]
+                r.update(nturn=len(rows),turns=[dict(index=int(x['index']),end_mm=float(x['depth1']),degrees=math.degrees(float(x['spin1'])-float(x['spin0'])),stop_max_N=float(x['max_stop']))for x in rows])
             mode=int(cfg[2]);idx=int(cfg[1]);phase='换抓'
             if (f/'result.json').exists():phase='原生记录复核'
             elif idx>=int((u.get('plan')or{}).get('n',9999))-10:phase='撤手与复核'
@@ -50,6 +54,12 @@ def result(data,i,folder,u,show):
     passed=bool(final and w and doc['observed'])
     verdict='保持 60 秒'if passed else '延长保持中'if final and not w else '未持续承载'if final else '未达标'
     if not final and q['grade'].startswith('STOP_'):verdict='停止'
+    if not final and gate.get('opened_and_withdrawn') and not gate.get('seat_reaction_seen'):
+        verdict='撤手前未抵肩'
+    power=out/'指令与驱动'/t
+    if power.exists():
+        stat=read(power);assert stat['trial']==q['receipt']['trial_manifest']
+        r.update(wire=stat['wire'],sat=stat['total_s_by_digit'])
     turns=[b for b in q.get('ring_ledger',[])if b['kind']==6]
     terminal=out/'末端'/t
     r.update(state='held' if passed else 'review' if final and not w else 'stop',
@@ -68,21 +78,30 @@ def result(data,i,folder,u,show):
 def payload(U,live):
     overall=dict(live=live,asof=datetime.datetime.now().astimezone().isoformat(timespec='seconds')if live else None)
     sets=[]
-    for version in ['V8','V7']:
+    versions=[v for v in ['V10','V9','V8','V7']if (report/v/'实参.json').exists()]
+    for version in versions:
         directory=report/version
         # Finished input receipts survive lossless archival of the raw streams.
         logged=directory/'实参.json'
-        if U and (not logged.exists() or not read(logged)['complete_motion_logs'] or not read(logged)['all_started']):
+        if version not in ('V7','V8') and U and live:
+            from 顺序实参 import collect as current
+            current(U,version)
+        elif U and (not logged.exists() or not read(logged)['complete_motion_logs'] or not read(logged)['all_started']):
             collect(U,version)
         record=read(directory/'实参.json');frozen=read(directory/'统一登记.json')
         assert record['registration']==sha(directory/'统一登记.json')
-        assert record['all_started']and len(record['data'])==3
+        assert record['all_started']and len([u for u in record['data']if not u.get('extra')])==3
         items=[result(record,version,report,u,U if live else None)for u in record['data']]
         if not live:assert all(x['state']in ('held','stop')for x in items)
         sets.append(dict(name=version,profiles=record['profiles'],plans=record['plans'],equal=record['same_control'],
                 complete=record['complete_motion_logs'],baseline=record['compared_to'],cases=items,
-                lock=record['registration'],native=frozen['v8'if version=='V8'else 'v7']['source'],delta=record['observed_delta']))
-    overall['sets']=sets
+                lock=record['registration'],native=frozen[version.lower() if version in ('V7','V8')else 'candidate']['source'],delta=record['observed_delta']))
+    extra=[]
+    for bundle in sets:
+        if any(x.get('extra') for x in bundle['cases']):
+            extra.append(dict(bundle,extra=True,cases=[x for x in bundle['cases']if x.get('extra')]))
+            bundle['cases']=[x for x in bundle['cases']if not x.get('extra')]
+    overall['sets']=sets+extra
     return overall
 def render(out,data,local):
     d=dict(data,local=local)
