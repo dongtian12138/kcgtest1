@@ -1,0 +1,111 @@
+{
+  "algorithm": "V7",
+  "training": "three known development inputs, not held out",
+  "require_from_tray": true,
+  "no_reuse": true,
+  "declared_source": "606e4a351e87d31f20fade8652314dfe81651892d882c799ed6a8564c074952b",
+  "runner": "7c0017b97b8e59785c46a6c39ab9068a9c8a5fbed22c1f6a9bdb35ccedb65c51",
+  "launch": "049c07624ad9d72b2eb5841db3a44e47bddbabb29a17a888a1b675b44085b10b",
+  "v7": {
+    "source": "d694042a6cfecf656a430c401ddde6fd843bfcb1a8ee4f3a59b5f8d4eb27da40",
+    "files": 155,
+    "build": "4eac0b903932f4bd3a6bed7583bab27e628dda51a58a49ba58957fb820539c01",
+    "components": {
+      "main.py": "ad3c53379d40e526a8048970ae1b8b7492f10293ac9ead6b3ccbbb1efa77370f",
+      "model_provenance.json": "5232fded7f1383e3d307a3c600d4a4a65393b8570f1648e4969e9d4894a5dd6b",
+      "twin/proof.py": "83813a11dbd45f150b57f2ab4fa8f28cf051d9b46171f784f23ef877980e82fa",
+      "twin/sequence.py": "78bef6f32729d542cfa98a62a28d2cce78b34c8f0ef71285d78f93ffcca7ca74",
+      "control/load_guard.hpp": "cb49c3fd70648181dea1c7a9d78461e1af10fac6dbe48c66a7e7705f1e33321f",
+      "control/seek.hpp": "3bf8ed8b3ec064c0146f2eb5f834bdd20e5da634644e5d97d656ddd0bc6326cf",
+      "control/wrench.hpp": "3e6896c1502c930da0ab31dce6ac3f39dacbd8574991b7b8d97098113283e47c",
+      "finish/continuous.cpp": "6f4cafdb7fac30caa76df950d9db1f78284a803b972f8f7344f82a617a74dddb",
+      "finish/双侧余隙.py": "477bc0fa0b896c5ff610976d900c8311fefd024ecf01a25bf9005dff4519935e",
+      "finish/光学接口.py": "c5d593e8b901c9a4164d1ee785281b90ca34e030b67ebefe87cffb82de1b8109",
+      "finish/schedule.py": "8ef1eb4c8a8a4cc61d95b6b02bbd1e33b8189eda85080940a7ef50340b31b7bb",
+      "finish/plant.hpp": "da9b09d9ba35d661e625ffb73964292d6941488dd8adc67aef1510c74df03ea4",
+      "physics/coupling.hpp": "79989c3703a08205b86eea7cc77569c3a2131bcfd10566d94d1e3ed8d48a4c5e",
+      "physics/rod.hpp": "f71c5a104e529a5757d53af66fd07881d5b509f5e72df25c8bf4da4933dc6b29",
+      "finish/evaluate.py": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+      "inspection.py": "b2d1644e6a94ddca672b5bda1d4335f2a4e4b9cf86a443ac8fab2228cae1edb7",
+      "finish/socket.bin": "f922e14d33dbc7b67b23f957f74b0eb6933af022fd93805dc08200536cc693be",
+      "data/surfaces.npz": "c8d63fcac6190c267b320bb73d502d354040d855c948020661217f113ecee8f0",
+      "twin/sensor.py": "0c729252931cbdafad6caef3be5cdc0eedd842966c5e907187e754f61d179386"
+    },
+    "native": {
+      "continuous-b317b26696a6ee0f4f34ef8d.so": "10b73156add5d25ff2c6bb6a5b7654a17ce2ad270dedc63531e4123c7134e5e5",
+      "early-15fc64f98dd531df612e34c2.so": "3ca1499f92fa4abeb3a513e872dba2ea13d6d722899db6e73ac893b073725d65",
+      "entry-9d0c26785cc451f7e9214c72.so": "b749c36657b97400ef3c37492ea57aed12e07494e7bf71216cdcf501666e02bb",
+      "hand-b46c8eda3a8287488b.bvh": "130a7f6bad3cb346034e8299be6ff26a97c69a40db56a9aeb07341cc84011502",
+      "prefix-8113c7e98bd3b333898e7c68.so": "ffb4965f5b8064d78e256ca343ecf4d80524ce4a5a7de0c6c745c8bfe438fafd",
+      "spans-27bf9568830d643af4a2c579.so": "fe691e7d62efd49108d41a720e088315fb7b7a75697fd93190095a88cea80504"
+    }
+  },
+  "hardware_view": "90cf74cff1875d4adaf09693ac03f5ed3673db35deff7e5dd427d901edbcee79",
+  "cases": [
+    {
+      "tag": "A_L01",
+      "case": "1693_uniform",
+      "registration": "b409d8859351ab6f338e854ebd564b9aba687029406696a3edec9420f630bce9",
+      "scene": {
+        "condition": "standard",
+        "id": 1693,
+        "mode": "earth_uniform_dress",
+        "rule": "sweep"
+      },
+      "conditions": "bd947ad57aaf311e806cff9cc99713dfaec8fe15bb13c6336ac8b2c1845effe8",
+      "profile": "d73b1c53a6836011b3386f365472bf718429d8129b5f5f5c28a97f4d2a4449dd",
+      "wire": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+      "wire_contact": "5bde2262d0447a67bfecf3948002905ee581b3933337f92f6cb4e9a2b83b20ef",
+      "prior": "65c492a6cffc27276d9c246594cf6c60d508b7f4523b84149b89b0ce7377e84d",
+      "prior_policy": "bdf72f57dcc1daeeb89ad7b4f340a47f3be9a722823758eb3fdd5faa4d98f47b",
+      "prior_force": "f0f2da1f50f071c2c335eb766d8e5b89d1ce4b03d210f5f9367575825c2fc036",
+      "model": "5232fded7f1383e3d307a3c600d4a4a65393b8570f1648e4969e9d4894a5dd6b",
+      "official": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792"
+    },
+    {
+      "tag": "A_L05",
+      "case": "1864_uniform",
+      "registration": "b48829a1c126c3cd58908a6c0ee60f7ffb5c81680cfbc18ae1567c321f9f7181",
+      "scene": {
+        "condition": "standard",
+        "id": 1864,
+        "mode": "earth_uniform_dress",
+        "rule": "sweep"
+      },
+      "conditions": "bd947ad57aaf311e806cff9cc99713dfaec8fe15bb13c6336ac8b2c1845effe8",
+      "profile": "e1b7482c66fdc3ca1b5bc89ebe35b3548701316aa32d7c1fdba9056943e20aaf",
+      "wire": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+      "wire_contact": "5bde2262d0447a67bfecf3948002905ee581b3933337f92f6cb4e9a2b83b20ef",
+      "prior": "4007e5a99a3ec1742498817130666c2507d6124e52e57dd3968cdd0451ab9cf4",
+      "prior_policy": "bf903eff8659f9eaa8fa4038b49f3b54b5ab4d6b1abd8bb51b717798364b24f1",
+      "prior_force": "f0f2da1f50f071c2c335eb766d8e5b89d1ce4b03d210f5f9367575825c2fc036",
+      "model": "5232fded7f1383e3d307a3c600d4a4a65393b8570f1648e4969e9d4894a5dd6b",
+      "official": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792"
+    },
+    {
+      "tag": "A_L09",
+      "case": "1867_uniform_preset",
+      "registration": "fe7afb2d6897e3126391f25afafb31d7cd3aa5a8c543f1f0193b5b71e943a5a3",
+      "scene": {
+        "condition": "standard",
+        "id": 1867,
+        "mode": "earth_uniform_dress",
+        "rule": "sweep"
+      },
+      "conditions": "fa2bc9823e812e1ca606b561bf831aaf7222a40f5935036635d14088a92144c8",
+      "profile": "5d36026e9843d23eb5aa221cbf83b5fc508e63c974ebdc7fc233a758585c86ef",
+      "wire": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+      "wire_contact": "5bde2262d0447a67bfecf3948002905ee581b3933337f92f6cb4e9a2b83b20ef",
+      "prior": "3f433e1aa2fefbbf0e0039f7bbcc3914dff26f002e19bb07e7d180c2af529872",
+      "prior_policy": "6f4cafdb7fac30caa76df950d9db1f78284a803b972f8f7344f82a617a74dddb",
+      "prior_force": "cb49c3fd70648181dea1c7a9d78461e1af10fac6dbe48c66a7e7705f1e33321f",
+      "model": "5232fded7f1383e3d307a3c600d4a4a65393b8570f1648e4969e9d4894a5dd6b",
+      "official": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792"
+    }
+  ],
+  "original": "0104df7831e557884c0d9743a3a1ebfd7ce6809b44d9b26233510df6451c54e7",
+  "scope": "A: unpinned J599, empty receptacle on Earth, L cable and instrument profile",
+  "checks": "original L score, independent mechanical observation, 60 seconds with no hand or flange support, force figures separate",
+  "attempt": "one independent fresh invocation for each of the three cases; record every failure including early exits.",
+  "utc": "2026-12-31T01:38:59.496927+00:00"
+}
