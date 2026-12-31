@@ -51,6 +51,16 @@ def result(data,i,folder,u,show):
         assert all(x['matched'] for x in doc['streams'].values())
         assert doc['rows']==460800
         if doc['observed']:assert w['supported'] and not w['bad_steps']
+        series=z.with_suffix('.csv');assert sha(series)==doc['samples']
+        samples=table(series)
+        assert len(samples)==240 and sum(int(p['total'])for p in samples)==460800
+        assert all(int(p['total'])==1920 and float(p['to_s'])==.25*(k+1)for k,p in enumerate(samples))
+        assert sum(int(p['bad_steps'])for p in samples)==w['bad_steps']
+        assert min(float(b['low_stop_N'])for b in samples)==w['low_stop_N']
+        assert min(float(b['low_thread_N'])for b in samples)==w['low_thread_N']
+        r['series']=[[round(float(b[k]),5)for k in ['low_stop_N','low_thread_N']]+[int(b['bad_steps'])]for b in samples]
+        r['total_bad']=w['bad_steps']
+
     passed=bool(final and w and doc['observed'])
     verdict='保持 60 秒'if passed else '延长保持中'if final and not w else '未持续承载'if final else '未达标'
     if not final and q['grade'].startswith('STOP_'):verdict='停止'
@@ -71,6 +81,11 @@ def result(data,i,folder,u,show):
           F=q['forces']['峰N'],F100=q['forces']['窗口峰100msN'],F1=q['forces']['窗口峰1msN'],over30=q['forces']['任一超30秒'],
           over15=q['forces']['任一超15秒'],no_contact=sum(t['with_0_to_3_fingers'][0] for t in turns),
           proof_window=q.get('witness_epochs'))
+    refined=out/'峰窗回读'/t
+    if refined.is_file():
+        record=read(refined);assert record['source']==sha(pub)
+        top,=[v for v in record['windows'].values()if v['type']=='peak']
+        r.update(factors=record['factors'],numerical=top['instants'])
     control=out/'开手逐次'/t
     if control.is_file():
         view=read(control);assert view['source']==sha(pub)

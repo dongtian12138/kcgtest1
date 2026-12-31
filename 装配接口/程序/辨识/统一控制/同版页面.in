@@ -9,6 +9,7 @@ section{background:white;border:1px solid #d7e1e6;border-radius:14px;padding:22p
 label,summary{font-weight:600;cursor:pointer;color:#145f62}code{font-size:12px;word-break:break-all}.scroll{overflow-x:auto;margin:12px 0 6px}table{min-width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:10px 11px;border-bottom:1px solid #dce4e8}th{background:#f0f5f7;color:#47626f;font-size:13px}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}details{padding:10px 0 0}details>p{margin-top:9px}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}aside{color:#7b4d24;background:#fff8ee;padding:12px 16px;border-left:4px solid #d99d56;margin:11px 0 15px}
 figure{margin:10px 0 16px}svg{width:100%;display:block;min-width:530px}footer{color:#526976;padding:0 3px 25px;font-size:13px}#launch{font-size:13px;color:#b9d9dc}
 @media(max-width:830px){main,header>div{padding:18px 13px}section{padding:15px 13px}.tiles{grid-template-columns:1fr}.tile,.tile[aria-pressed=true]{padding:11px 13px}.split{grid-template-columns:1fr;gap:3px}.n{font-size:22px}h2{font-size:18px}th,td{padding:8px}header>div{padding-bottom:24px}.tabs button{font-size:14px}body{font-size:14px}}
+.loadpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.loadpair figure{margin:0;padding:14px;background:#f5f8fa;border:1px solid #dae3e7;border-radius:10px}.loadpair svg{width:100%;min-width:0}.loadpair strong{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}.loadpair figcaption{font-size:13px;color:#365268;display:flex;align-items:center;justify-content:space-between;gap:4px}.scrub{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;color:#314c62;font-size:13px;margin-top:11px}.scrub input{width:100%;accent-color:#076a66}.scrub output{font-variant-numeric:tabular-nums}.lead{margin:.3rem 0 .9rem}.loadcount{color:#166957;font-weight:600}.loadcount.bad{color:#a43724}
 </style>
 <header><div><small>J599　/　无针空座　·　地面原精度　·　32 芯线束</small>
 <div class="row"><h1>三种来料，同版装配核验</h1><div class="tabs" id="methods"></div></div>
@@ -30,6 +31,34 @@ const input=new URLSearchParams(location.search)
 const tagName=g=>g.name+' '+(g.extra?'新增来料':({V7:'原协议',V8:'统一参数',V9:'顺序复证',V10:'统一扇区'}[g.name]||''))
 $('methods').innerHTML=data.sets.map((g,i)=>'<button data-i="'+i+'">'+tagName(g)+'</button>').join('')
 let v=Math.max(0,data.sets.findIndex(t=>t.name===input.get('version')&&(!input.get('case')||t.cases.some(u=>u.name===input.get('case'))))),k=Math.max(0,data.sets[v].cases.findIndex(u=>u.name===input.get('case')))
+function loadPlots(u){
+ if(!u.series)return ''
+ const ys=u.series
+ let s='<h3>离手后的 60 秒</h3><p class="lead"><span class="loadcount '+(u.total_bad?'bad':'')+'">460,800 步中 '+u.total_bad+' 步承载检查不通过。</span> 曲线按每 0.25 秒的 1,920 步取最低值，两图纵轴独立缩放。</p><div class="loadpair">'
+ ;['止口反力','牙面法向力之和'].forEach((label,i)=>{
+   const v=ys.map(r=>r[i]),c=['#007468','#3b5caa'][i]
+   const lo=Math.floor(Math.min(...v)),hi=Math.max(lo+1,Math.ceil(Math.max(...v)))
+   const x=n=>54+390*n/239,y=m=>15+81*(hi-m)/(hi-lo)
+   s+='<figure><figcaption>'+label+'<strong id="loadVal'+i+'" style="color:'+c+'"></strong></figcaption><svg role="img" aria-label="'+label+'各时间窗最低值" viewBox="0 0 460 124">'
+   ;[hi,.5*(hi+lo),lo].forEach(p=>{s+='<path d="M54 '+y(p)+'H444" stroke="#d4e0e6"/><text x="47" y="'+(y(p)+4)+'" text-anchor="end" font-size="12" fill="#355065">'+N(p,1)+'</text>'})
+   s+='<path d="'+v.map((p,k)=>(k?'L':'M')+x(k).toFixed(2)+' '+y(p).toFixed(2)).join(' ')+'" stroke="'+c+'" fill="none" stroke-width="2.4"/>'
+   ;[0,15,30,45,60].forEach(t=>{s+='<text x="'+(54+390*t/60)+'" y="115" font-size="12" text-anchor="middle" fill="#395467">'+t+'</text>'})
+   s+='<circle id="loadDot'+i+'" data-hi="'+hi+'" data-lo="'+lo+'" fill="'+c+'" stroke="white" stroke-width="1.5" r="5"/></svg></figure>'
+ })
+ return s+'</div><div class="scrub"><input type="range" aria-label="离手后观察时段" min="0" max="239" value="239" id="scrub"><output id="window" for="scrub"></output></div>'
+}
+function observeTime(u){
+ if(!u.series)return
+ const c=$('scrub')
+ const update=()=>{
+  const i=Number(c.value);$('window').textContent=N(i/4)+'–'+N((i+1)/4)+' s'
+  for(const j of [0,1]){
+   const g=$('loadDot'+j),a=Number(g.dataset.lo),b=Number(g.dataset.hi),value=u.series[i][j]
+   g.setAttribute('cx',54+390*i/239);g.setAttribute('cy',15+81*(b-value)/(b-a));$('loadVal'+j).textContent=N(value)+' N'
+  }
+ }
+ c.oninput=update;update()
+}
 function details(){
  const group=data.sets[v],u=group.cases[k],path='验证/同版地面/'+group.name+'/地面/整程/'+u.name+'.json'
  document.querySelectorAll('.tile').forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
@@ -60,13 +89,17 @@ function details(){
  c+='<div class="split"><div>'+frame(['接触寻键','任务与测量'],info)+'</div><div>'+frame(['取件及旋进','指令与核验'],more)+'</div></div>'
  if(r&&r.first_screen==='CABLE_LIMIT')c+='<p class="hint">初始偏置方案需 '+N(r.initial_cable_need)+'°，已在执行前被拒绝。重新检查整个对称区间后才执行。</p>'
  if(u.sat)c+='<p class="hint">交接后 F1、F2、F3 各自达到闭合驱动上限 3.888 N·m 的累计时长为 '+u.sat.map(z=>N(1000*z,1)).join('、')+' ms。此值不能相加当作螺套扭矩。</p>'
+ if(u.numerical){
+  c+='<details><summary>这个峰值受积分步长影响多大</summary><p>保持已记录的控制指令，比较覆盖原峰值约 12 毫秒的同一短窗。表内为局部最大单指合力，单位 N。整程峰值仍用原始记录。</p>'+frame(u.factors.map(z=>z===1?'原步长':'1 / '+z),[u.numerical.map(t=>N(t))])+'</details>'
+ }
+ c+=loadPlots(u)
  if(u.decisions?.length){
   c+='<h3>末段的许可和实际承载</h3>'
   if(u.early_permit)c+='<p style="color:#a03421"><b>误放行</b>　控制器允许撤手时，止口还没有承载。</p>'
   c+=frame(['开手动作','本体深度 mm','本抓认可','测功','双图','允许撤手','本次开手止口最低 N'],u.decisions.slice(-5).map(x=>[x.open,N(x.body_mm,5),x.qualified?'有':'—',x.work?'足':'—',x.pictures===1?'相容':x.pictures===0?'未通过':'未拍',x.permitted?'允许':'—',N(x.step_load_N_min)]))
   c+='<p class="hint">止口力仅作事后核验。双图相容仍可能有微小间隙。'+(u.first_stop==null?'整程没有记录到止口力。':'首次止口承载出现在动作 '+u.first_stop+'。')+(u.onsets?'保护触发 '+u.onsets+' 次，保护状态共 '+u.active_packets+' 个控制包。':'')+'</p>'
  }
- $('detail').innerHTML=c
+ $('detail').innerHTML=c;observeTime(u)
 }
 function show(){
  const g=data.sets[v],cases=g.cases,held=cases.filter(u=>u.confirmed).length,waiting=cases.filter(u=>['pending','review'].includes(u.state)).length
@@ -78,6 +111,7 @@ function show(){
  const labels={'seek.axis_shift_deg':'偏置申请 °','seek.close_limit':'寻键附加闭合上限 rad','seek.close_preset':'寻键附加闭合预设 rad','seek.redundancy_negative':'负向肘部增益','seek.redundancy_positive':'正向肘部增益','turn.span':'主旋申请角 °','turn.steps':'尝试预算'}
  $('params').innerHTML=frame(['生效设置',...cases.map(key)],Object.keys(labels).map(a=>[labels[a],...cases.map(u=>u.actual[a])]))
  $('identity').innerHTML='<p>构建源文件摘要 <code>'+g.native+'</code></p>'+frame(['来料','运动参数前 16 位','动作表前 16 位','执行库前 16 位'],cases.map(u=>[key(u),u.controller.slice(0,16),u.plan?.actions.slice(0,16)??'待记录',u.plan?.compiled.slice(0,16)??'待记录']))+'<p class="hint">对照的是全部生效设置，包含默认值。按测量选择的偏置和实际旋转量允许不同。</p>'
+ $('back').innerHTML=(data.local?'<a href="../打开模型.html">模型与报告 ↗</a>':'<a href="同版装配.md">试验说明 ↗</a>')+(data.local && ['V9','V10'].includes(g.name)?'　<a href="J599-'+g.name+'-地面统一控制.zip">本机控制包 '+g.name+' ↧</a>':'')
  details()
 }
 function selectTrial(index){k=index;details()}
