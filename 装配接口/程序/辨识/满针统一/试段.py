@@ -84,7 +84,10 @@ def call(m,u,target,at,lib):
     assert ctypes.CDLL(None).fflush(None)==0
     assert not read(target/'run.json')['warnings']
 def launch(v,t,j,last,mode):
-    safety(D,309)
+    # A bounded single stroke plus its short decision sequence needs
+    # less than a GiB. Preserve the 300 GiB hard floor and headroom for
+    # other supervised runs even while closing earlier records.
+    safety(D,307 if last-j<=5 else 309)
     m=cmodel(v);u,g,info=paths(v,t);x,d,path=points(v,t,j,last,mode)
     first=u/'finish';past=lines(first/'trajectory.csv.policy');stamp=first/f'trajectory.csv.at_{j}'
     assert j>0 and last>=j and stamp.stat().st_size>8192 and not x.exists()
@@ -127,7 +130,8 @@ def check(v,t,j,last,mode):
                     ('trace.csv.guard',u/'finish/trajectory.csv.guard',78,32),('trace.csv.sensing',u/'finish/trajectory.csv.sensing',14,32),
                     ('trace.csv.poses',u/'finish/trajectory.csv.poses',31,1),('trace.csv.mesh',u/'finish/trajectory.csv.mesh',4,1)]:
         l=raw(d/key,w);o=meta['pre_steps']//p
-        b=raw(y,w)[o:o+len(l)]
+        from 封存 import reference_rows
+        b=reference_rows(v,t,y,w,o,o+len(l))
         size=min(len(l),len(b))
         indices=np.flatnonzero((b[:size].view('u8')!=l[:size].view('u8')).any(1))
         same=int(indices[0])if len(indices)else size

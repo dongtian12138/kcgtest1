@@ -75,7 +75,13 @@ def run(v,t,j,mode,lo,hi):
     hist={}
     for k,w,stride in sources:
         archive=g/k if k=='2.f64'else p/'finish'/('m2_steps.f64'if k=='thread.f64'else k.replace('trace','trajectory'))
-        reference=raw(archive,w)[(begin+lo)//stride:(begin+count)//stride]
+        if lo:
+            src=a0/'记录'/k
+            assert registered['physical'][k]['original']==sha(src)
+            reference=raw(src,w)[(begin+lo)//stride-begin//stride:]
+        else:
+            from 封存 import reference_rows
+            reference=reference_rows(v,t,archive,w,begin//stride,(begin+count)//stride)
         z=raw(d/k,w)
         n=min(len(reference),len(z))
         diff=np.flatnonzero((reference[:n].view('u8')!=z[:n].view('u8')).any(1))

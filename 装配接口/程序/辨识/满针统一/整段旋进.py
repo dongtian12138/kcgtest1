@@ -35,12 +35,60 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('neutral','keep_z','hold_turn','positive'):
+        from 卸手回退 import unloading
+        return unloading(s,mode)
+    if mode=='regrip_pitch':
+        from 传矩保持 import pitch
+        from 换握保持 import renewed
+        from 卸手回退 import unloading
+        s=renewed(s)
+        s=pitch(s)
+        return s if 'const bool free_drive='in s else unloading(s,'neutral')
+    if mode=='effort_plan':
+        from 轴扭分配 import anticipatory
+        return anticipatory(variant('joint_transfer',s))
+    if mode=='minimum_effort':
+        from 轴扭分配 import allocate
+        return allocate(variant('joint_transfer',s),mode)
+    if mode=='joint_response':
+        # Keep the per-finger feedback already used on approach. Remove
+        # the late switch to a common 19.6 N spring displacement and its
+        # allowance increase. Nominal sensing and every trip are unchanged.
+        s=variant('joint_transfer',s)
+        return once(s,'''                tripod::braced=mode==6 && flat && touch.useful && !touch.lost &&
+                                !reg.active && !bridge.bad;''','''                tripod::braced=false;''')
+    if mode=='joint_transfer':
+        from 传矩保持 import pitch
+        from 卸手回退 import unloading
+        s=pitch(s)
+        return s if 'const bool free_drive='in s else unloading(s,'neutral')
+    if mode=='power_scan':
+        from 传矩保持 import power_scan
+        from 卸手回退 import unloading
+        s=power_scan(s)
+        return s if 'const bool free_drive='in s else unloading(s,'neutral')
+    if mode=='landing':
+        from 传矩保持 import landing
+        return landing(s)
+    if mode=='rolling':
+        from 传矩保持 import rolling
+        return rolling(s)
+    if mode=='resolved':
+        from 传矩保持 import resolved
+        return resolved(s)
+    if mode=='one_pitch':
+        from 传矩保持 import pitch
+        return pitch(s)
     if mode=='renewed':
         from 换握保持 import renewed
         return renewed(s)
     if mode=='exchange_roles':
         from 换握保持 import exchange_roles
         return exchange_roles(s)
+    if mode=='planar_relief':
+        from 余力旋进 import planar_relief
+        return planar_relief(s)
     if mode=='per_digit':
         from 余力旋进 import per_digit
         return per_digit(s)

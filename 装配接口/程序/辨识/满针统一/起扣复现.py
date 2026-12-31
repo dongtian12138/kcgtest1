@@ -4,6 +4,13 @@ up to the activation point against the predecessor that furnished the state.
 These tests are never allowed to fill in missing parts of a trajectory.
 """
 from 进度 import *
+def pilot(pv,path,width):
+    if path.exists():return raw(path,width)
+    from 封存 import archive,io
+    ref=read(D/pv/'试段存储/清单.json')[path.relative_to(D/pv).as_posix()]
+    out=io.BytesIO()
+    archive.unpack(ref,out)
+    return np.frombuffer(out.getbuffer(),dtype='<f8').reshape(-1,width)
 def verify(v,t,pv,m,j,last,preview=False):
     p,g,o=paths(v,t);u,a,f=paths(pv,t)
     x=f'{t}_{j}_{last}'
@@ -32,14 +39,15 @@ def verify(v,t,pv,m,j,last,preview=False):
         else:
             from 封存 import sample
             A=sample(pv,t,("主试/finish/"+label) if label else "监测/"+k,width)
-        X=raw(f2,width);B=raw(h/k,width)
+        X=raw(f2,width);B=pilot(pv,h/k,width)
         marker=n//stride
         assert len(B)==(n+available)//stride-marker and len(X)>=marker+len(B)
-        assert sha(h/k)==r['streams'][k]['sha']
+        trial=hashlib.sha256(memoryview(B)).hexdigest()
+        assert trial==r['streams'][k]['sha']
         assert np.array_equal(A[:marker].view('u8'),X[:marker].view('u8')),k
         assert np.array_equal(X[marker:marker+len(B)].view('u8'),B.view('u8')),k
         matches[k]=dict(original=marker,experiment=len(B),
-              prior_sha=hashlib.sha256(memoryview(A[:marker])).hexdigest(),trial_sha=sha(h/k))
+              prior_sha=hashlib.sha256(memoryview(A[:marker])).hexdigest(),trial_sha=trial)
     print(v,t,'previous',n,'candidate',available,'exact',len(matches))
     if not preview:
         assert sha(p/'manifest.json')==read(o/'实际装载.json')['manifest']

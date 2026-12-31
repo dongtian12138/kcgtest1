@@ -4,7 +4,25 @@ from 试段 import *
 def from_probe(v,t,parent,start,last,j,end,mode):
     u,g,out=paths(v,t)
     point,origin,_=points(v,t,start,last,parent)
-    if not point.exists():
+    earlier=list((D/v/'跨抓'/parent).glob(f'{t}_{start}_*_{last}'))
+    if not point.exists() and earlier:
+        # A verified in-grasp branch. The first action was shortened from
+        # the front, never stitched into a grade. Only the later independent
+        # activation point is eligible for another bounded experiment.
+        point,=earlier
+        origin=point/'记录'
+        stub=read(point/'登记.json')
+        assert not stub['scored'] and stub['t']==t and stub['method']==parent and start<j
+        assert stub['v']==v and stub['action']==start and stub['end']==last
+        receipt=read((O/point.relative_to(D)).with_suffix('.json'))
+        assert not receipt['scored'] and receipt['registration']==sha(point/'登记.json')
+        assert receipt['source']==stub['source']
+        assert sha(origin/'2.f64')==receipt['channels']['2.f64']['sha']
+        names=['input.json','start/live.mjb','start/arm.mjb','start/carry.npz','harness.json',
+            'wire_contact.json','pickup/prefix.json','pickup/depth.npz','finish/request.json']
+        if (u/'orbit.json').exists():names.append('orbit.json')
+        shared=dict(parent=v,case=t,scored=False,reverse=0,inputs={k:sha(u/k) for k in names})
+    elif not point.exists():
         # The continuation replays a hold, exactly one slot after its
         # original pilot began. Use only that earlier registration.
         point=D/v/'后继'/parent/idname(t,start,last)

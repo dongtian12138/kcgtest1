@@ -45,6 +45,29 @@ def find(v,modes):
                     if name in doc[field]:assert sha(f)==doc[field][name]['sha']
                     yield f
 
+    # Explicitly named, finished timing and handover diagnostics. Their
+    # evaluation reports live under the original frozen control version.
+    for gen,cat,info,dig,token in [
+       ('P52','临界复算','streams','actual','registration'),
+       ('P52','临界后段','identical','hash','trial'),
+       ('P52','后段延迟','streams','digest','stage'),
+       ('P54','交接探针','checks','stamp','paper')]:
+        if gen!=v or cat not in modes:continue
+        for branch in (D/v/cat).glob('*/*/记录'):
+            ref=O/'P54'/branch.parent.relative_to(D/v).with_suffix('.json')
+            if not ref.is_file()or not (branch/'run.json').is_file():continue
+            doc=read(ref)
+            assert not doc['scored'] and doc[token]==sha(branch.parent/'登记.json')
+            assert not read(branch/'run.json')['warnings'] and len(doc[info])==6
+            names=allowed|({'trace.csv.side'}if cat=='交接探针'else set())
+            for name in sorted(names):
+                f=branch/name
+                if f.is_file()and f.stat().st_blocks*512>2**20:
+                    assert f.resolve()==f and not f.is_symlink()
+                    if name in doc[info]:assert sha(f)==doc[info][name][dig]
+                    if name=='trace.csv.side':assert sha(f)==doc['record']
+                    yield f
+
 def execute(op,v,*modes):
     assert v.startswith('P')and v[1:].isdigit()and op in ('pack','restore','verify')
     folder=D/v/'试段存储';folder.mkdir(exist_ok=True)

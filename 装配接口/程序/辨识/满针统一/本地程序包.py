@@ -40,7 +40,17 @@ def files(v):
         for k in (j,j+1):
             pair=[cases[f'C_L{x:02d}']for x in (k,k+2)]
             assert pair[0]['expanded']==pair[1]['expanded'] and pair[0]['settings']==pair[1]['settings']
-    a=read(O/v/'记录/C_L01/登记.json');assert a['recipe']==cases['C_L01']['settings']
+    # Validate the launcher against every actually registered trial.
+    # A tray run in one lab cannot count as the other lab's result.
+    registry=sorted((O/v/'记录').glob('C_L??/登记.json'))
+    assert registry
+    for path in registry:
+        a=read(path);key=path.parent.name
+        assert a['experiment']==key and a['program']==doc['root']
+        assert a['controller']==base['finish/continuous.cpp'] and a['guard']==base['control/load_guard.hpp']
+        assert a['recipe']==cases[key]['settings'] and a['scene']==cases[key]['scene']
+        assert a['recipe']==sha(path.with_name('设定.toml'))
+
     record=dict(version=v,model=doc['model'],policy='L',driver=base['finish/continuous.cpp'],supervisor=base['control/load_guard.hpp'],
         score=base['finish/evaluate.py'],root=doc['root'],targets='simulation only',compiler=doc['compiler'],cases=cases,
         frozen_release=sha(O/v/'定版.json'))

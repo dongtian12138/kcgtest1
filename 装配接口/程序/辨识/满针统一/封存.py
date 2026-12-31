@@ -96,3 +96,27 @@ def sample(v,t,key,width,fmt='<f8'):
     h=io.BytesIO();decode(archive,index[key],h)
     return np.frombuffer(h.getbuffer(),fmt).reshape(-1,width)
 if __name__=='__main__':assert __debug__;space(*sys.argv[1:])
+
+def reference_rows(v,t,source,width,lo,hi):
+    """Read a verified *diagnostic* range from a closed original archive.
+    No write into the primary trial and no data from here enters a rollout."""
+    p,g,_=paths(v,t)
+    if source.is_file():
+        return np.memmap(source,dtype='<f8',mode='r',shape=(source.stat().st_size//(8*width),width))[lo:hi]
+    key=('主试/'+source.relative_to(p).as_posix())if source.is_relative_to(p)else('监测/'+source.relative_to(g).as_posix())
+    full=read(D/v/'存储'/t/'清单.json')[key]
+    assert D/v/full['rel']==source and full['size']%(width*8)==0 and 0<=lo<=hi
+    start=lo*width*8;end=hi*width*8
+    result=io.BytesIO()
+    class Part:
+        pos=0
+        def write(self,block):
+            i,j=self.pos,self.pos+len(block)
+            if i<end and j>start:
+                result.write(block[max(0,start-i):min(len(block),end-i)])
+            self.pos=j
+            return len(block)
+    sink=Part()
+    decode(archive,full,sink)
+    assert sink.pos==full['size'] and result.tell()==max(0,min(end,sink.pos)-start)
+    return np.frombuffer(result.getbuffer(),'<f8').reshape(-1,width)

@@ -91,3 +91,29 @@ def per_digit(s):
                     }
                 }
 ''' +s[j:]
+
+def planar_relief(s):
+    """Exchange the turning-speed weighted differential for a common
+    reaction-force law. It also permits the loaded digit to yield when
+    the commanded turn is already zero. Never use a contact-truth axis."""
+    from 换握保持 import committed
+    s=committed(s)
+    i=s.index('                    if(flat && support && touch.useful && !touch.lost && !bridge.bad &&')
+    j=s.index('                        // Keep the unloaded reference.',i)
+    assert 'const double lift='in s[i:j] and j-i<1850
+    return s[:i]+'''                    if(flat && support && !bridge.bad &&
+                       tripod::min3(bridge.smooth)>bridge.band() &&
+                       tripod::max3(reg.model.risk)>26.2){
+                        const auto& e=reg.model;
+                        tripod::V correction{};
+                        for(int h=0;h<3;++h){
+                            const double load=e.risk[h];
+                            if(load<=26.2)continue;
+                            const auto F=tripod::sum(tripod::scale(e.normal[h],tripod::n[h]),
+                                                     tripod::scale(e.side[h],tripod::t[h]));
+                            correction=tripod::sum(correction,tripod::scale((load-26.2)/load,F));
+                        }
+                        const auto axes=tripod::apply(tripod::rot(sensor.q),
+                                  tripod::apply(tripod::rot(channel.offset),correction,true));
+                        const double lift=.45*axes[k];
+'''+s[j:]

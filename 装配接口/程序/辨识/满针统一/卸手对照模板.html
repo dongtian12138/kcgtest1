@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>松手后，谁在转？ · J599 满针件</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;background:#f3f5f6;color:#142b40;font-variant-numeric:tabular-nums}main{max-width:1050px;padding:32px 28px 42px;margin:auto}header{color:#425e71;display:flex;justify-content:space-between;font-weight:600;font-size:13px}h1{font-size:clamp(28px,4.6vw,44px);margin:22px 0 0;line-height:1.24;letter-spacing:-.02em}p{margin:10px 0 20px;max-width:880px;color:#365265}section{background:white;border:1px solid #dae3e7;border-radius:12px;padding:20px;margin:14px 0}nav{display:flex;gap:5px;flex-wrap:wrap}button{font:inherit;color:#355267;background:#f0f4f6;border:1px solid transparent;padding:5px 12px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:white;background:#173956}canvas{width:100%;height:290px;display:block;cursor:crosshair;touch-action:pan-y}input{accent-color:#28628a;width:100%;display:block;margin:8px 0 16px}aside{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}aside div{border-left:3px solid;padding:0 12px;line-height:1.5}aside strong{display:block;font-size:22px}h2{font-size:19px;margin:0 0 9px}table{width:100%;font-size:14px;border-collapse:collapse;white-space:nowrap}td,th{padding:9px 7px;text-align:right;border-bottom:1px solid #e0e7ea}td:first-child,th:first-child{text-align:left}th{color:#48667e;font-weight:550}small,footer{color:#52697c;font-size:13px}.scroll{overflow:auto}section p{margin-bottom:0}output{font-weight:700;color:#214565}footer{margin-top:17px}@media(max-width:660px){main{padding:18px 11px}section{padding:13px}aside div{font-size:12px;padding:0 5px}aside strong{font-size:15px}button{font-size:13px;padding:4px 7px}canvas{height:255px}header{font-size:11px}}
+</style><main>
+<header><span>J599　/　128 对接触件　/　400 km 轨道仿真</span><span>同起点短段</span></header>
+<h1>松手后，谁在转？</h1>
+<p>原程序开手后，螺套反转近 59°，本体轴向只退了约 6 微米。沿同一条螺纹重新进给时，下一抓的角程大部分用来追回游隙。换抓前抵消手腕回弹，能在这次试验中把螺套留在原位。</p>
+<section>
+<nav id="tabs"></nav><canvas id="chart" aria-label="三种控制在松手前后的时间序列"></canvas>
+<label for="time">相对末次手指接触　<output id="read"></output></label>
+<input type="range" min="0" max="1128" step="1" value="600" id="time">
+<aside id="probes"></aside>
+<p><small>拖动时间轴或在图中移动指针。零秒为各自最后一次手指带载，曲线按 240 Hz 显示，转角与本体位移以该次正旋结束时为零。</small></p>
+</section>
+<section><h2>完成开手和抬升后的读数</h2>
+<div class="scroll"><table><thead><tr><th>控制</th><th>环对本体 °</th><th>环对座 °</th><th>本体对座 °</th><th>环对座 mm</th><th>牙面力 N</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p><small>表中取第 125 动作末步。用原仿真保存的插座位姿和机器人关节状态重建，旋松和退出记负号。工作牙法向力按全部接触点求和。</small></p>
+</section>
+<footer>来自第五版满针件 C_L03 第 118 至 125 动作，原始频率 7,680 Hz。三条记录使用相同的起始状态和物理参数。其中两条为独立控制对照。表中不包含整程成绩或在轨实测。</footer>
+</main>
+<script>
+const data=__SERIES__,colors=['#c94f23','#8361b8','#007662'],linestyles=[[],[6,5],[]],
+by=id=>document.getElementById(id),cv=by('chart'),ctx=cv.getContext('2d'),slider=by('time'),
+labels=['环对本体转角','工作牙法向和','环与本体轴向游隙位置','本体位移','最高单指合力'],units=['°','N','mm','μm','N'],digits=[4,2,4,2,2]
+let field=0,box={}
+data.forEach((r,i)=>{let e=document.createElement('div');e.style.borderColor=colors[i];e.innerHTML=r.name+'<strong></strong>';by('probes').append(e)
+const tr=document.createElement('tr');tr.innerHTML='<td style="color:'+colors[i]+'">'+r.name+'</td>'+['shaft','sleeve','body','dz','teeth'].map(k=>'<td>'+r[k].toFixed(k=='teeth'?2:5)+'</td>').join('');by('rows').append(tr)})
+labels.forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{field=i;draw()};by('tabs').append(b)})
+function draw(){
+ let w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;ctx.scale(d,d)
+ let k=+slider.value,t=(k-240)/240;by('read').textContent=(t>0?'+':'')+t.toFixed(3)+' s'
+ let points=data.flatMap(s=>s.samples.map(r=>r[field])),y0=Math.min(0,...points),y1=Math.max(0,...points),m=Math.max(1e-6,y1-y0)
+ let edge=10**Math.floor(Math.log10(m/4)),inc=[1,2,2.5,5,10].map(v=>v*edge).find(u=>u>=m/5)||10*edge
+ y0=Math.floor(y0/inc)*inc;y1=Math.ceil(y1/inc)*inc
+ let left=52,right=w-12,top=33,bottom=h-37,X=i=>left+(right-left)*i/1128,Y=v=>bottom-(bottom-top)*(v-y0)/(y1-y0||1)
+ box={left,right};ctx.font='12px system-ui';ctx.textAlign='right';ctx.fillStyle='#61778a';ctx.strokeStyle='#e1e7eb'
+ for(let v=y0;v<y1+inc*.1;v+=inc){ctx.beginPath();ctx.moveTo(left,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();ctx.fillText(+v.toFixed(4),left-9,Y(v)+4)}
+ ctx.textAlign='center';for(let a=-1;a<=3;a++)ctx.fillText(a+' s',X(240*(1+a)),bottom+21)
+ ctx.fillText(units[field],left-23,18);ctx.fillText('最后接触',X(240),20);ctx.strokeStyle='#7990a2';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X(240),top);ctx.lineTo(X(240),bottom);ctx.stroke()
+ data.forEach((r,i)=>{ctx.strokeStyle=colors[i];ctx.lineWidth=i===1?3:2;ctx.setLineDash(linestyles[i]);ctx.beginPath()
+ r.samples.forEach((a,j)=>j?ctx.lineTo(X(j),Y(a[field])):ctx.moveTo(X(j),Y(a[field])));ctx.stroke()})
+ ctx.strokeStyle='#163956';ctx.setLineDash([]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(k),top);ctx.lineTo(X(k),bottom);ctx.stroke()
+ data.forEach((r,i)=>{const val=r.samples[k][field];by('probes').children[i].querySelector('strong').textContent=val.toFixed(digits[field])+' '+units[field];ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(X(k),Y(val),4,0,6.29);ctx.fill()})
+ Array.from(by('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===field)))}
+cv.onpointermove=e=>{if(e.pointerType==='touch'&&!e.buttons)return;slider.value=Math.round(1128*(e.offsetX-box.left)/(box.right-box.left));draw()}
+slider.oninput=draw;window.addEventListener('resize',draw);draw()
+</script></html>

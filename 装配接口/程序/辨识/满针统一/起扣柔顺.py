@@ -237,7 +237,7 @@ def acquired(s):
     # During the free search no rim-to-rim displacement is yet known.
     # Start supported motion only when the second measurement resolves
     # progress beyond the same deadband used by the motion estimator.
-    s=capture_once(s)
+    if 'const bool free_reference='not in s:s=capture_once(s)
     k='        const bool hanging=capturing && free_reference;'
     s=once(s,k,'''        const bool lead_observed=mark.count>=2. && mark.advance>r[14];
         const bool hanging=capturing && free_reference && lead_observed;''')

@@ -1,0 +1,57 @@
+"""Extend an ungraded recovery test on its own binary. Compare the full
+post-turn-to-release overlap at integration rate. The time limit bounds
+the number of prospective grasps only. No passed segment is grafted."""
+from 试段 import *
+from 临界复算 import sources
+def run(v,t,previous,mode,entry,up_to,grip,end):
+    assert entry<=grip and up_to>=grip+5 and up_to<end
+    p,g,o=paths(v,t);s=Path('同抓')/previous/mode/idname(t,entry,up_to)
+    prior=D/v/s;src=prior/'记录'
+    old=(O/v/s).with_suffix('.json');r=read(old)
+    assert not r['open']and not r['scored']and r['receipt']==sha(src/'receipt.json')
+    assert read(src/'receipt.json')['registration']==sha(prior/'登记.json')
+    lib=tool(v,mode);build=read(lib.parent/'build.json')
+    assert r['entry']['program']==build and build['binary']==sha(lib)
+    safety(D,307)
+    key=Path('接续试段')/mode/idname(t,grip+1,end)
+    x=D/v/key;d=x/'记录';root=x/t;d.mkdir(parents=True)
+    inputs={}
+    for name,stamp in r['entry']['signals'].items():
+        if 'trajectory.csv.at_' in name:continue
+        y=root/name;y.parent.mkdir(exist_ok=True,parents=True);y.symlink_to(p/name)
+        assert sha(y)==stamp;inputs[name]=stamp
+    for ext in ('','.ctrl'):
+        a=src/('trace.csv.rest_'+str(grip+1)+ext)
+        assert a.is_file()
+        y=root/'finish'/('trajectory.csv.at_'+str(grip+1)+ext)
+        y.symlink_to(a);inputs[y.relative_to(root).as_posix()]=sha(a)
+    phase=lines(src/'trace.csv.forces')
+    assert not any(z['record']=='turn'and float(z['command_deg'])<0. for z in lines(src/'trace.csv.policy')if int(z['index'])<=grip)
+    assert int(phase[0]['index'])==entry and int(phase[-1]['index'])==up_to
+    baseline=sum(int(z['steps'])for z in phase if 0<=int(z['index'])<=grip)
+    assert baseline>0
+    write(x/'登记.json',dict(scored=False,method=mode,source=sha(old),inputs=inputs,code=sha(Path(__file__)),trial=t,
+         activation=grip+1,limit=end,prefix=baseline,assembly=build,time=now()))
+    os.environ.update(J35_LAST_SLICE=str(end),J35_SLICE='0')
+    print(mode,'recovery',grip+1,end,flush=True)
+    call(cmodel(v),root,d,grip+1,lib)
+    first=raw(d/'trace.csv.guard',78)[0,0]
+    orig=raw(src/'trace.csv.guard',78)
+    packet=int(np.searchsorted(orig[:,0],first))
+    streams={}
+    for label,n,c in sources:
+        k=baseline if c==1 else packet
+        a=raw(src/label,n)[k:];b=raw(d/label,n)
+        assert len(b)>=len(a)>0 and np.array_equal(a.view('u8'),b[:len(a)].view('u8')),label
+        streams[label]=dict(prefix=len(a),total=len(b),sha=sha(d/label))
+    h=raw(d/'thread.f64',18);b=raw(d/'2.f64',22);u=lines(d/'trace.csv.forces')
+    assert len(b)==len(h)==sum(int(row['steps'])for row in u if int(row['index'])>=0)
+    turns=blocks(d);alerts=lines(d/'trace.csv.events');votes=lines(d/'trace.csv.regrasp')
+    held=bool(u[-1]['index']=='-1'and int(u[-1]['steps'])==23040 and any(int(row['release'])for row in votes) and
+       (h[-23040:,9:11]>0).all()and (h[-23040:,13]==128).all()and not b[-23040:,[4,10,16,9,15,21]].any())
+    write((O/v/key).with_suffix('.json'),dict(registration=sha(x/'登记.json'),version=v,scored=False,streams=streams,turns=turns,
+       alerts=alerts,votes=votes,peaks=b[:,[19,13,7]].max(0).tolist(),end_depth=h[-1,16],stop=h[-1,10],retained=held,
+       result=read(d/'run.json')['decision']))
+    print('matching',streams['2.f64']['prefix'],'last',h[-1,16],'seat',h[-1,10],'held',held,'alerts',len(alerts))
+    for z in turns:print(z['index'],round(z['advance_mm'],6),round(z['relative_deg'],3),round(z['torque100_Nm'],4))
+if __name__=='__main__':assert __debug__;run(*sys.argv[1:5],*map(int,sys.argv[5:]))
