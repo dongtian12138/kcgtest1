@@ -59,6 +59,19 @@ def register(z,v,name,tests):
     assert selected['source']==sha(OUT/'短段预选'/(name+'.json'))
     assert tests==[row['episode']for row in selected['trials']]
     gate=checkpilot(name,tests,delta)
+    # Challenge warm observations where the old test can be confounded by
+    # almost stationary sleeve motion. Do not accept unresolved evidence.
+    counter=[]
+    for path in sorted((OUT/'短段核对'/name).glob('A_L??_*.json')):
+        record=read(path)
+        if path.stem in tests:continue
+        assert record['motion_digest']==selected['controller']
+        assert record['source']==sha(OUT/'短段'/name/path.name)
+        if record['last_depth']<15.0114 and record['final_stop_N']==0.:
+            assert not record['sole_permit'] and not record['terminal_observed']
+        if record['probes']['data'] and record['final_stop_N']==0.:
+            assert not any(i['actual_permit']for i in record['probes']['data'])
+        counter.append(dict(key=path.stem,sha=sha(path),terminal=record['terminal_observed'],permitted=record['sole_permit']))
     assert not (o/'统一登记.json').exists() and not (e/'整程').exists() and logbelow(u)>9
     card=read(prior.parent/'build.json')
     assert set(delta)<=set(card['source'])
@@ -87,7 +100,7 @@ for name in ('continuous','early','spans'):print(build(name).name,flush=True)"""
     spec=dict(version=v,parent=sha(BASE/'统一登记.json'),order=sha(BASE.parent/'追加顺序.json'),
         cases=[dict(x,extra=False) for x in prev['cases']],candidate=build,registered=now(),name=name,
         launcher=sha(Q/'顺序入口.py'),generator={ff:sha(HERE/ff)for ff in names},controller_delta=changes,source_patch=sha(o/'运行差异.patch'),
-        changes=sorted(changes),bench_reference=sha(OUT/'标尺.json'),short_gate=gate,pilot_summary=sha(summary),
+        changes=sorted(changes),bench_reference=sha(OUT/'标尺.json'),short_gate=gate,pilot_summary=sha(summary),other_slices=counter,
         **{k:prev[k]for k in ('expanded','common_toml','parameters','actions','external_fields')},
         requirement='Same five known ground tasks, identical motion law and plan. Independent fresh starts, same contact model, hardware guard, camera veto and original evaluator. No new test-set generalisation estimate.')
     write(o/'统一登记.json',spec);identity(z,v)
