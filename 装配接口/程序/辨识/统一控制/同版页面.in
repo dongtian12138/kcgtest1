@@ -36,7 +36,7 @@ function details(){
  if(u.canview)c+='<a class="jump" href="'+group.name+'/实手回放.html?case='+u.name+'">打开实手回放 ↗</a>'
  else if(!data.local&&u.source)c+='<a href="'+path+'">查看原始核验摘要 ↗</a>'
  c+='</div>'
- if(u.grade_L)c+='<p>原判 <b>'+u.grade_L+'</b>　'+(u.mechanical?'撤手后 3 秒机械承载成立。':'未完成 3 秒机械承载验证。')+(u.why?'　'+u.why:'')+'</p>'
+ if(u.grade_L)c+='<p>原判 <b>'+u.grade_L+'</b>　'+(u.mechanical?'撤手后 3 秒机械承载成立。':'未完成 3 秒机械承载验证。')+(u.why?'　'+u.why:'')+(u.verified_native?'':'　原核验器拒绝该停止记录，按失败保留。')+'</p>'
  if(u.turns.length){
   const x=i=>48+(i+1)*595/u.turns.length,y=d=>202-(Math.min(16,Math.max(5,d))-5)*15
   let svg='<svg viewBox="0 0 695 245" role="img" aria-label="每段结束后本体进给深度">'
@@ -48,7 +48,7 @@ function details(){
  if(u.F)c+=frame(['手指','全程合力峰 N','1 ms 均值峰 N','100 ms 均值峰 N'],[0,1,2].map(i=>['F'+(i+1),N(u.F[i]),N(u.F1[i]),N(u.F100[i])]))
  if(u.F)c+='<p class="hint">任一指超过 30 N 累计 '+N(u.over30,4)+' 秒，超过 15 N 累计 '+N(u.over15,3)+' 秒。正旋时三指同时无环载 '+u.no_contact+' 个积分步。</p>'
  const info=[['查找偏置申请',N(u.actual['seek.axis_shift_deg'],1)+'°'],['允许的线束扭转','±'+u.cell.cable_turn_deg+'°'],['寻键时限',u.cell.seconds+' s']]
- if(r)info.push(['预检选择偏置',N(r.selected,1)+'°'],['实际搜索指令范围',N(r.interval[0],1)+'° 至 '+N(r.interval[1],1)+'°'],['寻键最大扭转',N(r.actual_twist,2)+'°'],['最小预检关节余量',N(r.preflight_margin,2)+'°'])
+ if(r)info.push(['预检选择偏置',N(r.selected,1)+'°'],['实际搜索指令范围',N(r.interval[0],1)+'° 至 '+N(r.interval[1],1)+'°'],['寻键指令最大扭转',N(r.command_twist,2)+'°'],['寻键实际最大扭转',N(r.actual_twist,2)+'°'],['最小预检关节余量',N(r.preflight_margin,2)+'°'])
  let more=[['每次主旋申请',u.actual['turn.span']+'°'],['旋进尝试预算',u.actual['turn.steps']+' 次']]
  if(w)more.push(['合指前测得偏心',N(w.measured,3)+' mm'],['取件预紧目标',N(w.target,4)+' rad'])
  if(t)more.push(['动作表总行数',t.n])

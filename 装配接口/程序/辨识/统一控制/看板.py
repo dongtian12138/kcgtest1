@@ -3,6 +3,7 @@ Unfinished runs can be shown locally. Only closed receipts can be exported.
 """
 from pathlib import Path
 import json,hashlib,sys,csv,datetime,math,os
+from 停止旁证 import usable_for_diagnosis
 from 比对实参 import collect,report,root,read,sha,canonical
 here=Path(__file__).resolve().parent
 def table(f):
@@ -34,7 +35,8 @@ def result(data,i,folder,u,show):
             if snap:r.update(progress='接触寻键',height=-float(snap[4]),elapsed=float(snap[0]))
         return r
     q=read(pub);gate=q['checks'];proof=q.get('force_check')
-    assert q['native_ok'] and q['receipt']['current_input']==u['input']
+    usable_for_diagnosis(out,q)
+    assert q['receipt']['current_input']==u['input']
     assert q['model']==u['model'] and q['mission']==u['assembly']and q['controller']==u['guard'] and q['evaluator']==u['grade']
     assert q['original_evaluator_unchanged']and not q['part_of_registered_L_score']
     assert q['pin_pairs']==0 and not q['passed']
@@ -51,7 +53,7 @@ def result(data,i,folder,u,show):
     turns=[b for b in q.get('ring_ledger',[])if b['kind']==6]
     terminal=out/'末端'/t
     r.update(state='held' if passed else 'review' if final and not w else 'stop',
-          progress=verdict,grade_L=q['grade'],why=q.get('reason'),nturn=q['turns'],source=sha(pub),
+          progress=verdict,verified_native=q['native_ok'],grade_L=q['grade'],why=q.get('reason'),nturn=q['turns'],source=sha(pub),
           elapsed=q['elapsed'],steps=q['steps'],mechanical=final,confirmed=passed,
           actual_withdrawal=q.get('actual_retreat_mm'),original_checks=gate,alarm=len([x for x in q.get('events',[]) if int(x['event'])>0]),
           cable_events=q['cable_ledger']['events'],minimum_stop=proof['stop_min_N']if proof else None,minimum_thread=proof['thread_min_N']if proof else None,
@@ -68,7 +70,10 @@ def payload(U,live):
     sets=[]
     for version in ['V8','V7']:
         directory=report/version
-        if U:collect(U,version)
+        # Finished input receipts survive lossless archival of the raw streams.
+        logged=directory/'实参.json'
+        if U and (not logged.exists() or not read(logged)['complete_motion_logs'] or not read(logged)['all_started']):
+            collect(U,version)
         record=read(directory/'实参.json');frozen=read(directory/'统一登记.json')
         assert record['registration']==sha(directory/'统一登记.json')
         assert record['all_started']and len(record['data'])==3

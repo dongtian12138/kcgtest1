@@ -74,7 +74,8 @@ def observe(g,u,ledger,version):
         assert candidate['minimum_margin']>=.5 and candidate['angular_need']<=limits['cable_turn_deg']+1e-8 and candidate['checked']>0
         info['route']=dict(initial=path[0]['shift'],selected=selected,first_screen=path[0]['result'],initial_cable_need=path[0]['angular_need'],
             width=2*arc,interval=[selected-arc,selected+arc],scan_cable_need=candidate['angular_need'],elbow=candidate['elbow'],path_checks=candidate['checked'],
-            preflight_margin=candidate['minimum_margin'],actual_margin=a0['log']['actual_margin_deg'],actual_twist=a0['log']['max_twist_deg'],
+            preflight_margin=candidate['minimum_margin'],actual_margin=a0['log']['actual_margin_deg'],command_twist=a0['log']['max_twist_deg'],
+            actual_twist=a0['log']['twist_degrees'],measured_sweep=a0['log']['swept_deg'],
             packets=sha(p/'start/packets.npz'),pose=sha(p/'start/poses.npy'),stop=a0['log']['reason'],seconds=a0['log']['elapsed_s'],
             input_file=sha(picked),log=sha(p/'start/entry.csv'))
     k=p/'finish/request.json'

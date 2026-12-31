@@ -3,6 +3,7 @@ The original course is never resumed or altered in this reader."""
 from pathlib import Path
 import json,sys,hashlib,math,csv
 import numpy as np
+from 停止旁证 import usable_for_diagnosis
 from 比对实参 import report,sha,read,write,canonical
 def table(f):
     with f.open()as h:return list(csv.DictReader(h))
@@ -15,7 +16,8 @@ def measure(U,ver,tag):
     assert r['current_input']==sha(t/'input.json')
     assert b['outcome']==a['grade'] and a['checks']==b.get('checks',{})
     v=read(target/'实参.json');u=next(y for y in v['data']if y['name']==tag)
-    assert u['input']==r['current_input']and u['fresh']and a['native_ok']
+    assert u['input']==r['current_input']and u['fresh']
+    usable_for_diagnosis(folder,a)
     assert u['assembly']==a['mission']and u['guard']==a['controller']and u['grade']==a['evaluator']
     nodes=read(t/'harness.json')
     assert nodes['nodes']==33 and nodes['core_count']==32 and nodes['bridge_hz']==1000

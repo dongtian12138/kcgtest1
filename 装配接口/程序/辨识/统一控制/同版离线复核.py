@@ -4,6 +4,7 @@ requires the original local project, assets and hardware-specific libraries.
 """
 import csv,copy,math,sys,json
 from pathlib import Path
+from 停止旁证 import usable_for_diagnosis
 from 比对实参 import sha,read,canonical,report,CONTROL,EXTERNAL
 here=Path(__file__).resolve().parent
 def require(v,label):
@@ -87,7 +88,8 @@ def online(v,y,strict):
     a=read(p);b=a['receipt']
     assert b['current_input']==y['input']
     if 'native_rc'in b:assert b['native_rc']==0
-    assert a['native_rc']==0 and a['native_ok'] and a['grade']==b['score']
+    usable_for_diagnosis(o,a)
+    assert a['grade']==b['score']
     assert a['mission']==y['assembly']==b['driver']and a['controller']==y['guard']==b['controller']
     assert a['model']==y['model']and a['evaluator']==y['grade']
     assert b['matching_scene']and b['matching_settings']and b['matching_harness']and not b['matching_control']
@@ -113,7 +115,7 @@ def online(v,y,strict):
             assert q['windows'][-1]['supported'] and q['windows'][-1]['bad_steps']==0
             assert q['windows'][-1]['low_stop_N']>0. and q['windows'][-1]['low_thread_N']>0.
             assert not q['fixture_steps']and not q['hand_steps']and not q['wire_touches']
-    for k in ('手臂安装','导帧','显示回读','腕座净空','全程止推','步末反力','瞬时失载','逐帧指面'):
+    for k in ('手臂安装','导帧','显示回读','腕座净空','全程止推','步末反力','逐帧指面')+(('瞬时失载',)if a['native_ok']else ('核验拒绝',)):
         f=o/k/name
         assert f.is_file(),f
     scene=read(o/'显示回读'/name);hand=read(o/'手臂安装'/name)
