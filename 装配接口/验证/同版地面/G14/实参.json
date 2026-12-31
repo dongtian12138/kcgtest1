@@ -129,7 +129,57 @@
    "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
    "handwire": "7eb92fb249dc06b3189aff4f8ab5df87032d3ee639fa730208c7dd6bd79bbb3f",
    "launch": "9d81ce0a6315845689bc0c1e4a25f0689ee63e184f12766c04277c2d398633ce",
-   "extra": false
+   "extra": false,
+   "pickup": {
+    "stage": "READY",
+    "target": 0.0105,
+    "measured": 0.2313806415848007,
+    "nominal": 0.0105,
+    "lead": 0.03365595623181185,
+    "heading": 0.0,
+    "raw": "c5691b5b9bf373ca023572e30e387e81b7b29e638b0f91db9cebad1bd6241431",
+    "pose": "b8cbd1f558a83d38fb310c0c9229c04a56d06a50dda3eb9ff8d340fd28a8bb4c",
+    "sample": "50f6559f0b3202c6cdecf13058c1291697bf55ac357a9459943ea226302e25e7"
+   },
+   "route": {
+    "initial": 20.0,
+    "selected": 0.0,
+    "first_screen": "CABLE_LIMIT",
+    "initial_cable_need": 60.03365595623181,
+    "width": 78.0,
+    "interval": [
+     -39.0,
+     39.0
+    ],
+    "scan_cable_need": 40.03365595623181,
+    "elbow": [
+     -1.0,
+     -1.0
+    ],
+    "path_checks": 3922,
+    "preflight_margin": 12.678689511693738,
+    "actual_margin": 13.79226796853,
+    "command_twist": 37.49108333333,
+    "actual_twist": 37.50043999748,
+    "measured_sweep": 37.49108333333,
+    "packets": "934b6a63393d218f6dd8d8db2b4ccb41ece81e23ea37613ae0428bf2b7290b31",
+    "pose": "b8a13bb8ca266ab2d99120c33ccc3d2075d613f1bb772c8abbbc8f3402cbae7d",
+    "stop": "DEPTH",
+    "seconds": 81.1,
+    "input_file": "ba00ff6cc3e52fdf0b15fb93d0be4969b749ffc3e7abdae975b130a89344c7c2",
+    "log": "58cbae6eeb5d0d4473baf07d27ba2e0c22ac108d0c9aa0e193a46e01c968e939"
+   },
+   "plan": {
+    "raw": "a85f10996a3cb1b80ffea9e5cce23196bf9c511baebc55980f712536310aea19",
+    "actions": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+    "n": 489,
+    "strokes": 32,
+    "span": 28.0,
+    "compiled": "00d225908aff9987ec8018ef51b8a111297352b683b6106d3fc2e41c36ba5785",
+    "method": "visible_sector",
+    "relative": 0.0076314579774425795,
+    "sensor_input": "cada4fb3101335b432e9c47dc6d92671c1519295b171f34344a369c980195e0f"
+   }
   },
   {
    "name": "A_L09",
@@ -179,6 +229,45 @@
     "raw": "90dd67422182aa66a0964b3232f10037ae68d273adc556a9b567755faab502f6",
     "pose": "fcc9460a5c25318b9ae0339bc8a4ca31c129d1501afcc6916f6665cdb21a66ce",
     "sample": "60db2db15482d61ace8d4eab3ee802f0759b10d826210d1c9461fcb14bd95198"
+   },
+   "route": {
+    "initial": 20.0,
+    "selected": 17.0,
+    "first_screen": "OK",
+    "initial_cable_need": 204.00444051369175,
+    "width": 360.0,
+    "interval": [
+     -163.0,
+     197.0
+    ],
+    "scan_cable_need": 201.00444051369175,
+    "elbow": [
+     0.0625,
+     0.75
+    ],
+    "path_checks": 16028,
+    "preflight_margin": 0.8123260459029477,
+    "actual_margin": 4.458454170564,
+    "command_twist": 158.4219166667,
+    "actual_twist": 160.8228314774,
+    "measured_sweep": 158.6469942199,
+    "packets": "59147c3fe70a56a0c89f06bd94ca8ba5b7260fc9fba7e0e21a3c5e7476bf29c9",
+    "pose": "910730baf790aace44c989c42bd1cbbf49c3aa601234c235687e3c316c3175cb",
+    "stop": "DEPTH",
+    "seconds": 204.7291666667,
+    "input_file": "c1d30de83166b0cb279d272d6b7157835907fc924e8a5f31e9b68620fbb18c1a",
+    "log": "29dda54816514ad22a569e9d96a22136693cbda09ff5d3f3f1996812f15e8398"
+   },
+   "plan": {
+    "raw": "bbd4609226539e26a676e71ffa0c07f4e9c727994deb32fd59d4e3af6e0b8278",
+    "actions": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+    "n": 489,
+    "strokes": 32,
+    "span": 28.0,
+    "compiled": "00d225908aff9987ec8018ef51b8a111297352b683b6106d3fc2e41c36ba5785",
+    "method": "visible_sector",
+    "relative": 50.04018279338507,
+    "sensor_input": "d47072c850bcaa67d42897f3fd0103b995af99a2a6d8fe40c42307b2e784adb4"
    }
   },
   {
@@ -363,7 +452,7 @@
  "profiles": 1,
  "same_control": true,
  "plans": 1,
- "complete_motion_logs": false,
+ "complete_motion_logs": true,
  "observed_delta": {
   "A_L01": {},
   "A_L05": {},
