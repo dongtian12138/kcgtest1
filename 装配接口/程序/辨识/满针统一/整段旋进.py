@@ -43,7 +43,65 @@ def variant(mode,s):
     if mode=='tactile':return tactile(s)
     if mode=='swivel':return swivel(s)
     if mode=='cushion':return swivel(s)
-    if mode=='equalize':
+    if mode=='relax':
+        from 到位收速 import relax
+        return relax(s)
+    if mode=='discharge':
+        from 到位收速 import discharge
+        return discharge(s)
+    if mode=='recapture':
+        from 到位收速 import recapture
+        return recapture(s)
+    if mode=='proof_fixed':
+        from 到位收速 import proof_fixed
+        return proof_fixed(s)
+    if mode=='excited':
+        from 到位收速 import excited
+        return excited(s)
+    if mode=='pulse_speed':
+        from 到位收速 import pulse_speed
+        return pulse_speed(s)
+    if mode=='work_budget':
+        from 到位收速 import work_budget
+        return work_budget(s)
+    if mode=='cutover':
+        from 到位收速 import cutover
+        return cutover(s)
+    if mode=='centroid':
+        from 切向分配 import traction_centroid
+        return traction_centroid(s)
+    if mode=='tripod_budget':return swivel(s)
+    if mode=='longest':
+        from 再握 import longest
+        return longest(swivel(s))
+    if mode=='supported':return swivel(s)
+    if mode=='minimax':
+        from 切向分配 import minimax
+        return minimax(s)
+    if mode=='friction':
+        from 摩擦余量 import friction
+        return friction(s)
+    if mode=='axial_search':
+        from 再握 import axial_search
+        return axial_search(swivel(s))
+    if mode=='cone':return swivel(s)
+    if mode=='unwrap':
+        from 再握 import unwrap
+        return unwrap(swivel(s))
+    if mode=='tangent':
+        from 切向分配 import tangent
+        return tangent(s)
+    if mode=='pitch_support':
+        from 三指分担 import pitch_support
+        return pitch_support(swivel(s))
+    if mode=='projected':
+        from 三指分担 import projected
+        return projected(swivel(s))
+    if mode=='elastic':return swivel(s)
+    if mode=='divided':
+        from 三指分担 import divided
+        return divided(swivel(s))
+    if mode in ('equalize','shared_duty'):
         from 三指分担 import equalize
         return equalize(swivel(s))
     if mode=='acquire':return acquire(s)

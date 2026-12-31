@@ -3,6 +3,18 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode=='tripod_budget':
+        from 三指分担 import tripod_budget
+        return tripod_budget(src)
+    if mode in ('supported','shared_duty','cutover','relax','discharge','recapture','proof_fixed','excited','pulse_speed','work_budget'):
+        from 三指分担 import supported
+        return supported(src)
+    if mode=='cone':
+        from 三指分担 import cone_header
+        return cone_header(src)
+    if mode=='elastic':
+        from 三指分担 import elastic
+        return elastic(src)
     if mode=='cushion':
         from 三指分担 import cushion
         return cushion(src)

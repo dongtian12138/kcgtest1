@@ -32,11 +32,12 @@ def run(v,t,mode,j,k,last):
     call(cmodel(v),base,d,j+1,lib)
     first=lines(old/'trace.csv.forces')[0];assert int(first['index'])==j
     n=int(first['steps']);begin=int(np.searchsorted(raw(old/'trace.csv.guard',78)[:,0],raw(d/'trace.csv.guard',78)[0,0]))
-    assert begin==n//32
+    pre=prior['pre_steps']
+    assert begin==(pre+n)//32-pre//32
     streams={}
     for q,w,stride in [('2.f64',22,1),('thread.f64',18,1),('trace.csv.guard',78,32),('trace.csv.sensing',14,32),
                        ('trace.csv.poses',31,1),('trace.csv.mesh',4,1)]:
-        a=raw(old/q,w)[n//stride:];b=raw(d/q,w)
+        a=raw(old/q,w)[(pre+n)//stride-pre//stride:];b=raw(d/q,w)
         assert len(b)>=len(a)>0 and np.array_equal(a.view('u8'),b[:len(a)].view('u8')),q
         streams[q]=dict(trusted=len(a),actual=len(b),sha=sha(d/q))
     forces=raw(d/'2.f64',22);h=raw(d/'thread.f64',18)

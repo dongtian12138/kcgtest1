@@ -81,3 +81,35 @@ def recovery(s):
     k='                if(shoulder==j+3 && mark.phase==3. && delivered &&'
     s=once(s,k,'                }\n'+k)
     return s
+
+def unwrap(s):
+    # The measured azimuth of a grip is not the direction of the last
+    # turn. When the previous forward stroke started to the left of the
+    # cable centre, retain the same supported phase selection procedure.
+    # Leave an explicit reverse or a protective retreat alone.
+    k='            else if(rescue.shift==0. && grasp_pose[5]<channel.center)sense=-1.;'
+    return once(s,k,'''            else if(rescue.shift==0. && grasp_pose[5]<channel.center &&
+                    !(touch.useful && mark.high && mark.bearing && channel.valid &&
+                      !reg.active && !reg.off_crown && !bridge.bad))sense=-1.;''')
+
+def axial_search(s):
+    # On observed loss of a previously transmitting grip, change the
+    # landing height by the registered half end travel. The load test,
+    # retraction and clearance verification are identical at both heights.
+    z='(27.8000+article::half)'
+    s=once(s,'(mark.chosen==26.6||mark.chosen==27.8000)','(mark.chosen==26.6||mark.chosen==27.8000||mark.chosen=='+z+')')
+    s=once(s,'(mark.chosen!=26.6 && mark.chosen!=27.8000)','(mark.chosen!=26.6 && mark.chosen!=27.8000 && mark.chosen!='+z+')')
+    k='                    loaded<<j<<'
+    s=once(s,k,'''                    const double level=27.8+(touch.useful && touch.lost?article::half:0.);
+'''+k)
+    s=once(s,'<<27.8000<<std::endl;','<<level<<std::endl;')
+    return once(s,'                    mark.chosen=27.8000;', '                    mark.chosen=level;')
+
+def longest(s):
+    # The 120-degree tripod on eight 45-degree sectors gives a 15-degree
+    # family of equivalent permutations, not equivalent contacts. Re-enter
+    # the longest legal sector and require a fresh three-pad measurement.
+    s=unwrap(s)
+    k='''                        const double full=360./8.;
+                        prefer=saved+full*std::floor((hi-saved)/full);'''
+    return once(s,k,'''                        prefer=saved+spacing*std::floor((hi-saved)/spacing);''')
