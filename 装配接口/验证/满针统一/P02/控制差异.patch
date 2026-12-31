@@ -1,0 +1,77 @@
+--- G14/finish/continuous.cpp
++++ P02/finish/continuous.cpp
+@@ -266,7 +266,7 @@
+     };
+     LoadTest approach_window{},pulse_window{};
+     double planned_extent=0.;
+-    constexpr double fixture_reference=1.028000;
++    constexpr double fixture_reference=1.424000;
+     std::ofstream vote(std::string(log)+".qualification");
+     vote.exceptions(std::ios::badbit|std::ios::failbit);
+     vote<<"turn,step,condition,prior,eligible,total_capacity,balanced_capacity,early,above_work,old_vote,retry,stop,current,reverse_count,reduce_support,settle_blocks,request_support,beyond_detent,ambiguous,pressure_test,observed_decrease,delta_load_N,approach_peak_Nm,pulse_peak_Nm,required_Nm,actual_work_J,required_J,moving_Nm,reference_Nm,extent_deg,approach_n,challenge_n\n"<<std::setprecision(16);
+@@ -441,6 +441,20 @@
+             rescue.stroke[12]+=std::abs(rescue.stroke[2])*7.62/360.;
+             r=rescue.stroke.data();reverse_done=true;reverse_next=false;
+         }
++        std::array<double,COL> engage{};
++        if(mode==6 && !engaged && r[2]>0. && channel.valid && steering[0]==1.){
++            const auto* data=p.servo.m;
++            const double* bound=data->numeric_data+data->numeric_adr[mj_name2id(data,mjOBJ_NUMERIC,"soft_rad")];
++            const double q7=p.servo.enc->qpos[6];
++            const double available=std::min(28.+(a.goal[5]-channel.center)/rad,
++                                            (bound[13]-q7)/rad-4.);
++            if(available>r[2]){
++                std::copy_n(r,COL,engage.begin());
++                engage[1]*=available/r[2];
++                engage[2]=available;
++                r=engage.data();N=std::lround(r[1]/dt);
++            }
++        }
+         std::array<double,COL> working{};
+         if(mode==6 && r[2]>0. && flat && clamp.challenge.active &&
+            !clamp.challenge.violation && clamp.challenge.moving.n==180 &&
+@@ -877,6 +891,10 @@
+                     const double target=thrust*smooth(age/1.5);
+                     v=std::clamp((7.62/360.)*speed+.26*(target+reference.ref_f-f[2])
+                             +.65*(a.goal[2]-sensor.q[2]),-r[5],r[5]);
++                }
++                if(!mark.bearing&&!support&&r[2]>0.){
++                    const double preload=r[13]*smooth(std::min(1.,age/.75));
++                    v=std::clamp((7.62/360.)*speed+.26*(preload+reference.ref_f-f[2])+.65*(a.goal[2]-sensor.q[2]),-r[5],r[5]);
+                 }
+                 a.goal[2]-=dt*v;
+                 sample_height=r[16]>0.;
+--- G14/finish/native.py
++++ P02/finish/native.py
+@@ -9,7 +9,7 @@
+     src=HOME/'finish'
+     cc=shutil.which(os.environ.get('CXX','g++'))
+     if not cc: raise RuntimeError('需要 C++17 编译器')
+-    args=[cc,'-std=c++17','-march=native','-fPIC','-shared','-I'+str(src),
++    args=[cc,'-std=c++17','-march=native','-fPIC','-shared', '-fno-gnu-unique', '-Wl,-Bsymbolic','-I'+str(src),
+           '-O3','-ffp-contract=off','-Wall','-Wextra','-I'+str(SDK/'include'),
+           '-I'+str(HOME/'physics'),'-I'+str(HOME/'control'),str(src/(unit+'.cpp')),
+           str(LIB),'-Wl,-rpath,'+str(SDK)]
+--- G14/finish/station.hpp
++++ P02/finish/station.hpp
+@@ -124,10 +124,19 @@
+         values(out,COL*action);
+         expect(0x4a424433);
+         if(loading)p.mesh.engaged_starts=0;
+-        if(loading?stream.rdbuf()->sgetc()!=EOF:p.mesh.engaged_starts!=0){
++        if(!loading || stream.rdbuf()->sgetc()!=EOF){
+             expect(0x4A333501);
+             fields(p.mesh.engaged_starts);
+             if(p.mesh.engaged_starts>511)throw std::runtime_error("invalid active start mask");
++        }
++        // Compliant seal history belongs to the integrator.
++        // Read/write at checkpoints only, never as a controller signal.
++        expect(0x53343132);
++        for(int n=0;n<128;++n){
++            unsigned char flag=p.interface.reversed[n]?1:0;
++            fields(flag);
++            if(flag>1)throw std::runtime_error("invalid seal state");
++            if(loading)p.interface.reversed[n]=flag!=0;
+         }
+         if(loading && stream.peek()!=EOF)throw std::runtime_error("checkpoint trailing bytes");
+         stream.close();

@@ -1,0 +1,22 @@
+--- G14/finish/continuous.cpp
++++ P01/finish/continuous.cpp
+@@ -266,7 +266,7 @@
+     };
+     LoadTest approach_window{},pulse_window{};
+     double planned_extent=0.;
+-    constexpr double fixture_reference=1.028000;
++    constexpr double fixture_reference=1.424000;
+     std::ofstream vote(std::string(log)+".qualification");
+     vote.exceptions(std::ios::badbit|std::ios::failbit);
+     vote<<"turn,step,condition,prior,eligible,total_capacity,balanced_capacity,early,above_work,old_vote,retry,stop,current,reverse_count,reduce_support,settle_blocks,request_support,beyond_detent,ambiguous,pressure_test,observed_decrease,delta_load_N,approach_peak_Nm,pulse_peak_Nm,required_Nm,actual_work_J,required_J,moving_Nm,reference_Nm,extent_deg,approach_n,challenge_n\n"<<std::setprecision(16);
+--- G14/finish/native.py
++++ P01/finish/native.py
+@@ -9,7 +9,7 @@
+     src=HOME/'finish'
+     cc=shutil.which(os.environ.get('CXX','g++'))
+     if not cc: raise RuntimeError('需要 C++17 编译器')
+-    args=[cc,'-std=c++17','-march=native','-fPIC','-shared','-I'+str(src),
++    args=[cc,'-std=c++17','-march=native','-fPIC','-shared', '-fno-gnu-unique', '-Wl,-Bsymbolic','-I'+str(src),
+           '-O3','-ffp-contract=off','-Wall','-Wextra','-I'+str(SDK/'include'),
+           '-I'+str(HOME/'physics'),'-I'+str(HOME/'control'),str(src/(unit+'.cpp')),
+           str(LIB),'-Wl,-rpath,'+str(SDK)]
