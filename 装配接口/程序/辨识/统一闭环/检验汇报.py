@@ -64,12 +64,10 @@ def main(v):
              fmt((x['reactions']or{}).get('max_abs_um'),3)]).lstrip())
     msg+=['','腕矩裕量指在轨迹不变时，去皮量增加到使 50 ms 峰、运动段扭矩、腕功三个条件中任一项不再满足的最小增量。传矩在获准撤手的同一抓内对三指合成后取最高 100 ms 均值，分项使用完全相同的时间窗。闭指电机力矩没有相加到环上。','',
           '## 数值复核与敏感性','',
-          '| 工况 | 原瞬时峰 N | ×32 N | ×64 N | 原 100 ms 峰 N | ×32 下 100 ms 峰 N |',
-          '|---|---:|---:|---:|---:|---:|']
-    for row in r['cases']:
-        x=row['live'];s=x['fine']['short'];l=x['fine']['long']
-        msg.append(textrow([row['title'],*[fmt(y,3)for y in (s[0]['mean'],s[-2]['mean'],s[-1]['mean'],l[0]['mean'],l[-1]['mean'])]]).lstrip())
-    msg+=['','两个窗口在同一正式轨迹中分别按瞬时和持续峰选出。先重放至峰前并逐字节核对，再保持电机目标和时长，单独细分积分步。局部细化用于揭示跳变和步长敏感性。它不会替换正式成绩，也不能给出实机峰值上界。','',
+          '两个窗口在同一正式轨迹中分别按瞬时和持续峰选出。先重放至峰前并逐字节核对，再保持电机目标和时长，单独细分积分步。局部细化用于揭示跳变和步长敏感性。它不会替换正式成绩，也不能给出实机峰值上界。']
+    from 峰窗对照 import lines as refined_summary
+    msg+=refined_summary(v)
+    msg+=['','### 传感残差换相','',
           f'额外检验沿用已登记的短段起点与同一短段执行库，将未来六维测量残差整体循环移位半个记录周期。五条末段中 {new} 条完成 3 秒保持，另含 {len(stress_cases)-5} 条提前结束的边界对照。所有片段共发现 {wrong} 次开手窗口没有持续承载却已获得撤离许可。局部片段没有加入整程统计。','',
           '下面的动作编号和单指峰值各列两项，依次为原短段和残差换相短段。每一对的输入历史、起点与力学模型相同。移位改变测量噪声出现的时刻，可能改变后续换抓。','',
           '| 短段 | 许可开手动作 | 单指峰值 N | 复验最高 100 ms N | 复验末深度 mm | 复验末止口 N | 复验 3 秒保持 |','|---|---:|---:|---:|---:|---:|---|']
@@ -102,6 +100,19 @@ def main(v):
         for case in r['cases']:
             key=case['tag'];src='地面/压紧回读/'+key+'.json';q=read(top/src)
             msg.append(textrow([f"[{case['title']}]({src})",q['inputs'],q['modified_packets'],readings(q['F123_removed_mrad']),q['changed_relief'],q['changed_guard']]).lstrip())
+    if v=='G14':
+        from 片段外推 import audit as prediction
+        msg+=['','## 早期片段与独立整程的对应','',
+             '对同一来料第一次上部握持的主旋动作，从正式轨迹中按原物理步偏移截取等长记录。逐字节核对 4 路数据，包括控制输出与保护、传感信号、螺纹接触和指力。记录的终点为原片段的结束步，60 秒延长窗另查。没有将任何片段接入正式运行。','',
+             '| 工况 | 片段规则 | 主旋动作 | 起点相同 | 片段物理步 | 一致记录 |',
+             '|---|---|---:|---|---:|---:|']
+        for case in r['cases']:
+            name=case['tag'];z=prediction(v,name);eq=z['actual_station']==z['preview_station']
+            matches=sum(w['identical'] for w in z['channels'].values())
+            method='整段做功'if z['version']=='stroke'else'额外检查中段均值'
+            msg.append(textrow([f"[{case['title']}](地面/片段外推/{name}.json)",method,z['turn'],
+                        '是'if eq else '否',f"{z['num_steps']:,}",f"{matches} / 4"]).lstrip())
+        msg+=['','三条早期对照还要求中段时间均值跨越整段工作参考。对应记录未发现会因这一差异而改变的指令。所有正式轨迹均使用同一套整段做功控制。详见[短段结果](短段结果.md)。']
     if (top/'冷编译比对.json').exists():
         msg+=['','G13 预跑在寻键后、首次主旋之前终止。加载器按新缓存名生成了两份内容重复的库。G14 启动前从源码生成全部依赖并重新登记，控制算法、传感输入和参数未变。[比对记录](冷编译比对.json) 列出 6 个产物的逐字节核验。预跑不计分。']
     msg+=['','## 适用范围' ,'',

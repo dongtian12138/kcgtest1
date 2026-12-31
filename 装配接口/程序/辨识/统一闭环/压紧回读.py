@@ -32,7 +32,13 @@ def analyze(u,v,t,final):
         assert sha(marker)==target['finish/trajectory.csv.shoulder']
     else:
         raw=np.memmap(loc,'<f8',mode='r',shape=(loc.stat().st_size//624,78))
-    assert len(raw)>10 and np.all(np.diff(raw[:,0])==32)
+    assert len(raw)>10 and raw[0,0]==32 and np.all(np.diff(raw[:,0])==32)
+    if final:
+        steps=sum(int(k['steps'])for k in table(root/'trajectory.csv.forces')if int(k['index'])>=0)
+        # Physics continues at 7680 Hz after the last 240 Hz delivery.
+        # Require every scheduled packet, including the exact final timestamp.
+        assert steps//32==len(raw) and int(raw[-1,0])==steps-steps%32
+        assert sha(root/'trajectory.csv.forces')==target['finish/trajectory.csv.forces']
     flat=np.zeros(len(raw),dtype=np.uint8)
     for x in table(marker):
         j=int(x['measure'])+3
@@ -75,7 +81,7 @@ def analyze(u,v,t,final):
     if v=='G11':
         assert len(active)==0 and abs(change).max()<2.e-9
     elif final:
-        doc.update(manifest=sha(trial/'manifest.json'),guard=target['finish/trajectory.csv.guard'],
+        doc.update(first_tick=int(raw[0,0]),last_tick=int(raw[-1,0]),tail_steps=steps%32,physical_steps=steps,manifest=sha(trial/'manifest.json'),guard=target['finish/trajectory.csv.guard'],
                    header=sha(model/'control/load_guard.hpp'),wrench=sha(model/'control/wrench.hpp'))
         write(BASE.parent/v/'地面/压紧回读'/(t+'.json'),doc)
     print(t,len(raw),'packets',len(active),'affected on',len(doc['actions']),'turns, retained relief, alarms unchanged, mismatch',maximum)

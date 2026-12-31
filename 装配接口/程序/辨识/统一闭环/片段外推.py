@@ -42,7 +42,7 @@ def compare(u,v,name,finish):
     if finish:
         full=root/'地面/整程'/(name+'.json');trial=read(full)
         assert sha(p/'manifest.json')==trial['receipt']['trial_manifest']
-        assert read(p/'input.json')['branch']==False
+        assert not read(p/'input.json')['branch']
     matched={}
     for src,out,w,stride in [('trace.csv.guard',d/'trajectory.csv.guard',78,32),
                             ('trace.csv.sensing',d/'trajectory.csv.sensing',14,32),
@@ -60,6 +60,22 @@ def compare(u,v,name,finish):
             actual_station=station,preview_station=h['station'],possible_changes=change,channels=matched,
             final_observation=trial['mechanical_observation'],preview_observation=y['hold3'],
             note='Full trial was run from tray. Compare only the historical position and sampled suffix. Equality of records cannot be used to combine different trials.'))
+def audit(v,name):
+    t=BASE.parent/v;fs=t/'地面';key=name+'.json'
+    row=read(fs/'片段外推'/key)
+    p,h,d=prior(name)
+    assert row['registration']==sha(t/'统一登记.json')and row['main']==sha(fs/'整程'/key)
+    assert row['diagnostic']==sha(p)and row['method']==sha(Path(__file__))and not row['score']
+    assert row['offset']==h['initial']['offset']and row['turn']==h['initial']['stage']
+    assert row['num_steps']==h['full_steps']and row['preview_station']==h['initial']['station']
+    assert row['case']==name and row['study']==v and row['possible_changes']==d
+    assert row['preview_observation']==h['hold3'] and row['version']==p.parent.name
+    assert row['final_observation']==read(fs/'整程'/key)['mechanical_observation']
+    assert set(row['channels'])=={'trace.csv.guard','trace.csv.sensing','thread.f64','2.f64'}
+    for key,z in row['channels'].items():
+        assert z['preview']==h['streams'][key] and (z['fresh']==z['preview'])==z['identical']
+    return row
+
 if __name__=='__main__':
     assert __debug__;u=Path(sys.argv[1]).resolve();v=sys.argv[2]
     if len(sys.argv)==4:compare(u,v,sys.argv[3],True)

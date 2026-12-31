@@ -1,0 +1,173 @@
+{
+ "case": "A_L01",
+ "after_only": true,
+ "scored": false,
+ "checked_start": {
+  "start.json": "85a5977dcfcb8d294dab9a292eb8468cfb482ccc9dec30b221ccbb31edf36d56",
+  "tap.npz": "2717259f7fbbd370e582f6c86d9c43e6ac1b2952238346a6f2cacde7ec4f647f",
+  "poses.npy": "8cb36d1722a3bee817415dfd67381411df3c941ea683a78bb8d3338565a5c07d",
+  "carry.npz": "5d007945073742e28218ed8145492c82c987d16bdb20713d4e22fcd215ed3249"
+ },
+ "code": "c6aceba88df44db7872f6a1e083b9c936c71b4c1f0f021f0b09b3501c206cf59",
+ "reported": "DEPTH",
+ "rate": 240,
+ "counter_rate": 1920,
+ "pressed_bins": 346.0,
+ "swept_bins": 346.0,
+ "measured_sweep_deg": 34.572875,
+ "full_span_deg": 34.66885578934321,
+ "requested_shift": 20.0,
+ "selected_shift": 0.0,
+ "screen": {
+  "shift": 0.0,
+  "elbow": [
+   -1.0,
+   -1.0
+  ],
+  "result": "OK",
+  "angular_need": 40.03129057810114,
+  "route_width": 39.0,
+  "checked": 3924,
+  "minimum_margin": 11.936422623316883
+ },
+ "tracking_reserve_deg": 1.0,
+ "limits_deg": [
+  -39.0,
+  39.0
+ ],
+ "elbow": [
+  -1.0,
+  -1.0
+ ],
+ "actual_arm_min_margin_deg": 12.95842879957,
+ "max_twist_deg": 34.572875,
+ "loaded_seek": {
+  "bins": 344,
+  "travel_bins": 346,
+  "max_missing_bins": 1,
+  "unvisited_total_deg": 0.2,
+  "max_gap_from_deg": 5.5,
+  "max_gap_to_deg": 5.6
+ },
+ "loaded_including_verify": {
+  "bins": 344,
+  "travel_bins": 346,
+  "max_missing_bins": 1,
+  "unvisited_total_deg": 0.2,
+  "max_gap_from_deg": 5.5,
+  "max_gap_to_deg": 5.6
+ },
+ "through": [
+  {
+   "h": 0.15,
+   "prior": {
+    "packet": 14094,
+    "seconds": 58.729166666666664,
+    "body_angle_deg": 0.012134757316919558,
+    "depth_mm": 1.003306467159291,
+    "radius_mm": 0.09488959069514023,
+    "lower_key_mm": 0.14916072183386364,
+    "wrist_readback_deg": -34.6,
+    "reaction_N": 0.0
+   },
+   "first": {
+    "packet": 14095,
+    "seconds": 58.733333333333334,
+    "body_angle_deg": 0.012288473659396162,
+    "depth_mm": 1.0042722819607093,
+    "radius_mm": 0.0946617339031317,
+    "lower_key_mm": 0.15011445571513912,
+    "wrist_readback_deg": -34.6,
+    "reaction_N": 0.0
+   }
+  },
+  {
+   "h": 0.85,
+   "prior": {
+    "packet": 14756,
+    "seconds": 61.4875,
+    "body_angle_deg": 0.045369102012296735,
+    "depth_mm": 1.7137074436676016,
+    "radius_mm": 0.040061938127187134,
+    "lower_key_mm": 0.8493448612843494,
+    "wrist_readback_deg": -34.6,
+    "reaction_N": 0.0
+   },
+   "first": {
+    "packet": 14757,
+    "seconds": 61.49166666666667,
+    "body_angle_deg": 0.04537314753683096,
+    "depth_mm": 1.7148372837437478,
+    "radius_mm": 0.040050747213907494,
+    "lower_key_mm": 0.8504577821078956,
+    "wrist_readback_deg": -34.6,
+    "reaction_N": 0.0
+   }
+  }
+ ],
+ "first_trigger_s": 58.16666666667,
+ "confirmation_s": 58.16666666669,
+ "end": {
+  "packet": -1,
+  "seconds": 79.35416666666667,
+  "body_angle_deg": 0.059032390848101635,
+  "depth_mm": 6.337493218639281,
+  "radius_mm": 0.043861050597219835,
+  "lower_key_mm": 5.401258969869066,
+  "wrist_readback_deg": -34.6,
+  "reaction_N": 0.0
+ },
+ "end_reported_mm": 6.337493218639,
+ "stages": [
+  {
+   "mode": "seek",
+   "first": {
+    "packet": 6805,
+    "seconds": 28.358333333333334,
+    "body_angle_deg": 34.59980120421159,
+    "depth_mm": 0.6103375749327142,
+    "radius_mm": 0.01905259174655216,
+    "lower_key_mm": -0.31627436409522897,
+    "wrist_readback_deg": -0.0,
+    "reaction_N": 0.29699044270069996
+   },
+   "last": {
+    "packet": 13958,
+    "seconds": 58.1625,
+    "body_angle_deg": 0.036950855609433016,
+    "depth_mm": 0.8509107152480624,
+    "radius_mm": 0.13334097861334845,
+    "lower_key_mm": -0.0024805058541502167,
+    "wrist_readback_deg": -34.6,
+    "reaction_N": 0.0
+   },
+   "loaded_packets": 4352,
+   "advance_mm": 0.24057314031534816
+  },
+  {
+   "mode": "verify",
+   "first": {
+    "packet": 13959,
+    "seconds": 58.166666666666664,
+    "body_angle_deg": 0.033887470567577564,
+    "depth_mm": 0.8508693863915369,
+    "radius_mm": 0.13336031726057254,
+    "lower_key_mm": -0.002479450388765028,
+    "wrist_readback_deg": -34.6,
+    "reaction_N": 0.0
+   },
+   "last": {
+    "packet": 18922,
+    "seconds": 78.84583333333333,
+    "body_angle_deg": 0.05841879849689367,
+    "depth_mm": 6.3219638947839485,
+    "radius_mm": 0.04430246892775377,
+    "lower_key_mm": 5.387557603624726,
+    "wrist_readback_deg": -34.6,
+    "reaction_N": 0.0
+   },
+   "loaded_packets": 0,
+   "advance_mm": 5.471094508392412
+  }
+ ]
+}

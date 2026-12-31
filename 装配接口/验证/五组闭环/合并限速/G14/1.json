@@ -1,0 +1,101 @@
+{
+ "case": {
+  "name": "A_L01",
+  "key": "A_L01_193_303",
+  "group": "同握反证/G11/proportional",
+  "source": "128c01b39662946fb048195bb98612727c8b79bf42eea9db104e3208e7845520",
+  "saved_state": "2728c9647bacf6cee0db06000fd85f9051c2f25df6ecdc239f1890fdfc2514f1",
+  "main": 253,
+  "span_ms": 100,
+  "reference_N": 30.722624745131423,
+  "origin": 193,
+  "act": 253,
+  "begin": 738112,
+  "end": 782714,
+  "reverse": 0,
+  "approved": false,
+  "alert": 1,
+  "baseline": {
+   "peak_N": [
+    31.8021370143234,
+    31.150713028904658,
+    33.135598807553954
+   ],
+   "avg100_N": [
+    30.722624745137182,
+    24.665825940189507,
+    25.213872225111874
+   ],
+   "exposure_ms": 97.91666666666667
+  }
+ },
+ "observed": {
+  "peak_N": [
+   31.696418340257523,
+   31.14762632625899,
+   33.168788913814566
+  ],
+  "avg100_N": [
+   30.548514824350907,
+   25.342364149507983,
+   25.512928637166926
+  ],
+  "exposure_ms": 75.390625
+ },
+ "register": "e877eddedc15b05c23f9252de626729352ee61e36b6a2d5de3ee7aeb00043a60",
+ "setup": "ec4d2b6d1ef922430f0b39ac172fe0b3c3495f691b7109340798fa95ecc09523",
+ "stream": "8c94fac0eba8e18618dece60fe6b2a904cfecfdaad89c10674303893f22e521f",
+ "matching_forces": 9881,
+ "matching_packets": 308,
+ "score": false,
+ "approval": {
+  "turn": 253,
+  "open": 258
+ },
+ "holds": true,
+ "reaction": 14.04850899887955,
+ "depth": 15.011493656733307,
+ "warnings": [],
+ "proof": {
+  "manifest": "8c94fac0eba8e18618dece60fe6b2a904cfecfdaad89c10674303893f22e521f",
+  "sensing": "c3938218597280d41994e5108fd24aba0e3001f6921e0977b19c82f44c26ba76",
+  "script": "646d166d08657a8def1531ff67d44853c2342ee5306ebb6cb7e1a19bdc7546f1",
+  "reference": "beb852c6b68e999d79db37865d61bd1f3460e1a171aec526ea04e689d06ef19f",
+  "data": [
+   {
+    "turn": 253,
+    "probe": 255,
+    "observations": 600,
+    "preload_until_s": 1.2833333333333332,
+    "approach_samples": 267,
+    "opening": 258,
+    "measured_peaks": [
+     0.9626920502293643,
+     1.0737687772445952
+    ],
+    "torque_ref": 1.0492132034355965,
+    "work_J": 0.04299486640414591,
+    "min_work_J": 0.03944444109507186,
+    "signal_min_Nm": 0.015,
+    "arm_roll_deg": 3.8000000000000007,
+    "moving_Nm": 0.6319563874464856,
+    "load_ref_Nm": 0.5650000000000001,
+    "margin": {
+     "preload": 0.024555573808998643,
+     "moving": 0.6169563874464856,
+     "work": 0.003550425309074054,
+     "balance": 0.07753079436919874
+    },
+    "proposed_before_camera": true,
+    "actual_permit": true,
+    "actual_views": 1,
+    "stop_N": 14.936351926467,
+    "thread_N": 212.98043268235,
+    "hand_steps": 0
+   }
+  ],
+  "simulation_only": true
+ },
+ "advanced": false,
+ "no_pressure_false_positive": true
+}

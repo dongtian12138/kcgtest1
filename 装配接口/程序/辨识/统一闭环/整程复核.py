@@ -150,16 +150,21 @@ def audit_case(v,a,full=True):
     drive=obj('指令与驱动');assert drive['trial']==c['trial_manifest']and drive['program']==sha(Q/'指令与驱动.py')
     guard=obj('保护回读');assert guard['evidence']==sha(path('指令与驱动'))and guard['code']==sha(Q/'保护回读.py')
     assert guard['onsets']==len(boundary['alarms'])
+    if v=='G14':
+        from 片段外推 import audit as compare_to_preview
+        compare_to_preview(v,tag)
     if read(top/'统一登记.json').get('charge')=='increment':
         passive=obj('压紧回读')
         assert passive['program']==sha(HERE/'压紧回读.py')and passive['observer']==sha(HERE/'压紧回读.cpp')
-        assert passive['manifest']==c['trial_manifest'] and passive['inputs']*32==c['late']
+        assert passive['manifest']==c['trial_manifest'] and passive['physical_steps']==c['late']
+        assert (passive['inputs'],passive['tail_steps'])==divmod(c['late'],32)
+        assert passive['first_tick']==32 and passive['last_tick']==c['late']-passive['tail_steps']
         assert passive['header']==a['guard']and passive['guard']==drive['verified_files']['finish/trajectory.csv.guard']
         assert passive['changed_relief']==passive['changed_guard']==0
         assert passive['reconstructed_max_abs']<2.e-8 and passive['largest_scale_difference']<1.e-7
         assert 0<=passive['modified_packets']<=passive['opportunities']<=passive['inputs']
-        for orig,used,rem in zip(*(passive[k]for k in ('F123_requested_mrad','F123_issued_mrad','F123_removed_mrad')),strict=True):
-            assert orig>=used-1.e-7 and abs(orig-used-rem)<1.e-6
+        for orig,issued_increment,rem in zip(*(passive[k]for k in ('F123_requested_mrad','F123_issued_mrad','F123_removed_mrad')),strict=True):
+            assert orig>=issued_increment-1.e-7 and abs(orig-issued_increment-rem)<1.e-6
     assert obj('步末反力')['steps']==c['late']
     assert obj('腕座净空')['relative_dofs']==0 and obj('手臂安装')['rigid_error_mm']<1e-6
     assert obj('逐帧指面')['steps']==z['steps'] and obj('全程止推')['records']==z['steps']
