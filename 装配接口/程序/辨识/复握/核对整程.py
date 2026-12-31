@@ -29,6 +29,12 @@ def check(p):
     if r.get('ring_ledger'):
         q=r['ring_ledger'];assert sum(s['samples']for s in q if s['index']>=0)==receipt['late']
         assert all(sum(s['with_0_to_3_fingers'])==s['samples']for s in q)
+    if 'gap'in r:
+        from 复证票据 import trace
+        u=trace(r['regrasp'],r['gap'])
+        assert u['permitted']==r['witness_epochs']['permitted']
+        assert u['canceled_at']==r['witness_epochs']['canceled_at']
+        assert list(map(list,u['events']))==r['witness_epochs']['events']
     if r.get('hold'):
         a=proof['window']
         assert q[-1]['index']==-1 and q[-1]['samples']==a['samples']==r['hold']['steps']==23040
@@ -69,7 +75,7 @@ def check(p):
     print(tag,r['grade'],r['mechanical_observation'],r['native_ok'],r['steps'],r['forces']['峰N'])
 if __name__=='__main__':
     if not __debug__:raise SystemExit('assertions required')
-    roots=[ev,ev.parent/'提前验证/地面',ev.parent/'静置验证/地面',ev.parent/'投影验证/地面',ev.parent/'定心验证/地面'];count=0
+    roots=[ev,ev.parent/'提前验证/地面',ev.parent/'静置验证/地面',ev.parent/'投影验证/地面',ev.parent/'定心验证/地面',ev.parent/'联试验证/地面'];count=0
     for ev in roots:
         for case in sorted((ev/'整程').glob('*.json')):
             if not(ev/'显示回读'/case.name).exists():raise ValueError('ground replay pending: '+case.name)

@@ -10,6 +10,11 @@
 <details><summary>查看 A09 的两处读数修正</summary><div id="gripcompare"></div><p>第一步对试提外环高度的离散量去倾斜。第二步把合指前采样移到可见固定侧壁，原策略据此同时调整接近位置、抓取朝向和预紧。两版修正均以 A09 的失败诊断为依据。</p></details></section>
 <section><h2>逐次查看整程与回放</h2>
 <aside id="limits"><b>适用范围</b>　J599 S3 未复现无针样件换向时约 60° 的周向空程。下方机械承载仅限当前仿真。外环、手掌和本体的转动已分开核对。</aside><div id="full"></div></section>
+<section><h2>A09 为什么会提前撤手</h2>
+<p>合指前定位版完成了撤手，却留有约 0.157 mm 间隙。两视角都测到正隙时取消此前的许可依据，从下一抓重新检查。即使两侧都看不到缝，也不能单独证明抵肩。</p>
+<div class="tabs" id="gaptools" aria-label="选择虚设间隙"></div><div id="seen" aria-live="polite"></div><small>每一项都在同一姿态下重复读取 24 次，统计双视图同时检出间隙的次数。每种来料共用一份标定。冻结画面实验不计入装配次数。</small>
+<h3>第 253 抓起点相同的四个动作</h3><div id="renew"></div>
+<p>第一种动作在撤手后仍差约 0.009 mm。中间两种已出现止口反力，测功没有通过。最后一种用已有的指根和腕部读数分配复探握力。三秒承载是短段结果，整程请看上表。</p></section>
 <section><h2>同一起点的末段对照</h2><p>各短段从一次已记录的正旋前恢复状态。可查看从第一抓到开指、复握和退出的动作。末段有承载也不能计作一次完整装配。</p><div id="tabs" class="tabs"></div><div id="summary" aria-live="polite"></div><div class="pair"><div><h3>三指受力 · N</h3><div class="legend">深色为两抓瞬时峰，青色为复握主旋起的瞬时峰，竖线分别标示 15 和 30 牛。</div><div class="scroll"><div id="chart"></div></div></div><div><h3>从第一次开手到第二次开手</h3><div id="detail"></div></div></div><div id="trace"></div><div class="sub" id="ref"></div></section>
 <section><h2>两款满针件的同姿态对照</h2>
 <p>从合指完成后到开手。首列为控制动作，各行共用同一件接头当次已闭合的状态。这里不包括重新定位时的合指峰值，也不代表整程许可。</p>
@@ -72,6 +77,12 @@ let last='';D.episodes.forEach((t,i)=>{let button=document.createElement('button
 $('b').innerHTML=tbl(['动作','F1 / F2 / F3 · N','净进给 mm','最高止口 N','保护触发'],D.b.map(t=>[t.label,F(t.grip),n(t.feed,5),n(t.stop),t.alarm]))
 $('travel').innerHTML=tbl(['来料 · 版本','反拧指令','回腕 °','同期环对本体 °','连续带载回退 °','总回退 °'],D.epochs.map(t=>[t.case+' · '+t.label,t.negative,n(t.reset,3),n(t.nut,6),n(t.loaded,4),n(t.excursion,4)]))
 $('reversal').innerHTML=tbl(['配置','起始位置','回转方向','实转量 °','环对座 mm','本体对座 mm','环对本体 mm'],D.reverse.map(r=>[r.build,r.start==='catch_plus_10'?'首卡后约 10°':'中段约 100°',r.return_sign>0?'旋紧':'旋松',n(r.turn_actual_deg,3),n(r.nut_delta_mm,4),n(r.core_delta_mm,4),n(r.relative_delta_mm,4)]))
+function checkGap(i){
+ $('gaptools').innerHTML=D.views[0].series.map((r,j)=>'<button onclick="checkGap('+j+')" aria-pressed="'+(i===j)+'">'+n(r.gap,3)+' mm</button>').join('')
+ $('seen').innerHTML=grid(D.views.map(q=>card(q.label+' · 双视图检出',q.series[i].both+' / '+q.series[i].count)))
+}
+checkGap(4)
+$('renew').innerHTML=tbl(['控制动作','主旋末深度 mm','复探实转 °','平均腕矩 N·m','单指峰 N','开手时最低止口 N','撤手后 3 秒'],D.renew.map(x=>[x.label,n(x.depth,5),n(x.travel,3),n(x.torque,3),n(x.peak),n(x.opened),x.kept?'持续承载':x.released?'未承载':'未获撤手']))
 function jig(k){
  $('ja').setAttribute('aria-pressed',k==='A');$('jb').setAttribute('aria-pressed',k==='B')
  const a=D.turns.filter(r=>r.case===k && r.return_reference_deg>0)
@@ -85,7 +96,8 @@ function refine(i){
 }
 D.pulses.forEach((q,i)=>{let b=document.createElement('button');b.textContent=q.case+' · '+q.label+' · 动作 '+q.stroke;b.onclick=()=>refine(i);$('peaktools').append(b)})
 refine(0);jig('A')
-const byName=[...D.full].sort((x,y)=>x.trial.localeCompare(y.trial)||x.id.length-y.id.length||y.id.localeCompare(x.id))
+const sequence=['复握','提前换抓','探测前复核','试提投影','合指前定位','余隙复证']
+const byName=[...D.full].sort((x,y)=>x.trial.localeCompare(y.trial)||sequence.indexOf(x.method)-sequence.indexOf(y.method))
 const mechanical=new Set(D.full.filter(x=>x.mechanical).map(x=>x.key))
 const extended=new Set(D.full.filter(x=>x.mechanical&&x.ext&&x.ext.supported).map(x=>x.key))
 $('rollup').innerHTML='<p class="pos">无针空座已有 '+mechanical.size+' 种来料在撤手后持续承载，其中 '+extended.size+' 种完成 60 秒复核。</p><p>满针 J599 与 TE 还没有整程通过记录。无针版本的原 L 终判保留。</p>'+tbl(['来料','控制版本','原 L 结果','末 3 秒机械承载','60 秒最低止口 N','单指峰 N','超 30 N 秒'],byName.map(x=>[x.trial,x.method,x.grade,x.mechanical?'有':'未证实',x.ext?n(x.ext.low_stop_N):'—',n(max(x.stage.map(r=>max(r.peak_N)))),n(x.over30,3)]))

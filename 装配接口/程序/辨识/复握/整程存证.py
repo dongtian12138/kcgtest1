@@ -19,7 +19,7 @@ def inputs(project,old,model,trial):
     reg=read(meter/'registration.json')
     ref=setup(project,old,v,no);assert ref==reg['original_registration'] and ref['lab']=='地面'
     assert reg['study']=='regrasp' and not reg['part_of_registered_L_score'] and reg['case']==trial.name
-    assert reg['work'] in {sha(here/q)for q in ('实手整程.py','地面整程.py','投影整程.py','定心整程.py')} and reg['build']==sha(model.parent/'build.json')
+    assert reg['work'] in {sha(here/q)for q in ('实手整程.py','地面整程.py','投影整程.py','定心整程.py','全程复证.py')} and reg['build']==sha(model.parent/'build.json')
     assert reg['changes']==read(model.parent/'build.json')['changes']
     assert reg['controller']==sha(model/'finish/continuous.cpp') and reg['handoff_camera']==sha(model/'finish/光学接口.py')
     assert reg['model']==ref['model'] and reg['evaluator']==ref['evaluator']
@@ -39,8 +39,13 @@ def inputs(project,old,model,trial):
                 expected=amend((old/'twin/proof.py').read_text())
                 if 'region' in read(model.parent/'build.json'):
                     from 抓前定位 import center_source
-                    assert reg['work']==sha(here/'定心整程.py')
                     expected=center_source(expected)
+                    if 'full_reacquire'in read(model.parent/'build.json'):
+                        from 两帧法向 import dual
+                        assert reg['work']==sha(here/'全程复证.py')
+                        assert sha(here/'双侧余隙.py')==reg['changes']['finish/双侧余隙.py']
+                        expected=dual(expected)
+                    else:assert reg['work']==sha(here/'定心整程.py')
                 else:assert reg['work']==sha(here/'投影整程.py')
                 assert sha(f)==a['source']['twin/proof.py']==reg['changes']['twin/proof.py']
                 assert f.read_text()==expected
@@ -203,7 +208,7 @@ def evidence(project,z,e,tag,out):
     if reg['late']>0:
         y=np.memmap(meter/'2.f64','<f8','r').reshape(-1,22)
         result['ring_ledger']=grasp_ledger(fin/'trajectory.csv.forces',y,bool(hold))
-    for k in ['regrasp','qualification','reserve','events','forces','datum','preload','transfer_state','departure','pair']:
+    for k in ['regrasp','qualification','reserve','events','forces','datum','preload','transfer_state','departure','pair','gap','shoulder']:
         file=fin/('trajectory.csv.'+k)
         if file.exists():
             rows=table(file)
@@ -217,6 +222,13 @@ def evidence(project,z,e,tag,out):
         assert all(current[q['turn']]==q['original']for q in result['regrasp'])
         proof_rows=[q for q in result['regrasp']if q['release']=='1']
         initial=[q for q in result['regrasp']if q['original']=='1'and q['repeat']=='0']
+        if 'gap'in result:
+            from 复证票据 import trace
+            trail=trace(result['regrasp'],result['gap'])
+            assert bool(trail['permitted'])==bool(proof_rows)
+            result['witness_epochs']=trail
+            if trail['canceled_at']is not None:
+                initial=[r0 for r0 in initial if int(r0['open'])>trail['canceled_at']]
         if hold:
             assert len(proof_rows)==1
             last_turn=int(proof_rows[0]['turn'])

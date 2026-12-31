@@ -40,8 +40,15 @@ def review(m,p,items,r):
         t=time.perf_counter()
         u=assess(reference,inputs,CENTER,fit_rim,r['profile'],h)
         times.append(time.perf_counter()-t)
-    assert paired(u)==r['compatible'] and u==r['evidence']
-    return dict(clock=r['clock'],read=num,sensors=r['evidence'],compatible=paired(u),condition=r['mode'],
+    assert u==r['evidence']
+    old=paired(u);clear=None;after=old
+    if 'depth_step'in r:
+        from 双侧余隙 import test
+        assert sha(m/'finish/双侧余隙.py')==sha(here/'双侧余隙.py')
+        before,clear,after=test(u,h[1])
+        assert before==r['prior']==old and clear==r['clear'] and r['depth_step']==h[1]
+    assert after==r['compatible']
+    return dict(clock=r['clock'],read=num,sensors=r['evidence'],compatible=after,prior=old,clear=clear,condition=r['mode'],
           profile=r['profile'],snapshot=sha(raw),original_empty=sha(empty),driver_log=sha(store),capture_and_processing_s=r['cost_s'],
           repeated_estimation_s=times)
 def earlier(model,r,run,out):
@@ -84,7 +91,7 @@ def run(m,r,work,out,kind):
         mount=sha(Path(os.environ['J35_REPLAY_DISPLAY'])/'腕座.js'),code=sha(Path(__file__)),record=sha(votes),
         source={k:sha(m/'finish'/k)for k in ('continuous.cpp','光学接口.py','视觉止口.py','后环测高.py','protocol.json')})
     (out/(r.name+'_'+kind+'.json')).write_text(json.dumps(result,indent=1,ensure_ascii=False,allow_nan=False)+'\n')
-    print(r.name,kind,lag,paired(result['sensors']),[i.get('minimum_mm')for i in result['sensors']['readings'].values()],np.median(result['repeated_estimation_s']))
+    print(r.name,kind,lag,result['compatible'],[i.get('minimum_mm')for i in result['sensors']['readings'].values()],np.median(result['repeated_estimation_s']))
 if __name__=='__main__':
     assert __debug__
     run(*[Path(f).resolve()for f in sys.argv[1:5]],sys.argv[5])

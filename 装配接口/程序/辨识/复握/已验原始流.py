@@ -17,7 +17,7 @@ def locked(f):
     return False
 def sources(root,name):
     # No source models, raw external datasets or designated baseline archives.
-    assert root.name in ('终检版','提前整程','静置整程','定心整程')
+    assert root.name in ('终检版','提前整程','静置整程','定心整程','联试整程')
     assert name in ('A_L01','A_L05','A_L09')
     full=root/'整程'/name;meter=full.with_name(name+'-meter');allow={}
     for k,d in [('digits.f32',96),('digits.f32.contact',120),('digits.f32.hand',216),('digits.f32.split',96),
@@ -33,7 +33,7 @@ def unpack_check(q,expected):
         if hashlib.file_digest(raw,'sha256').hexdigest()!=expected:raise ValueError(q)
 def archive(root,tag,action):
     items=sources(root,tag);store=root/'原始流存档'/tag;store.mkdir(exist_ok=True,parents=True)
-    study={'终检版':'','提前整程':'提前验证','静置整程':'静置验证','定心整程':'定心验证'}[root.name]
+    study={'终检版':'','提前整程':'提前验证','静置整程':'静置验证','定心整程':'定心验证','联试整程':'联试验证'}[root.name]
     ev=here.parents[2]/'验证/换抓'/study/'地面';record=read(ev/'整程'/(tag+'.json'))
     r=root/'整程'/tag;meter=r.with_name(tag+'-meter')
     assert record['native_ok'] and record['receipt']['trial_manifest']==h(r/'manifest.json')

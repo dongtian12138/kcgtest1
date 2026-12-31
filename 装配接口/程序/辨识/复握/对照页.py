@@ -8,7 +8,7 @@ def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
 def payload(local):
     data=[];cases=[]
     title={'A':'J599 · 无针空座','B':'J599 · 无针有插孔','C':'J599 · 满针','TE':'TE · 满针'}
-    methods=[('静置验证','探测前复核','静置/','_S'),('投影验证','试提投影','投影/','_P'),('定心验证','合指前定位','定心/','_C'),('提前验证','提前换抓','提前/','_E'),('','复握','','')]
+    methods=[('联试验证','余隙复证','联试/','_G'),('静置验证','探测前复核','静置/','_S'),('投影验证','试提投影','投影/','_P'),('定心验证','合指前定位','定心/','_C'),('提前验证','提前换抓','提前/','_E'),('','复握','','')]
     files=[(f,label,folder,subdir,suffix)for folder,label,subdir,suffix in methods for f in sorted(
         (ev/folder/'地面/整程').glob('*.json'),key=lambda x:(x.stem!='A_L05',x.stem))]
     for f,label,folder,subdir,suffix in files:
@@ -52,7 +52,7 @@ def payload(local):
     jig=read(ev/'轴向/换向分解.json')
     turns=[q for q in jig['returns']if q['initial_reference_deg']==103 and q['hz']==64000]
     pulses=[]
-    for base_dir,cap in [(ev/'地面','复握'),(ev/'提前验证/地面','提前换抓'),(ev/'静置验证/地面','探测前复核'),(ev/'定心验证/地面','合指前定位')]:
+    for base_dir,cap in [(ev/'地面','复握'),(ev/'提前验证/地面','提前换抓'),(ev/'静置验证/地面','探测前复核'),(ev/'定心验证/地面','合指前定位'),(ev/'联试验证/地面','余隙复证')]:
         for file in sorted((base_dir/'瞬态').glob('*_peak_*.json')):
             row=read(file)
             if not len(row['rows'])==7:continue
@@ -81,7 +81,18 @@ def payload(local):
        after=r['last_mm'],stop=r['peak_stop_N'],release=int(r['gate']['release']),duration=x['steps']/7680)for r,x,label in
        zip([cr['before'],cr['after']],cr['loads'],['原增握','保持原握力目标'],strict=True)]
     grip=read(ev/'抓取对照/A_L09.json')
-    return dict(assay=te,constant=cf,grip=grip['profiles'],epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
+    prior=read(ev/'余隙/最后一抓.json')['records'];adjust=read(ev/'余隙/牵引复核.json')['record']
+    end=[]
+    for label,q in zip(('随腕矩增握','主旋用固定参考','复探也用固定参考','复探按牵引需求分配'),prior+[adjust],strict=True):
+        end.append(dict(label=label,travel=q['stages']['255']['actual_deg'],torque=float(q['pulse']['drive_Nm']),
+            peak=max(q['peak_N']),depth=q['stages']['253']['depth_mm'],opened=q['stages']['258']['stop_min_N'],
+            released=q['first_open']['release']=='1',kept=q['mechanical']))
+    face=[]
+    for case,rows in [('A01',read(ev/'余隙/A_L01_受载姿态.json')['observations']),('A05',read(ev/'余隙/A_L05_受载姿态.json')['observations']),
+                      ('A09',read(ev/'余隙/同一姿态.json')['summary'])]:
+        face.append(dict(label=case,series=[dict(gap=q['gap_mm'],count=q['count'],both=q['clear'])for q in rows if q['gap_mm']in (0.,.025,.05,.10,.15,.20)]))
+    assert all(len(v['series'])==6 for v in face)
+    return dict(renew=end,views=face,assay=te,constant=cf,grip=grip['profiles'],epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
        turns=turns,pulls=[q for q in jig['pulls']if q['hz']==64000 and q['pull_N']==20])
 def generate(path,local):
     j=json.dumps(payload(local),separators=(',',':'),ensure_ascii=False,allow_nan=False)

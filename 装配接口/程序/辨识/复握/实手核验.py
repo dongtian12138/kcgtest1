@@ -53,6 +53,12 @@ def validate_trial(project,old,m,trial,ref):
             assert doc['region']==sha(here/'抓前定位.py')
             assert read(m/'model_provenance.json')['target']=='A'
             expected=center_source(expected)
+        if 'full_reacquire'in doc:
+            from 两帧法向 import dual
+            assert doc['dual_normal']==sha(here/'两帧法向.py')
+            assert doc['gap_rule']==sha(here/'双侧余隙.py')==sha(m/'finish/双侧余隙.py')
+            assert doc['full_reacquire']==sha(here/'全程复证.py')
+            expected=dual(expected)
         assert (m/key).read_text()==expected
         allowed.add(key)
     tag=read(m/'model_provenance.json')['target']

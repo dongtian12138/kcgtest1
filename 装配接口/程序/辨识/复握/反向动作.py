@@ -68,10 +68,10 @@ def trial(p):
       largest_backward=drop,ends=between(0,len(a)-1),sampling='logged motion samples, not substep extrema')
 def collect(z,out):
     records=[]
-    for version,folder in [('基准复握','终检版'),('提前承载','提前整程'),('静置复核','静置整程'),('定心投影','定心整程')]:
+    for version,folder in [('基准复握','终检版'),('提前承载','提前整程'),('静置复核','静置整程'),('定心投影','定心整程'),('余隙复证','联试整程')]:
         for f in sorted((z/'新策略'/folder/'整程').glob('A_L*/result.json')):
             if not (f.parent/'manifest.json').exists():continue
-            key={'终检版':'','提前整程':'提前验证','静置整程':'静置验证','定心整程':'定心验证'}[folder]
+            key={'终检版':'','提前整程':'提前验证','静置整程':'静置验证','定心整程':'定心验证','联试整程':'联试验证'}[folder]
             if not (out.parent/key/'地面/整程'/(f.parent.name+'.json')).is_file():continue
             if not (f.parent/'finish/trajectory.csv.policy').is_file():continue
             state=trial(f.parent)

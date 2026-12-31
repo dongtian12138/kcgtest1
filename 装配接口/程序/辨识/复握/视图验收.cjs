@@ -20,6 +20,13 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pa
   assert.equal(await p.locator('#gripcompare tbody tr').count(),3)
   assert.equal(await p.locator('#forceC tbody tr').count(),2)
   assert((await p.locator('#forceTE tbody tr').count())>=2)
+  assert.equal(await p.locator('#renew tbody tr').count(),4)
+  assert.equal(await p.locator('#gaptools button').count(),6)
+  for(let n of [0,1,2,3,5,4]){
+   await p.locator('#gaptools button').nth(n).click()
+   assert.equal(await p.locator('#seen .num').count(),3)
+   assert.equal(await p.locator('#seen .num').nth(2).innerText(),[0,0,0,2,23,24][n]+' / 24')
+  }
   const ids=await p.locator('#full button').count()
   assert.equal(await p.locator('#rollup tbody tr').count(),ids)
   for(let idx=ids-1;idx>=0;idx--){

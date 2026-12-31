@@ -19,7 +19,7 @@ def build(base,dest,old,ev):
 function note(){const x=window.groundProof[document.body.dataset.loaded];document.getElementById('mechanics').textContent=x||''}
 new MutationObserver(note).observe(document.body,{attributeFilter:['data-loaded']});note()
 </script></body>''')
-    labels={'提前':('提前换抓','_E'),'静置':('探测前复核','_S'),'投影':('试提投影','_P'),'定心':('合指前定位','_C')}
+    labels={'提前':('提前换抓','_E'),'静置':('探测前复核','_S'),'投影':('试提投影','_P'),'定心':('合指前定位','_C'),'联试':('余隙复证','_G')}
     label,ending=labels.get(dest.name,('地面复握',''))
     if ending:
         h=h.replace('地面复握',label).replace('装配对照.html','../装配对照.html')

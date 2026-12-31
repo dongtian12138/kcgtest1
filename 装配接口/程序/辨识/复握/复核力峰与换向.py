@@ -68,4 +68,4 @@ def axes():
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('enable assertions')
     axes()
-    for root in (v/'地面',v/'提前验证/地面',v/'静置验证/地面',v/'投影验证/地面',v/'定心验证/地面'):check(root)
+    for root in (v/'地面',v/'提前验证/地面',v/'静置验证/地面',v/'投影验证/地面',v/'定心验证/地面',v/'联试验证/地面'):check(root)

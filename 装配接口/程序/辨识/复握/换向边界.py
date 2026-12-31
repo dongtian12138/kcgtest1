@@ -59,7 +59,7 @@ def check(d):
 def motion():
     r=read(folder/'实转与回腕.json')
     assert r['retrospective'] and r['code']==sha(here/'反向动作.py')
-    variants={'基准复握':'','提前承载':'提前验证','静置复核':'静置验证','定心投影':'定心验证'}
+    variants={'基准复握':'','提前承载':'提前验证','静置复核':'静置验证','定心投影':'定心验证','余隙复证':'联试验证'}
     for x in r['motion']:
         if x['label']in variants:
             b=read(folder.parent/variants[x['label']]/'地面/整程'/(x['trial']+'.json'))

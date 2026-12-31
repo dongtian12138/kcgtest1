@@ -1,7 +1,7 @@
 """Publish offline navigation for the user's L install or the archive.
 Only the user's local installation contains the original robot assets."""
 from pathlib import Path
-import argparse,sys,os,html,re
+import argparse,sys,os,html,re,json
 ad=Path(__file__).resolve().parents[3]
 def portal(location,report=False):
     assert location in ('local','workspace','quick','full')
@@ -36,8 +36,20 @@ def portal(location,report=False):
     if location in ('local','workspace') and (ad/'地面算法验证.html').exists():
         next_page='地面复握/装配对照.html'if local else '地面算法验证.html'
         actions=f'<a href="{next_page}">查看地面新控制 →</a>'
-        if local:actions+='<a href="地面复握/提前/实手回放.html?case=A_L05">A05 实手回放 ↗</a>'
-        note=f'<section class="banner" style="background:#163d4d;margin-bottom:12px"><div><small>地面新控制　/　仿真复核</small><h2>从带线抓取到撤手保持</h2><p>无针空座 A05 从托盘起步，撤手后维持机械承载至 60 秒。原 L 的 128 对承载要求未满足。J599 S3 的换向空程与样件不符。</p></div><nav>{actions}</nav></section>'
+        retained=[]
+        for run,k in [('静置','A_L01'),('提前','A_L05'),('联试','A_L09')]:
+            folder=ad/'验证/换抓'/(run+'验证')/'地面'
+            mark=folder/'离手保持'/(k+'.json')
+            if not mark.is_file():continue
+            receipt=json.loads(mark.read_text())
+            base=json.loads((folder/'整程'/mark.name).read_text())
+            assert receipt['evidence']==base['receipt']['trial_result']
+            if receipt['observed'] and base['mechanical_observation']:
+                label=k.replace('_L','')
+                retained.append(label)
+                if local:actions+=f'<a href="地面复握/{run}/实手回放.html?case={k}">{label} 实手回放 ↗</a>'
+        label='、'.join(retained)
+        note=f'<section class="banner" style="background:#163d4d;margin-bottom:12px"><div><small>地面新控制　/　仿真复核</small><h2>从带线抓取到撤手保持</h2><p>无针空座 {label} 各自从托盘起步，撤手后持续承载 60 秒。所用控制版本不同。原 L 要求 128 对针孔承载，无针版均保留 INCOMPLETE。J599 S3 的换向空程与样件不符。</p></div><nav>{actions}</nav></section>'
         text=text.replace('</header>','</header>'+note,1)
     return text
 if __name__=='__main__':
