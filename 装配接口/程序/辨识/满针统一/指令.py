@@ -108,7 +108,7 @@ def candidate(v,base):
     if v=='P02':
         base[k]=trial('P01','reserve_load',base[k])
     else:
-        from 调度 import instruction
-        base[k]=instruction(v,base[k])
+        from 选定 import promote
+        promote(v,base)
     base['finish/station.hpp']=memory((B/'finish/station.hpp').read_text())
     return base

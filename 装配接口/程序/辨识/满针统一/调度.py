@@ -36,9 +36,32 @@ def shape(mode,s):
     if mode=='tow':
         from 分力 import sustain
         return sustain(rolling(protected_path(anticipate(s))))
+    if mode=='screw':
+        from 分力 import screw
+        return screw(rolling(protected_path(anticipate(s))))
+    if mode=='track':
+        from 分力 import transport
+        return transport(rolling(protected_path(anticipate(s))))
+    if mode=='inset':
+        from 分力 import sustain
+        return sustain(lift(alternate(land(s))))
+    if mode=='recall':
+        from 复位 import recall
+        return recall(protected_path(anticipate(s)))
+    if mode in ('passive','spring_hold','preload'):
+        from 复位 import recall
+        from 持握 import command
+        return command(mode,recall(lift(land(s))))
+    if mode=='continue_grip':
+        from 持握 import complete_drive
+        return complete_drive(shape('preload',s))
+    if mode=='qualify':
+        from 持握 import qualifying
+        return qualifying(shape('continue_grip',s))
+    if mode in ('measured','brake'):
+        from 持握 import torque_brake
+        return torque_brake(shape('qualify'if mode=='measured'else'continue_grip',s))
     raise KeyError(mode)
-def instruction(v,s):
-    raise KeyError(v)
 
 def pace(s):
     k='        if(mode==6 || (mode==9 && j>0 && table[COL*(j-1)]==6)){'

@@ -8,6 +8,11 @@ def validate(v,t,earlier,method,a,last,seal=False):
     q=read(file)
     p,g,o=paths(v,t)
     assert not q['score']and read(O/v/'定版.json')['assembly']['finish/continuous.cpp']==q['plan']['program']['program']
+    declared=read(O/v/'定版.json')['assembly'];stock=read(O/earlier/'定版.json')['assembly']
+    expected=q['plan']['program'].get('regulator',stock['control/load_guard.hpp'])
+    assert declared['control/load_guard.hpp']==expected
+    for key in ('data/grasp.xml','physics/coupling.hpp','finish/insert_load.hpp','finish/plant.hpp','finish/evaluate.py'):
+        assert declared[key]==stock[key]
     ledger=lines(p/'finish/trajectory.csv.forces')
     first=sum(int(i['steps'])for i in ledger if 0<=int(i['index'])<a)
     prior=q['plan']['pre_steps']

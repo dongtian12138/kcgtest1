@@ -22,6 +22,8 @@ def compare(v='P02',t='C_L01'):
     if (o/'接触分解.json').exists():nominal=read(o/'接触分解.json')['records']
     else:nominal=blocks(path,g)
     z=[];source={};a=O/v
+    def profile(x):
+        return canonical(dict(continuous=x['program'],regulator=x.get('regulator',doc['assembly']['control/load_guard.hpp'])))
     for ev in sorted(list((a/'试段').glob('*/'+t+'_*.json'))+list((a/'同抓').glob('*/*/'+t+'_*.json'))):
         d=read(ev);name=ev.parent.name;tag=ev.relative_to(a).as_posix()
         if 'streams'in d:
@@ -35,9 +37,9 @@ def compare(v='P02',t='C_L01'):
         source[tag]=sha(ev)
         for q in turns:
             i=q['index']
-            if q['mode']==6:z.append(row(name,origin,ref['program']['program'],turns,i))
+            if q['mode']==6:z.append(row(name,origin,profile(ref['program']),turns,i))
     for j in sorted(set(b['turn']for b in z)):
-        base=row('原控制',v+'/'+str(j),doc['assembly']['finish/continuous.cpp'],nominal,j)
+        base=row('原控制',v+'/'+str(j),profile(dict(program=doc['assembly']['finish/continuous.cpp'])),nominal,j)
         if base:z.append(base)
     z.sort(key=lambda u:(u['turn'],u['method']!='原控制',u['origin'],u['method']))
     fields=['起点','策略','正旋段','起深_mm','末深_mm','本抓进给_mm','实转_deg','最大瞬时_N','最高100毫秒_N','峰值窗传矩_Nm','几何贡献_Nm','摩擦贡献_Nm','止口峰_N','最少针组','计入阶段']

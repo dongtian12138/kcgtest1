@@ -121,3 +121,79 @@ def sustain(s):
                     ramp=(rotation+dt*speed)/r[2];
                 }''')
     return s
+
+def screw(s):
+    # Once all three measured shear components exceed the design smooth
+    # cone for a persistent interval, transport the contact centre about
+    # the grip, following the pitch. Preserve overload and clearance checks.
+    s=sustain(s)
+    k='        bool carrying=false;'
+    s=once(s,k,k+'''
+        int purchase_ticks=0;
+        bool following=false;
+        double following_lost=0.;
+        tripod::V purchase{};''')
+    k='                bool reserve=envelope>=r[2]-last_unload[10];'
+    s=once(s,k,k+'''
+                if(support && flat && delivered && !reg.active && !bridge.bad){
+                    const auto& e=reg.model;
+                    bool fits=tripod::min3(bridge.smooth)>bridge.band();
+                    const double noise=3.*reference.sm/(tripod::radius*.001);
+                    for(int h=0;h<3;++h)
+                        fits=fits && e.side[h]-tripod::mu*e.normal[h]>noise;
+                    purchase_ticks=fits?purchase_ticks+1:0;
+                    // Half the moving witness span at the controller rate.
+                    if(!following && purchase_ticks>=90){
+                        purchase=e.ecc;following=true;
+                    }
+                    if(following){
+                        following_lost=(clamp.high.torque<service())?
+                            following_lost+tripod::dt:0.;
+                    }
+                }''')
+    s=once(s,'if(carrying)reserve=attained()', 'if(carrying)reserve=following_lost>.1 || attained()')
+    k='''                    v=std::clamp((7.62/360.)*speed+.26*(target+reference.ref_f-f[2])
+                            +.65*(a.goal[2]-sensor.q[2]),-r[5],r[5]);'''
+    s=once(s,k,k+'''
+                    if(following){
+                        // Use a force band while the contact can transmit
+                        // torque. Do not drive axially against excess load.
+                        const double F=f[2]-reference.ref_f;
+                        const double load_error=std::clamp(F,thrust,r[13])-F;
+                        v=std::clamp((7.62/360.)*speed+(a.goal[2]-sensor.q[2])+
+                                     .26*load_error,-r[5],r[5]);
+                    }''')
+    k='            double drive_fraction=1.;'
+    s=once(s,k,k+'\n            double motion_rate=0.;')
+    k='                a.goal[5]=start[5]-rad*r[2]*ramp;'
+    s=once(s,k,k+'\n                motion_rate=speed;')
+    k='                    const double speed=actual-a.goal[k]+2.*track+.45*shear;'
+    s=once(s,k,'''                    const auto local=tripod::apply(tripod::rot(channel.offset),purchase,true);
+                    const auto off=tripod::apply(tripod::rot(sensor.q),local);
+                    const double rate=rad*motion_rate*(k==0?off[1]:-off[0]);
+                    const double speed=actual-a.goal[k]+(following?rate:2.*track+.45*shear);''')
+    return s
+
+def transport(s):
+    s=screw(s)
+    k='        tripod::V purchase{};'
+    s=once(s,k,k+'''
+        tripod::V centre{};
+        double engage_z=0.,engage_theta=0.;
+        // Measured displacement outside a half-encoder interval.
+        const auto correction=[](double dx){
+            return (dx-tripod::bound(dx,.05))/(4.*.045);
+        };''')
+    k='                        purchase=e.ecc;following=true;'
+    s=once(s,k,k+'''
+                        centre=e.approach;engage_z=sensor.q[2];
+                        engage_theta=rotation;''')
+    s=once(s,'''                        const double load_error=std::clamp(F,thrust,r[13])-F;
+                        v=std::clamp((7.62/360.)*speed+(a.goal[2]-sensor.q[2])+
+                                     .26*load_error,-r[5],r[5]);''','''                        const double h=engage_z-(rotation-engage_theta)*(7.62/360.);
+                        const double error=sensor.q[2]-h;
+                        const double ask=(7.62/360.)*speed+correction(error);
+                        const double low=.26*(thrust-F),high=.26*(r[13]-F);
+                        v=std::clamp(std::clamp(ask,low,high)+(a.goal[2]-sensor.q[2]),-r[5],r[5]);''')
+    s=once(s,'following?rate:2.*track+.45*shear','following?rate+correction(centre[k]+off[k]-actual):2.*track+.45*shear')
+    return s

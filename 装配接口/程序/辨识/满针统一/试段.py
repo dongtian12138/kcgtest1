@@ -29,6 +29,14 @@ def tool(v,mode):
     lib=where/'slice.so';c=where/'slice.cpp'
     with (where/'lock').open('a')as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        from 持握 import change_pinch
+        stock=(m/'control/load_guard.hpp').read_text()
+        desired=change_pinch(mode,stock)
+        header=where/'load_guard.hpp'
+        if desired!=stock:
+            if not lib.exists():header.write_text(desired)
+            assert header.read_text()==desired
+        else:assert not header.exists()
         if not lib.exists():
             c.write_text(cut)
             sdk=Path(mj.__file__).resolve().parent
@@ -38,6 +46,7 @@ def tool(v,mode):
                     c,sdk/'libmujoco.so.3.3.7','-Wl,-rpath,'+str(sdk),*flags(h),'-o',lib],check=True)
         assert c.read_text()==cut
         specdoc=dict(base=sha(O/v/'定版.json'),mode=mode,binary=sha(lib),bounded=sha(c),program=hashlib.sha256(src.encode()).hexdigest())
+        if desired!=stock:specdoc['regulator']=sha(header)
         if not (where/'build.json').exists():write(where/'build.json',specdoc)
         assert read(where/'build.json')==specdoc
     return lib
