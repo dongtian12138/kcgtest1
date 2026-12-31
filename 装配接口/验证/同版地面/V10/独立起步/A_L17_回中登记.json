@@ -1,0 +1,65 @@
+{
+ "version": "V10",
+ "tag": "A_L17",
+ "station": 343,
+ "observe": 348,
+ "driver": "4e2c3ea57941aad5ed2ef0fae4f2329c493474b67941993e493b3cec5d134776",
+ "reader": "29e001a5ed8a85190046d6442fa2507906996d5f9be99f72494f24494b21435e",
+ "physical": "749cb92eba9b9f27ca59510d8f5370a40f69d37e76a5af3cbb6d972f27162b7d",
+ "reference": "f6b447257d275ede6dd7a63a2a8c9fa2872f2c8c1a92868e2917e5a6701846b7",
+ "models": {
+  "wait": {
+   "source": "a7f3390f7aae39a58a631f391a5e3823f40069c16aa89b7a676780d68a43b227",
+   "build": "f8a18117efef179a1bd540a95dab0c222eb823f278fa6c134d333927d134909e"
+  },
+  "center": {
+   "source": "d0e450caf599eade1f17c67e1cc6e496cb4ac1dcf75c43a91a71614c462942e7",
+   "build": "cc50f49536abf146c34c28070f44b1c930e7f5fe6bf096f63c1064ac02f018e1"
+  }
+ },
+ "station_files": {
+  "start/live.mjb": "44a2290e462a9217b427744c36f4552a0a78d59cee69dbe4cbc0b51b47ad3e5f",
+  "start/arm.mjb": "735f2edf0a2fe1fb7d341b35c178e4753bf14fc5ad0c5d6e09fe69d6aac4d3bf",
+  "start/carry.npz": "b501cfe7ad17ab56703b1ca10cf44e7b46cd018b8cce29a9f50377958d95f12d",
+  "pickup/prefix.json": "9847a4715d7acef94fb4fa29d1e39cabf28e3ededed2c37bedd5db60bcdafe0a",
+  "pickup/depth.npz": "d5deadeac22e8f6dfc6ec6925432b02ec398b22380648da73dd773a05130460a",
+  "harness.json": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+  "wire_contact.json": "7eb92fb249dc06b3189aff4f8ab5df87032d3ee639fa730208c7dd6bd79bbb3f",
+  "finish/request.json": "65375cddf098701e657030ad13e4f6580592f53c95a0f89c97b7d88330bbcadc",
+  "finish/trajectory.csv.at_343": "02c8b8abe6e2fa854f1799b83d772815ff4b4e0367f8b8e0319bd0565f1c9bc7"
+ },
+ "reference_votes": [
+  {
+   "open": "333",
+   "turn": "328",
+   "original": "1",
+   "repeat": "0",
+   "valid": "1",
+   "balanced": "1",
+   "work": "1",
+   "ambiguous": "0",
+   "views": "-2",
+   "release": "0"
+  },
+  {
+   "open": "348",
+   "turn": "343",
+   "original": "0",
+   "repeat": "1",
+   "valid": "1",
+   "balanced": "1",
+   "work": "0",
+   "ambiguous": "0",
+   "views": "0",
+   "release": "0"
+  }
+ ],
+ "optical_screen": "3d0bc579d80f64fb8003f9aca19876a143597633974a29c0ac59c0cfbabfb48b",
+ "duration": 1.8,
+ "source": "02d7308f5e6a4937544e7b101ac5a793624331482be829226fc12008de78ca8e",
+ "utc": "2026-12-31T06:45:01.665172+00:00",
+ "intervention": "Hold or center over the regular open wrist interval. Stop after the original opening logic including both quiet windows, before any next motion.",
+ "criterion": "Match the registered motion prefix through 4 mm clearance. One pair of images per arm. Report exposure coverage, guard flags, contact forces, cable interaction, changes to the unmodified decision, and clearance.",
+ "from_tray": false,
+ "scored": false
+}

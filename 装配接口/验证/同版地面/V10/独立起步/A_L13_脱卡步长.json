@@ -1,0 +1,344 @@
+{
+ "code": "8815fa555ca1c9227b828654dcf41cdaef160d477e189e200a648cb47b51f515",
+ "trial": "A_L13",
+ "version": "V10",
+ "driver": "78f092f85189583aafd1bf1f6d1405bc4ea6bdc9f3e99e5a9d22b6d13f36ac46",
+ "window": "628ad14a8e34532b157bfd3e32317542b3a18e1f09fc54ec27fccc52632518aa",
+ "input": "45f7245b4e3df8e08c97a168584a71ed4b34dc0d78ea7d119b0d1ff2f57a9483",
+ "station": 223,
+ "station_sha": "3b1c43aec26a9af73dff0960bb1a5dcea76b7cb074332e656558250c497c42c5",
+ "measure": 235,
+ "trial_start_step_zero": 2228672,
+ "touch_step_zero": 2335978,
+ "loss_step_zero": 2336096,
+ "offsets": [
+  106922,
+  107274
+ ],
+ "end_exclusive": 107809,
+ "n": 107809,
+ "prior_reverse": [
+  58
+ ],
+ "compare_steps": [
+  1,
+  2,
+  4,
+  8,
+  16
+ ],
+ "nominal_hz": 7680,
+ "reference": {
+  "finger": "4a92aa0e203c49726ada873f37981ca853b50392271f5ecd1fad9cd674e273fc",
+  "thread": "79980d435c914d7ff08c93162776059a9d183ef905990130adba24fcee59e027"
+ },
+ "question": "Under fixed commands, does the thread contact unload after the height probe? Repeat from two states captured before first hand contact. Full trial unchanged.",
+ "lib": "24e617ce00f744f39c4018e8bb684c9ed78afb3d08123a1ad43f29c8d73b641e",
+ "instrument": "051f4aa781659ea2be305ac78a68a19c7e31682634158f73bf9d5e13fa72ea3c",
+ "verified": {
+  "trace.csv.poses": {
+   "count": 107808,
+   "sha": "73002eb3e5c5fc076437086bc22a12450bbc7a682986fb647469f16df57f5f0d"
+  },
+  "trace.csv.sensing": {
+   "count": 3369,
+   "sha": "ea51feba7c63469bcef7637ea1838af554ff1d6027ee1a851c6e22ed856350b6"
+  },
+  "trace.csv.guard": {
+   "count": 3369,
+   "sha": "0a9f56cf2617a596b1341922c69d5b8dba029dd882251bb8682ca09c792cce0a"
+  },
+  "trace.csv.mesh": {
+   "count": 107808,
+   "sha": "6c7d987bf4daefd2ede67054e9920e78d64b99fdb882cdddc485902209aa2946"
+  },
+  "pressure.f64": {
+   "count": 107809,
+   "sha": "60b8bcd4700f15ed499db51797abdc7073b54c881c4e35d59178900100d3b386"
+  }
+ },
+ "results": [
+  {
+   "factor": 1,
+   "hz": 7680,
+   "before": 384,
+   "steps": 887,
+   "unloaded": true,
+   "unload_delay_ms": 15.494791666666668,
+   "last_depth_mm": 8.456763223011933,
+   "final_thread_N": 1.9795352965496877,
+   "actual_half_step_s": 6.510416666666667e-05,
+   "thread_range_N": [
+    0.0,
+    134.90934469498848
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.8074605788159337,
+    2.3886152447862052
+   ],
+   "min_gap_um": -9.257098946123783,
+   "body_change_mm": 0.20803924871626123,
+   "ring_body_change_deg": 0.001930644549009369,
+   "biggest_step_um": 5.999581464777748,
+   "commands": "45f62fbaa8bc7da6e1892666a6de66265f69238f83a4d52bd5a4f96c45b3524c",
+   "station": "c415e960afde5d7fd0299983c50843944349968de7d87c8bcb73f0629f9e4810",
+   "finger": "1fc2fc6c031f94a44dd496672685ca9a2fd11063e90d38b8b986bf6b7e6bc5fc",
+   "thread": "817d3a57abc2f3059b56f5465d840dc5d2aca2f022c78686bc1d80f846044ec9"
+  },
+  {
+   "factor": 2,
+   "hz": 15360,
+   "before": 384,
+   "steps": 1774,
+   "unloaded": false,
+   "unload_delay_ms": null,
+   "last_depth_mm": 8.248761867295173,
+   "final_thread_N": 134.76490561259112,
+   "actual_half_step_s": 3.255208333333333e-05,
+   "thread_range_N": [
+    134.73063677472476,
+    134.9233469930855
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.6396583396442697,
+    1.8288520332266143
+   ],
+   "min_gap_um": -9.257098946123783,
+   "body_change_mm": 3.7892999500854785e-05,
+   "ring_body_change_deg": -2.6693710718989252e-05,
+   "biggest_step_um": 0.00017820929087974946,
+   "commands": "45f62fbaa8bc7da6e1892666a6de66265f69238f83a4d52bd5a4f96c45b3524c",
+   "station": "c415e960afde5d7fd0299983c50843944349968de7d87c8bcb73f0629f9e4810",
+   "finger": "385a91cdfd6e0741f6d1c551a49f6d91b4208482db029d4cfcca6133de6cf125",
+   "thread": "1aee09af51f9e303e5df1edacf222a81e2f8587867e63aef8c183c3116c2bcd6"
+  },
+  {
+   "factor": 4,
+   "hz": 30720,
+   "before": 384,
+   "steps": 3548,
+   "unloaded": false,
+   "unload_delay_ms": null,
+   "last_depth_mm": 8.248760223680051,
+   "final_thread_N": 134.82919456586728,
+   "actual_half_step_s": 1.6276041666666666e-05,
+   "thread_range_N": [
+    134.78670133177383,
+    134.92285711306067
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.592449159420914,
+    1.7244507664100168
+   ],
+   "min_gap_um": -9.257098946123783,
+   "body_change_mm": 3.6249384379516414e-05,
+   "ring_body_change_deg": -1.3629020526254486e-05,
+   "biggest_step_um": 6.794982709834585e-05,
+   "commands": "45f62fbaa8bc7da6e1892666a6de66265f69238f83a4d52bd5a4f96c45b3524c",
+   "station": "c415e960afde5d7fd0299983c50843944349968de7d87c8bcb73f0629f9e4810",
+   "finger": "88bb692b254e00c97875c9263c2fce30d3e52ef2b0621520730ef9385ef53033",
+   "thread": "a6fd44675fc82cc21772ac7ba1088b9bde0485d54b64ef6a5c13842066bc66ad"
+  },
+  {
+   "factor": 8,
+   "hz": 61440,
+   "before": 384,
+   "steps": 7096,
+   "unloaded": false,
+   "unload_delay_ms": null,
+   "last_depth_mm": 8.24875937343603,
+   "final_thread_N": 134.86212552190963,
+   "actual_half_step_s": 8.138020833333333e-06,
+   "thread_range_N": [
+    134.81052974759797,
+    134.91792887943703
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.5417113807387348,
+    1.6810997856893142
+   ],
+   "min_gap_um": -9.257098946123783,
+   "body_change_mm": 3.539914035854963e-05,
+   "ring_body_change_deg": -4.57051372930306e-06,
+   "biggest_step_um": 2.8852923605882097e-05,
+   "commands": "45f62fbaa8bc7da6e1892666a6de66265f69238f83a4d52bd5a4f96c45b3524c",
+   "station": "c415e960afde5d7fd0299983c50843944349968de7d87c8bcb73f0629f9e4810",
+   "finger": "48ec118f5245aa013eba90349f0c646d92eaae4f61583492fe315a883b9573b9",
+   "thread": "baaa1c8d98fd495b71c258a974157ab30f6bec20d1a0120acd58981ab779cb2a"
+  },
+  {
+   "factor": 16,
+   "hz": 122880,
+   "before": 384,
+   "steps": 14192,
+   "unloaded": false,
+   "unload_delay_ms": null,
+   "last_depth_mm": 8.24875865597653,
+   "final_thread_N": 134.88562363766823,
+   "actual_half_step_s": 4.069010416666667e-06,
+   "thread_range_N": [
+    134.82068269320962,
+    134.9141586072352
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.5024933838675982,
+    1.6789358524050257
+   ],
+   "min_gap_um": -9.257098946123783,
+   "body_change_mm": 3.468168085873913e-05,
+   "ring_body_change_deg": 1.2258114349512095e-06,
+   "biggest_step_um": 1.342965560979792e-05,
+   "commands": "45f62fbaa8bc7da6e1892666a6de66265f69238f83a4d52bd5a4f96c45b3524c",
+   "station": "c415e960afde5d7fd0299983c50843944349968de7d87c8bcb73f0629f9e4810",
+   "finger": "fafd049ace39791ffea9dfcef07b836da37603e77d441bf1615e1d50cb989262",
+   "thread": "1029ad47c189ec3ce40b4edb2764e2172ff2ea6806d0a1ad3c8b8f99b44f8082"
+  },
+  {
+   "factor": 1,
+   "hz": 7680,
+   "before": 32,
+   "steps": 535,
+   "unloaded": true,
+   "unload_delay_ms": 15.494791666666668,
+   "last_depth_mm": 8.456763223011933,
+   "final_thread_N": 1.9795352965496877,
+   "actual_half_step_s": 6.510416666666667e-05,
+   "thread_range_N": [
+    0.0,
+    134.8737382190872
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.8074605788159337,
+    2.3886152447862052
+   ],
+   "min_gap_um": -9.25465818015675,
+   "body_change_mm": 0.2080248770811295,
+   "ring_body_change_deg": 0.0019569476742805894,
+   "biggest_step_um": 5.999581464777748,
+   "commands": "9ca8c34efbf8598e60046b7fff1515a5b1fd928c4f7be0fd91fc967aa395e278",
+   "station": "9a857fc6ccd06c2f5a337e7f86bf8057661f04971ff2d11564f99e0d91aaa6d0",
+   "finger": "f4f7a18d30f584eacd6eb7312c01f448bfa21918b3b8450993cbfa1dba701f11",
+   "thread": "6655c1c3b716d7f387b2e9530ac2eee335fec95a5d57bc2b507016e225d8cf4f"
+  },
+  {
+   "factor": 2,
+   "hz": 15360,
+   "before": 32,
+   "steps": 1070,
+   "unloaded": true,
+   "unload_delay_ms": 35.09114583333333,
+   "last_depth_mm": 8.455826903362379,
+   "final_thread_N": 1.8721809846340698,
+   "actual_half_step_s": 3.255208333333333e-05,
+   "thread_range_N": [
+    0.0,
+    134.8738321651487
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.6455776934987825,
+    2.986519088766858
+   ],
+   "min_gap_um": -9.25465818015675,
+   "body_change_mm": 0.20708855743157528,
+   "ring_body_change_deg": 0.0014958697299756031,
+   "biggest_step_um": 2.7669207754001945,
+   "commands": "9ca8c34efbf8598e60046b7fff1515a5b1fd928c4f7be0fd91fc967aa395e278",
+   "station": "9a857fc6ccd06c2f5a337e7f86bf8057661f04971ff2d11564f99e0d91aaa6d0",
+   "finger": "8f7adcec45411ceca8c88419ecb1db5e1dda9b3fdb5929cb426d7c6da55835a7",
+   "thread": "3602a9192a3a40b113b7387e4c0ee20c41235cca94b30bd4030f117c26e790ab"
+  },
+  {
+   "factor": 4,
+   "hz": 30720,
+   "before": 32,
+   "steps": 2140,
+   "unloaded": false,
+   "unload_delay_ms": null,
+   "last_depth_mm": 8.248767638417235,
+   "final_thread_N": 134.71457232145949,
+   "actual_half_step_s": 1.6276041666666666e-05,
+   "thread_range_N": [
+    134.6720728030062,
+    134.87384993901503
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.560789465316526,
+    1.782084821190752
+   ],
+   "min_gap_um": -9.25465818015675,
+   "body_change_mm": 2.9292486431131692e-05,
+   "ring_body_change_deg": 1.0147657799515728e-06,
+   "biggest_step_um": 9.66912807598419e-05,
+   "commands": "9ca8c34efbf8598e60046b7fff1515a5b1fd928c4f7be0fd91fc967aa395e278",
+   "station": "9a857fc6ccd06c2f5a337e7f86bf8057661f04971ff2d11564f99e0d91aaa6d0",
+   "finger": "90fdf6606992ea7c56d66de7bc3a357fb56bac7b0fe208699dd625afdbcea879",
+   "thread": "4298a7d6f466bf77734f938059ca4b8f52a87a79872b0bcb6067758f79b4d7fa"
+  },
+  {
+   "factor": 8,
+   "hz": 61440,
+   "before": 32,
+   "steps": 4280,
+   "unloaded": false,
+   "unload_delay_ms": null,
+   "last_depth_mm": 8.248767232099226,
+   "final_thread_N": 134.7468230813149,
+   "actual_half_step_s": 8.138020833333333e-06,
+   "thread_range_N": [
+    134.68433973671722,
+    134.87387334460436
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.5247133272658346,
+    1.7085826295244855
+   ],
+   "min_gap_um": -9.25465818015675,
+   "body_change_mm": 2.8886168422559422e-05,
+   "ring_body_change_deg": 8.72565793287065e-06,
+   "biggest_step_um": 4.6790376018179813e-05,
+   "commands": "9ca8c34efbf8598e60046b7fff1515a5b1fd928c4f7be0fd91fc967aa395e278",
+   "station": "9a857fc6ccd06c2f5a337e7f86bf8057661f04971ff2d11564f99e0d91aaa6d0",
+   "finger": "ab83d9cfe9e84ba1e4d31372e50763c8553ec146bc7e8d82a74caeb592d1ea15",
+   "thread": "f695105cefb3add344a574535267856a5beadeddeb6e2ab58c620ef398de8d15"
+  },
+  {
+   "factor": 16,
+   "hz": 122880,
+   "before": 32,
+   "steps": 8560,
+   "unloaded": false,
+   "unload_delay_ms": null,
+   "last_depth_mm": 8.248766875174738,
+   "final_thread_N": 134.76768090853543,
+   "actual_half_step_s": 4.069010416666667e-06,
+   "thread_range_N": [
+    134.68988443947853,
+    134.8738662201303
+   ],
+   "finger_peak_N": [
+    0.0,
+    1.516239110345917,
+    1.676543670840887
+   ],
+   "min_gap_um": -9.25465818015675,
+   "body_change_mm": 2.852924393437206e-05,
+   "ring_body_change_deg": 1.290178093517277e-05,
+   "biggest_step_um": 2.2752715267415624e-05,
+   "commands": "9ca8c34efbf8598e60046b7fff1515a5b1fd928c4f7be0fd91fc967aa395e278",
+   "station": "9a857fc6ccd06c2f5a337e7f86bf8057661f04971ff2d11564f99e0d91aaa6d0",
+   "finger": "eb3cedf39393fef75a024453d0aedf80251641680cde1c2f55640ecfca71e5a6",
+   "thread": "ae2204a18b6fb4486e19f9819901efd564ffc727b928bea434c109d403459885"
+  }
+ ],
+ "scored": false,
+ "scope": "Short fixed-input numerical check only. Both starting snapshots come from the same 7680 Hz history."
+}

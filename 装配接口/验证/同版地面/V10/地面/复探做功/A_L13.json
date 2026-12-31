@@ -1,0 +1,224 @@
+{
+ "tag": "A_L13",
+ "version": "V10",
+ "code": "c90a018caa83bea24163296de3eb441a94ec8fcaac70d68e48b75f45904edee0",
+ "source": "8c955475cda29ef159952679325fcfc2cf36c10997d1f95be7ded5efe0884818",
+ "manifest": "773cbe27fe8acaf2e260330f4f6d5188765f3d4139d3d1aa30735a6031a031dd",
+ "streams": {
+  "监测/2.f64": "3d9cfb5ecbce41bde5c134f2877bb6f04af77481d58b3a2d0f6fb5084de776a8",
+  "主试/finish/trajectory.csv.sensing": "8d9b6cef4d0abb20e2412dfea59cd4f4a1f30ddb0dfe7b2eeeefa1116593ec52"
+ },
+ "definition": "Wrist work is recomputed from the received filtered moment and encoder differences. Ring work integrates three contact moments against the relative hinge displacement over the same interval. These are not measurements of a single energy channel.",
+ "scope": "diagnostic only, no control or score changes",
+ "probes": [
+  {
+   "turn": 388,
+   "probe": 390,
+   "open": 393,
+   "packets": 600,
+   "first_step": 3978816,
+   "last_step": 3997984,
+   "seconds": 2.495833333333333,
+   "wrist_encoder_span_deg": 3.0999999999999996,
+   "wrist_E_J": 0.035241744368302144,
+   "work_min_J": 0.03254166390343428,
+   "work_pass": false,
+   "one_count_sensitivity": [
+    {
+     "post_tare_Nm": -0.0005,
+     "W_J": 0.035214691764896236,
+     "work_test": false,
+     "margin_J": 0.0026730278614619588
+    },
+    {
+     "post_tare_Nm": 0.0,
+     "W_J": 0.035241744368302144,
+     "work_test": false,
+     "margin_J": 0.002700080464867867
+    },
+    {
+     "post_tare_Nm": 0.0005,
+     "W_J": 0.03526879697170806,
+     "work_test": false,
+     "margin_J": 0.002727133068273782
+    }
+   ],
+   "threshold_Nm": 0.5650000000000001,
+   "brake_early": false,
+   "drive_Nm": 0.6019477681977242,
+   "high_Nm": 0.522779173558413,
+   "hold_Nm": 0.1118860279103847,
+   "brake_N": 6.159263993398715,
+   "lever_mm": -18.165486660467913,
+   "initial_command_before_clipping_N": 6.324348759194933,
+   "final_target_N": 6.324348759194932,
+   "requested_less": false,
+   "change_vs_unclipped_N": -8.881784197001252e-16,
+   "balanced_Nm": 0.5887877187103455,
+   "eligible": true,
+   "first_vote": false,
+   "second_test": false,
+   "views": -2,
+   "permitted": false,
+   "ring_body_net_deg": 2.1762900341256253,
+   "ring_body_range_deg": 2.2605003698340886,
+   "ring_E_J": 0.027249624499083004,
+   "ring_E_trapezoidal_J": 0.02724675618665396,
+   "sum_abs_ring_E_J": 0.027253057875017084,
+   "peak_ring_moment_Nm": 0.7643622404926061,
+   "before_N": 0.0,
+   "during_range_N": [
+    0.0,
+    0.0
+   ],
+   "open_range_N": [
+    0.0,
+    0.0
+   ],
+   "open_thread_min_N": 134.74693526631,
+   "open_hand_steps": 0,
+   "open_depth_mm": 14.76774208828
+  },
+  {
+   "turn": 403,
+   "probe": 405,
+   "open": 408,
+   "packets": 600,
+   "first_step": 4167008,
+   "last_step": 4186176,
+   "seconds": 2.495833333333333,
+   "wrist_encoder_span_deg": 3.5999999999999996,
+   "wrist_E_J": 0.042253921282076286,
+   "work_min_J": 0.03747221904031826,
+   "work_pass": true,
+   "one_count_sensitivity": [
+    {
+     "post_tare_Nm": -0.0005,
+     "W_J": 0.042222505355540396,
+     "work_test": true,
+     "margin_J": 0.0047502863152221395
+    },
+    {
+     "post_tare_Nm": 0.0,
+     "W_J": 0.042253921282076286,
+     "work_test": true,
+     "margin_J": 0.004781702241758029
+    },
+    {
+     "post_tare_Nm": 0.0005,
+     "W_J": 0.04228533720861218,
+     "work_test": true,
+     "margin_J": 0.004813118168293926
+    }
+   ],
+   "threshold_Nm": 0.5650000000000001,
+   "brake_early": true,
+   "drive_Nm": 0.6654866089825688,
+   "high_Nm": 0.6931153854603819,
+   "hold_Nm": 0.2748292789426605,
+   "brake_N": 6.436089948064147,
+   "lever_mm": -42.70127999459111,
+   "initial_command_before_clipping_N": 6.850085774790052,
+   "final_target_N": 6.850085774790052,
+   "requested_less": false,
+   "change_vs_unclipped_N": 0.0,
+   "balanced_Nm": 0.7027926132040768,
+   "eligible": true,
+   "first_vote": false,
+   "second_test": false,
+   "views": -2,
+   "permitted": false,
+   "ring_body_net_deg": 2.8315504246398744,
+   "ring_body_range_deg": 2.8332134021702333,
+   "ring_E_J": 0.03619498846991042,
+   "ring_E_trapezoidal_J": 0.03619289229645203,
+   "sum_abs_ring_E_J": 0.036196218368947215,
+   "peak_ring_moment_Nm": 0.80994582428153,
+   "before_N": 0.0,
+   "during_range_N": [
+    0.0,
+    0.0
+   ],
+   "open_range_N": [
+    0.0,
+    0.0
+   ],
+   "open_thread_min_N": 148.06309270667,
+   "open_hand_steps": 0,
+   "open_depth_mm": 14.912640392084
+  },
+  {
+   "turn": 418,
+   "probe": 420,
+   "open": 423,
+   "packets": 600,
+   "first_step": 4354240,
+   "last_step": 4373408,
+   "seconds": 2.495833333333333,
+   "wrist_encoder_span_deg": 3.9,
+   "wrist_E_J": 0.056423587705117,
+   "work_min_J": 0.04043055212244864,
+   "work_pass": true,
+   "one_count_sensitivity": [
+    {
+     "post_tare_Nm": -0.0005,
+     "W_J": 0.05638955378470311,
+     "work_test": true,
+     "margin_J": 0.015959001662254467
+    },
+    {
+     "post_tare_Nm": 0.0,
+     "W_J": 0.056423587705117,
+     "work_test": true,
+     "margin_J": 0.015993035582668354
+    },
+    {
+     "post_tare_Nm": 0.0005,
+     "W_J": 0.056457621625530884,
+     "work_test": true,
+     "margin_J": 0.01602706950308224
+    }
+   ],
+   "threshold_Nm": 0.5650000000000001,
+   "brake_early": true,
+   "drive_Nm": 0.9363309160104725,
+   "high_Nm": 0.7584551124690904,
+   "hold_Nm": -0.2901761433197471,
+   "brake_N": 5.464378513914366,
+   "lever_mm": 53.10322895473826,
+   "initial_command_before_clipping_N": 5.83379573751006,
+   "final_target_N": 5.83379573751006,
+   "requested_less": true,
+   "change_vs_unclipped_N": 0.0,
+   "balanced_Nm": 0.6029981609923039,
+   "eligible": true,
+   "first_vote": true,
+   "second_test": false,
+   "views": 1,
+   "permitted": false,
+   "ring_body_net_deg": 2.3606970358884514,
+   "ring_body_range_deg": 2.3628713596053537,
+   "ring_E_J": 0.03855360294815083,
+   "ring_E_trapezoidal_J": 0.038546604127625325,
+   "sum_abs_ring_E_J": 0.03860616414405815,
+   "peak_ring_moment_Nm": 1.227576702353301,
+   "before_N": 0.0,
+   "during_range_N": [
+    0.0,
+    49.53277587006
+   ],
+   "open_range_N": [
+    45.440894231624,
+    46.091499848163
+   ],
+   "open_thread_min_N": 248.15129521799,
+   "open_hand_steps": 0,
+   "open_depth_mm": 15.011702939457
+  }
+ ],
+ "skipped_active": [],
+ "sensitivity_scope": "One residual torque code after zeroing, wrist-work component only, not a prediction of the closed loop or of an assembled connector.",
+ "tare_source": "7d81779cce7ec66480dc60bfe35f997faeaa5c9ee42ca17ee290dc987915f684",
+ "moment_step_Nm": 0.0005,
+ "work_flips": []
+}

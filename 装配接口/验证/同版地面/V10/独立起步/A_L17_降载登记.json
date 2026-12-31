@@ -1,0 +1,39 @@
+{
+ "source": "8bdb56775bcf0c505690d81469f3783537d77a3922f7fd898e3bc9aefe29255a",
+ "version": "V10",
+ "case": "A_L17",
+ "stations": [
+  223,
+  253
+ ],
+ "input": "0642e8d6ca69f5a8158aa769413ae61cd40132d779f76c396ab4eacd3580ed3a",
+ "model": "02d7308f5e6a4937544e7b101ac5a793624331482be829226fc12008de78ca8e",
+ "assets": {
+  "start/live.mjb": "44a2290e462a9217b427744c36f4552a0a78d59cee69dbe4cbc0b51b47ad3e5f",
+  "start/arm.mjb": "735f2edf0a2fe1fb7d341b35c178e4753bf14fc5ad0c5d6e09fe69d6aac4d3bf",
+  "start/carry.npz": "b501cfe7ad17ab56703b1ca10cf44e7b46cd018b8cce29a9f50377958d95f12d",
+  "pickup/prefix.json": "9847a4715d7acef94fb4fa29d1e39cabf28e3ededed2c37bedd5db60bcdafe0a",
+  "pickup/depth.npz": "d5deadeac22e8f6dfc6ec6925432b02ec398b22380648da73dd773a05130460a",
+  "harness.json": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+  "wire_contact.json": "7eb92fb249dc06b3189aff4f8ab5df87032d3ee639fa730208c7dd6bd79bbb3f",
+  "finish/request.json": "65375cddf098701e657030ad13e4f6580592f53c95a0f89c97b7d88330bbcadc",
+  "finish/trajectory.csv.at_223": "df9d600677d2aa7fd29224bc5e20c2dc8ac79e5a90fd42f30cb85d7042faa31a",
+  "finish/trajectory.csv.at_253": "9df43447271d71368845e4225c87d45ec66387c5e33c891e5f662634d1eb20e7"
+ },
+ "arms": {
+  "recorded": {
+   "build": "5cba6df196faba2d5747663e4e1c4625f49c579e73e2e86ca1b20d2f1b2f8ca4",
+   "code": "c81a25ac4f03057df63d5ae2b12dd3b97e7ade379abb538e88f90525a93253f6"
+  },
+  "reduce": {
+   "build": "72c483acb791988dd5850b75ee01ba8277b09add3fce1372d4f6d82b02b65c0b",
+   "code": "2ea99a93a7c16e81672969f82a6144e7c59df9711e569f26a68c8735e9d46dfc"
+  }
+ },
+ "physical_score": false,
+ "question": "Do the first recorded support requests before and after first seating change the target or measured load? Does a real reduction discriminate the two on wrist and bridge observations?",
+ "intervention": "Clamp to the existing light load plus the existing 3 sigma axial margin instead of the theoretical chamfer ceiling, only after the moving window. Same motion, servo, controller, physics and protection otherwise.",
+ "end": "After the unloading segment, before any opening or vote. Two different starting states, each compared to itself.",
+ "source_complete_at_setup": false,
+ "utc": "2026-12-31T06:21:45.291845+00:00"
+}

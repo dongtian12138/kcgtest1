@@ -30,7 +30,7 @@ def result(data,i,folder,u,show):
             if (f/'result.json').exists():phase='原生记录复核'
             elif idx>=int((u.get('plan')or{}).get('n',9999))-10:phase='撤手与复核'
             elif idx<=5:phase='柔顺交接'
-            elif mode==6:phase='正旋'
+            elif mode==6:phase='旋转'
             elif mode==5:phase='转移检查'
             elif mode==12:phase='接触测高'
             r.update(progress=phase,elapsed=float(cfg[0]),height=-float(cfg[6]),current=idx)
@@ -97,6 +97,41 @@ def result(data,i,folder,u,show):
     if terminal.exists():
         opt=read(terminal);assert opt['trial']==q['receipt']['trial_manifest']
         r.update(height=opt['end_mm'],turns=opt['motion'],route_key=opt['key'],angle=opt['angle_deg'])
+    if i=='V10' and terminal.exists():
+        motion=out/'跨抓进给'/t
+        if motion.exists():
+            check=read(motion);assert check['receipt']==sha(pub)
+            turns=check['motion']
+            assert [z['index']for z in turns]==[z['index']for z in r['turns']]
+            assert all(abs(a['actual_ring_body_deg']-b['degrees'])<1e-7 for a,b in zip(turns,r['turns']))
+            r.update(segments=turns,lag=check['possible_missed_feed_at'])
+        energy=out/'复探做功'/t
+        if energy.exists():
+            proof=read(energy);assert proof['source']==sha(pub)
+            r.update(probes=proof['probes'],sensitive=proof['work_flips'])
+        images=out/'双相机覆盖'/t
+        if images.exists():
+            scans=read(images);assert scans['trial']==sha(pub)
+            r['frames']=[dict(open=z['open'],sectors=[z['views'][k]['sectors']for k in ('fixed','wrist')])
+                         for z in scans['checks']]
+        abrupt=out/'中止段峰窗'/t
+        if abrupt.exists():
+            h=read(abrupt);assert h['source']==sha(pub)and not h['scored']
+            r.update(factors=h['levels'],numerical=[max(a['peak_N'])for a in h['results']])
+        timing=x/'独立起步'/(tag+'_分离方向.json')
+        if timing.exists():
+            s=read(timing);assert not s['scored'] and s['tag']==tag
+            r['releaseTiming']=[dict(offset=z['pre_steps'],factor=z['factor'],after=z['zero_after_actual_touch_ms'],
+                 depth=z['last_depth_mm'])for z in s['records']]
+        hidden=x/'独立起步'/(tag+'_回中对照.json')
+        if hidden.exists():
+            s=read(hidden);assert not s['scored'] and s['t']==tag
+            h=read(x/'独立起步'/(tag+'_回中手线.json'));assert h['evidence']==sha(hidden)
+            diag=read(out/'固定视线'/t)
+            r.update(cover=diag['samples'][-1]['first_visible'],restore=[
+                dict(name=n,ok=y['compatible'],reacquire=y['gap']['reacquire']=='1',permit=y['gap']['permit']=='1',
+                     wrist_deg=y['wrist_deg'],hand_clear=h['records'][n]['lower_mm'],stop=y['min_stop_N'])
+                for n,y in s['records'].items()])
     return r
 def payload(U,live):
     overall=dict(live=live,asof=datetime.datetime.now().astimezone().isoformat(timespec='seconds')if live else None)
@@ -124,7 +159,7 @@ def payload(U,live):
         if any(x.get('extra') for x in bundle['cases']):
             extra.append(dict(bundle,extra=True,cases=[x for x in bundle['cases']if x.get('extra')]))
             bundle['cases']=[x for x in bundle['cases']if not x.get('extra')]
-    overall['sets']=sets+extra
+    overall['sets']=[group for row in sets for group in [row]+[a for a in extra if a['name']==row['name']]]
     return overall
 def render(out,data,local):
     d=dict(data,local=local)

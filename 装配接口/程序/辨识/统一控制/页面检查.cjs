@@ -6,6 +6,11 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
   const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('request',r=>{if(r.url().startsWith('http'))errs.push(r.url())})
   await p.goto(pathToFileURL(path.resolve(file)).href);await p.waitForSelector('#cases .tile',{timeout:6500})
   assert.equal(await p.locator('#cases .tile').count(),3)
+  if(await p.locator('#summary button').count()){
+   await p.locator('#summary button').click()
+   assert((await p.locator('#launch').innerText()).includes('新增来料'))
+   await p.locator('#methods button').first().click()
+  }
   const n=await p.locator('#methods button').count();assert(n>=2)
   for(let i=n-1;i>=0;i--){
     const label=await p.locator('#methods button').nth(i).innerText()
@@ -15,6 +20,17 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
     const size=await p.locator('#tbl tbody tr').count();assert(extra?size<=2:size===3)
     for(let j=0;j<size;j++){
       await p.locator('#cases button').nth(j).click();assert((await p.locator('#detail h2').innerText()).startsWith(extra?['A13','A17'][j]:['A01','A05','A09'][j]))
+      if(await p.locator('#stepIndex').count()){
+        const a=p.locator('#actionName')
+        await p.locator('#stepIndex').press('Home')
+        assert((await a.innerText()).endsWith('动作 13'))
+        await p.locator('#after').click();assert((await a.innerText()).endsWith('动作 28'))
+        await p.locator('#before').click();assert((await a.innerText()).endsWith('动作 13'))
+        await p.locator('#most').click()
+        assert.equal(await p.locator('#reading strong').count(),4)
+        if(extra)await p.locator('.proofset').screenshot({path:path.join(out,'旋转'+j+'.png')})
+        if(extra&&j===1)await p.locator('#detail').screenshot({path:path.join(out,'复证.png')})
+      }
       if(await p.locator('#scrub').count()){
         await p.locator('#scrub').focus();await p.keyboard.press('Home')
         assert.equal((await p.locator('#window').textContent()),'0.00–0.25 s')
@@ -32,10 +48,17 @@ const {chromium}=require('playwright'),assert=require('assert'),path=require('pa
     }
     assert((await p.locator('#launch').innerText()).includes(label.startsWith('V7')?'2 套':'1 套'))
   }
-  fs.mkdirSync(out,{recursive:true});await p.evaluate(()=>window.scrollTo(0,0))
+  fs.mkdirSync(out,{recursive:true});await p.locator('#cases button').first().click();await p.evaluate(()=>window.scrollTo(0,0))
   await p.screenshot({path:path.join(out,'首页.png')});await p.setViewportSize({width:390,height:812})
-  await p.locator('#cases button').first().click()
-  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  for(let i=0;i<n;i++){
+   await p.locator('#methods button').nth(i).click()
+   const cards=p.locator('#cases button')
+   for(let k=0;k<await cards.count();k++){
+    await cards.nth(k).click()
+    await p.locator('details').evaluateAll(xs=>xs.forEach(e=>e.open=true))
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   }
+  }
   assert.deepEqual(errs,[]);console.log('passed on desktop and phone',file)
  }finally{await c.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
