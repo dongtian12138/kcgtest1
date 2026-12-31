@@ -1,0 +1,101 @@
+{
+ "version": "G12",
+ "source": "242eeb76e103ad3480ce72196582146124e1f0e5ab32255f131fef87933e0827",
+ "plan": {
+  "name": "A_L17_253_288",
+  "reference": "4c2d95c967e2a0cc13f3abbe423bca23364780d3a0eba5441b77c91abebcfd28",
+  "station": "9df43447271d71368845e4225c87d45ec66387c5e33c891e5f662634d1eb20e7",
+  "begin": 253,
+  "last": 288,
+  "tag": "A_L17",
+  "primary": true,
+  "lib": "ca9dbf1edf9a0357f50df425bbde4a4bbc86bf50012b9471df71d9a8d82967ba"
+ },
+ "control": "ca9dbf1edf9a0357f50df425bbde4a4bbc86bf50012b9471df71d9a8d82967ba",
+ "harness": "13415017ee3387a9cdc7b4faa2e7d4c295c024a48b20933aed3f2d44705f2813",
+ "score": false,
+ "primary": true,
+ "shifted": "eddb20eb7fb607d158c16d45e82602203ab19374be681104ca60aea8fde2c02b",
+ "proof": {
+  "entries": [
+   {
+    "turn": 253,
+    "open": 258,
+    "valid": true,
+    "strong": true,
+    "work": true,
+    "balanced": true,
+    "alarm": false,
+    "views": 1,
+    "eligible": true,
+    "permitted": true
+   }
+  ],
+  "permitted": {
+   "turn": 253,
+   "open": 258
+  }
+ },
+ "evidence": {
+  "manifest": "13415017ee3387a9cdc7b4faa2e7d4c295c024a48b20933aed3f2d44705f2813",
+  "sensing": "61534e96095fe087007d03ef8ec3eea73b3093d044d24a802dafd87f90b48216",
+  "script": "646d166d08657a8def1531ff67d44853c2342ee5306ebb6cb7e1a19bdc7546f1",
+  "reference": "beb852c6b68e999d79db37865d61bd1f3460e1a171aec526ea04e689d06ef19f",
+  "data": [
+   {
+    "turn": 253,
+    "probe": 255,
+    "observations": 600,
+    "preload_until_s": 1.1375,
+    "approach_samples": 267,
+    "opening": 258,
+    "measured_peaks": [
+     0.9315946243985636,
+     1.1307092077318923
+    ],
+    "torque_ref": 1.0492132034355965,
+    "work_J": 0.04255996611880104,
+    "min_work_J": 0.03882812170296136,
+    "arm_roll_deg": 3.7375000000000003,
+    "moving_Nm": 0.7045121068437921,
+    "load_ref_Nm": 0.5650000000000001,
+    "margin": {
+     "preload": 0.08149600429629578,
+     "moving": 0.139512106843792,
+     "work": 0.00373184441583968,
+     "balance": 0.04041442427116981
+    },
+    "proposed_before_camera": true,
+    "actual_permit": true,
+    "actual_views": 1,
+    "stop_N": 66.2089348247,
+    "thread_N": 272.27105964782,
+    "hand_steps": 0
+   }
+  ],
+  "simulation_only": true
+ },
+ "raw": "f7de95801970e83ee69be9c8a9608b86a4850154103e4dbe472f3ec321ca6b6a",
+ "first_packet_difference": 2,
+ "base_signal": "d10d1ef5160796b0aa42b109b888008687b3793a2def6bdfdecc48390e3e0017",
+ "new_signal": "61534e96095fe087007d03ef8ec3eea73b3093d044d24a802dafd87f90b48216",
+ "steps": 166811,
+ "three_second_hold": true,
+ "original_decision": "recorded",
+ "alarm": [],
+ "exposures": 1,
+ "released_before_load": false,
+ "peak_N": [
+  32.14569448648671,
+  31.435606666767484,
+  29.816122116733755
+ ],
+ "mean100_N": [
+  26.384778432395404,
+  28.546730103395703,
+  23.474328941765027
+ ],
+ "end_depth_mm": 15.011835824066708,
+ "stop_peak_N": 67.66379865960272,
+ "end_stop_N": 65.3736057049472
+}

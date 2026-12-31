@@ -13,6 +13,7 @@ def sources(v):
         files.add(HERE.parent/'复握'/n)
     files.add(BASE.parent/'追加顺序.json')
     files.add(BASE.parent/'G11/统一登记.json')
+    if 'prior_pilot'in read(folder/'统一登记.json'):files.add(BASE.parent/'G12/统一登记.json')
     files.update(k for d in [BASE,folder]for k in d.rglob('*') if k.is_file()and k.suffix in ('.json','.csv','.patch','.html','.md'))
     files.update(k for k in OUT.rglob('*')if k.is_file() and k.suffix in ('.json','.csv'))
     assert all(p.resolve()==p and p.is_relative_to(AD)and p.is_file()for p in files)

@@ -8,7 +8,8 @@ import 末段判读,独立核实,放行边界,inspect,numpy as np
 
 def identify(v):
     s=read(BASE.parent/v/'统一登记.json')
-    assert s['name']in ('transit','coherent') and s['observer']=='motion_conditioned_24_12'
+    from 配置核对 import model_rules
+    assert model_rules(s)
     assert all(sha(HERE/k)==h for k,h in s['generator'].items())
     return s
 
@@ -28,6 +29,16 @@ def margins(u,v,t):
             val=info['peak']
             h=info['window']['end']+1 if info['window']else None
             i=h-12 if h is not None else None""")
+    if identify(v).get('allocation')=='limited_share':
+        token="        assert abs(weak-float(q['balanced_capacity']))"
+        assert text.count(token)==1
+        text=text.replace(token,"""        minimum=weak
+        unit=(three-band)*(.45*.0236/.120)
+        weak=float(min(unit.sum(),2*(unit.sum()-unit.max())))if min(unit)>0. else 0.
+        fits=bool(min(unit)>0 and np.minimum(unit,.55/2).sum()>=.55)
+        assert fits==(weak>=.55)
+"""+token)
+        text=text.replace('weak_capacity_Nm=weak','weak_capacity_Nm=minimum,allocated_Nm=weak')
     ns=dict(method.__globals__,observe=measure,restored=restored)
     exec(compile(text,'<motion-diagnostic>','exec'),ns)
     procedure(放行边界.main,diagnostic=ns['diagnostic'])(u,v,t)

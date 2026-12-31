@@ -5,8 +5,16 @@ def model_rules(spec):
     if active:
         assert spec['precursor']==sha(BASE.parent/'G11/统一登记.json')
         assert spec['measurement_check']==sha(HERE/'正转短段.py')
-        assert spec['name']in ('coherent','transit')
-        smooth=spec['name']=='coherent'
+        if 'prior_pilot'in spec:
+            name=spec['name']
+            assert spec['prior_pilot']==sha(BASE.parent/'G12/统一登记.json')
+            assert name in ('pooled','poolrate','proportional','shared_rate','scaled')
+            assert spec['allocation']==('limited_share'if name in ('pooled','poolrate','proportional')else'equal')
+            assert spec['charge']==('increment'if name in ('scaled','proportional')else'cap'if name in ('poolrate','shared_rate')else'unchanged')
+            smooth=True
+        else:
+            assert spec['name']in ('coherent','transit')
+            smooth=spec['name']=='coherent'
         assert spec['history_correction']==('settled_to_loaded_probe'if smooth else 'unchanged')
     else:
         assert spec['version']=='G11' and spec['name']=='bounded'

@@ -34,8 +34,14 @@ def diagnostic(p,name,paper,model):
         j=row['turn'];q=eligibility[j];b=openings[j];j0=row['opening']
         # Independent pre-probe readout at the same 240 Hz. Never use
         # modelled contact, estimated capacity, or the result as a signal.
-        before=group(allg,j+1)[-24:];at_open=group(alloc,j0)
-        assert len(before)==24 and np.all(before[:,2]==0.)and np.all(np.diff(before[:,0])==32.)
+        # GripReserve is one ring buffer. The final scheduled pause is
+        # 60 ms rather than 250 ms. Its first rows may still be from the
+        # immediately preceding active grip. Preserve their exact order.
+        seg=(allg[:,1]==j)&(allg[:,2]==6.)
+        still=(allg[:,1]==j+1)&(allg[:,2]==0.)
+        before=allg[seg|still][-24:];at_open=group(alloc,j0)
+        assert len(before)==24 and before[-1,1]==j+1 and np.all(np.diff(before[:,0])==32.)
+        assert np.all(np.diff(before[:,1])>=0.)
         assert not before[:,70].any()
         assert len(at_open)>0 and abs(float(b['bridge_band_Nm'])-at_open[-1,19])<1.e-8
         band=float(at_open[-1,19]);three=before[:,16:19].mean(0)
@@ -71,7 +77,8 @@ def diagnostic(p,name,paper,model):
             variants.append(dict(sigma=s,bias_Nm=bias,three_torque_terms=ok))
         assert all((int(q['eligible'])==int(weak>=.55),bool(int(q['above_work']))==(min(delta['work'],delta['moving'])>0),
                     bool(int(q['beyond_detent']))==(delta['preload']>0)))
-        output.append(dict(turn=j,opening=j0,verified_samples=[n,k],mean_bridge_F123_Nm=three[::-1].tolist(),
+        output.append(dict(turn=j,opening=j0,verified_samples=[n,k],pre_probe_from_turn=int(np.sum(before[:,1]==j)),
+            pre_probe_from_pause=int(np.sum(before[:,1]==j+1)),mean_bridge_F123_Nm=three[::-1].tolist(),
             sigma_Nm=sig,band_Nm=band,weak_capacity_Nm=weak,mean_capacity_Nm=total,
             earliest_window=when,peaks=result,torque_terms=delta,constant_tare_headroom_Nm=tolerance,
             perturbations=variants,views=row['actual_views'],decision=row['actual_permit'],
@@ -102,8 +109,19 @@ def main(u,v,t):
     rec=d/'整程'/(t+'.json')
     p=area/'整程'/t
     assert read(rec)['receipt']['trial_manifest']==sha(p/'manifest.json')
-    out=diagnostic(p/'finish','trajectory.csv',rec,area/'A/模型')
     check=read(p/'manifest.json')
+    with tempfile.TemporaryDirectory()as path:
+        stage=Path(path)
+        for key in ('allocation','guard','sensing','lock','qualification','preload','regrasp','reserve','events','forces'):
+            target=stage/('trajectory.csv.'+key);source=p/'finish'/target.name
+            if source.is_file():target.symlink_to(source)
+            else:
+                sys.path.insert(0,str(W/'管理'))
+                from 统一结果封存 import unpack
+                record=read(u/v/'冷存'/t/'索引.json')['主试/finish/'+target.name]
+                with target.open('xb')as io0:unpack(record,io0)
+            assert sha(target)==check['finish/'+target.name]
+        out=diagnostic(stage,'trajectory.csv',rec,area/'A/模型')
     assert all(check['finish/trajectory.csv.'+k]==h for k,h in out['sensor_hashes'].items())
     out['manifest']=sha(p/'manifest.json')
     write(d/'放行边界'/rec.name,out)

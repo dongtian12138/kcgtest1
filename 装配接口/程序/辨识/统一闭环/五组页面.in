@@ -66,7 +66,7 @@ svg text{font-family:Arial,"Noto Sans CJK SC",sans-serif}
 </style>
 <header><div class="container">
 <div class="nav"><div class="brand"><svg viewBox="0 0 34 34" width="29" height="29" aria-hidden="true"><g stroke="#a5e5da" stroke-width="1.8" fill="none"><circle cx="17" cy="17" r="14"/><path d="M17 2v6M4 24l5-3m21 3-5-3"/><circle cx="17" cy="17" r="8.5"/></g><g fill="#a5e5da"><circle cx="17" cy="13.5" r="2"/><circle cx="13.5" cy="19.5" r="2"/><circle cx="20.5" cy="19.5" r="2"/></g></svg>J599 <span class="headerNote">/</span> 地面装配实验</div><div class="spacer"></div><span class="mono headerNote" id="hash"></span><a href="#method" class="button">核验方法</a></div>
-<div class="intro"><div><h1>五组同版装配核验<span id="ver" class="tag"></span></h1><p>地面 1g · S3.0 A 无针空座 · 三指手 · 32 芯线束 · 从托盘独立起步</p></div><div class="totals" id="totals"></div></div></div></header>
+<div class="intro"><div><h1>五组同版装配核验<span id="ver" class="tag"></span></h1><p>地面 1g · S3.0 A 无针空座 · 三指手 · 32 芯线束 · 托盘起步</p></div><div class="totals" id="totals"></div></div></div></header>
 <main><article class="panel"><div class="head"><div><h2>逐组比较三指接触力</h2><div class="small">各版均取三指中的最大值，单位 N</div></div><div class="control" id="windows" aria-label="选择平均时间窗"></div></div>
 <div class="tablewrap"><table aria-label="同输入版本对照"><thead id="top"></thead><tbody id="cases"></tbody></table></div><div class="note" id="verdict"></div></article>
 <article class="panel" id="detail"><div class="head"><div id="selection"></div><div class="inline"><div class="control" id="tabs" aria-label="详细数据"></div><a id="player" hidden>三维回放 ↗</a></div></div>
@@ -80,7 +80,7 @@ svg text{font-family:Arial,"Noto Sans CJK SC",sans-serif}
 </main>
 <script>
 const data=_EVIDENCE_;
-const $=x=>document.getElementById(x), f=(x,n=2)=>x===null||x===undefined?'—':Number(x).toFixed(n), hi=a=>Math.max(...a), pct=x=>(x>0?'+':'')+f(x,1)+'%', measure=(a,i)=>hi(a.peak_N[i])
+const $=x=>document.getElementById(x), f=(x,n=2)=>x===null||x===undefined?'—':(Math.abs(+x)<.5*10**(-n)?0:Number(x)).toFixed(n), hi=a=>Math.max(...a), pct=x=>(x>0?'+':'')+f(x,1)+'%', measure=(a,i)=>hi(a.peak_N[i])
 const colors=['#00776c','#c35b30','#4166b1'],user=new URLSearchParams(location.search)
 let id=Math.max(0,data.cases.findIndex(x=>x.tag===user.get('case'))),w=0,page=0,grip=0
 const modes=['瞬时峰','1 ms','10 ms','100 ms'],titles=['旋进','指力','撤手','步长复核']
@@ -103,7 +103,7 @@ function table(){
  }).join('')
  for(const row of $('cases').rows)row.onclick=()=>select(+row.dataset.key)
  const d=data.overall.change_percent
- $('verdict').textContent='与 V10 相比，五组最高瞬时峰变化 '+pct(d.any_peak_N)+'，五个峰值的均值变化 '+pct(d.average_peak_N)+'。V10 完成 '+r.held+' 组，未完成的记录只覆盖停机前。选择工况查看每次旋进、三指力和撤手证据。'
+ $('verdict').textContent='与 V10 相比，五组最高瞬时峰变化 '+pct(d.any_peak_N)+'，五组峰值的均值变化 '+pct(d.average_peak_N)+'。V10 完成 '+r.held+' 组，中止记录只覆盖停机前。选择工况查看每次旋进、三指力和撤手证据。'
  $('versions').textContent='五条来料加载同一份 '+ver+' 执行库、设置和 489 项动作表。控制参数相同，环境与任务预算按各自登记值载入。相较 V10，直接改动为 '+data.patch.join(' 与 ')+'。'
  $('identity').textContent='SHA-256 / '+data.library
  $('footer').textContent='原始数据保留了每个积分步。页面内的扭矩、角度和深度均为该仿真模型的记录。'
@@ -142,7 +142,7 @@ function progress(z,k){
   $('pos').textContent='第 '+(grip+1)+' / '+live.length+' 次'
   const g=st[grip],a=live[grip],b=old.angle[grip]
   $('fig').innerHTML=chart([{c:'#8f9fae',dash:true,val:old.angle.map(y=>y.body_mm)},{c:colors[0],val:live.map(y=>y.body_mm)}],{label:'旋进深度',low:6,high:16,dec:1,marker:grip,target:15.0114,targetName:'名义止口 15.0114'})
-  $('summary').innerHTML='<h3>动作 '+a.index+'　<span class="muted">'+f(g.t0_s,1)+' s</span></h3>'+pair('腕转指令',f(a.cmd,1)+'°')+pair('掌相对座',f(g.hand_to_socket_deg)+'°')+pair('连接环相对座',f(g.ring_to_socket_deg)+'°')+pair('本体相对座',f(g.body_to_socket_deg,3)+'°')+pair('主旋进给',f(a.feed,3)+' mm')+pair('开指时深度',f(g.last_depth_mm,3)+' mm')+pair('V10 主旋结束',b?f(b.body_mm,3)+' mm':'—')
+  $('summary').innerHTML='<h3>动作 '+a.index+'　<span class="muted">'+f(g.t0_s,1)+' s</span></h3>'+pair('腕转指令',f(a.cmd,1)+'°')+pair('掌相对座',f(g.hand_to_socket_deg)+ '°')+pair('连接环相对座',f(g.ring_to_socket_deg,3)+'°')+pair('本体相对座',f(g.body_to_socket_deg,3)+'°')+pair('主旋进给',f(a.feed,3)+' mm')+pair('开指时深度',f(g.last_depth_mm,3)+' mm')+pair('V10 主旋结束',b?f(b.body_mm,3)+' mm':'—')
   $('left').disabled=!grip;$('right').disabled=grip===live.length-1
   $('lines').innerHTML='<div class="small">选中抓次从主旋到开手，单指峰 '+g.peak_N.map(a=>f(a)).join(' / ')+' N，止口反力峰 '+f(g.highest_stop_N)+' N。环相对座的角度由仿真位姿单独复算。手、环与本体之间的角差均保留。</div>'
  }
@@ -166,7 +166,7 @@ function held(z){
  $('fig').innerHTML=chart([{c:colors[0],val:z.samples.map(y=>y[1])},{c:colors[2],val:z.samples.map(y=>y[2])}],{label:'离手承载',high:40*Math.ceil(hi(z.samples.map(y=>Math.max(y[1],y[2])))/40),time:.25})
  $('legend').innerHTML=legend([[colors[0],'止口反力'],[colors[2],'工作牙法向力之和']])+ '<p class="small">横轴为撤手后的秒数。总计 460,800 个物理步，包含原记录末 3 秒。</p>'
  $('summary').innerHTML='<h3>撤手后 60 秒</h3>'+pair('最低止口反力',f(h.low_stop_N)+' N')+pair('最低牙面法向和',f(h.low_thread_N)+' N')+pair('失载',h.bad_steps+' 步')+pair('最大轴向漂移',f(h.max_abs_um,3)+' μm')+pair('环相对座净转',f(z.drift.ring_socket_deg,4)+'°')+pair('手指再接触',h.touching_steps+' 步')+pair('原始满针评分',z.grade)
- $('lines').innerHTML='<div class="details"><div><h3>控制器的判断</h3>'+pair('申请撤手的主旋动作',j.turn)+pair('测得 50 ms 腕矩峰',f(hi(j.peaks.map(x=>x.peak_Nm)),4)+' N·m')+pair('腕矩峰超出参考',f(j.torque_terms.preload*1000,2)+' mN·m')+pair('探测腕功',f(z.pulses.at(-1).work_J*1000,2)+' mJ')+pair('最弱指折算余量',f(j.weak_capacity_Nm-.55,4)+' N·m')+pair('双相机',o.available?'相容':'未确认')+'</div><div><h3>与实际承载对照</h3>'+pair('首次碰止口动作',z.first?.action)+pair('开指动作',a.action)+pair('开指期间止口最低',f(a.stop_min_N)+' N')+pair('开指期间失载',a.n-a.simultaneous_steps+' 步')+pair('手部实际撤离',f(z.withdrawal)+' mm')+'</div></div><p class="small">双视图只负责排除明显矛盾。台架参考和腕功均无法单独证明抵肩，右侧反力与运动来自事后核验。</p>'
+ $('lines').innerHTML='<div class="details"><div><h3>控制器的判断</h3>'+pair('申请撤手的主旋动作',j.turn)+pair('测得 50 ms 腕矩峰',f(hi(j.peaks.map(x=>x.peak_Nm)),4)+' N·m')+pair('腕矩峰超出参考',f(j.torque_terms.preload*1000,2)+' mN·m')+pair('探测腕功',f(z.pulses.at(-1).work_J*1000,2)+' mJ')+pair(j.allocated_Nm!=null?'名义分摊余量':'最弱指折算余量',f((j.allocated_Nm??j.weak_capacity_Nm)-.55,4)+' N·m')+pair('双相机',o.available?'相容':'未确认')+'</div><div><h3>与实际承载对照</h3>'+pair('首次碰止口动作',z.first?.action)+pair('开指动作',a.action)+pair('开指期间止口最低',f(a.stop_min_N)+' N')+pair('开指期间失载',a.n-a.simultaneous_steps+' 步')+pair('手部实际撤离',f(z.withdrawal)+' mm')+'</div></div><p class="small">双视图只负责排除明显矛盾。台架参考和腕功均无法单独证明抵肩，右侧反力与运动来自事后核验。</p>'
 }
 function fine(z){
  const raw=z.fine.short,long=z.fine.long
