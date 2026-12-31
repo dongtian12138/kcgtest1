@@ -16,6 +16,7 @@ case "$job" in
   nice -n14 "$p" -Bu "$q/双相机覆盖.py" "$u" "$v" "$tag"
   (cd "$q";nice -n14 "$p" -Bu -c 'from 开手逐次 import summarize;from 保护回读 import guard;from pathlib import Path;import sys;args=(Path(sys.argv[1]),*sys.argv[2:]);summarize(*args);guard(*args)' "$u" "$v" "$tag")
   nice -n14 "$p" -Bu "$c/过程证据.py" "$u" "$v" "$tag"
+  nice -n14 "$p" -Bu "$c/同窗传矩.py" "$u" "$v" "$tag"
   nice -n14 "$p" -Bu "$c/支点比对.py" "$u" "$v" "$tag"
   ;;
  signals)

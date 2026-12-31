@@ -58,7 +58,7 @@ def compare(home,t,meta):
         flange_clear=clearance.get('min_gap_mm'),cable_clear=clearance.get('cable_reserve_mm'),
         proof_time=get('整程')['hold']and get('整程')['hold']['duration_s'],
         drive=wire,detail=x['all'],guide=get('受载寻键')['end_reported_mm'],
-        screened=get('双相机覆盖')['checks'],shadowed=get('支点比对')['trials'])
+        torque=get('同窗传矩')['windows'],screened=get('双相机覆盖')['checks'],shadowed=get('支点比对')['trials'])
     if z['held']:
         z['samples']=[[float(u[k])for k in ('to_s','low_stop_N','low_thread_N','high_stop_N','high_thread_N')]
                       for u in table(d/'离手保持'/(t+'.csv'))]

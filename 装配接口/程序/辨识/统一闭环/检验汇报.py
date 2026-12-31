@@ -1,0 +1,77 @@
+"""Concise Chinese report and portable hash checks for the five jobs."""
+from 数据汇读 import *
+def fmt(x,n=2):
+    if x is None:return '—'
+    return f'{x:.{n}f}'
+def rel(n):return ('下降'if n<0 else '上升'if n>0 else '持平')+(f' {abs(n):.1f}%'if n else '')
+def textrow(s):return ' | '+' | '.join(str(a)for a in s)+' |'
+def readings(row):return ' / '.join(fmt(x) for x in row)
+def stress(v):
+    d=OUT/'残差换相'/v
+    seq=read(d/'设计.json');logs=[]
+    assert seq['reference']==sha(BASE.parent/v/'统一登记.json')and seq['driver']==sha(HERE/'残差换相.py')
+    assert seq['six_col_offset']*2==seq['samples']and seq['original']!=seq['alternate']
+    for e in seq['inputs']:
+        a=read(d/'复验'/(e['name']+'.json'))
+        assert a['source']==sha(d/'设计.json')and not a['score']and a['shifted']==seq['alternate']
+        assert a['plan']==e and a['control']==e['lib'] and a['new_signal']!=a['base_signal']and a['first_packet_difference']>0
+        logs.append(a)
+    assert len(logs)==8 and sum(int(q['primary'])for q in logs)==5
+    return logs
+def main(v):
+    r=collect(v);top=BASE.parent/v;d=r['overall']
+    runs=[x['live']for x in r['cases']];b=d['prior'];a=d['live'];c=d['change_percent']
+    p=read(top/'本机包回读.json')
+    stress_cases=stress(v)
+    new=sum(int(x['three_second_hold'])for x in stress_cases if x['primary'])
+    wrong=sum(int(x['released_before_load'])for x in stress_cases)
+    primary=[u for u in runs if u['held']]
+    assert all(z['fixture_steps']==0 for z in primary)
+    msg=[f'# J599 地面装配 · {v} 五组同版复核','',
+         f"五组中有 **{a['held']} 组完成无针机械装配并保持 60 秒**，旧版 V10 同一组输入为 {b['held']} 组。各组均从带线插头在托盘上的状态启动。旧版失败轨迹只用于复核和短段开发。正式计数只取 {v} 的独立整程。",'',
+         f"最高单指瞬时合力由 {fmt(b['any_peak_N'])} 变为 {fmt(a['any_peak_N'])} N，{rel(c['any_peak_N'])}。五组峰值均值从 {fmt(b['average_peak_N'])} 变为 {fmt(a['average_peak_N'])} N。100 ms 滑动均值的最高值由 {fmt(b['any_mean100_N'])} 变为 {fmt(a['any_mean100_N'])} N，{rel(c['any_mean100_N'])}。",'',
+         '[交互核验页](五组验证.html)　[逐指 CSV](五组逐例.csv)　[源码差异](运行差异.patch)　[控制登记](统一登记.json)　[实际输入](实参.json)','',
+         '## 从托盘到离手','',
+         f'| 工况 | {v} 机械结果 | V10 瞬时 N | {v} 的 F1 / F2 / F3 瞬时 N | {v} 最高 100 ms 均值 N | 保护次数 | 止口最小 N | 牙面最小 N |',
+         '|---|---|---:|---:|---:|---:|---:|---:|']
+    for case in r['cases']:
+        x=case['live'];y=case['prior'];w=x['reactions']or{}
+        msg.append(textrow([f"[{case['title']}](地面/整程/{case['tag']}.json)",'保持 60 s'if x['held']else '未完成',
+              fmt(max(y['peak_N'][0])),readings(x['peak_N'][0]),fmt(max(x['peak_N'][3])),x['alarm'],fmt(w.get('low_stop_N')),fmt(w.get('low_thread_N'))]).lstrip())
+    msg+=['',f"任一指超过 30 N 的时长，按每个积分步对三指取并集后在五组间求和，V10 为 {fmt(b['time_above30_s']*1000,1)} ms，{v} 为 {fmt(a['time_above30_s']*1000,1)} ms。30 N 是观察参考。整程是否合格按原机械判据判断。对照中的中止轨迹只覆盖中止前。",'',
+          '止口与牙面数据分别取整个 60 秒的最低值，两者不要求出现在同一时刻。先核对原末 3 秒，再从同一试验撤手状态复演，8 路原始流一致后延长 57 秒。每条通过的试验均核对 460,800 个物理步的承载、手指脱离和线束接触。','',
+          '## 统一控制与旧版差异','',
+          '原控制在不同握持之间传递许可，可能在真实止口已经承载后继续重复压紧。新控制将主旋、受限复探、卸载和静稳确认放进同一抓。旧的滞停记录必须服从刚收到的轴向进给。主旋按腕部负载限制速度指令，复探不额外加紧。只有本抓传力、做功、卸载和双机观测都符合条件才允许最终撤离。','',
+          '控制依据腕力矩、编码器和指根电桥。以空座标定和量化关节角预估视野，只在开手并抬离后转向扇区中心。相机负责否决。1.028 N·m 是无手、无线束同轴台架的仿真参考。实际腕功可包含相对滑动，无法单独证明抵肩。止口、工作牙、螺套实转和本体真深度均在试后核查。','',
+          f"相比 V10，运行源码中只修改了 `finish/continuous.cpp` 与 `finish/光学接口.py`。五组加载同一执行库 `{r['library']}` 和 489 项动作表。场景改变来料和测量扰动，任务预算只允许寻键半宽、线束扭转范围与寻键时限不同。每组和旧版同来料的 13 份抓取与寻键文件逐字节一致，另 4 份仅运行用时或其关联校验值不同。独立解压核对 {p['sources']} 份源文件，{len(p['bin'])} 个重编译文件与登记一致。",'',
+          '| 工况 | 旋转段数 | 整程模拟秒 | 许可动作 | 最低有效腕矩裕量 mN·m | 100 ms 最大同窗传矩 N·m | 几何 / 摩擦 N·m | 最大轴向漂移 μm |',
+          '|---|---:|---:|---:|---:|---:|---:|---:|']
+    for row in r['cases']:
+        x=row['live'];record=next((a for a in x['torque'] if a['approved']),{})
+        g=x['released']
+        msg.append(textrow([row['title'],x['motion_slices'],fmt(x['seconds'],1),x['issued']or'—',
+             fmt(1000*g['constant_tare_headroom_Nm']if g else None,2),fmt(record.get('moment_Nm'),3),
+             fmt(record.get('from_normal_Nm'),3)+' / '+fmt(record.get('from_friction_Nm'),3),
+             fmt((x['reactions']or{}).get('max_abs_um'),3)]).lstrip())
+    msg+=['','腕矩裕量指在轨迹不变时，去皮量增加到使 50 ms 峰、运动段扭矩、腕功三个条件中任一项不再满足的最小增量。传矩在获准撤手的同一抓内对三指合成后取最高 100 ms 均值，分项使用完全相同的时间窗。闭指电机力矩没有相加到环上。','',
+          '## 数值复核与敏感性','',
+          '| 工况 | 原瞬时峰 N | ×32 N | ×64 N | 原 100 ms 峰 N | ×32 下 100 ms 峰 N |',
+          '|---|---:|---:|---:|---:|---:|']
+    for row in r['cases']:
+        x=row['live'];s=x['fine']['short'];l=x['fine']['long']
+        msg.append(textrow([row['title'],*[fmt(y,3)for y in (s[0]['mean'],s[-2]['mean'],s[-1]['mean'],l[0]['mean'],l[-1]['mean'])]]).lstrip())
+    msg+=['','两个窗口在同一正式轨迹中分别按瞬时和持续峰选出。先重放至峰前并逐字节核对，再保持电机目标和时长，单独细分积分步。局部细化用于揭示跳变和步长敏感性。它不会替换正式成绩，也不能给出实机峰值上界。','',
+          f'额外检验沿用已登记的短段起点与同一短段执行库，将未来六维测量残差整体循环移位半个记录周期。五条末段中 {new} 条完成 3 秒保持，另含三条早期或未触肩对照。八条共发现 {wrong} 次开手窗口没有持续承载却已获得撤离许可。局部片段没有加入整程统计。','',
+          '| 短段 | 复验最高单指 N | 末深度 mm | 末止口 N | 3 秒离手保持 |','|---|---:|---:|---:|---|']
+    for k in stress_cases:
+        msg.append(textrow([k['plan']['name'],fmt(max(k['peak_N'])),fmt(k['end_depth_mm'],4),fmt(k['end_stop_N']),
+             '通过'if k['three_second_hold']else ('未完成'if k['primary']else '对照，未撤手')]).lstrip())
+    images=[i for a in runs for i in a['privacy']]
+    if images:
+        msg+=['',f"共 {len(images)} 对原始同步图像。在相同原始帧上轮流移除任一台相机，所有缺帧试验均被否决。纯估计在本机重复七次的最大用时 {max(i['estimate_max_s'] for i in images):.3f} s，视野规划最大用时 {max(i['planner_s']for i in images):.3f} s。包含仿真渲染的同步回调最大用时 {max(i['capture_and_render_s']for i in images):.3f} s。同步计算期间仿真时钟暂停。真实相机的曝光、传输、超时处理与控制时限需实测。"]
+    msg+=['','## 适用范围','',
+          '五组都已用于开发。相同的控制代码跨这五组工作的证据不能换算为未知分布的通过率。仿真为 1g 地面实验室、J599 S3.0 A、插头未装针且插座无金属接触件、32 芯等效线束。实物插座状态未确认，样件摩擦、密封与约 60° 换向空程仍需标定。结果不覆盖 B、有针 C、TE、在轨或真实硬件。','',
+          '原 L 满针评分器、接触模型、硬件限制与保护逻辑未改动。无针 A 缺少 128 对接触件，即使机械完成，原评分仍为 INCOMPLETE。单握许可是本次控制算法的变化，与事后机械验收分开记录。','']
+    path=top/'结果.md';path.write_text('\n'.join(msg))
+    print(path.name,a['held'],'main trials,',new,'challenged terminal slices')
+if __name__=='__main__':assert __debug__;main(sys.argv[1])

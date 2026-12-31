@@ -41,6 +41,17 @@ def same(v,complete=True):
         if complete:
             assert r==read(top/'装载实测'/(r['name']+'.json'))
             assert r['plan']['n']==489 and r['route']['stop']=='DEPTH'
+            originals=read(BASE/'实参.json')['data']
+            prev,=[x for x in originals if x['name']==r['name']]
+            diff1={k for k in r['pickup']if prev['pickup'][k]!=r['pickup'][k]}
+            diff2={k for k in r['route']if prev['route'][k]!=r['route'][k]}
+            assert diff1<={'sample'}and diff2<={'input_file'}
+            k=r['name']+'.json';case=read(top/'入场比对'/k)
+            assert case['source']==sha(BASE/'地面/整程'/k)
+            assert case['program']==sha(HERE/'起步比对.py') and case['input']==sha(top/'装载实测'/k)
+            assert case['matched']['start/packets.npz']==r['route']['packets']
+            assert case['matched']['pickup/depth.npz']==r['pickup']['raw'] and case['fresh']
+            assert set(case['wall_time_metadata'])<={'pickup/history.csv','pickup/index.json','pickup/prefix.json','start/start.json'}
         for k in ['model','assembly','actual','fresh','scene','guard','harness','cell','name','plan']:
             y=copy.deepcopy(r)
             if k=='fresh':y['fresh']=False
@@ -120,7 +131,24 @@ def audit_case(v,a,full=True):
     assert obj('腕座净空')['relative_dofs']==0 and obj('手臂安装')['rigid_error_mm']<1e-6
     assert obj('逐帧指面')['steps']==z['steps'] and obj('全程止推')['records']==z['steps']
     assert obj('逐帧指面')['max_gap_lower_mm']<=obj('逐帧指面')['threshold_mm']
+    trials=obj('支点比对')
+    assert trials['result']==sha(path('整程'))and trials['program']==sha(HERE/'支点比对.py')
+    load=obj('同窗传矩')
+    assert load['program']==sha(HERE/'同窗传矩.py') and load['source']==sha(path('整程'))
+    for seg in load['windows']:
+        assert seg['samples']==768 and seg['max_closure_Nm']<2.e-6
+        assert abs(seg['moment_Nm']-seg['from_normal_Nm']-seg['from_friction_Nm'])<2.e-6
+    true=obj('过程证据')
+    assert true['code']==sha(HERE/'过程证据.py') and true['registered']==sha(path('整程'))
+    assert true['historical']==sha(BASE/'地面/整程'/fn)
+    assert true['loaded_reverse']==obj('反向运动')['loaded_reverse_command']
+    view=obj('深度复查')
+    assert view['program']==sha(HERE/'深度复查.py')and view['select']==sha(path('观测重算'))
+    assert all(not any(t['missing_compatibility'].values())for t in view['tests'])
     if z['mechanical_observation']:
+        assert true['first']['step']<true['permission']['first']
+        assert true['permission']['simultaneous_steps']==true['permission']['n']and not true['permission']['hand_steps']
+        assert len([row for row in load['windows']if row['approved']])==1
         assert used and z['hold']['steps']==23040 and z['departure'][0]['observed']=='CLEAR'
         assert z['clearance']['robot_pair_events']==0 and z['clearance']['cable_reserve_mm']>=0
         assert z['hand_cable']['交叠记录数']==0 and not z['cable_ledger']['geometric_overlaps']
