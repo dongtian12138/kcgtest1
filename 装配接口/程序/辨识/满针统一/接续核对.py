@@ -15,7 +15,7 @@ def measure(v,t,j,k):
         with f.open('rb')as fd:
             magic,idx,hz,count=struct.unpack('<iiii',fd.read(16))
             assert (magic,idx,hz,count)==(0x4c425236,k,7680,n)
-            a=np.frombuffer(fd.read(n*8),'<f8')
+            a=np.frombuffer(fd.read(n*8),'<f8').copy()
         assert len(a)==n
         data=mj.MjData(m);mj.mj_setState(m,data,a,st)
         return a,data.userdata.copy()

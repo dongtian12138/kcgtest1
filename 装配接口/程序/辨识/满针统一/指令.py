@@ -35,6 +35,9 @@ def trial(v,mode,s):
 def propose(v,mode):
     data=(cmodel(v)/'finish/continuous.cpp').read_text()
     if v=='P01':return trial(v,mode,data)
+    if v!='P02':
+        from 整段旋进 import variant
+        return variant(mode,data)
     from 调度 import shape
     return shape(mode,data)
 
