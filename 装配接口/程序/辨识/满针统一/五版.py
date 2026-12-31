@@ -83,7 +83,7 @@ def generate(mode):
     data[key]=controller(mode,data[key]);data[sup]=change_pinch(mode,data[sup])
     return data
 
-def build5(v,mode):
+def build5(v,mode,parent=None):
     assert fifth(v)and mode.isidentifier()
     import inspect
     import 构建
@@ -94,7 +94,13 @@ def build5(v,mode):
         assert spec(v)['mode']==mode
         print('already locked',v);return
     assert not (D/v/'整程').exists()
-    change=generate(mode);cand=change['finish/continuous.cpp']
+    if parent:
+        from 试策固化 import resolve
+        assert int(parent[1:])<int(v[1:])
+        change,origin=resolve(parent,mode)
+    else:
+        change=generate(mode);origin=None
+    cand=change['finish/continuous.cpp']
     assert not any(w in cand for w in ['trial.id','trial.scene','trial.supply','C_L','J35_SLICE','J35_BOUNDARY_IO','J35_LAST_SLICE'])
     geo=read(O/'五版几何对照.json')
     assert not geo['diff']and geo['native']==geo['accelerated']
@@ -130,10 +136,10 @@ def build5(v,mode):
         controls_vs_S5=sorted(card['changes']),settings=sha(D/v/'控制.toml'),controller_changes=sha(out/'控制差异.patch'),
         ground_control=sha(V/'统一登记.json'),reference=ref(v),bench=sha(benchmark(v)),script=sha(Path(__file__)),
         sector_evidence=sha(O/'五版几何对照.json'),release=sha(S5/'文件清单.sha256'),manifest=sha(src/'运行清单.json'),
-        unmodified_physics=True,brake_scale=ref(v)))
+        unmodified_physics=True,brake_scale=ref(v),promoted=origin))
     print('locked',v,mode,spec(v)['root'])
 
 if __name__=='__main__':
     assert __debug__
     if len(sys.argv)==2:print('files',len(generate(sys.argv[1])))
-    else:build5(*sys.argv[1:3])
+    else:build5(*sys.argv[1:])

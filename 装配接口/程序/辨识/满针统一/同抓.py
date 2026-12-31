@@ -4,7 +4,19 @@ from 试段 import *
 def from_probe(v,t,parent,start,last,j,end,mode):
     u,g,out=paths(v,t)
     point,origin,_=points(v,t,start,last,parent)
-    shared=read(point/'登记.json')
+    if not point.exists():
+        # The continuation replays a hold, exactly one slot after its
+        # original pilot began. Use only that earlier registration.
+        point=D/v/'后继'/parent/idname(t,start,last)
+        origin=point/'记录';stub=read(point/'登记.json')
+        assert not stub['grade'] and stub['t']==t and stub['method']==parent
+        doc=O/v/'试段'/parent/(idname(t,start-1,start+4)+'.json')
+        assert sha(doc)==stub['previous']
+        shared=read(doc)['plan']
+        assert shared['program']==stub['profile']
+        shared=dict(shared,inputs=stub['inputs'])
+    else:
+        shared=read(point/'登记.json')
     assert shared['parent']==v and shared['case']==t and not shared['scored']
     assert start<=j<=last and j<=end
     f=origin/f'trace.csv.at_{j}'

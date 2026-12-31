@@ -3,6 +3,15 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode=='cushion':
+        from 三指分担 import cushion
+        return cushion(src)
+    if mode in ('acquire','settle'):
+        from 整段旋进 import acquire_guard
+        return acquire_guard(src)
+    if mode=='tactile':
+        from 整段旋进 import tactile_header
+        return tactile_header(src)
     if mode in ('light','weakest','responsive','efficiency'):return light_header(change_pinch('retain',src))
     if mode not in ('passive','spring_hold','preload','continue_grip','qualify','measured','brake','discrete','damped','retain','soft_stop'):return src
     k='inline thread_local bool flat_finish=false;'

@@ -36,4 +36,200 @@ def sector(s):
 
 def variant(mode,s):
     if mode=='sector':return sector(s)
+    if mode=='repeat_pose':return repeat_pose(s)
+    if mode=='register_land':return register_land(s)
+    if mode=='maintain':return keep_traction(s)
+    if mode=='level':return level(s)
+    if mode=='tactile':return tactile(s)
+    if mode=='swivel':return swivel(s)
+    if mode=='cushion':return swivel(s)
+    if mode=='equalize':
+        from 三指分担 import equalize
+        return equalize(swivel(s))
+    if mode=='acquire':return acquire(s)
+    if mode=='recovery':
+        from 再握 import recovery
+        return recovery(s)
+    if mode=='distribute':
+        from 切向分配 import distribute
+        return distribute(s)
+    if mode=='settle':
+        from 握内停驻 import settle
+        return settle(s)
     raise KeyError(mode)
+
+def repeat_pose(s):
+    # A measured angle alone cannot reproduce a driving grasp. Save
+    # the centre correction in the hand coordinates used by the Hall
+    # observer, consuming it only while the fingers are open.
+    s=once(s,'        double wrist=0.;','''        double wrist=0.;
+        tripod::V eccentricity{};''')
+    u='wrist=roll;useful=true;'
+    assert s.count(u)==2
+    s=s.replace(u,'wrist=roll;eccentricity=e.ecc;useful=true;')
+    k='        Vec start=a.goal;'
+    s=once(s,k,'''        tripod::V active_offset{};
+        if(mode==3 && engaged && r[7]>0. && channel.valid && mark.high &&
+           touch.useful && !reg.active && !bridge.bad && !reg.off_crown){
+            auto target=a.goal;
+            target[5]=window_start;
+            const auto cmd=channel.command(target,1.);
+            const auto p=tripod::apply(tripod::rot(channel.offset),touch.eccentricity,true);
+            // Respect the same radial range as the registration filter.
+            const auto x=tripod::apply(tripod::rot(cmd),p);
+            for(int i=0;i<2;++i)
+                active_offset[i]=tripod::bound(reg.adjust[i]+x[i],1.5)-reg.adjust[i];
+        }
+'''+k)
+    return once(s,'start[k]+ramp*(reg.anchor[k]+reg.adjust[k]-start[k]);',
+         'start[k]+ramp*(reg.anchor[k]+reg.adjust[k]+active_offset[k]-start[k]);')
+
+def keep_traction(s):
+    # On an uninterrupted, supported grip, apply the same motor and
+    # optical limits as the first grip instead of a scheduled stroke cap.
+    k='''                    const double wanted=sweep_limit+(steering[0]==1.?last_unload[10]:0.);
+                    const double extent=std::min({motor,cable,wanted});'''
+    return once(s,k,'''                    const double extent=steering[0]==1.?std::min(motor,cable):
+                        std::min({motor,cable,sweep_limit});''')
+
+def register_land(s):
+    # Lift and unload remain coupled. Use half the known axial free
+    # travel as the geometrical allowance for migration off the ridge.
+    # The enclosing flange and hand receive a separate mesh check.
+    k='27.8000'
+    assert s.count(k)==4
+    return keep_traction(s.replace(k,'(27.8+article::half)'))
+
+def level(s):
+    # A small angular admittance about the contact plane can redistribute
+    # axial traction without trying to increase common pressure. All
+    # estimators and over-load responses remain active.
+    s=keep_traction(s)
+    k='            double drive_fraction=1.;'
+    s=once(s,k,k+'''
+            tripod::V centre_shift{};''')
+    k='                rotation=r[2]*ramp;'
+    s=once(s,k,k+'''
+                if(flat && support && touch.useful && !touch.lost && !reg.active &&
+                   !bridge.bad && tripod::min3(bridge.smooth)>bridge.band()){
+                    // At the three symmetric pad radii, raising a pad
+                    // by du = -R*t[i].dtheta unloads its axial reaction.
+                    // Distribute the same wrist admittance over the fingers.
+                    const auto Z=reg.model.axial;
+                    tripod::V omega{};
+                    for(int h=0;h<3;++h){
+                        const double excess=Z[h]-tripod::avg(Z);
+                        const double rate=-(2./(3.*tripod::radius))*(.26/3.)*excess;
+                        omega=tripod::sum(omega,tripod::scale(rate,tripod::t[h]));
+                    }
+                    omega=tripod::apply(tripod::rot(sensor.q),
+                          tripod::apply(tripod::rot(channel.offset),omega,true));
+                    // Limit the differential stroke to two position ticks.
+                    const double radius=.20/tripod::radius;
+                    tripod::V next={a.goal[3]+dt*omega[0],a.goal[4]+dt*omega[1],0.};
+                    next=tripod::scale(std::min(1.,radius/std::max(1.e-12,tripod::norm(next))),next);
+                    centre_shift={-42.6*(next[1]-a.goal[4]),42.6*(next[0]-a.goal[3]),0.};
+                    a.goal[3]=next[0];a.goal[4]=next[1];
+                }''')
+    k='                    a.goal[k]+=dt*std::clamp(speed,-4.,4.);'
+    s=once(s,k,'                    a.goal[k]+=dt*std::clamp(speed+centre_shift[k]/dt,-4.,4.);')
+    k='                if(spread)a.goal[2]=start[2]-ramp*tripod::hover;'
+    return once(s,k,'''                // Recover the nominal wrist angle only as the open hand
+                // retracts, before acquiring the next registration.
+                if(open_test && flat){
+                    a.goal[3]=start[3]*(1.-ramp);a.goal[4]=start[4]*(1.-ramp);
+                    a.goal[0]+=42.6*start[4]*ramp;
+                    a.goal[1]-=42.6*start[3]*ramp;
+                }
+'''+k)
+
+def tactile_header(s):
+    # Use the service preload to acquire the texture, then the separate
+    # stored displacement command in the existing sustained grasp.
+    return once(s,'if(turn)nominal=19.6;',
+                'if(turn)nominal=braced?19.6:.55/(3.*mu*radius*.001);')
+
+def tactile(s):
+    s=keep_traction(s)
+    # As traction appears the clamp can recover, but the hand may not
+    # continue to increase angular effort when force margin diminishes.
+    k='(tripod::limit-26.2),0.,1.);'
+    return once(s,k,'(tripod::limit-(touch.useful?26.2:21.4)),0.,1.);')
+
+def swivel(s):
+    # The two lateral digits share ONE palm actuator. A small negative
+    # swivel transfers forward displacement from F1 to F3 and draws both
+    # pads inward. Retire that radial component with the calibrated ratio.
+    s=keep_traction(s)
+    k='                guards.write((const char*)&rcv,sizeof(rcv));'
+    return once(s,k,'''                if(flat && support && touch.useful && !touch.lost &&
+                   !reg.active && !bridge.bad && tripod::min3(bridge.smooth)>bridge.band()){
+                    const auto& e=reg.model;
+                    const double lateral1=e.side[2]-tripod::mu*e.normal[2];
+                    const double lateral3=e.side[0]-tripod::mu*e.normal[0];
+                    const double baseline=service()/(.003*tripod::radius);
+                    constexpr double range=2.*(.45*3.141592653589793/180.);
+                    const double aim=range*tripod::bound((lateral1-lateral3)/baseline,1.);
+                    const double offset=d->ctrl[7]-palm0;
+                    const double velocity=tripod::bound((aim-offset)/(4.*.045),transport*rad);
+                    const double change=velocity*tripod::dt;
+                    d->ctrl[7]+=change;
+                    for(int h:{0,2}){
+                        // Never increase squeeze or counter the fast relief.
+                        const double relief=std::min(0.,change*9.31/162.82);
+                        load_report.act[h]=std::max(.545,load_report.act[h]+relief);
+                    }
+                }
+                if(open_test && flat && !reg.active && !bridge.bad)
+                    d->ctrl[7]=palm0+smooth(age/r[1])*(60.*rad-palm0);
+'''+k)
+
+def acquire_guard(s):
+    k='inline thread_local bool braced=false;'
+    s=once(s,k,k+'\ninline thread_local double acquisition_target=0.;')
+    k='                    if(turn)nominal=19.6;'
+    s=once(s,k,'                    if(turn)nominal=acquisition_target>0.?acquisition_target:19.6;')
+    k='                        v=bound((gap-(x.old[k]-x.q[k]))/(4.*tau),approach);'
+    return once(s,k,'''                        const double acquire=sense<.55/(3.*mu*radius*.001)?tau:4.*tau;
+                        v=bound((gap-(x.old[k]-x.q[k]))/acquire,approach);''')
+
+def acquire(s):
+    s=keep_traction(s)
+    k='        double brake_start=-1.;'
+    s=once(s,k,k+'''
+        // There is no nut or depth measurement. Use the registered
+        // motion only to decide when to acquire on the lighter setting.
+        const bool survey=flat && support && mark.advance>=14.605-7.85;
+        double capture=0.;''')
+    k='                const double moving=std::max(0.,age-build_time);'
+    s=once(s,k,k+'''
+                if(survey && delivered && !touch.useful){
+                    // Turn lightly until all pads show leverage in excess
+                    // of a smooth cylinder. Slow into the facet as the
+                    // missing traction develops, instead of increasing
+                    // compression in a one-sided slip.
+                    const auto& e=reg.model;
+                    double least=1.;
+                    for(int h=0;h<3;++h)
+                        least=std::min(least,(e.side[h]-3.*reference.sm/(tripod::radius*.001))/
+                                                      std::max(1.,e.normal[h]));
+                    capture=smooth((least-tripod::mu)/(1.-tripod::mu));
+                }''')
+    k='                motion_rate=speed;' if '                motion_rate=speed;'in s else '                a.goal[5]=start[5]-rad*r[2]*ramp;'
+    # Rate changes both the lead term and commanded wrist motion.
+    s=once(s,k,'''                if(survey && !touch.useful){
+                    const double scale=1.-capture*(1.-tripod::mu);
+                    speed*=scale;
+                    const double debited=(1.-scale)*(ramp-rotation/r[2]);
+                    removed+=debited;
+                    ramp-=debited;
+                }
+'''+k)
+    k='                load_report=reg.update(rcv);'
+    s=once(s,k,'''                tripod::acquisition_target=0.;
+                if(survey && !touch.useful){
+                    const double light=service()/(.003*tripod::radius*std::sqrt(tripod::mu));
+                    tripod::acquisition_target=light+capture*(19.6-light);
+                }
+'''+k)
+    return s

@@ -1,0 +1,32 @@
+"""Promote one bounded program to a fresh ground candidate. No solver
+state, action sequence, camera frame or controller history is reused.
+Reconstruct the complete S5 adapter before applying the pilot change."""
+from 公用 import *
+def resolve(parent,mode):
+    from 五版 import generate
+    from 试段 import control
+    from 持握 import change_pinch
+    assert fifth(parent)and mode.isidentifier()
+    old=spec(parent)
+    pilot=D/parent/'短测库'/mode
+    trial=read(pilot/'build.json')
+    assert trial['mode']==mode and trial['base']==sha(O/parent/'定版.json')
+    assert trial['binary']==sha(pilot/'slice.so')and trial['bounded']==sha(pilot/'slice.cpp')
+    data=generate('efficiency')
+    base=cmodel(parent)
+    key='finish/continuous.cpp';sup='control/load_guard.hpp'
+    for k,x in data.items():
+        if k not in {key,sup}:
+            assert (base/k).read_text()==x,k
+    current=(base/sup).read_text()
+    data[key]=control(parent,mode)
+    data[sup]=change_pinch(mode,current)
+    h={k:hashlib.sha256(data[k].encode()).hexdigest()for k in [key,sup]}
+    assert h[key]==trial['program']and h[sup]==trial.get('regulator',sha(base/sup))
+    assert key in old['assembly']and sup in old['assembly']
+    assert not any(token in data[key]+data[sup]for token in [
+        'J35_SLICE','J35_LAST_SLICE','J35_BOUNDARY_IO','trial.id','C_L','J35_INLET_TRACE','J599_INLET_TRACE','F_ORBIT_LEDGER'])
+    return data,dict(parent=parent,trial=trial,assembly=h,base=old['root'],check=sha(Path(__file__)))
+if __name__=='__main__':
+    assert __debug__
+    print(resolve(*sys.argv[1:3])[1]['assembly'])

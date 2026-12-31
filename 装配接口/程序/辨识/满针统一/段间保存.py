@@ -29,4 +29,8 @@ def instrument(c):
         }'''
     if 'probe_ticks=0' in c:
         extra=extra.replace('touch.wrist,touch.positive','touch.probe_ticks,touch.wrist,touch.positive')
+    if 'tripod::V eccentricity{};'in c:
+        extra=extra.replace('touch.wrist,touch.positive','touch.eccentricity,touch.wrist,touch.positive')
+    if 'double origin=0.,usable_angle='in c:
+        extra=extra.replace('touch.wrist,touch.positive','touch.origin,touch.usable_angle,touch.best_margin,touch.continuous,touch.trail,touch.sum_margin,touch.wrist,touch.positive')
     return once(c,k,extra)

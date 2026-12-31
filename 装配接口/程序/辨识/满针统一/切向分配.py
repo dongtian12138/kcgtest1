@@ -1,0 +1,39 @@
+"""Closed-loop drive velocity in the three tangential coordinates.
+The wrist and opposed swivels are already actuated. Force reconstruction
+and hard trip logic are unchanged. No actual contact normal is an input."""
+from 指令 import once
+def distribute(s):
+    from 整段旋进 import keep_traction
+    return balance(keep_traction(s))
+
+def balance(s):
+    s=once(s,'            double drive_fraction=1.;','''            double drive_fraction=1.;
+            double turning_speed=0.;''')
+    k='                a.goal[5]=start[5]-rad*r[2]*ramp;'
+    s=once(s,k,'                turning_speed=speed;\n'+k)
+    k='''                    const double speed=actual-a.goal[k]+2.*track+.45*shear;'''
+    s=once(s,k,'''                    double speed=actual-a.goal[k]+2.*track+.45*shear;
+                    if(flat && support && touch.useful && !touch.lost && !bridge.bad){
+                        // The observed excess over smooth Coulomb resistance
+                        // is evidence of mechanical purchase only. Favour it
+                        // for drive unless the same digit is already loaded.
+                        const auto& e=reg.model;
+                        tripod::V planar{};
+                        for(int h=0;h<3;++h){
+                            const double cone=tripod::mu*std::max(1.,e.normal[h]);
+                            const double weight=std::clamp((e.side[h]-cone)/cone,0.,1.);
+                            const double room=std::clamp((tripod::limit-e.risk[h])/
+                                                        (tripod::limit-21.4),0.,1.);
+                            planar=tripod::sum(planar,tripod::scale(weight*room,tripod::t[h]));
+                        }
+                        // The three tangents sum to zero. The minimum norm
+                        // planar component affects only the load differences.
+                        const auto inertial=tripod::apply(tripod::rot(sensor.q),
+                             tripod::apply(tripod::rot(channel.offset),planar,true));
+                        const double lift=-(2./3.)*rad*turning_speed*tripod::radius*inertial[k];
+                        // Keep the unloaded reference. Clip the drift term
+                        // to a single calibrated rib opening on either side.
+                        const double rim=tripod::radius*rad*1.84;
+                        speed=actual-a.goal[k]+lift+2.*(track-tripod::bound(track,rim));
+                    }''')
+    return s
