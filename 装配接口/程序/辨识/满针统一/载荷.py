@@ -3,6 +3,7 @@ No field produced here is used by the online control procedure."""
 from 进度 import *
 from 受力全窗 import worst
 def blocks(trial,meter=None):
+    grip_half=half(trial.relative_to(D).parts[0])
     pr=trial/'finish'if meter else trial;bp=pr/('trajectory.csv' if meter else 'trace.csv')
     g=meter or trial
     rows=lines(bp.with_suffix('.csv.forces'))
@@ -37,7 +38,7 @@ def blocks(trial,meter=None):
             ids=(ring[:,ix]>0.)&(total[:,ix]==ring[:,ix])
             w=ring[ids,ix]
             if not len(w):return None
-            height=q[ids,ix,2]/w+times[k-1:v-1,29][ids]-.5
+            height=q[ids,ix,2]/w+times[k-1:v-1,29][ids]-grip_half
             order=height.argsort();ordw=np.cumsum(w[order]);norm=ordw[-1]
             center=height[order[np.searchsorted(ordw,np.array([.05,.50,.95])*norm)]]
             return dict(center_mm=center.tolist(),nominal_land_or_shoulder_fraction=float(w[(height>=7.54)&(height<16.28)].sum()/norm),

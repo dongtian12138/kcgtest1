@@ -61,6 +61,28 @@ def shape(mode,s):
     if mode in ('measured','brake'):
         from 持握 import torque_brake
         return torque_brake(shape('qualify'if mode=='measured'else'continue_grip',s))
+    if mode in ('discrete','damped'):
+        from 持握 import discrete,bleed
+        y=discrete(shape('measured',s))
+        return y if mode=='discrete' else bleed(y)
+    if mode=='retain':
+        from 复位 import preserve
+        return preserve(shape('discrete',s))
+    if mode=='soft_stop':
+        from 持握 import final_rate
+        return final_rate(shape('retain',s))
+    if mode=='light':
+        from 持握 import light
+        return light(shape('retain',s))
+    if mode=='weakest':
+        from 持握 import weakest
+        return weakest(shape('light',s))
+    if mode=='responsive':
+        from 持握 import measured_support
+        return measured_support(shape('light',s))
+    if mode=='efficiency':
+        from 持握 import efficiency
+        return efficiency(shape('responsive',s))
     raise KeyError(mode)
 
 def pace(s):

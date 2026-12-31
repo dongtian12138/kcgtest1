@@ -29,6 +29,9 @@ def tool(v,mode):
     lib=where/'slice.so';c=where/'slice.cpp'
     with (where/'lock').open('a')as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        if 'struct LastGrip {'in cut and (not lib.exists() or 'J35_BOUNDARY_IO' in c.read_text()):
+            from 段间保存 import instrument
+            cut=instrument(cut)
         from 持握 import change_pinch
         stock=(m/'control/load_guard.hpp').read_text()
         desired=change_pinch(mode,stock)
@@ -72,6 +75,7 @@ def call(m,u,target,at,lib):
     os.environ.update(J35_WINDOW_THREAD='1',J35_BEARING_LOG=str(target/'bearing.f64'),J35_REPLAY_DISPLAY=str(W/'交付件/校正双环境/回放数据'))
     for x in ['KCG_ORIGINAL','J35_COMPARE_MOTOR','F_ORBIT_LEDGER','F_ORBIT','J35_REPLAY_END','F_LESS_SUPPORT']:os.environ.pop(x,None)
     if (u/'orbit.json').exists():os.environ['F_ORBIT_LEDGER']=str(target/'orbit.f64')
+    if fifth(m.parents[1].name):os.environ['J599_INLET_TRACE']=str(target/'inlet.f64')
     os.chdir(m)
     local['run'](m,u,target,at,4,lib)
     assert ctypes.CDLL(None).fflush(None)==0
@@ -86,7 +90,9 @@ def launch(v,t,j,last,mode):
     assert earlier and int(earlier[-1]['index'])<j
     # P01 has no independent stored seal flags. Limit pilot initial states
     # to the loading side, or replay from before first shoulder crossing.
-    if 'p.interface.reversed[n]'not in (m/'finish/station.hpp').read_text():
+    if fifth(v):
+        assert spec(v)['physical_history']==1016 and 'mjSTATE_INTEGRATION'in (m/'finish/station.hpp').read_text()
+    elif 'p.interface.reversed[n]'not in (m/'finish/station.hpp').read_text():
         assert all(float(r['max_stop'])==0. for r in earlier)
         assert max(float(r['max_depth']) for r in earlier)<15.0114
     prior=sum(r['record']=='turn'and float(r['command_deg'])<0 for r in past if int(r['index'])<j)

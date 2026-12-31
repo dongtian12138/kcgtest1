@@ -3,18 +3,18 @@ the controller. Group normal load and axial signed force stay separate."""
 from 公用 import *
 import numpy as np
 from 进度 import raw,lines
-def bench():
+def bench(v='P02'):
     import pandas as pd
-    p=S4/'验证/插芯/C_插芯.csv'
+    p=package(v)/'验证/插芯/C_插芯.csv'
     a=pd.read_csv(p)
     xyz={}
-    for k,v in [('first_spring',a[a.pin_N>0].iloc[0]),('max_spring',a.loc[a.pin_N.idxmax()]),
+    for k,entry in [('first_spring',a[a.pin_N>0].iloc[0]),('max_spring',a.loc[a.pin_N.idxmax()]),
               ('first_128',a[a.pairs==128].iloc[0]),('first_seal',a[a.seal_N>0].iloc[0]),
               ('first_shield',a[a.shield_N>0].iloc[0]),('nominal',a.iloc[int((a.D_mm-15.0114).abs().argmin())])]:
-        xyz[k]=v.to_dict()
-    data=dict(model=sha(B/'model_provenance.json'),method=sha(Path(__file__)),input=sha(p),
-              arm='none',speed_mm_s=1.,fixed_coaxial=True,positions=xyz,source='S4/C')
-    write(O/'插芯曲线.json',data)
+        xyz[k]=entry.to_dict()
+    data=dict(model=sha(published(v)/'model_provenance.json'),method=sha(Path(__file__)),input=sha(p),
+              arm='none',speed_mm_s=1.,fixed_coaxial=True,positions=xyz,source=model_tag(v))
+    write(O/('五版插芯曲线.json' if fifth(v)else'插芯曲线.json'),data)
     print([(k,round(v['D_mm'],5),round(v['total_N'],2))for k,v in xyz.items()])
     return data
 def compute(v,t,save=False):

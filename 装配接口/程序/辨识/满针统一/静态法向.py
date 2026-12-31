@@ -60,7 +60,7 @@ def test(v,t,j,step=0.25):
             radius=np.linalg.norm(tangent)
             co=float(sign*c.frame[:3]@tangent/radius)
             norm=float(sign*c.frame[:3]@axis)
-            rows.append((float(c.dist),co,norm,float(radius),float(-axis@off-.5)))
+            rows.append((float(c.dist),co,norm,float(radius),float(-axis@off-half(v))))
         return rows
     angles=np.arange(0.,45.,step)
     arr=[]

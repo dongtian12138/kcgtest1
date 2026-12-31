@@ -98,3 +98,48 @@ def recall(s):
         }
 '''+k)
     return s
+
+def preserve(s):
+    """Prefer a full repeat of the interrupted band, so that each real
+    digit can recontact its own profile. The movable digits and the fixed
+    one need not be interchangeable. Include the last rolling test as a
+    source of approach orientation only. No seat evidence is carried over."""
+    s=once(s,'        int positive=0,falling=0;', '''        int positive=0,falling=0,probe_ticks=0;
+        void probe(const tripod::Estimate& e,double roll,double torque,
+                   double service,double noise){
+            bool available=torque>service;
+            for(int i=0;i<3;++i)
+                available=available && e.side[i]-tripod::mu*e.normal[i]>noise;
+            probe_ticks=available?probe_ticks+1:0;
+            if(probe_ticks>=24){wrist=roll;useful=true;}
+        }''')
+    k='                        test.observe(F,T,packet.roll,bridge.raw);'
+    s=once(s,k,'''                        if(flat && !reg.active && !bridge.bad && !test.violation &&
+                            test.n<transfer_j::length-24)
+                            touch.probe(reg.model,sensor.q[5],T,service(),
+                                         3.*reference.sm/(tripod::radius*.001));
+'''+k)
+    i=s.index('                    double prefer=touch.useful?')
+    j=s.index('                    window_start=channel.center+',i)
+    s=s[:i]+'''                    double prefer=prev+.5*spacing;
+                    if(touch.useful){
+                        const double saved=(touch.wrist-channel.center)/rad;
+                        const double full=360./8.;
+                        prefer=saved+full*std::floor((hi-saved)/full);
+                    }else if(prefer>hi)prefer=prev-.25*spacing;
+                    if(prefer<lo+travel)prefer+=spacing*std::ceil((lo+travel-prefer)/spacing);
+                    if(prefer>hi)prefer-=spacing*std::ceil((prefer-hi)/spacing);
+'''+s[j:]
+    k='        Vec start=a.goal;'
+    return once(s,k,'''        std::array<double,COL> rewind{};
+        if(mode==3 && engaged && r[7]>0. && mark.high && touch.useful && channel.valid){
+            // Keep the scheduled maximum speed when returning through
+            // more than one nominal open-hand sweep.
+            const double length=std::abs(window_start-a.goal[5])/rad;
+            if(length>r[7]){
+                std::copy_n(r,COL,rewind.begin());
+                rewind[1]=r[1]*length/r[7];r=rewind.data();
+                N=std::lround(r[1]/dt);
+            }
+        }
+'''+k)

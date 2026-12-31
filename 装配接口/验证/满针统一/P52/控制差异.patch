@@ -1,0 +1,532 @@
+--- G14/finish/continuous.cpp
++++ P52/finish/continuous.cpp
+@@ -266,7 +266,7 @@
+     };
+     LoadTest approach_window{},pulse_window{};
+     double planned_extent=0.;
+-    constexpr double fixture_reference=1.028000;
++    constexpr double fixture_reference=1.676000;
+     std::ofstream vote(std::string(log)+".qualification");
+     vote.exceptions(std::ios::badbit|std::ios::failbit);
+     vote<<"turn,step,condition,prior,eligible,total_capacity,balanced_capacity,early,above_work,old_vote,retry,stop,current,reverse_count,reduce_support,settle_blocks,request_support,beyond_detent,ambiguous,pressure_test,observed_decrease,delta_load_N,approach_peak_Nm,pulse_peak_Nm,required_Nm,actual_work_J,required_J,moving_Nm,reference_Nm,extent_deg,approach_n,challenge_n\n"<<std::setprecision(16);
+@@ -327,6 +327,35 @@
+     int extra_settle=0;
+     bool reverse_next=false,reverse_done=false,loaded_drag=false;
+     GripReserve reserve_guard{};
++    // Grip memory is consumed during the open return. Nothing from a
++    // preceding action is needed after the next main drive has begun.
++    struct LastGrip {
++        double wrist=0.;
++        bool useful=false,lost=false;
++        int positive=0,falling=0,probe_ticks=0;
++        void probe(const tripod::Estimate& e,double roll,double torque,
++                   double service,double noise){
++            bool available=torque>service;
++            for(int i=0;i<3;++i)
++                available=available && e.side[i]-tripod::mu*e.normal[i]>noise;
++            probe_ticks=available?probe_ticks+1:0;
++            if(probe_ticks>=24){wrist=roll;useful=true;}
++        }
++        void sample(const tripod::Estimate& e,double roll,double observed,
++                    double service,double noise,bool met){
++            bool share=true;
++            for(int i=0;i<3;++i)
++                share=share && e.side[i]>tripod::mu*e.normal[i]+noise;
++            positive=share && observed>service?positive+1:0;
++            if(positive>=24 && !lost){
++                wrist=roll;useful=true;
++            }
++            // A high resistance on one pad is not a three-point hold.
++            const double cone=.001*3.*tripod::mu*tripod::radius*tripod::avg(e.normal);
++            falling=useful && observed<std::max(cone,service)?falling+1:0;
++            if(falling>=24 && !met)lost=true;
++        }
++    } touch;
+     bool early_brake=false,abort_clear=false;
+     for(int i=0;i<count;i++){
+         const auto* action=table+i*COL;
+@@ -364,7 +393,7 @@
+     std::ofstream gap_log(std::string(log)+".gap");
+     gap_log<<"open,reacquire,repeated,clear,alarm,reliable,work,permit"<<std::endl;
+     int shoulder=-1;
+-    if(at && table[at*COL]==6. && mark.high && mark.bearing && mark.chosen==26.6)shoulder=at;
++    if(at && table[at*COL]==6. && mark.high && mark.bearing && (mark.chosen==26.6||mark.chosen==27.8000))shoulder=at;
+     std::ofstream pairs(std::string(log)+".pair");
+     pairs<<"open,turn,step,moving,stationary,prior_work,work,ok,regular,opposite,permission"<<std::setprecision(16)<<std::endl;
+     double moving_estimate=0.;
+@@ -375,7 +404,7 @@
+         // The axial registration has finished before the next closure.
+         // No high grip is entered while in backoff or guard recovery.
+         if(shoulder>=0 && j==shoulder-2){
+-            if(!mark.high || mark.chosen!=26.6 || reverse_next || !mark.bearing || reg.off_crown)
++            if(!mark.high || (mark.chosen!=26.6 && mark.chosen!=27.8000) || reverse_next || !mark.bearing || reg.off_crown)
+                 throw std::runtime_error("invalid open regrasp");
+         }
+         const bool flat=shoulder>=0 && j>=shoulder-2 && j<=shoulder+5;
+@@ -441,6 +470,33 @@
+             rescue.stroke[12]+=std::abs(rescue.stroke[2])*7.62/360.;
+             r=rescue.stroke.data();reverse_done=true;reverse_next=false;
+         }
++        std::array<double,COL> engage{};
++        if(mode==6 && !engaged && r[2]>0. && channel.valid && steering[0]==1.){
++            const auto* data=p.servo.m;
++            const double* bound=data->numeric_data+data->numeric_adr[mj_name2id(data,mjOBJ_NUMERIC,"soft_rad")];
++            const double q7=p.servo.enc->qpos[6];
++            const double available=std::min(28.+(a.goal[5]-channel.center)/rad,
++                                            (bound[13]-q7)/rad-4.);
++            if(available>r[2]){
++                std::copy_n(r,COL,engage.begin());
++                engage[1]*=available/r[2];
++                engage[2]=available;
++                r=engage.data();N=std::lround(r[1]/dt);
++            }
++        }
++        std::array<double,COL> bounded{};
++        if(mode==6 && engaged && r[2]>0. && channel.valid){
++            const auto* arm=p.servo.m;
++            const auto* soft=arm->numeric_data+arm->numeric_adr[mj_name2id(arm,mjOBJ_NUMERIC,"soft_rad")];
++            const double motor=(soft[13]-p.servo.enc->qpos[6])/rad-4.;
++            const double edge=steering[0]==2.?.5*table[j*COL+2]:28.;
++            const double available=std::min(motor,edge+(a.goal[5]-channel.center)/rad);
++            if(available<r[2]-1.e-8){
++                if(available<=last_unload[10])throw std::runtime_error("insufficient measured stroke");
++                std::copy_n(r,COL,bounded.begin());
++                bounded[1]*=available/r[2];bounded[2]=available;r=bounded.data();N=std::lround(r[1]/dt);
++            }
++        }
+         std::array<double,COL> working{};
+         if(mode==6 && r[2]>0. && flat && clamp.challenge.active &&
+            !clamp.challenge.violation && clamp.challenge.moving.n==180 &&
+@@ -450,6 +506,13 @@
+             working[1]*=std::sqrt(extent/r[2]);working[2]=extent;
+             r=working.data();N=std::lround(r[1]/dt);
+         }
++        std::array<double,COL> paced{};
++        if(mode==6 && flat && r[2]>0.){
++            const double pace=1.875*transfer_j::stroke/transfer_j::move_s;
++            std::copy_n(r,COL,paced.begin());
++            paced[1]=std::max(r[1],(r[2]-last_unload[10])/pace+transfer_j::move_s);
++            r=paced.data();N=std::lround(r[1]/dt);
++        }
+         if(mode==6 || (mode==9 && j>0 && table[COL*(j-1)]==6)){
+             std::string key=std::string(log)+".at_"+std::to_string(j);
+             Station(key,false).visit(j,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);
+@@ -461,7 +524,7 @@
+             engaged=true;
+             z_origin=sensor.q[2];z_reference=a.goal[2];
+         }
+-        if(mode==6){grasp_pose=a.goal;recover=false;}
++        if(mode==6){grasp_pose=a.goal;recover=false;touch={};}
+         // The grip forecast uses a measured advance and the absence of
+         // lost purchase. The retained output slots below contain only
+         // the stop reason and encoder displacement, never a simulated depth.
+@@ -487,6 +550,9 @@
+         const double thrust=mode==6?(support?(flat?5.:24.):r[3]):0.;
+         double build_time=support?3.:0.;
+         bool building=support;
++        const bool consolidate=mode==0 && flat && release.armed &&
++            j==release.station+1 && attained() && !reg.active && !bridge.bad;
++        tripod::fresh_proof=flat && support;
+         N+=int(std::lround(build_time/dt));
+         if(mode==12)mark.begin(a.goal[2],a.digits);
+         if(release.station>=0 && j==release.station+3 && (mode==2||mode==7)){
+@@ -535,6 +601,45 @@
+             if(rescue.shift<0.)sense=-1.;
+             else if(rescue.shift==0. && grasp_pose[5]<channel.center)sense=-1.;
+             window_start=channel.center+sense*.5*r[7]*rad;
++            if(sense>0. && channel.valid && mark.high && mark.bearing && !reg.active &&
++                !reg.off_crown && !bridge.bad && (touch.useful||clamp.challenge.active)){
++                // Work only within the registered cable and wrist ranges.
++                const auto* arm=p.servo.m;
++                const auto* soft=arm->numeric_data+arm->numeric_adr[mj_name2id(arm,mjOBJ_NUMERIC,"soft_rad")];
++                const double now=(a.goal[5]-channel.center)/rad,q=p.servo.enc->qpos[6];
++                const double edge=steering[0]==2.?.5*r[7]:28.;
++                const double hi=std::min(edge,now+(q-soft[12])/rad-4.);
++                const double lo=std::max(-edge,now-(soft[13]-q)/rad+4.);
++                const double travel=std::min(r[7],12.+last_unload[10]);
++                // Returning to the last supported angle is only a prediction.
++                // If necessary use an equivalent scallop sector. An
++                // unproductive landing changes phase on the next open return.
++                if(hi-lo>=travel){
++                    const double spacing=360./(3.*8.);
++                    const double prev=(grasp_pose[5]-channel.center)/rad;
++                    double prefer=prev+.5*spacing;
++                    if(touch.useful){
++                        const double saved=(touch.wrist-channel.center)/rad;
++                        const double full=360./8.;
++                        prefer=saved+full*std::floor((hi-saved)/full);
++                    }else if(prefer>hi)prefer=prev-.25*spacing;
++                    if(prefer<lo+travel)prefer+=spacing*std::ceil((lo+travel-prefer)/spacing);
++                    if(prefer>hi)prefer-=spacing*std::ceil((prefer-hi)/spacing);
++                    window_start=channel.center+rad*std::clamp(prefer,lo+travel,hi);
++                }else if(hi>=lo)window_start=channel.center+hi*rad;
++                else throw std::runtime_error("no wrist corridor");
++            }
++        }
++        std::array<double,COL> rewind{};
++        if(mode==3 && engaged && r[7]>0. && mark.high && touch.useful && channel.valid){
++            // Keep the scheduled maximum speed when returning through
++            // more than one nominal open-hand sweep.
++            const double length=std::abs(window_start-a.goal[5])/rad;
++            if(length>r[7]){
++                std::copy_n(r,COL,rewind.begin());
++                rewind[1]=r[1]*length/r[7];r=rewind.data();
++                N=std::lround(r[1]/dt);
++            }
+         }
+         Vec start=a.goal;
+         auto old=a.digits;
+@@ -560,10 +665,16 @@
+         const double held_start=sensor.q[2], twist_start=sensor.q[5];
+         double advance=0.,rotation=0.,jam=0.,previous_ramp=0.,removed=0.;
+         double brake_start=-1.;
++        constexpr double transport=1.875*transfer_j::stroke/transfer_j::move_s;
++        bool carrying=false;
++        double carry_until=0.;
++        double measured_start=-1.;
+         // Four time constants of the common wrist filter. Integrate a
+         // smooth decreasing rate over that interval. Its integral is
+         // exactly half the interval, so command distance is preserved.
+-        const double brake_time=std::min(4.*.045,mode==6?r[8]:0.);
++        double brake_time=std::min(4.*.045,mode==6?r[8]:0.);
++        double short_load[6]{},recent_sum=0.;
++        int recent_packets=0;
+         ledger.phase={};
+         m[1]=d->time;
+         m[11]=1.e6;m[12]=1.e6;m[13]=1.e6;
+@@ -583,6 +694,8 @@
+         }
+         auto& test=clamp.challenge;
+         bool yielding=false;
++        double recede=0.;
++        tripod::V aperture{};
+         double light_origin=0.;
+         transfer_j::Window before_brake{},brake_block{};
+         int settle_blocks=0;
+@@ -592,6 +705,17 @@
+             const auto key=std::string(log)+".transfer_at_"+std::to_string(j);
+             Station(key,false).visit(j,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);
+         }
++        tripod::probe_pressure=0.;
++        if(mode==5 && flat && release.armed && attained()){
++            // Estimate effective tangential leverage at the actual held
++            // grip. This is only a pressure command, never a grip credit.
++            const auto& e=reg.model;
++            const double moment=std::max(0.,e.twist-3.*reference.sm);
++            const double efficiency=std::clamp(moment/(.003*tripod::radius*
++                        std::max(1.,tripod::avg(e.normal))),tripod::mu,1.);
++            tripod::probe_pressure=1.12*service()/(.003*tripod::radius*efficiency);
++        }
++        const double held_pressure=tripod::probe_pressure;
+         if(mode==5 && release.station>=0){
+             const double room=planned_extent-out[COL*release.station+16];
+             test.begin(clamp.enabled&&release.armed,room,last_unload[10],
+@@ -660,6 +784,10 @@
+                         if(test.n>=transfer_j::length-48&&test.n<transfer_j::length-24)
+                             before_brake.add(F,T,packet.roll,bridge.raw);
+                         pulse_window.sample(packet.moment-reference.ref_m,(sensor.measured[5]-a.bias[5])*.001-reference.ref_m,packet.roll,a.goal[5]/rad);
++                        if(flat && !reg.active && !bridge.bad && !test.violation &&
++                            test.n<transfer_j::length-24)
++                            touch.probe(reg.model,sensor.q[5],T,service(),
++                                         3.*reference.sm/(tripod::radius*.001));
+                         test.observe(F,T,packet.roll,bridge.raw);
+                         decision=test.n==transfer_j::length;
+                     }else{
+@@ -728,6 +856,13 @@
+             if(delivered && mode==0 && j==shoulder+1 && shoulder>=0 && j>0 &&
+                table[(j-1)*COL]==6. && table[(j-1)*COL+2]>0. && !reg.active)
+                 reserve_guard.add(bridge.smooth);
++            if(consolidate && delivered && age>=r[1]-.005 &&
++                 age<r[1]+transfer_j::move_s && !reg.active && !bridge.bad &&
++                 !reserve_guard.eligible(bridge.band())){
++                // Allow only one short interval each time. A safety event
++                // or the normal capacity test terminates the extra dwell.
++                N=std::max(N,i+1+p.sys.hz/100);
++            }
+             if(mode==6&&delivered&&!check.active){
+                 motion.observe(packet.roll,packet.force-reference.ref_f,packet.moment-reference.ref_m,reference.sf,reference.sm,bridge);
+                 reserve_guard.add(bridge.smooth);
+@@ -740,13 +875,22 @@
+             if(mode==12){
+                 const bool done=mark.sample(dt,age,sensor.q[2],finger_packet,bridge.smooth,bridge.raw,
+                                             f[2]-reference.ref_f,delivered);
++                // Change the grip before the first stroke that can enter
++                // compression, using the registered coupling gauge. Do not
++                // assert that this stroke will rotate, advance or seat.
++                if(mark.phase==2. && !mark.reject && mark.bearing && !reg.off_crown &&
++                   j+3<count && table[(j+3)*COL]==6. && !reverse_next &&
++                   !reg.active && !bridge.bad && table[(j+3)*COL+2]>0.){
++                    const double lead=table[(j+3)*COL+2]*7.62/360.;
++                    if(mark.advance+lead>=14.605-7.85)mark.high=1.;
++                }
+                 if(mark.phase==2. && mark.high && mark.bearing && !reg.off_crown &&
+                    !reverse_next && !reg.active && !bridge.bad && j+3<count &&
+                    table[(j+3)*COL]==6. && table[(j+3)*COL+2]>0. && shoulder!=j+3){
+                     loaded<<j<<','<<step<<','<<mark.advance<<','<<mark.increment<<','<<mark.dispersal
+-                          <<','<<mark.chosen<<','<<26.6<<std::endl;
++                          <<','<<mark.chosen<<','<<27.8000<<std::endl;
+                     shoulder=j+3;
+-                    mark.chosen=26.6;
++                    mark.chosen=27.8000;
+                 }
+                 if(mark.phase==2. && reg.off_crown){
+                     // Clear the sloped lip and regrasp the cylindrical
+@@ -754,6 +898,16 @@
+                     // at the same measured registration.
+                     mark.high=0.;mark.chosen=tripod::barrel;
+                     reg.off_crown=0.;
++                }
++                if(shoulder==j+3 && mark.phase==3. && delivered &&
++                    !reg.active && !bridge.bad && !mark.reject){
++                    // Follow a continuous closing path while the tip is clear.
++                    // No squeeze until normal feedback resumes on the grip.
++                    const double u=smooth((age-mark.timing)/1.25);
++                    const double* partial=table+COL*(count-8);
++                    if(partial[0]!=7.)throw std::runtime_error("invalid clearance posture");
++                    for(int k=0;k<3;++k)
++                        mark.cmd[k]=tripod::Rim::free[k]+u*(partial[2+k]-tripod::Rim::free[k]);
+                 }
+                 a.digits=mark.cmd;a.goal[2]=mark.goal;
+                 if(done){stop=true;m[0]=mark.reject?-1.:1.;}
+@@ -840,9 +994,60 @@
+                 // Reserve the full 5.5 degree transfer sector including
+                 // deceleration, still respecting the 56 degree cable sweep.
+                 const double envelope=r[2]*smooth((moving+.5*brake_time)/r[1]);
+-                const bool reserve=envelope>=r[2]-last_unload[10];
++                bool reserve=envelope>=r[2]-last_unload[10];
++                // The wrist can attain the direct-drive benchmark
++                // during compression. Preserve useful contact through
++                // at most one additional proof arc. A loss of load or
++                // either of the original limits can stop it earlier.
++                if(flat && support && attained() && measured_start<0.)
++                    measured_start=rotation;
++                if(delivered && support && flat){
++                    const double packet_moment=(sensor.measured[5]-a.bias[5])*.001-reference.ref_m;
++                    auto& previous=short_load[recent_packets++%6];
++                    recent_sum+=packet_moment-previous;
++                    previous=packet_moment;
++                }
++                const bool at_limit=measured_start>=0. && recent_packets>=6 &&
++                        recent_sum/6.>fixture_reference+3.*std::hypot(reference.sm,reference.sm);
++                if(at_limit && brake_start<0.)brake_time=tripod::dt;
++                const bool finish=at_limit || (measured_start>=0. &&
++                    (rotation-measured_start+transport*(.5*brake_time+2.*dt)>=transfer_j::stroke ||
++                       clamp.high.torque<service()));
++                if(delivered && support && flat && clamp.high.n>=24 &&
++                    !reg.active && !bridge.bad && moving>0.)
++                    touch.sample(reg.model,sensor.q[5],clamp.high.torque,service(),
++                         3.*reference.sm/(tripod::radius*.001),attained());
++                if(support && flat && channel.valid && reserve && brake_start<0. &&
++                   !carrying && !touch.lost && !finish && jam<.10 && !reg.active && !bridge.bad &&
++                   clamp.high.n>=24 && clamp.high.torque>service() &&
++                   tripod::min3(bridge.smooth)>bridge.band()){
++                    // A loaded turn can use the original positive sector.
++                    // The shortened pulse duration alone cannot say when
++                    // the useful motion has ended. Use the current encoder
++                    // for the J7 reserve and the observed jacket direction.
++                    const auto* arm=p.servo.m;
++                    const double* soft=arm->numeric_data+arm->numeric_adr[mj_name2id(arm,mjOBJ_NUMERIC,"soft_rad")];
++                    const double motor=rotation+(soft[13]-p.servo.enc->qpos[6])/rad-4.;
++                    const double sweep_limit=table[j*COL+2];
++                    const double edge=steering[0]==2.?.5*sweep_limit:28.;
++                    const double cable=(start[5]-channel.center)/rad+edge;
++                    // An unrestricted window can accommodate the planned
++                    // forward sweep plus its independent test. At an
++                    // occluded exit the original sector is the upper bound.
++                    const double wanted=sweep_limit+(steering[0]==1.?last_unload[10]:0.);
++                    const double extent=std::min({motor,cable,wanted});
++                    const double left=extent-rotation-last_unload[10];
++                    if(left>transport*brake_time){
++                        planned_extent=extent;carrying=true;
++                        carry_until=moving+left/transport+transfer_j::move_s;
++                        N=i+2+int(std::ceil((carry_until-moving+brake_time)/dt));
++                    }
++                }
++                if(carrying)reserve=finish || moving>=carry_until ||
++                    rotation+transport*(.5*brake_time+2.*dt)>=planned_extent-last_unload[10];
++                if(support && flat && (touch.lost||finish))reserve=true;
+                 if(support && brake_start<0. && brake_time>0. &&
+-                   (jam>=.10 || reserve) && moving+brake_time<r[1])brake_start=moving;
++                   (jam>=.10 || reserve) && (carrying || moving+brake_time<r[1]))brake_start=moving;
+                 if(brake_start>=0.){
+                     const double x=std::clamp((moving-brake_start)/brake_time,0.,1.);
+                     scale_time=1.-smooth(x);
+@@ -855,19 +1060,23 @@
+                 // already belong to the L squeeze and protective envelopes.
+                 double fraction=1.;
+                 if(support && tripod::flat_finish){
+-                    fraction=std::clamp((26.2-tripod::max3(reg.model.risk))/
+-                        (26.2-21.4),0.,1.);
++                    // Use the measured velocity scale of the proof. The
++                    // first pressure loop returns to its constant holding
++                    // reference, independent of measured resistance.
+                     const double test_rate=1.875*transfer_j::stroke/transfer_j::move_s;
+-                    const double P=last_unload[7]*.001*test_rate;
+-                    const double burden=std::abs(.001*f[5]-reference.ref_m);
+-                    const double demand=burden*std::abs(requested_rate)*scale_time;
+-                    if(demand>P)fraction=std::min(fraction,P/demand);
+-                    drive_fraction=scale_time*fraction;
++                    const double room=std::clamp((tripod::limit-tripod::max3(reg.model.risk))/
++                                               (tripod::limit-26.2),0.,1.);
++                    fraction=room*std::min(1.,test_rate/std::max(.001,requested_rate));
++                    drive_fraction=scale_time*room;
+                     removed+=(1.-fraction)*std::max(0.,ramp-previous_ramp);
+                     previous_ramp=ramp;
+                     ramp-=removed;
+                 }
+                 double speed=requested_rate*scale_time*fraction;
++                if(carrying){
++                    speed=transport*drive_fraction;
++                    ramp=(rotation+dt*speed)/r[2];
++                }
+                 a.goal[5]=start[5]-rad*r[2]*ramp;
+                 double v=std::clamp(r[9]*(7.62/360.)*speed+(thrust-f[2])*r[4],-r[5],r[5]);
+                 rotation=r[2]*ramp;
+@@ -877,6 +1086,10 @@
+                     const double target=thrust*smooth(age/1.5);
+                     v=std::clamp((7.62/360.)*speed+.26*(target+reference.ref_f-f[2])
+                             +.65*(a.goal[2]-sensor.q[2]),-r[5],r[5]);
++                }
++                if(!mark.bearing&&!support&&r[2]>0.){
++                    const double preload=r[13]*smooth(std::min(1.,age/.75));
++                    v=std::clamp((7.62/360.)*speed+.26*(preload+reference.ref_f-f[2])+.65*(a.goal[2]-sensor.q[2]),-r[5],r[5]);
+                 }
+                 a.goal[2]-=dt*v;
+                 sample_height=r[16]>0.;
+@@ -1010,6 +1223,16 @@
+                     // Stored radial energy is being removed at the source.
+                     // Do no more torsional work. Track the encoded wrist.
+                     for(int k:{2,5})a.goal[k]+=dt*(sensor.q[k]-a.goal[k]);
++                    if(flat && mark.chosen>26.6){
++                        // Prescribed unladen approach offset. Start the
++                        // standard retraction as the fingers depressurize.
++                        // Bound it by the peak of the programmed 4 mm lift.
++                        const double amount=mark.chosen-26.6;
++                        const double tau=(step-transition.trigger)*dt;
++                        const double now=amount*smooth(tau*4./(amount*1.2));
++                        a.goal[2]+=now-recede;
++                        recede=now;
++                    }
+                     const bool small=std::abs(f[2]-reference.ref_f)<3.*reference.sf+.05 &&
+                        std::abs(.001*f[5]-reference.ref_m)<3.*reference.sm &&
+                        flexion::top(bridge.smooth)<bridge.band()&&flexion::low(bridge.smooth)>-bridge.band();
+@@ -1043,8 +1266,16 @@
+                     // Retain the same finger setpoints. No inward motion
+                     // beyond the height of the ordinary braked grasp.
+                     const double demand=test.target;
+-                    const double v=std::clamp((f[2]-demand)*r[3],-r[4],r[4]);
+-                    a.goal[2]=std::clamp(a.goal[2]+dt*v,start[2],start[2]+r[5]);
++                    if(flat && attained()){
++                        // Maintain rather than bleed the already measured
++                        // low thrust while rolling. No extra press at release.
++                        const double v=std::clamp((f[2]-demand)*.26+
++                            (sensor.q[2]-a.goal[2]),-2.,2.);
++                        a.goal[2]=std::clamp(a.goal[2]+dt*v,start[2]-1.,start[2]+r[5]);
++                    }else{
++                        const double v=std::clamp((f[2]-demand)*r[3],-r[4],r[4]);
++                        a.goal[2]=std::clamp(a.goal[2]+dt*v,start[2],start[2]+r[5]);
++                    }
+                     test.travel=test.command(age);
+                     a.goal[5]=start[5]-test.travel*rad;
+                 }else{
+@@ -1109,6 +1340,16 @@
+                 // using the original planned 3.75 degree stroke.
+                 tripod::reference_torque=(.55+3.*reference.sm)*(1.+.20/transfer_j::stroke);
+                 tripod::bridge_uncertainty=bridge.band();
++                tripod::braced=mode==6 && flat && touch.useful && !touch.lost &&
++                                !reg.active && !bridge.bad;
++                if(mode==5 && test.active && held_pressure>0. && age<=transfer_j::duration){
++                    const double target=service()*(1.+.20/transfer_j::stroke);
++                    const double reaction=packet.moment-reference.ref_m;
++                    const double smooth=.55/(.003*tripod::radius*tripod::mu);
++                    const double available=std::max(3.*reference.sm,reaction);
++                    const double estimate=tripod::avg(reg.model.normal)*target/available;
++                    tripod::probe_pressure=std::min(smooth,std::max(held_pressure,estimate));
++                }
+                 load_report=reg.update(rcv);
+                 // When the drive throttles, scale the actual positive
+                 // position increment with it. Never clip relief or change an alarm.
+@@ -1117,6 +1358,24 @@
+                         load_report.act[k]=previous_command[k]+drive_fraction*
+                            (load_report.act[k]-previous_command[k]);
+ 
++                // Normal clearance trajectory only, never increase a
++                // measured target or delay an active protective retreat.
++                if(mode==5 && flat && mark.chosen>26.6 && !reg.active && !bridge.bad){
++                    const auto* half=table+(count-8)*COL;
++                    for(int k=0;k<3;++k){
++                        if(transition.drain && step==transition.trigger)
++                            aperture[k]=finger_packet[k]-3.*tripod::tick;
++                        const double floor=std::min(previous_command[k],std::max(half[2+k],aperture[k]));
++                        if(load_report.act[k]<floor)load_report.act[k]=floor;
++                    }
++                }
++                // An unloaded digit may not tighten again while its
++                // companions recover after loss of traction. All faster
++                // release actions and hardware alarms retain priority.
++                const bool unwinding=flat && release.station>=0 &&
++                    (j==release.station+1 || j==release.station+2) && !release.armed;
++                if(unwinding && !reg.active)for(int i=0;i<3;++i)
++                    load_report.act[i]=std::min(previous_command[i],load_report.act[i]);
+                 guards.write((const char*)&rcv,sizeof(rcv));
+                 guards.write((const char*)&load_report,sizeof(load_report));
+                 a.digits=load_report.act;
+@@ -1192,7 +1451,7 @@
+             // thrust and resistance can arm the next hands-off inspection.
+             early_brake=curve.local() && curve.supported(r[23]);
+             release.station=j;
+-            release.armed=!redistributed&&close&&rotation>0.&&(zone_original||zone_estimate)&&
++            release.armed=!touch.lost&&!redistributed&&close&&rotation>0.&&(zone_original||zone_estimate)&&
+                 curve.supported(r[23]) && curve.maximum>.500+3.*reference.sm &&
+                 clamp.high.n>=24 && clamp.high.torque>r[7]*.001+3.*reference.sm &&
+                 clamp.high.axial>r[19]+3.*reference.sf;
+--- G14/control/load_guard.hpp
++++ P52/control/load_guard.hpp
+@@ -4,6 +4,8 @@
+ #include "wrench.hpp"
+ namespace tripod {
+ inline thread_local bool flat_finish=false;
++inline thread_local bool braced=false;
++inline thread_local double probe_pressure=0.;
+ inline thread_local bool fresh_proof=false;
+ inline thread_local double reference_torque=0.,bridge_uncertainty=0.;
+ struct Supervisor {
+@@ -173,6 +175,10 @@
+                                          bridge_uncertainty/.120);
+                     }
+                 }
++                if(x.proof && probe_pressure>0.){
++                    nominal=std::min(nominal,probe_pressure);
++                    if(first)base=nominal;
++                }
+                 if(x.proof&&x.age>2.5){
+                     const double u=std::clamp((x.age-2.5)/1.1,0.,1.);
+                     // Ensure the thrust can also fall on the rounded crown:
+@@ -206,6 +212,16 @@
+                     const double approach=closing?.07:.035;
+                     const double tau=closing?.063:.095;
+                     double v=bound((normal_goal-sense)*.163/(tau*stiff[k]),approach);
++                    // A common elastic preload held on three supporting pads.
++                    // Relax the stored closure toward the low-speed load
++                    // distribution. Do not chase each inferred side force.
++                    if(turn && braced){
++                        const double z=e.axial_sum/3.;
++                        const double gap=(.16282*19.6-.07803*z)/stiff[k];
++                        v=bound((gap-(x.old[k]-x.q[k]))/(4.*tau),approach);
++                    }
++                    if(probing && probe_pressure>0. && v<0.)
++                        v=std::max(-.070,(normal_goal-sense)*.163/(tau*stiff[k]));
+                     if(x.proof&&x.age>2.5)v=std::min(0.,v);
+                     if(x.proof&&x.age<=2.5)v=std::min(v,.018);
+                     if(e.risk[k]>allowance)v=std::min(v,-.02*(e.risk[k]-allowance));
+--- G14/control/traction.hpp
++++ P52/control/traction.hpp
+@@ -35,7 +35,7 @@
+     static double minimum(double flex){
+         // Nominal body remaining travel at handoff, less the entire float
+         // and the two opposite ends of the wrist compliance interval.
+-        return std::max(0.,14.605-7.85-1.-2.*flex);
++        return std::max(0.,14.605-7.85-1.05-2.*flex);
+     }
+     bool plausible(double flex)const{return mm()>=minimum(flex);}
+ };

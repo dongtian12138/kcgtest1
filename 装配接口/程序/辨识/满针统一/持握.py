@@ -3,7 +3,8 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
-    if mode not in ('passive','spring_hold','preload','continue_grip','qualify','measured','brake'):return src
+    if mode in ('light','weakest','responsive','efficiency'):return light_header(change_pinch('retain',src))
+    if mode not in ('passive','spring_hold','preload','continue_grip','qualify','measured','brake','discrete','damped','retain','soft_stop'):return src
     k='inline thread_local bool flat_finish=false;'
     src=once(src,k,k+'\ninline thread_local bool braced=false;')
     k='''                    if(x.proof&&x.age>2.5)v=std::min(0.,v);'''
@@ -107,3 +108,104 @@ def torque_brake(s):
                 if(at_limit && brake_start<0.)brake_time=.045;
                 const bool finish=at_limit || (measured_start>=0. &&''').replace(
                     '                       clamp.high.torque<service());','                       clamp.high.torque<service()));')
+
+def discrete(s):
+    # Stop at the next delivered command on a measured torque ceiling.
+    # No reset of angular velocity, command reversal or efficiency change.
+    return once(s,'if(at_limit && brake_start<0.)brake_time=.045;',
+                   'if(at_limit && brake_start<0.)brake_time=tripod::dt;')
+
+def bleed(s):
+    # Retire a common fraction of stored closure during the first torque
+    # decay. The transition is driven by the wrist sensor, never stop load.
+    k='                guards.write((const char*)&rcv,sizeof(rcv));'
+    return once(s,k,'''                if(consolidate && !reg.active && !bridge.bad){
+                    const double observed=.001*f[5]-reference.ref_m;
+                    if(observed>fixture_reference){
+                        // Reduce a greater load first. Leave the existing
+                        // faster releases and all alarms in charge.
+                        const double v=std::min(.070,
+                            std::max(0.,observed-fixture_reference)/(3.*.0236)*.163/(.095*120.));
+                        for(int k=0;k<3;++k)
+                            load_report.act[k]=std::min(load_report.act[k],std::max(rcv.q[k],previous_command[k]-tripod::dt*v));
+                    }
+                }
+'''+k)
+
+def final_rate(s):
+    """Return to the low-speed service-power scale after crossing the
+    approach torque. Avoid arriving at the end stop with excess speed."""
+    s=once(s,'        double measured_start=-1.;','''        double measured_start=-1.,first_limit_s=-1.;''')
+    s=once(s,'                    measured_start=rotation;', '''                    {measured_start=rotation;first_limit_s=moving;}''')
+    return once(s,'                    speed=transport*drive_fraction;','''                    speed=transport*drive_fraction;
+                    if(first_limit_s>=0.){
+                        const double final=last_unload[7]*.001/1.50;
+                        const double transition=smooth((moving-first_limit_s)/(4.*.045));
+                        speed*=1.+transition*(final-1.);
+                    }''')
+
+def light_header(raw):
+    # A separate task-space normal reference for a confirmed high
+    # torque in this grip. No force limit, observer or alarm changes.
+    s=once(raw,'inline thread_local bool braced=false;','''inline thread_local bool braced=false;
+inline thread_local double probe_pressure=0.;''')
+    k='                if(x.proof&&x.age>2.5){'
+    s=once(s,k,'''                if(x.proof && probe_pressure>0.){
+                    nominal=std::min(nominal,probe_pressure);
+                    if(first)base=nominal;
+                }
+'''+k)
+    k='                    if(x.proof&&x.age>2.5)v=std::min(0.,v);'
+    return once(s,k,'''                    if(probing && probe_pressure>0. && v<0.)
+                        v=std::max(-.070,(normal_goal-sense)*.163/(tau*stiff[k]));
+'''+k)
+
+def light(s):
+    k='        if(mode==5 && release.station>=0){\n            const double room=planned_extent'
+    s=once(s,k,'''        tripod::probe_pressure=0.;
+        if(mode==5 && flat && release.armed && attained()){
+            // Estimate effective tangential leverage at the actual held
+            // grip. This is only a pressure command, never a grip credit.
+            const auto& e=reg.model;
+            const double moment=std::max(0.,e.twist-3.*reference.sm);
+            const double efficiency=std::clamp(moment/(.003*tripod::radius*
+                        std::max(1.,tripod::avg(e.normal))),tripod::mu,1.);
+            tripod::probe_pressure=1.12*service()/(.003*tripod::radius*efficiency);
+        }
+'''+k)
+    return s
+
+def weakest(s):
+    # Mean leverage can be dominated by just one facet. Reserve enough
+    # normal pressure to transmit the service moment on the limiting digit.
+    k='''            const double efficiency=std::clamp(moment/(.003*tripod::radius*
+                        std::max(1.,tripod::avg(e.normal))),tripod::mu,1.);'''
+    return once(s,k,'''            double leverage=moment/(.003*tripod::radius*std::max(1.,tripod::avg(e.normal)));
+            for(int k=0;k<3;++k)
+                leverage=std::min(leverage,e.side[k]/std::max(1.,e.normal[k]));
+            const double efficiency=std::clamp(leverage,tripod::mu,1.);''')
+
+def measured_support(s):
+    # Only request extra squeeze when the measured pulse no longer
+    # transmits the verification load. No timing, outcome or case branch.
+    k='        if(mode==5 && release.station>=0){\n            const double room=planned_extent'
+    s=once(s,k,'        const double held_pressure=tripod::probe_pressure;\n'+k)
+    k='                load_report=reg.update(rcv);'
+    return once(s,k,'''                if(mode==5 && test.active && held_pressure>0. && age<=transfer_j::duration){
+                    const double target=service()*(1.+.20/transfer_j::stroke);
+                    const double reaction=packet.moment-reference.ref_m;
+                    const double deficit=std::clamp(1.-reaction/target,0.,1.);
+                    const double light=.55/(.003*tripod::radius*tripod::mu);
+                    tripod::probe_pressure=std::min(light,held_pressure+deficit*std::max(0.,light-held_pressure));
+                }
+'''+k)
+
+def efficiency(s):
+    # Re-estimate the pressure needed at this grip from the measured
+    # torque per radial load. Regularize the inverse at the noise floor.
+    i=s.index('                    const double deficit=std::clamp(1.-reaction/target')
+    e=s.index('\n                }',i)
+    return s[:i]+'''                    const double smooth=.55/(.003*tripod::radius*tripod::mu);
+                    const double available=std::max(3.*reference.sm,reaction);
+                    const double estimate=tripod::avg(reg.model.normal)*target/available;
+                    tripod::probe_pressure=std::min(smooth,std::max(held_pressure,estimate));'''+s[e:]

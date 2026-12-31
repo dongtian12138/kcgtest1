@@ -46,6 +46,9 @@ def space(v,t,action,*where):
             print(action,t,count,len(catalog));return
         assert not where
         objects=archive.candidates(d,t,False)
+        # Keep seed inputs and the original tare accessible for independent
+        # bounded checks. They are not used by another formal start.
+        objects={k:f for k,f in objects.items() if not (k.startswith('主试/start/')or k.startswith('主试/pickup/')) and f.name!='trajectory.csv.ticks'}
         manifest=read(p/'manifest.json');stages=read(m/'summary.json')['stages']
         cont=d/'延长'/t
         hold={}

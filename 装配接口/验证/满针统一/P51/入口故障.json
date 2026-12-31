@@ -1,0 +1,53 @@
+{
+ "original": "P51",
+ "new": "P52",
+ "trial": "C_L01",
+ "reached_finish": false,
+ "counted": false,
+ "changed": [
+  "finish/overlap.o",
+  "finish/视觉止口.py"
+ ],
+ "sleeve_sectors": 48,
+ "case_setup": "3ef30d104760b99590b65cce049e19065ffd0611214629295f8f0d9953ea357e",
+ "program": "e53565ef64177c3fd41bc1374a98c58b2de04062c974ec84d8220bb90b51eaf7",
+ "reason": "Missing helper module for the optical input, before the first rotation. Repaired by including those two functions and testing imports.",
+ "from_tray": true,
+ "prefix": {
+  "start/entry.csv": {
+   "initial": "0027d055f01cb54bdd6063f69d896366374c997eef2b57eb6c00f0d9ecf99952",
+   "restart": "0027d055f01cb54bdd6063f69d896366374c997eef2b57eb6c00f0d9ecf99952",
+   "same": true
+  },
+  "start/packets.npz": {
+   "initial": "a265ed61c93d187b53af12df38053f5125a85cc7afabf5d0b8213031db516022",
+   "restart": "a265ed61c93d187b53af12df38053f5125a85cc7afabf5d0b8213031db516022",
+   "same": true
+  },
+  "start/tap.npz": {
+   "initial": "aeead100e086fdb552f35fd5482201396a40685017a0c732e456f1f0c457c61d",
+   "restart": "aeead100e086fdb552f35fd5482201396a40685017a0c732e456f1f0c457c61d",
+   "same": true
+  },
+  "start/carry.npz": {
+   "initial": "1eb4e0d536ece023d09d062407cff24276956bd2f32cf916c041f3ee28b6b641",
+   "restart": "1eb4e0d536ece023d09d062407cff24276956bd2f32cf916c041f3ee28b6b641",
+   "same": true
+  },
+  "start/poses.npy": {
+   "initial": "945b3f9123cbe24fa4fb431d477add8e1c4cf3f401143823c8698675bc0f7b7e",
+   "restart": "945b3f9123cbe24fa4fb431d477add8e1c4cf3f401143823c8698675bc0f7b7e",
+   "same": true
+  },
+  "harness.json": {
+   "initial": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+   "restart": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+   "same": true
+  },
+  "wire_contact.json": {
+   "initial": "c15bc45096a47bed22cfa8a804ca23add82781170df3652e0f33e680a13407b2",
+   "restart": "c15bc45096a47bed22cfa8a804ca23add82781170df3652e0f33e680a13407b2",
+   "same": true
+  }
+ }
+}

@@ -20,10 +20,10 @@ def independent(root,readout):
 def witness(v,p,post):
     q=post/'控制标尺.json'
     reference=read(O/v/'定版.json')['reference']
-    assert reference==ref()
+    assert reference==ref(v)
     work=D/v/'检具标尺'
     f=work/'标尺.json'
-    if not f.exists():write(f,dict(reference_Nm=reference,bench=sha(S4/'验证/汇总/C_检查.json')))
+    if not f.exists():write(f,dict(reference_Nm=reference,bench=sha(benchmark(v))))
     assert read(f)['reference_Nm']==reference
     rec=p/'finish';table=lambda n:lines(rec/('trajectory.csv.'+n))
     led={k:table(k)for k in ('qualification','regrasp','reserve','preload','gap','events','forces','departure','lock')}
@@ -82,13 +82,13 @@ def audit(v,t):
     record=m/'原生.txt';assert record.exists() and record.read_text().splitlines()[-1].strip()==state
     check=read(m/'summary.json')
     assert check['outcome']==state and check['evidence_sha']==sha(p/'result.json')
-    phys=surface(L,B,b,p,item(t)[3])
+    phys=surface(L,published(v),b,p,item(t)[3])
     assert (p/'orbit.json').exists()==(x['lab']=='轨道')
     if x['lab']=='轨道':assert read(p/'orbit.json')==read(item(t)[3]/'orbit.json')
     h=read(p/'input.json')['source']
     for key in ('main.py','finish/plant.hpp','physics/coupling.hpp','finish/insert_load.hpp','data/grasp.xml',
                 'physics/rod.hpp','physics/orbit.hpp','finish/evaluate.py','inspection.py'):
-        assert h[key]==sha(B/key)
+        assert h[key]==sha(published(v)/key)
     common=dict(scoring=sha(b/'finish/evaluate.py'),app=sha(b/'main.py'),code=sha(Path(__file__)),
                 original_result=sha(p/'result.json'),outcome=state,native_rc=0,manifest=sha(p/'manifest.json'),
                 official_report=sha(record),surface=phys,inputs=sha(o/'实际装载.json'),program=x['program'])

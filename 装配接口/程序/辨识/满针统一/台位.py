@@ -39,6 +39,7 @@ def environment(meter):
     e=clean_env()
     e.update(J35_LOG=str(meter),J35_BEARING_LOG=str(meter/'bearing.f64'),J35_CAMERA_LOG=str(meter/'camera'),
       J35_REPLAY_DISPLAY=str(W/'交付件/校正双环境/回放数据'))
+    if fifth(meter.parent.parent.name):e['J599_INLET_TRACE']=str(meter/'inlet.f64')
     return e
 def start(v,t):
     safety(D)

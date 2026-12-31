@@ -9,7 +9,8 @@ def floor(v,t,j,k,mode=None,check_all=False):
     file=trial/'start/live.mjb'
     m=mj.MjModel.from_binary_path(str(file));d=mj.MjData(m)
     x,n=load(m,d,trial);parts=points(m)
-    plate=read(cmodel(v)/'model_provenance.json')['guide_and_flange']['z_mm'][1]
+    dims=read(package(v)/'模型/spec.json')['shell']
+    plate=dims['flange_thickness']-dims['flange_end']
     assert abs(plate+20.07)<1e-7
     if mode:
         folder=D/v/'试段'/mode/f'{t}_{j}_{k}'/'记录';c=folder/'trace.csv'

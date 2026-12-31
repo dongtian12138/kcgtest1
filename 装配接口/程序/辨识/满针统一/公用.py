@@ -30,15 +30,23 @@ def safety(p,limit=311):
 def cmodel(v):return D/v/'C/模型'
 def paths(v,t):
     a=D/v/'整程'/t;return a,a.with_name(t+'-meter'),O/v/'记录'/t
-def ref():
-    file=S4/'验证/汇总/C_检查.json';z=read(file)
-    assert z['tag']=='C'and z['nominal_hz']==7680
+def ref(v='P02'):
+    file=benchmark(v);z=read(file)
+    assert z['tag']=='C' and z['hz'if fifth(v)else'nominal_hz']==7680
     return math.ceil(z['preseat_peak_Nm']*1000.)/1000.
 def spec(v):
     doc=read(O/v/'定版.json');m=cmodel(v);card=read(m.parent/'build.json')
     assert doc['version']==v and doc['compiled']==buildids(m)
     assert doc['build']==sha(m.parent/'build.json')and card['source']==names(m)
-    assert doc['baseline']==card['baseline']==sha(B/'model_provenance.json')
+    assert doc['baseline']==card['baseline']==sha(published(v)/'model_provenance.json')
     assert doc['settings']==sha(D/v/'控制.toml')
-    assert doc['model']=='S4-C' and doc['root']==canonical(card['source'])
+    assert doc['model']==model_tag(v) and doc['root']==canonical(card['source'])
     return doc
+
+S5=S4.with_name('苏州闽航 J599 第5版')
+def fifth(v):return v.startswith('P')and v[1:].isdigit()and int(v[1:])>=50
+def package(v):return S5 if fifth(v)else S4
+def published(v):return package(v)/'装配/C'
+def model_tag(v):return 'S5-C'if fifth(v)else'S4-C'
+def benchmark(v):return S5/'验证/三维/C_7680.json'if fifth(v)else S4/'验证/汇总/C_检查.json'
+def half(v):return .525 if fifth(v)else .5

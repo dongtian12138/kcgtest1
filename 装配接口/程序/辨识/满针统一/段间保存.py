@@ -1,0 +1,32 @@
+"""Save an optional, UNGRADED continuation point immediately after a
+loaded turn. The official program does not contain these hooks. No
+controller information after the chosen boundary may be consulted."""
+from 指令 import once
+def instrument(c):
+    k='    for(int j=at;j<count;j++){\n        if(j>until&&!release.passed)return;'
+    extra='''    // J35_BOUNDARY_IO: keep the existing seal, servo, material,
+    // wrist-digitizer and RNG records; retain the actual control history
+    // from immediately before the hold. No future measurements or actions.
+    auto exchange=[&](const std::string& path,bool load,int nth){
+        Station cache(path,load);cache.expect(0x43504331);cache.expect(nth);
+        cache.fields(shoulder,planned_extent,approach_window,pulse_window,
+            reserve_guard,early_brake,extra_settle,provisional,transition,
+            touch.wrist,touch.positive,touch.falling,touch.useful,touch.lost,
+            moving_estimate,views,positive_gap,retained,reversed_sectors,
+            repeat_backoff,reverse_next,reverse_done,loaded_drag,abort_clear);
+        cache.expect(0x43504332);
+    };
+    if(at>0 && table[at*COL]==0. && table[(at-1)*COL]==6.){
+        exchange(std::string(source)+".ctrl",true,at);
+        if(release.station!=at-1)throw std::runtime_error("hold context");
+    }
+'''+k+'''
+        if(j>at && j>0 && table[j*COL]==0. && table[(j-1)*COL]==6. &&
+           release.station==j-1 && shoulder==j-1 && !reg.active){
+            const auto prefix=std::string(log)+".rest_"+std::to_string(j);
+            Station(prefix,false).visit(j,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);
+            exchange(prefix+".ctrl",false,j);
+        }'''
+    if 'probe_ticks=0' in c:
+        extra=extra.replace('touch.wrist,touch.positive','touch.probe_ticks,touch.wrist,touch.positive')
+    return once(c,k,extra)

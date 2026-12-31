@@ -9,7 +9,7 @@ def compile_only(model,directory):
     a="'-fPIC','-shared','-I'+str(f)"
     assert c.count(a)==1
     n=dict(base.library.__globals__)
-    exec(compile(c.replace(a,"'-fPIC','-shared','-fno-gnu-unique','-Wl,-Bsymbolic','-I'+str(f)"),'<S4 hold>','exec'),n)
+    exec(compile(c.replace(a,"'-fPIC','-shared','-fno-gnu-unique','-Wl,-Bsymbolic','-I'+str(f)"),'<isolated hold>','exec'),n)
     return n['library'](model,directory)
 def extend(v,t):
     p,g,o=paths(v,t);m=cmodel(v)
@@ -29,7 +29,7 @@ def extend(v,t):
     doc=read(target/(t+'.json'))
     assert doc['rows']==460800 and doc['shared_steps']>=23040
     assert doc['evidence']==sha(p/'result.json')and len(doc['streams'])==8 and all(r['matched']for r in doc['streams'].values())
-    assert sha(m/'finish/evaluate.py')==sha(B/'finish/evaluate.py')
+    assert sha(m/'finish/evaluate.py')==sha(published(v)/'finish/evaluate.py')
     assert sha(p/'manifest.json')==read(o/'实际装载.json')['manifest']
     extra={}
     if orb:
@@ -50,7 +50,7 @@ def extend(v,t):
     marker=m/name
     rec=dict(trial=t,version=v,software=sha(Path(__file__)),inspector=sha(AD/'程序/辨识/复握/离手保持.py'),
             origin=sha(o/'整程.json'),result=sha(target/(t+'.json')),orbit=extra,summary=complete,
-            matched=doc['shared_steps'],metal_pairs=128,observed=passed,history_128='p.interface.reversed[n]'in marker.read_text(),
+            matched=doc['shared_steps'],metal_pairs=128,observed=passed,history_128=('p.interface.reversed[n]'in marker.read_text()if not fifth(v)else ('mjSTATE_INTEGRATION'in marker.read_text()and spec(v)['physical_history']==1016)),
             serializer=sha(marker),primary_unchanged=True)
     write(o/'保持60秒.json',rec)
     print(v,t,passed,complete['bad_steps'],complete['low_stop_N'],complete['low_thread_N'],complete['pair_min'])

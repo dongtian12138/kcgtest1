@@ -47,7 +47,7 @@ def windows(d):
                 j0=2-k;mask=pure[:,k];weight=n[mask,k].sum()
                 def rate(x):
                     return None if weight==0 else float(x[mask].sum()/weight)
-                a0=y[start-1:start+767,2]-.5
+                a0=y[start-1:start+767,2]-half(d.relative_to(D).parts[0])
                 items=dict(mean_N=F[:,k].mean(),max_N=F[:,k].max(),axial_N=-(t[:,k,0]+t[:,k,1]).mean(),
                     geom_Nm=g[:,k].mean(),friction_Nm=f[:,k].mean(),verified=int(mask.sum()),working_mm=rate(z[:,k,2]+a0*n[:,k]),
                     slip_mm_s=rate(z[:,k,7]),usage=None if weight==0 else rate(t[:,k,4])/.45,
