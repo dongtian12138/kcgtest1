@@ -1,0 +1,139 @@
+{
+ "script": "5128ca73a458450cd30faab3c0be23260c87d3dcb55be9a5f4c6f7bd3e2b273c",
+ "version": "single",
+ "source": "f10c314e8fe72b3fa572ea30a3089e8b8d4533de090c60ff95326423c099f4d6",
+ "station": "160d0f11df24000f2822dd95b10e27b02f07595fd48ae06eb39a668cc1248124",
+ "motion_digest": {
+  "finish/continuous.cpp": "c5f5ca051b6047fe4134ef9569b30ca7d8cf3c0bb5158a1673fba966cd75ff18"
+ },
+ "score": false,
+ "tag": "A_L09",
+ "outcome": "recorded",
+ "sole_permit": null,
+ "hold": null,
+ "terminal_observed": false,
+ "frames": [
+  {
+   "open": 258,
+   "expected": "9a9eb9dc114b850f80e97eac07c0f6c5a88346af025411d39d055cfc7601aa4a",
+   "compatible": false,
+   "clear": false,
+   "views": {
+    "wrist": {
+     "status": "unconfirmed",
+     "minimum_mm": -0.04288078047039408,
+     "center_mm": 0.0007876767488443903,
+     "flange_samples": 1751,
+     "flange_sectors": 7,
+     "flange_delta_mm": 0.017060315378234492,
+     "flange_mad_mm": 0.10842102788992847,
+     "margin_mm": 0.2,
+     "rear_samples": 5948,
+     "rear_sectors": 12,
+     "tilt_deg": 0.12940369400611917,
+     "rear_mad_mm": 0.10999368889421479
+    },
+    "fixed": {
+     "status": "unknown",
+     "reason": "insufficient angular coverage"
+    }
+   }
+  }
+ ],
+ "view_selection": [],
+ "triggers": [],
+ "max_N": [
+  29.17268462130987,
+  30.523152088600142,
+  29.713396515239697
+ ],
+ "mean100_N": [
+  27.27732929328378,
+  25.43083522933701,
+  26.75664432142351
+ ],
+ "guarded": false,
+ "program": "63b80f207dda3da6bc18a3a1f0ffff6f92fb3f7ed3088904ff7441aecdace194",
+ "prior": [
+  {
+   "j": 253,
+   "measured_peak": [
+    31.182517546095823,
+    32.13299918821261,
+    31.660996619826534
+   ],
+   "mean100": [
+    26.388871147976943,
+    26.036357146699856,
+    26.33551033256079
+   ],
+   "delta_mm": 0.042959980548999965,
+   "last": 15.012034305853,
+   "peak_stop_N": 95.436405153896
+  },
+  {
+   "j": 255,
+   "measured_peak": [
+    32.9043757592799,
+    33.25839301285439,
+    31.172660937835595
+   ],
+   "mean100": [
+    28.470502064859904,
+    26.609685455439376,
+    26.527526993859727
+   ],
+   "delta_mm": -1.8745370002903883e-06,
+   "last": 15.012032421886,
+   "peak_stop_N": 95.978788698803
+  }
+ ],
+ "probes": {
+  "manifest": "94d60daae78279f22cedf8562a0fb55ab1b9ed861197024d0393e39174771eba",
+  "sensing": "b32abd8e3fe8a94d2ec8740be64ea903e2ea47ab106d0d601b5bbaf2506f4702",
+  "script": "646d166d08657a8def1531ff67d44853c2342ee5306ebb6cb7e1a19bdc7546f1",
+  "reference": "beb852c6b68e999d79db37865d61bd1f3460e1a171aec526ea04e689d06ef19f",
+  "data": [
+   {
+    "turn": 253,
+    "probe": 255,
+    "observations": 600,
+    "preload_until_s": 1.1666666666666667,
+    "approach_samples": 371,
+    "opening": 258,
+    "measured_peaks": [
+     0.8855506210412022,
+     1.0523594554846245
+    ],
+    "torque_ref": 1.0492132034355965,
+    "work_J": 0.048243241472999035,
+    "min_work_J": 0.0394444410950719,
+    "arm_roll_deg": 3.8000000000000043,
+    "moving_Nm": 0.8656720618905352,
+    "load_ref_Nm": 0.5650000000000001,
+    "margin": {
+     "preload": 0.0031462520490279644,
+     "moving": 0.3006720618905352,
+     "work": 0.008798800377927136,
+     "balance": 0.1053006506766605
+    },
+    "proposed_before_camera": true,
+    "actual_permit": false,
+    "actual_views": 0,
+    "stop_N": 48.767025764582,
+    "thread_N": 251.76245803991,
+    "hand_steps": 0
+   }
+  ],
+  "simulation_only": true
+ },
+ "horizon_s": 12.099348958333334,
+ "steps": 92923,
+ "pressure_motion": "31106de80afd73e8b818d776efaeec40df860f0fa37bb2a9a93579c2ff9c62bb",
+ "phase_log": "1501612d42ec4f79f9ad43286038e94ec388355c45ef8779a7e9614a2e7b66ce",
+ "first_t": 620.79687502558,
+ "last_t": 632.8962239811012,
+ "first_depth": 14.969074325304,
+ "last_depth": 15.011725113614517,
+ "final_stop_N": 48.7670257645816
+}
