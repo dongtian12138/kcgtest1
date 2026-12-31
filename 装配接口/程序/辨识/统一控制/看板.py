@@ -71,6 +71,14 @@ def result(data,i,folder,u,show):
           F=q['forces']['峰N'],F100=q['forces']['窗口峰100msN'],F1=q['forces']['窗口峰1msN'],over30=q['forces']['任一超30秒'],
           over15=q['forces']['任一超15秒'],no_contact=sum(t['with_0_to_3_fingers'][0] for t in turns),
           proof_window=q.get('witness_epochs'))
+    control=out/'开手逐次'/t
+    if control.is_file():
+        view=read(control);assert view['source']==sha(pub)
+        r.update(decisions=view['openings'],early_permit=view['approved_before_contact'],first_stop=view['first_contact'])
+    guards=out/'保护回读'/t
+    if guards.is_file():
+        protection=read(guards);assert protection['evidence']==sha(power)
+        r.update(active_packets=protection['active_packets'],onsets=protection['onsets'])
     if terminal.exists():
         opt=read(terminal);assert opt['trial']==q['receipt']['trial_manifest']
         r.update(height=opt['end_mm'],turns=opt['motion'],route_key=opt['key'],angle=opt['angle_deg'])

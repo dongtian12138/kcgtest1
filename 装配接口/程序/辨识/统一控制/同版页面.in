@@ -60,6 +60,12 @@ function details(){
  c+='<div class="split"><div>'+frame(['接触寻键','任务与测量'],info)+'</div><div>'+frame(['取件及旋进','指令与核验'],more)+'</div></div>'
  if(r&&r.first_screen==='CABLE_LIMIT')c+='<p class="hint">初始偏置方案需 '+N(r.initial_cable_need)+'°，已在执行前被拒绝。重新检查整个对称区间后才执行。</p>'
  if(u.sat)c+='<p class="hint">交接后 F1、F2、F3 各自达到闭合驱动上限 3.888 N·m 的累计时长为 '+u.sat.map(z=>N(1000*z,1)).join('、')+' ms。此值不能相加当作螺套扭矩。</p>'
+ if(u.decisions?.length){
+  c+='<h3>末段的许可和实际承载</h3>'
+  if(u.early_permit)c+='<p style="color:#a03421"><b>误放行</b>　控制器允许撤手时，止口还没有承载。</p>'
+  c+=frame(['开手动作','本体深度 mm','本抓认可','测功','双图','允许撤手','本次开手止口最低 N'],u.decisions.slice(-5).map(x=>[x.open,N(x.body_mm,5),x.qualified?'有':'—',x.work?'足':'—',x.pictures===1?'相容':x.pictures===0?'未通过':'未拍',x.permitted?'允许':'—',N(x.step_load_N_min)]))
+  c+='<p class="hint">止口力仅作事后核验。双图相容仍可能有微小间隙。'+(u.first_stop==null?'整程没有记录到止口力。':'首次止口承载出现在动作 '+u.first_stop+'。')+(u.onsets?'保护触发 '+u.onsets+' 次，保护状态共 '+u.active_packets+' 个控制包。':'')+'</p>'
+ }
  $('detail').innerHTML=c
 }
 function show(){
