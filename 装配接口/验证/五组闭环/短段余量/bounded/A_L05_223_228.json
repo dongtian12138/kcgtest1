@@ -1,0 +1,104 @@
+{
+ "source": "3d96be510a782f07ad933c665aac124d3fa98c78b3e02f1e51609049de89a31d",
+ "code": "7b44ef34e5798e5006f571237296bb691c927928e051e2a14290692e98bf5ece",
+ "sensor_hashes": {
+  "allocation": "801f43e5e7b99ef9131e269425ae8b12b07f1fa3fb482c96f5338c129b2c1b93",
+  "guard": "e8329fda7c38ff90a3b4641065ab7a2771552ffde15db0a9ba62016380731dbc",
+  "sensing": "8a7fe764540cbc46bdc4a8160e9e0db031a0b984b8b5f0b09d7abd9acbf310b3",
+  "lock": "0c0b5d135d08fb5943462e79fcc3f8b32b9cd7a5685bde4480f0f3a003ad52e2",
+  "qualification": "12acfb47eaf1d889ce97ea1d53c222c4b9a3e2b6cbb98045b46c5b996cbd58e0",
+  "preload": "ff09d9327f8ccb50d30ec29c65cd430ddc5f5b5e7781d217ebab0242caa8e5f0",
+  "regrasp": "5df2b4ac2946c110797f448ed2517731cb7570296a079584465a9848d685ac4a",
+  "reserve": "c1c56a6960c7857abfc1c9554e1b3dda57b0668f10158f61b164d82332d3daa9",
+  "events": "83de495dfc2b824e65469d2d8d9d57cb31a3d828638881d0e8a8513ae0b5341c"
+ },
+ "observed": [
+  {
+   "turn": 223,
+   "opening": 228,
+   "verified_samples": [
+    267,
+    600
+   ],
+   "mean_bridge_F123_Nm": [
+    2.55635479226179,
+    2.6090213208332047,
+    2.7008894434708135
+   ],
+   "sigma_Nm": 0.005,
+   "band_Nm": 0.10819174082248292,
+   "weak_capacity_Nm": 0.6499872901571361,
+   "mean_capacity_Nm": 0.6674395945677047,
+   "earliest_window": "approach",
+   "peaks": [
+    {
+     "start": 228,
+     "end_exclusive": 240,
+     "peak_Nm": 0.8172602932522217,
+     "first_step": 2471872,
+     "last_step": 2472224
+    },
+    {
+     "start": 108,
+     "end_exclusive": 120,
+     "peak_Nm": 0.7849020796334093,
+     "first_step": 2478496,
+     "last_step": 2478848
+    }
+   ],
+   "torque_terms": {
+    "preload": -0.23195291018337483,
+    "moving": 0.07856508358350456,
+    "work": 0.00023915746538959864,
+    "balance": 0.09998729015713614
+   },
+   "constant_tare_headroom_Nm": -0.23195291018337483,
+   "perturbations": [
+    {
+     "sigma": -3,
+     "bias_Nm": -0.015,
+     "three_torque_terms": false
+    },
+    {
+     "sigma": -2,
+     "bias_Nm": -0.01,
+     "three_torque_terms": false
+    },
+    {
+     "sigma": -1,
+     "bias_Nm": -0.005,
+     "three_torque_terms": false
+    },
+    {
+     "sigma": 0,
+     "bias_Nm": 0.0,
+     "three_torque_terms": false
+    },
+    {
+     "sigma": 1,
+     "bias_Nm": 0.005,
+     "three_torque_terms": false
+    },
+    {
+     "sigma": 2,
+     "bias_Nm": 0.01,
+     "three_torque_terms": false
+    },
+    {
+     "sigma": 3,
+     "bias_Nm": 0.015,
+     "three_torque_terms": false
+    }
+   ],
+   "views": -2,
+   "decision": false,
+   "pre_camera": false,
+   "observed_open_min_stop_N": 0.0,
+   "observed_open_min_thread_N": 154.83465044452
+  }
+ ],
+ "alarms": [],
+ "probe_attempts": 1,
+ "evaluated": 1,
+ "note": "Only complete unalarmed measurable probes. Tare offsets affect three torque tests at fixed recorded motion. No new mechanical observations and no score changed."
+}
