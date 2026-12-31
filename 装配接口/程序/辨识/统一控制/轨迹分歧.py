@@ -37,8 +37,10 @@ def run(U,v,tag):
     r0,r1=[read(w/'finish/request.json')for w in folders]
     assert r0['actions']==r1['actions'] and canonical(r0['actions'])==reg['actions']
     before,after=[s['corridor']for s in (r0,r1)]
-    check=read(report/'V8/走线候选'/(tag+'.json'))
-    if v=='V9':assert check['readings'][0]['result']==canonical(after)
+    if v=='V10':expected=read(report/'扇区检验'/(tag+'.json'))['results'][0]['signal']
+    elif v=='V9':expected=read(report/'V8/走线候选'/(tag+'.json'))['readings'][0]['result']
+    else:raise ValueError(v)
+    assert expected==canonical(after)
     t0=[read(w/'start/start.json')['log']['elapsed_s']for w in folders];assert t0[0]==t0[1]
     compared={}
     for path,w,lag in [('finish/trajectory.csv.poses',31,1),('finish/trajectory.csv.guard',78,32),
@@ -60,6 +62,6 @@ def run(U,v,tag):
          same_settings=canonical(b['settings']),same_plan=canonical(r0['actions']),
          same_image_estimate=before==after,old_direction=before['measurement']['relative_deg'],new_direction=after['measurement']['relative_deg'],
          identical_on_overlap=all(t['same_shorter']for t in compared.values()),records=compared,
-         matches_predeclared_fit=check['readings'][0]['result']==canonical(after))
+         matches_predeclared_fit=expected==canonical(after))
     write(out/(tag+'.json'),z);print(tag,v,'same before approach',len(keep),'same wire estimate',before==after,[(n,u['leading'])for n,u in compared.items()],flush=True)
 if __name__=='__main__':assert __debug__;run(Path(sys.argv[1]),*sys.argv[2:4])

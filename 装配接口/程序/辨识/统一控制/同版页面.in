@@ -18,7 +18,7 @@ figure{margin:10px 0 16px}svg{width:100%;display:block;min-width:530px}footer{co
 <div id="tbl"></div></section>
 <section id="detail"></section>
 <section><h2>是否真的只用一套控制</h2>
-<p>旧协议给 A01 和 A05 使用短弧参数，给 A09 使用长弧参数。从 V8 开始，三条统一全部寻键与旋进参数，保留每项任务规定的搜索范围、扭转预算和时限。V9 还要求首次认可后重新抓取、独立测功。</p><div id="params"></div><details><summary>展开运行文件校验值</summary><div id="identity"></div></details></section>
+<p>旧协议给 A01 和 A05 使用短弧参数，给 A09 使用长弧参数。从 V8 开始，三条统一全部寻键与旋进参数，保留每项任务规定的搜索范围、扭转预算和时限。V9 起要求首次认可后重新抓取、独立测功。V10 对每组可见线束都采用同一扇区中心法。</p><div id="params"></div><details><summary>展开运行文件校验值</summary><div id="identity"></div></details></section>
 <section><h2>如何判断成功</h2><p>机械整程从托盘独立起步，要求试提、搬运、接触寻键、越肩、持续进给、抵肩、松开及撤手。随后核对 3 秒末窗，并在原轨迹终段复现一致后延长到 60 秒。手指不能继续托住插头，止口和螺纹都要保持承力。</p><aside>原 L 评分还要求 128 对接触件承载，本次无针空座不具备该条件。原评分、机械承载、指力参考分列。任一组失败都保留。三种来料在开发时已见过，无法据此估算未见来料的成功率。</aside><p>按实体手 F1、F2、F3 编号，峰值为单指三维接触合力最大值。30 N 为本轮分析参考，15 N 来自手册，当前数据不能用于真机放行。图像和力均为仿真值。</p></section>
 <footer>实验室重力 · 机械臂与指根传动 · 接触寻键 1,920 Hz · 旋进 7,680 Hz · 传感控制 240 Hz　<span id="back"></span></footer></main>
 <script>
@@ -27,7 +27,7 @@ const $=k=>document.getElementById(k), N=(v,d=2)=>v==null?'—':Number(v).toFixe
 const frame=(headers,body)=>'<div class="scroll"><table><thead><tr>'+headers.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const key=u=>u.name.replace('_L','')
 const input=new URLSearchParams(location.search)
-const tagName=g=>g.name+' '+(g.extra?'新增来料':({V7:'原协议',V8:'统一参数',V9:'顺序复证',V10:'修正版'}[g.name]||''))
+const tagName=g=>g.name+' '+(g.extra?'新增来料':({V7:'原协议',V8:'统一参数',V9:'顺序复证',V10:'统一扇区'}[g.name]||''))
 $('methods').innerHTML=data.sets.map((g,i)=>'<button data-i="'+i+'">'+tagName(g)+'</button>').join('')
 let v=Math.max(0,data.sets.findIndex(t=>t.name===input.get('version')&&(!input.get('case')||t.cases.some(u=>u.name===input.get('case'))))),k=Math.max(0,data.sets[v].cases.findIndex(u=>u.name===input.get('case')))
 function details(){

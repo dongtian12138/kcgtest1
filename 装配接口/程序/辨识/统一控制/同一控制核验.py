@@ -48,6 +48,13 @@ def audit(v,strict=True,require_extra=False):
     for k,x in ref['v8']['components'].items():
         if k in s['changes']:continue
         assert s['candidate']['components'][k]==x,k
+    if v=='V10':
+        g=report/'V9/统一登记.json';prior=read(g)
+        assert s['derived_from']==sha(g)and s['change_from_previous']==['finish/cable_view.py']
+        assert s['cases']==prior['cases']and s['expanded']==prior['expanded']
+        assert set(s['candidate']['native'].values())==set(prior['candidate']['native'].values())
+        for tag,signature in s['earlier_optical_check'].items():
+            assert signature==sha(report/'扇区检验'/(tag+'.json'))
     assert log['same_control']and log['profiles']==1 and log['all_started']
     assert all(set(t)<=EXTERNAL for t in log['observed_delta'].values())
     assert log['plans']==len({x['plan']['actions']for x in log['data']if 'plan'in x})
@@ -73,6 +80,7 @@ def audit(v,strict=True,require_extra=False):
             online(v,a,True)
         elif not p.exists():continue
         z=read(p)
+        if v=='V10':assert z['receipt']['version_audit']==sha(here/'扇区核查.py')
         assert z['script']==sha(here/'顺序核查.py') and z['ordered_reader']==sha(here/'顺序票据.py')
         assert z['receipt']['control_lock']==sha(f) and z['receipt']['registered_motion']==s['expanded']
         assert z['base_reader']==sha(here.parent/'复握/整程存证.py')
