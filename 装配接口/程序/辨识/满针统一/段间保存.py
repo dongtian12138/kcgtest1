@@ -34,3 +34,17 @@ def instrument(c):
     if 'double origin=0.,usable_angle='in c:
         extra=extra.replace('touch.wrist,touch.positive','touch.origin,touch.usable_angle,touch.best_margin,touch.continuous,touch.trail,touch.sum_margin,touch.wrist,touch.positive')
     return once(c,k,extra)
+
+def recovery_point(c):
+    # Snapshot a cleared, open, recovery-specific rim search so that
+    # candidates changing the destination can start at the same placement.
+    k='    for(int j=at;j<count;j++){\n        if(j>until&&!release.passed)return;'
+    return once(c,k,'''    if(at>0 && table[at*COL]==12. && reg.off_crown){
+        exchange(std::string(source)+".ctrl",true,at);
+    }
+'''+k+'''
+        if(j>at && table[j*COL]==12. && reg.off_crown && !reg.active){
+            const auto prefix=std::string(log)+".recover_"+std::to_string(j);
+            Station(prefix,false).visit(j,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);
+            exchange(prefix+".ctrl",false,j);
+        }''')

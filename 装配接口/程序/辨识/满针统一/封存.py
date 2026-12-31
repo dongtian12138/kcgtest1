@@ -5,6 +5,7 @@ from 公用 import *
 import numpy as np,stat,fcntl,io
 sys.path.insert(0,str(W/'管理'))
 import 五组整程封存 as archive
+from 存档复用 import decode
 archive.widths['orbit.f64']=(42,8)
 archive.widths['trace.csv.ticks']=(29,8)
 def trial(v,t):
@@ -38,9 +39,9 @@ def space(v,t,action,*where):
                 if action=='restore'and not file.exists():
                     assert shutil.disk_usage(file.parent).free-row['size']>305*2**30
                     tmp=file.with_name(file.name+'.recovery')
-                    with tmp.open('xb')as f:archive.unpack(row,f);f.flush();os.fsync(f.fileno())
+                    with tmp.open('xb')as f:decode(archive,row,f);f.flush();os.fsync(f.fileno())
                     assert sha(tmp)==row['sha'];os.chmod(tmp,row['mode']);os.utime(tmp,ns=(row['atime'],row['mtime']));tmp.rename(file)
-                else:archive.unpack(row)
+                else:decode(archive,row)
                 if file.is_file():assert sha(file)==row['sha']
                 count+=1
             print(action,t,count,len(catalog));return
@@ -83,7 +84,7 @@ def space(v,t,action,*where):
                 row=dict(rel=file.relative_to(d).as_posix(),size=a.st_size,mode=stat.S_IMODE(a.st_mode),
                   method='diff-zstd',store=tmp.relative_to(archive.d).as_posix(),atime=a.st_atime_ns,mtime=a.st_mtime_ns,
                   sha=h,transform=file.name,packed=sha(tmp))
-            archive.unpack(row)
+            decode(archive,row)
             assert file.stat().st_ino==a.st_ino and file.stat().st_mtime_ns==a.st_mtime_ns and archive.closed(file)and sha(file)==h
             catalog[k]=row;archive.save(stem,catalog);file.unlink();restored+=gain
         print(v,t,len(catalog),'save GiB',round(restored/2**30,3),'remaining',round(shutil.disk_usage(d).free/2**30,2))
@@ -92,6 +93,6 @@ def sample(v,t,key,width,fmt='<f8'):
     path={'主试':p,'监测':g,'延长':D/v/'延长'/t}[group]/item
     if path.exists():return np.memmap(path,dtype=fmt,mode='r').reshape(-1,width)
     index=read(D/v/'存储'/t/'清单.json')
-    h=io.BytesIO();archive.unpack(index[key],h)
+    h=io.BytesIO();decode(archive,index[key],h)
     return np.frombuffer(h.getbuffer(),fmt).reshape(-1,width)
 if __name__=='__main__':assert __debug__;space(*sys.argv[1:])

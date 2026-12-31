@@ -35,6 +35,29 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='renewed':
+        from 换握保持 import renewed
+        return renewed(s)
+    if mode=='exchange_roles':
+        from 换握保持 import exchange_roles
+        return exchange_roles(s)
+    if mode=='per_digit':
+        from 余力旋进 import per_digit
+        return per_digit(s)
+    if mode=='elastic_gate':
+        from 余力旋进 import elastic
+        return elastic(s)
+    if mode=='balance_axial':
+        from 换握保持 import committed
+        s=level(committed(s),from_grip=True)
+        return once(s,'                if(flat && support && touch.useful && !touch.lost && !reg.active &&',
+                      '                if(flat && support && !touch.lost && !reg.active &&')
+    if mode=='committed':
+        from 换握保持 import committed
+        return committed(s)
+    if mode=='fast_share':
+        from 余力旋进 import forecast
+        return forecast(s,mode)
     if mode=='acquired':
         from 起扣柔顺 import acquired
         return acquired(s)
@@ -195,11 +218,11 @@ def register_land(s):
     assert s.count(k)==4
     return keep_traction(s.replace(k,'(27.8+article::half)'))
 
-def level(s):
+def level(s,from_grip=False):
     # A small angular admittance about the contact plane can redistribute
     # axial traction without trying to increase common pressure. All
     # estimators and over-load responses remain active.
-    s=keep_traction(s)
+    if not from_grip:s=keep_traction(s)
     k='            double drive_fraction=1.;'
     s=once(s,k,k+'''
             tripod::V centre_shift{};''')

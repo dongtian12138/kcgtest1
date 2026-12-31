@@ -32,6 +32,9 @@ def tool(v,mode):
         if 'struct LastGrip {'in cut and (not lib.exists() or 'J35_BOUNDARY_IO' in c.read_text()):
             from 段间保存 import instrument
             cut=instrument(cut)
+            if 'const bool settling=mark.phase==2.;'in cut:
+                from 段间保存 import recovery_point
+                cut=recovery_point(cut)
         from 持握 import change_pinch
         stock=(m/'control/load_guard.hpp').read_text()
         desired=change_pinch(mode,stock)

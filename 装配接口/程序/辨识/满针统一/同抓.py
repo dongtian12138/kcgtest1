@@ -20,6 +20,10 @@ def from_probe(v,t,parent,start,last,j,end,mode):
     assert shared['parent']==v and shared['case']==t and not shared['scored']
     assert start<=j<=last and j<=end
     f=origin/f'trace.csv.at_{j}'
+    if not f.is_file()and (origin/f'trace.csv.recover_{j}').is_file():
+        assert read(u/'finish/request.json')['actions'][j][0]==12
+        f=origin/f'trace.csv.recover_{j}'
+        assert Path(str(f)+'.ctrl').is_file()
     assert f.is_file()and f.stat().st_size>8192
     r=lines(origin/'trace.csv.forces')
     turns=lines(origin/'trace.csv.policy')
@@ -48,6 +52,12 @@ def launch2(v,t,parent,start,last,j,end,mode):
     if not h.exists():h.symlink_to(f)
     assert sha(h)==sha(f)
     y['finish/'+h.name]=sha(h)
+    if '.recover_'in f.name:
+        assert 'J35_BOUNDARY_IO'in (lib.parent/'slice.cpp').read_text()
+        ext=Path(str(f)+'.ctrl');dest=Path(str(h)+'.ctrl')
+        if not dest.exists():dest.symlink_to(ext)
+        y['finish/'+dest.name]=sha(ext)
+        assert sha(dest)==sha(ext)
     doc=dict(version=v,case=t,source_mode=parent,locked=sha(src.parent/'登记.json'),start=j,at=begin,
        last=end,candidate=mode,program=read(lib.parent/'build.json'),scored=False,time=now(),signals=y,code=sha(Path(__file__)))
     write(x/'登记.json',doc)

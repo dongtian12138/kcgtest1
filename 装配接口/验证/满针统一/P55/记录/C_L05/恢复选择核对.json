@@ -1,0 +1,163 @@
+{
+ "script": "acd258918100cec041fc2267e643ef5219f3efabd9fdafee9ee0fb49a0aa5d3a",
+ "enrollment": "0a9ecfcaf29981bb69f0b08188184122c9d2b8e1ade993b204720a955ab1f88d",
+ "main": "01e872ebaa0dbf4ed103b0849bd130386c92c2104d087963316a9c6f5bdae4ac",
+ "reference_choice": {
+  "measure": "220",
+  "tick": "2485249",
+  "advance": "7.015975601969766",
+  "increment": "-0.07338895696410219",
+  "mean_spread_mm": "0.3637923447882597",
+  "old": "24.6",
+  "new": "27.8"
+ },
+ "alternate": {
+  "committed": {
+   "ledger": "ac60ebe2b3c3c5328384b91b3842e3c35f584fc1179b6d2a58d758a38713cf09",
+   "turns": [
+    {
+     "j": 208,
+     "mode": 6,
+     "roll_read": 0.8999999999999995,
+     "from_deg": 6.2,
+     "to_deg": 5.22121915045904,
+     "command_deg": 0.9787808495409598,
+     "depth": 14.66829316621,
+     "delta_mm": 0.002455701916000308,
+     "spin_rel_deg": 0.11081963676419682
+    },
+    {
+     "j": 223,
+     "mode": 6,
+     "roll_read": 9.1,
+     "from_deg": 13.991172123914035,
+     "to_deg": 4.847733621517759,
+     "command_deg": 9.143438502396275,
+     "depth": 14.668843803112,
+     "delta_mm": 0.0005987971480010401,
+     "spin_rel_deg": 0.019311524413771326
+    }
+   ],
+   "event_count": 2,
+   "changes": {
+    "2.f64": 2514575,
+    "thread.f64": 2514575,
+    "trace.csv.guard": 2485280,
+    "trace.csv.sensing": 2491840,
+    "trace.csv.poses": 2491810,
+    "trace.csv.mesh": 2514575
+   },
+   "peak_N": [
+    33.32760189041532,
+    37.652727533234376,
+    30.386424102239694
+   ],
+   "highest_index": 224,
+   "peak_step": 209450,
+   "notice": "guard released"
+  },
+  "balance_axial": {
+   "ledger": "483cf41e8909e36b9388ffe88201ace6c57f4ab74c662e97d72fb482ac5348ee",
+   "turns": [
+    {
+     "j": 208,
+     "mode": 6,
+     "roll_read": 0.8999999999999995,
+     "from_deg": 6.2,
+     "to_deg": 5.257593043733642,
+     "command_deg": 0.9424069562663586,
+     "depth": 14.666093641363,
+     "delta_mm": 0.0002561770689997189,
+     "spin_rel_deg": 0.0013256375880597204
+    }
+   ],
+   "event_count": 1,
+   "changes": {},
+   "peak_N": [
+    28.23744741971922,
+    33.13684907880776,
+    23.686954925643967
+   ],
+   "highest_index": 208,
+   "peak_step": 20568,
+   "notice": "recorded"
+  },
+  "per_digit": {
+   "ledger": "1495bc047d8c7d66498bc789f3b2068805e280f6176293bfbe1c72110ffff1b6",
+   "turns": [
+    {
+     "j": 208,
+     "mode": 6,
+     "roll_read": 2.7,
+     "from_deg": 6.2,
+     "to_deg": 3.4743004193696234,
+     "command_deg": 2.7256995806303768,
+     "depth": 14.669519351167,
+     "delta_mm": 0.0036818868730001952,
+     "spin_rel_deg": 0.17146450291147122
+    }
+   ],
+   "event_count": 0,
+   "changes": {},
+   "peak_N": [
+    27.45044775751622,
+    31.82265827829769,
+    27.975778021041418
+   ],
+   "highest_index": 208,
+   "peak_step": 24557,
+   "notice": "recorded"
+  }
+ },
+ "substeps": [
+  {
+   "test": "elastic_gate_21120_24576",
+   "receipt": "997fb161d0a971963fe5004619710c8a85526fc8b6484daf13ed5c5e95a84934",
+   "n": 1248,
+   "peak": [
+    27.44992307396767,
+    31.438602534980227,
+    23.69417106178588
+   ],
+   "spin": 0.0779336691651332,
+   "alerts": 1
+  },
+  {
+   "test": "exact_21120_22368",
+   "receipt": "ae96c8c4666c3306ef7a016d3bd42039282a7676ca0cb340d89cbeaa87ed1607",
+   "n": 1248,
+   "peak": [
+    27.44992307396767,
+    31.40777981150856,
+    23.708267269299128
+   ],
+   "spin": 0.11112872715899633,
+   "alerts": 1
+  },
+  {
+   "test": "fast_share_21120_24576",
+   "receipt": "e0f91c73ed6025d63bcf2f141af5c920760b1b56e1a4b40dc4b17b4c46299740",
+   "n": 1344,
+   "peak": [
+    27.455299685728942,
+    31.20232869057788,
+    23.358767949747293
+   ],
+   "spin": 0.06413716787562329,
+   "alerts": 1
+  },
+  {
+   "test": "per_digit_21120_24576",
+   "receipt": "1bb20cb69cf1c10a3ae32fa910eeaaf91bb219ca4735707848aefec2e783634b",
+   "n": 3456,
+   "peak": [
+    27.45044775751622,
+    31.82265827829769,
+    27.975778021041418
+   ],
+   "spin": 0.17230101081098917,
+   "alerts": 0
+  }
+ ],
+ "score_diagnostic": false
+}
