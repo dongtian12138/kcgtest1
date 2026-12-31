@@ -40,7 +40,7 @@ def check_discrimination():
         print('短段',f.stem,d['trajectory']['original'],'步对照，撤手',d['issued'])
 def check_all():
     check_baseline()
-    for f in [P.parent/'并行/核对记录.py',P/'核对终检.py',P/'核对整程.py',P/'复核力峰与换向.py',P/'换向边界.py',P/'开手光学.py',P/'前后读数回查.py',P/'起松复核.py',P/'新增证据.py',P/'加验记录.py',P/'复证票据.py',P/'复证审查.py',P/'随环审查.py']:
+    for f in [P.parent/'并行/核对记录.py',P/'核对终检.py',P/'核对整程.py',P/'复核力峰与换向.py',P/'换向边界.py',P/'开手光学.py',P/'前后读数回查.py',P/'起松复核.py',P/'新增证据.py',P/'加验记录.py',P/'复证票据.py',P/'复证审查.py',P/'随环审查.py',P/'传矩复审.py']:
         sp.run([sys.executable,'-B',str(f)],check=True,cwd=BASE,stdout=sp.DEVNULL)
     check_discrimination()
     for folder,policy in [('','复握'),('提前验证','提前换抓'),('静置验证','探测前复核'),('投影验证','试提投影'),('定心验证','合指前定位'),('联试验证','余隙复证')]:

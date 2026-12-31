@@ -20,6 +20,10 @@
 <p>从合指完成后到开手。首列为控制动作，各行共用同一件接头当次已闭合的状态。这里不包括重新定位时的合指峰值，也不代表整程许可。</p>
 <h3>TE09　两个活动指借力于槽侧</h3><div id="forceTE"></div>
 <p>改握位置前后的两抓和上表起点不同。对槽方案在闭指阶段达到过 31.52 N，任何从闭指后才改变的策略都无法消除该次峰值。</p>
+<h3>J599 C01　回握后怎样收转</h3><div id="turnC"></div>
+<p>四行从同一次第 133 抓闭合后开始，原来的法兰和压力保护一直有效。最后一行恢复了复探和测功，离名义止口仍差 0.353 mm。四次都没有撤手。</p>
+<details><summary>四个接触点还在，转矩为什么下降</summary><div id="capC"></div>
+<p>第 3 行的局部 100 ms 窗口。上界是假设法压及接触位置不变，放宽滑动方向和关节平衡约束后的估算，仅用于判断还能否靠增加切向力解决。</p></details>
 <h3>J599 C01　同一份握力规划</h3><div id="forceC"></div>
 <small>开手后仍未抵肩。前进量为本体相对插座的实际进给，各列由存档复算。</small></section>
 <section><h2>无针、有插孔的单抓对照</h2><p>同一 B05 的第 208 动作起点。两支在改变动作前保持 11,553 个物理步相同。此处只报告这一抓，不与上表的双抓试验合并。</p><div id="b"></div></section>
@@ -77,6 +81,8 @@ let last='';D.episodes.forEach((t,i)=>{let button=document.createElement('button
 $('b').innerHTML=tbl(['动作','F1 / F2 / F3 · N','净进给 mm','最高止口 N','保护触发'],D.b.map(t=>[t.label,F(t.grip),n(t.feed,5),n(t.stop),t.alarm]))
 $('travel').innerHTML=tbl(['来料 · 版本','反拧指令','回腕 °','同期环对本体 °','连续带载回退 °','总回退 °'],D.epochs.map(t=>[t.case+' · '+t.label,t.negative,n(t.reset,3),n(t.nut,6),n(t.loaded,4),n(t.excursion,4)]))
 $('reversal').innerHTML=tbl(['配置','起始位置','回转方向','实转量 °','环对座 mm','本体对座 mm','环对本体 mm'],D.reverse.map(r=>[r.build,r.start==='catch_plus_10'?'首卡后约 10°':'中段约 100°',r.return_sign>0?'旋紧':'旋松',n(r.turn_actual_deg,3),n(r.nut_delta_mm,4),n(r.core_delta_mm,4),n(r.relative_delta_mm,4)]))
+$('turnC').innerHTML=tbl(['动作','主旋腕转 °','螺套实转 °','开手保留 mm','单指峰 N','100 ms 均值峰 N','转移有效','止口峰 N'],D.cx.map(x=>[x.label,n(x.command,1),n(x.ring,3),n(x.feed,5),n(x.peak),n(x.hold),x.valid?'是':'否',n(x.stop)]))
+$('capC').innerHTML=tbl(['仿真时刻 s','总法压 N','法向贡献 N·m','实传 N·m','放宽上界 N·m','加权滑速 mm/s'],D.cap.map(x=>[n(x.t0),n(x.normal_sum_N),n(x.normal_Nm,3),n(x.measured_Nm,3),n(x.relaxed_Nm,3),n(x.slip_mm_s,3)]))
 function checkGap(i){
  $('gaptools').innerHTML=D.views[0].series.map((r,j)=>'<button onclick="checkGap('+j+')" aria-pressed="'+(i===j)+'">'+n(r.gap,3)+' mm</button>').join('')
  $('seen').innerHTML=grid(D.views.map(q=>card(q.label+' · 双视图检出',q.series[i].both+' / '+q.series[i].count)))

@@ -19,6 +19,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pa
   assert((await p.locator('#limits').innerText()).includes('60°'))
   assert.equal(await p.locator('#gripcompare tbody tr').count(),3)
   assert.equal(await p.locator('#forceC tbody tr').count(),2)
+  assert.equal(await p.locator('#turnC tbody tr').count(),4)
+  assert.equal(await p.locator('#capC tbody tr').count(),9)
   assert((await p.locator('#forceTE tbody tr').count())>=2)
   assert.equal(await p.locator('#renew tbody tr').count(),4)
   assert.equal(await p.locator('#gaptools button').count(),6)

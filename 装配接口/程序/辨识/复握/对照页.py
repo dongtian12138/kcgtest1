@@ -92,7 +92,15 @@ def payload(local):
                       ('A09',read(ev/'余隙/同一姿态.json')['summary'])]:
         face.append(dict(label=case,series=[dict(gap=q['gap_mm'],count=q['count'],both=q['clear'])for q in rows if q['gap_mm']in (0.,.025,.05,.10,.15,.20)]))
     assert all(len(v['series'])==6 for v in face)
-    return dict(renew=end,views=face,assay=te,constant=cf,grip=grip['profiles'],epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
+    c_cases=[]
+    for name,label in [('original','按环角回握'),('project','按合力分配'),('follow','按环角限转'),('brake','腕矩回落时制动')]:
+        trial=read(ev/'合力/回落对照.json')['actual']if name=='brake'else read(ev/'合力'/('继承_'+name+'.json'))['after']
+        w=trial['during']
+        c_cases.append(dict(label=label,command=float(trial['policy'][0]['wrist_deg']),ring=trial['moments'][0]['ring_deg'],
+                feed=trial['retained_mm'],peak=max(w['peak_finger_F123_N']),hold=max(w['mean_peak']['100']),valid=trial['gate']['valid']=='1',
+                release=trial['gate']['release']=='1',stop=w['peak_stop_N']))
+    envelope=next(q['frames']for q in read(ev/'合力/法压上界.json')['cases']if q['case']=='随环限转')
+    return dict(cx=c_cases,cap=envelope,renew=end,views=face,assay=te,constant=cf,grip=grip['profiles'],epochs=travel,reverse=[u for u in match['samples'] if u['hz']==64000],episodes=data,full=cases,b=b,local=local,baseline=len(old['results']),deferred=len(old['pending']),pulses=pulses,
        turns=turns,pulls=[q for q in jig['pulls']if q['hz']==64000 and q['pull_N']==20])
 def generate(path,local):
     j=json.dumps(payload(local),separators=(',',':'),ensure_ascii=False,allow_nan=False)
