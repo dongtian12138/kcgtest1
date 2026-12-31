@@ -35,3 +35,41 @@ def pace(s,kind):
         s=once(s,'                const double vmax=1.875*stroke[2]*rad/stroke[1];',
                  '                const double vmax=std::min(.20/.045,1.875*stroke[2]/stroke[1])*rad;')
     return s
+
+def continuous(s):
+    # Bound both the pre-brake and hold velocity by the existing
+    # slow loaded-stroke rate. The ramp to that velocity spans one
+    # combined noise band, without a time-triggered wrist pulse.
+    s=pace(s,'anticipate_roll')
+    k='                        const double yield=std::min(transport,1000.*last_unload[8]*excess);'
+    s=once(s,k,'''                        const double width=3.*std::hypot(reference.sm,reference.sm);
+                        const double yield=transport*std::min(1.,excess/width);''')
+    k='''                const double* stroke=table+COL*release.station;
+                const double vmax=1.875*stroke[2]*rad/stroke[1];'''
+    return once(s,k,'                const double vmax=transport*rad;')
+
+def power_hold(s):
+    # Preserve the slow recoil and both endpoint pressures. Weight the
+    # excess pressure by relative rotational kinetic energy during the
+    # unchanged proof, shortening the high-load interval on either side.
+    s=continuous(s)
+    k='                    tripod::probe_pressure=held_pressure+share*(smooth-held_pressure);'
+    return once(s,k,'                    tripod::probe_pressure=held_pressure+share*share*(smooth-held_pressure);')
+
+def torque_change(s):
+    # The bridges do not directly resolve the transient side load.
+    # If one pad must accept the entire unresolved wrench difference,
+    # the extra tangential load is bounded by |dT| / r. Use this as
+    # a speed prior in the compressed grip; never as a trip or a vote.
+    s=power_hold(s)
+    k='''                    const double room=excess>0.?0.:std::clamp((tripod::limit-tripod::max3(reg.model.risk))/
+                                               (tripod::limit-26.2),0.,1.);'''
+    return once(s,k,'''                    double transient=0.;
+                    if(recent_packets && mark.advance>=14.605-7.85){
+                        const double pulse=short_load[(recent_packets-1)%6];
+                        const double slow=packet.moment-reference.ref_m;
+                        const double noise=3.*std::hypot(reference.sm,reference.sm);
+                        transient=std::max(0.,std::abs(pulse-slow)-noise)/(.001*tripod::radius);
+                    }
+                    const double room=excess>0.?0.:std::clamp((tripod::limit-tripod::max3(reg.model.risk)-transient)/
+                                               (tripod::limit-26.2),0.,1.);''')
