@@ -35,6 +35,20 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='acquired':
+        from 起扣柔顺 import acquired
+        return acquired(s)
+    if mode=='capture_once':
+        from 起扣柔顺 import capture_once
+        return capture_once(s)
+    if mode=='supported_axis':
+        from 起扣柔顺 import coast_recover
+        from 连续减载 import power_hold
+        if 'held_pressure+share*share*'not in s:s=power_hold(s)
+        return coast_recover(s,'smooth_entry')
+    if mode in ('resume_turn','smooth_entry'):
+        from 起扣柔顺 import coast_recover
+        return coast_recover(s,mode)
     if mode in ('axial_only','guide_center','grip_center','tip_center'):
         from 起扣柔顺 import set_axis
         return set_axis(s,mode)

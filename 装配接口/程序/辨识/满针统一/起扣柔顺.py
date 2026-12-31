@@ -147,3 +147,99 @@ def set_axis(s,kind):
                     a.goal[3]=(1.-ramp)*start[3];a.goal[4]=(1.-ramp)*start[4];
                 }
 '''+k)
+
+def coast_recover(s,method):
+    # Pause only commanded stroke progress under a sustained excess of
+    # torsional and bending resistance. Keep real elapsed time and all
+    # interlock timers running. Return the rate smoothly when the
+    # filtered axial and torsional loads demonstrably recede.
+    s=set_axis(s,'grip_center')
+    k='        double inhibited=-1.;'
+    s=once(s,k,k+'''
+        int clean_packets=0;
+        double funded=0.,restart=-1.,rate_scale=1.;''')
+    k='                const double moving=std::max(0.,age-build_time);'
+    s=once(s,k,'''                if(hanging && !reg.active && !bridge.bad){
+                    if(inhibited>=0. && delivered && funded<transfer_j::move_s){
+                        const double limit=3.*std::hypot(reference.sm,reference.sm);
+                        const bool relieved=f[2]-reference.ref_f<.5*r[3] &&
+                           std::abs(.001*f[5]-reference.ref_m)<limit && tripod::min3(bridge.smooth)>bridge.band();
+                        clean_packets=relieved?clean_packets+1:0;
+                        if(clean_packets>=24){
+                            restart=age;inhibited=-1.;edge_packets=clean_packets=0;
+                        }
+                    }
+                    rate_scale=inhibited>=0.?0.:(restart>=0.?smooth((age-restart)/(4.*.045)):1.);
+                    const double deferred=std::min(dt*(1.-rate_scale),std::max(0.,transfer_j::move_s-funded));
+                    if(deferred>0.){
+                        const int old_ticks=std::lround(funded/dt);
+                        funded+=deferred;N+=std::lround(funded/dt)-old_ticks;
+                    }
+                }
+                const double moving=std::max(0.,age-build_time-funded);''')
+    k='                double speed=requested_rate*scale_time*fraction;'
+    s=once(s,k,'                double speed=requested_rate*scale_time*fraction*rate_scale;')
+    if method=='smooth_entry':
+        # Trial speed of 11 degrees per second for light-load alignment.
+        k='            build_time=transfer_j::move_s;'
+        s=once(s,k,'''            const double crest_rate=1.98/(4.*.045);
+            std::copy_n(r,COL,paced.begin());
+            paced[1]=std::max(r[1],1.875*r[2]/crest_rate);
+            r=paced.data();N=std::lround(r[1]/dt);
+'''+k)
+    return s
+
+def capture_once(s):
+    """One load-guided stroke. No separate pause/restart clock.
+    An eccentric overload can cut that stroke short but cannot grant
+    seating, a release or any progress credit. The next grasp remeasures.
+    """
+    from 连续减载 import power_hold
+    if 'held_pressure+share*share*'not in s:s=power_hold(s)
+    s=set_axis(s,'grip_center')
+    a='        const bool hanging=capturing && reference.ref_f<3.*reference.sf;'
+    s=once(s,a,'''        const bool free_reference=reference.opened && std::abs(reference.ref_f)<3.*reference.sf;
+        const bool hanging=capturing && free_reference;''')
+    k='            build_time=transfer_j::move_s;'
+    # 11 degrees/s is a controller working point, not a hardware limit.
+    # Use exactly the same motion that was screened on the second stroke.
+    s=once(s,k,'''            constexpr double crest_rate=11.;
+            std::copy_n(r,COL,paced.begin());
+            paced[1]=std::max(r[1],1.875*r[2]/crest_rate);
+            r=paced.data();N=std::lround(r[1]/dt);
+'''+k)
+    # A high bending moment without a normal support footprint is only
+    # a veto. It does not identify any named physical state.
+    s=once(s,'            double eccentric=0.;','')
+    s=once(s,'                eccentric=std::clamp(outside/(R*r[3]),0.,1.);','')
+    s=once(s,'''                    if(edge_packets>=6)inhibited=age;''','''                    if(edge_packets>=6){
+                        inhibited=age;
+                        N=std::min(N,i+1+int(std::lround(4.*.045/dt)));
+                    }''')
+    s=once(s,' && requested_rate>r[20]))jam+=',' && (hanging?speed:requested_rate)>r[20]))jam+=')
+    s=once(s,'if(open_test && !reg.active && !bridge.bad && reference.ref_f<3.*reference.sf){',
+      'if(open_test && !reg.active && !bridge.bad && free_reference && !mark.bearing && mark.advance<2.*article::half){')
+    k='            if(mode==6&&reg.anchored&&!support&&!reg.active){'
+    s=once(s,k,k+'''
+                const double origin[]={a.goal[0],a.goal[1]};''')
+    k='''                    a.goal[0]-=h*(q[1]-a.goal[4]);
+                    a.goal[1]+=h*(q[0]-a.goal[3]);'''
+    s=once(s,k,'''                    // Preserve a single common lateral command budget
+                    // for the pivot AND the compliant translation.
+                    const double delta[] = {h*(a.goal[4]-q[1]),h*(q[0]-a.goal[3])};
+                    for(int n=0;n<2;n++){
+                        const double next=a.goal[n]+delta[n];
+                        a.goal[n]=std::clamp(next,origin[n]-1.5*dt,origin[n]+1.5*dt);
+                    }''')
+    return s
+
+def acquired(s):
+    # During the free search no rim-to-rim displacement is yet known.
+    # Start supported motion only when the second measurement resolves
+    # progress beyond the same deadband used by the motion estimator.
+    s=capture_once(s)
+    k='        const bool hanging=capturing && free_reference;'
+    s=once(s,k,'''        const bool lead_observed=mark.count>=2. && mark.advance>r[14];
+        const bool hanging=capturing && free_reference && lead_observed;''')
+    return once(s,' && free_reference && !mark.bearing && mark.advance<2.*article::half){',
+        ' && free_reference && mark.count>=2. && !mark.bearing && mark.advance<2.*article::half){')

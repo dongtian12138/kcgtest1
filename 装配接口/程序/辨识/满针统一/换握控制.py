@@ -4,6 +4,8 @@ tare are available to the existing gravity compensator. No real contact
 force, connector pose or scene identifier enters this law."""
 from 指令 import once
 def variant(s,mode):
+    if mode=='spring_fraction':return spring_fraction(s)
+    if mode=='tail_slide':return slip_transfer(s)
     if mode in ('zero_gap','soft_transfer'):return reduce_storage(s,mode=='soft_transfer')
     if mode not in ('give','gentle','follow'):raise KeyError(mode)
     k='        double load=a.carried;'
@@ -89,3 +91,75 @@ def reduce_storage(s,feedback=True):
 '''
     s=s[:i]+control+s[j:]
     return once(s,k,k+'\n        auto gentle=old;')
+
+def slip_transfer(s):
+    # Unscored geometry/force feasibility screen. Does a low squeeze
+    # allow a supported axial shift from the tail towards the collar?
+    # This experiment ends before the regular release schedule.
+    s=variant(s,'gentle')
+    k='        const bool exchange_body='
+    s=once(s,k,'''        if(!std::getenv("J35_LAST_SLICE"))throw std::runtime_error("contact experiment only");
+        bool slide_cut=false;
+'''+k)
+    k='        const int planned_steps=N;'
+    s=once(s,k,'''        const bool sliding=exchange_body && residual_load>0.;
+        if(sliding)N=std::lround((r[1]+3.)/dt);
+'''+k)
+    i=s.index('                if(exchange_body && residual_load>0.')
+    j=s.index('                a.carried=load+ramp',i)
+    s=s[:i]+'''                if(sliding && !reg.active && !bridge.bad){
+                    if(tripod::max3(reg.model.risk)>tripod::limit ||
+                       tripod::max3(bridge.smooth)>1.75 || std::abs(f[2]-supported_zero)>10.)
+                        slide_cut=true;
+                    if(!slide_cut){
+                        if(delivered)for(int k=0;k<3;++k){
+                            const double gap=previous_command[k]-finger_packet[k];
+                            const double desired=.16282*1.85/120.;
+                            const double remove=std::clamp((gap-desired)/.12,0.,.07);
+                            a.digits[k]=previous_command[k]-tripod::dt*remove;
+                        }
+                        const double unloaded=1.-smooth(age/.8);
+                        const double target=(1.-unloaded)*3.5;
+                        const double rate=std::clamp(.75*(target+supported_zero-f[2])+
+                                    .65*(a.goal[2]-sensor.q[2]),-.55,2.);
+                        if(age>.4)a.goal[2]=std::clamp(a.goal[2]-dt*rate,start[2]-4.22,start[2]);
+                    }else{
+                        for(int h=0;h<3;++h)
+                            a.digits[h]=std::min(a.digits[h],std::max(r[h+2],previous_command[h]-dt*.12));
+                    }
+                }else for(int k=0;k<3;k++){
+                    const double aim=engaged?std::min(old[k],r[k+2]):r[k+2];
+                    if(!reg.active)a.digits[k]=old[k]+ramp*(aim-old[k]);
+                }
+'''+s[j:]
+    return s
+
+def spring_fraction(s):
+    # Isolate one hypothesis. Release at equal fractional unloading of
+    # the drive springs, not equal fractions of total joint excursion.
+    s=variant(s,'gentle')
+    k='        const bool exchange_body='
+    s=once(s,k,'''        tripod::V take_up{};
+        double shared=0.;
+'''+k)
+    i=s.index('                if(exchange_body && residual_load>0.')
+    j=s.index('                a.carried=load+ramp',i)
+    return s[:i]+'''                if(exchange_body && !reg.active && !bridge.bad){
+                    if(delivered && shared==0. && tripod::min3(bridge.smooth)>bridge.band()){
+                        for(int k=0;k<3;++k){
+                            const double travel=std::max(1.e-6,old[k]-r[k+2]);
+                            take_up[k]=std::clamp((old[k]-finger_packet[k])/travel,0.,.5);
+                        }
+                        shared=tripod::avg(take_up);
+                    }
+                }
+                for(int k=0;k<3;k++){
+                    const double aim=engaged?std::min(old[k],r[k+2]):r[k+2];
+                    double alpha=ramp;
+                    if(shared>0.) {
+                        const double shape=std::min(ramp/shared,(1.-ramp)/(1.-shared));
+                        alpha+=shape*(take_up[k]-shared);
+                    }
+                    if(!reg.active)a.digits[k]=old[k]+alpha*(aim-old[k]);
+                }
+'''+s[j:]
