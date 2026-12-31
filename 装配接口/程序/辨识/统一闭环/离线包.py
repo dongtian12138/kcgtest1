@@ -33,6 +33,8 @@ def review(version,seen):
         from 台架同窗反证 import audit
         audit()
     if version=='G14':
+        from 起扣与交接 import verify as observed_motion
+        observed_motion(version)
         from 传感偏差 import report as offset_test
         assert read(folder/'去皮偏差.json')==offset_test(version)
     if seen:

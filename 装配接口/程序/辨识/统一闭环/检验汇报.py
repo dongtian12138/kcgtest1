@@ -48,7 +48,7 @@ def main(v):
         msg.append(textrow([f"[{case['title']}](地面/整程/{case['tag']}.json)",'保持 60 s'if x['held']else '未完成',
               fmt(max(y['peak_N'][0])),readings(x['peak_N'][0]),fmt(max(x['peak_N'][3])),x['alarm'],fmt(w.get('low_stop_N')),fmt(w.get('low_thread_N'))]).lstrip())
     msg+=['','### 与旧版的逐组代价比较','',
-          '每一格先列 V10，再列当前结果。瞬时变化以每组最高的那根手指计算。计时从托盘开始，到原记录的末 3 秒或提前中止处结束。额外 57 秒的验证时间单列，不算入操作用时。','',
+          '带箭头的单元格先列 V10，再列当前结果。瞬时变化以每组最高的那根手指计算。计时从托盘开始，到原记录的末 3 秒或提前中止处结束。额外 57 秒的验证时间单列，不算入操作用时。','',
           '| 工况 | 最高瞬时变化 N | 最高 100 ms 均值 N | 超 30 N 合计 ms | 主旋次数 | 操作用时 s |',
           '|---|---:|---:|---:|---:|---:|']
     for case in r['cases']:
@@ -109,19 +109,21 @@ def main(v):
         x=trial['live'];y=trial['test']
         msg+=['',f"在此前 {x['attempts']} 条固定复探记录上，保持原噪声裕量与做功逻辑，采用台架 50 ms 均值 {fmt(y['reference_Nm'],3)} N·m，会把 {x['without_load']} 个开手未连续承载的动作中的 {len(y['admitted_without_load'])} 个交给双相机检查。在用参考交给相机的是 {len(x['admitted_without_load'])} 个。这是历史信号的回查，不能推断实际撤手次数。"]
     if v=='G14':
+        from 起扣与交接 import explain
+        msg+=explain(v)
         msg+=['','## 腕座与动态线束','',
               '下表按独立完整来料分别检查。手座间隙为手与插座的距离下界。线束原始余量包括非相邻段自距的粗包络，单独再用逐段距离和运动界回查自距。复查值只对应线束本身，不能当作手与线束的距离。任务允许的扭转范围和线束实际扭转也与螺母累计转角分开。','',
               '| 工况 | 腕座相对自由度 | 手座间隙 mm | 线束实际最大 / 允许 ° | 原包络下界 mm | 限制项 | 复查非相邻自距下界 mm | 手线交叠记录 |',
               '|---|---:|---:|---:|---:|---|---:|---:|']
         for case in r['cases']:
             x=case['live'];name=case['tag'];f=name+'.json';q=top/'地面'
-            line=read(q/'线束自距'/f);a=read(q/'整程'/f);wire=x['drive']
-            assert line['original_all_lower_mm']==x['cable_clear'] and line['original_limiting']==a['clearance']['limiting']
+            line=read(q/'线束自距'/f);scene_readout=read(q/'整程'/f);wire=x['drive']
+            assert line['original_all_lower_mm']==x['cable_clear'] and line['original_limiting']==scene_readout['clearance']['limiting']
             assert line['self_distance']['unresolved_intervals']==0
             msg.append(textrow([f"[{case['title']}](地面/线束自距/{f})",x['support'],fmt(x['flange_clear'],3),
                 readings([wire['final_peak_deg'],wire['limit_deg']]),fmt(x['cable_clear'],6),
                 '自距'if line['original_limiting']=='self'else line['original_limiting'],
-                fmt(line['self_distance']['physical_envelope_lower_mm'],3),a['hand_cable']['交叠记录数']]).lstrip())
+                fmt(line['self_distance']['physical_envelope_lower_mm'],3),scene_readout['hand_cable']['交叠记录数']]).lstrip())
         msg+=['',f"回放中固定安装的相对变换误差最大为 {max(x['arms']for x in runs):.2e} mm。这一量反映仿真中的刚性连接，无法代替真实转接件的加工公差和刚度。"]
     if reg.get('charge')=='increment':
         msg+=['','## 正向压紧指令复核','',
