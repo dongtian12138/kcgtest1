@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三种来料 · 同版装配核验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f4;color:#172e40;font:15px/1.65 system-ui,"Noto Sans CJK SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f3c;color:white}main,header>div{max-width:1180px;margin:auto;padding:28px 32px}header>div{padding-block:28px 36px}h1{font-size:clamp(25px,3vw,36px);line-height:1.34;letter-spacing:.03em;margin:6px 0}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:19px 0 4px}p{margin:6px 0 12px}header p,header small{color:#c7dde4;margin-bottom:0}small,.hint{font-size:13px;color:#567080}header small{color:#98d6d2;letter-spacing:.08em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tabs{display:flex;flex-wrap:wrap;gap:5px}button,a.jump{font:inherit;font-weight:600;cursor:pointer;color:#143e50;background:#f0f5f6;border:1px solid #c7d6df;border-radius:8px;padding:8px 13px;text-decoration:none}
+button[aria-pressed=true],a.jump{background:#056a62;color:#fff;border-color:#056a62}button:hover{border-color:#128377}button:focus-visible,a:focus-visible{outline:3px solid #ce8c28;outline-offset:3px}header button{background:#174556;color:#ecf6f7;border-color:#508192}header button[aria-pressed=true]{color:#0a504d;background:#a2e6d7;border-color:#a2e6d7}
+section{background:white;border:1px solid #d7e1e6;border-radius:14px;padding:22px 25px;margin:0 0 18px}main{margin-top:-10px}a{color:#076d6b}#summary{border-left:4px solid #118177;background:#e8f6f1;padding:12px 16px;margin-bottom:13px}#summary>b{display:block;font-size:19px;color:#145856}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 12px}.tile{display:block;text-align:left;background:#fff;border:1px solid #d2dfe4;color:#143448;font-weight:400;padding:16px}.tile[aria-pressed=true]{background:#f5fbfa;border:2px solid #0c8476;color:#143448;padding:15px}.n{font-size:28px;line-height:1.3;font-weight:650}i{font-style:normal}.bar{height:8px;background:#e0e8ed;width:100%;margin:10px 0 8px;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#527f9c}.held .bar i{background:#118275}.stop .bar i{background:#bc7024}.pill{font-size:13px;padding:2px 10px;border-radius:20px;background:#e7eff6;color:#27587b;font-weight:600}.held .pill{background:#d7efe7;color:#0d6156}.stop .pill{background:#fff0d8;color:#924609}
+label,summary{font-weight:600;cursor:pointer;color:#145f62}code{font-size:12px;word-break:break-all}.scroll{overflow-x:auto;margin:12px 0 6px}table{min-width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:10px 11px;border-bottom:1px solid #dce4e8}th{background:#f0f5f7;color:#47626f;font-size:13px}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}details{padding:10px 0 0}details>p{margin-top:9px}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}aside{color:#7b4d24;background:#fff8ee;padding:12px 16px;border-left:4px solid #d99d56;margin:11px 0 15px}
+figure{margin:10px 0 16px}svg{width:100%;display:block;min-width:530px}footer{color:#526976;padding:0 3px 25px;font-size:13px}#launch{font-size:13px;color:#b9d9dc}
+@media(max-width:830px){main,header>div{padding:18px 13px}section{padding:15px 13px}.tiles{grid-template-columns:1fr}.tile,.tile[aria-pressed=true]{padding:11px 13px}.split{grid-template-columns:1fr;gap:3px}.n{font-size:22px}h2{font-size:18px}th,td{padding:8px}header>div{padding-bottom:24px}.tabs button{font-size:14px}body{font-size:14px}}
+</style>
+<header><div><small>J599　/　无针空座　·　地面原精度　·　32 芯线束</small>
+<div class="row"><h1>三种来料，同版装配核验</h1><div class="tabs" id="methods"><button data-i="0">V8 统一参数</button><button data-i="1">V7 原协议</button></div></div>
+<div id="launch"></div></div></header>
+<main><section><div id="summary" aria-live="polite"></div><div class="tiles" id="cases"></div>
+<p class="hint">条形图显示本体深度，满刻度为名义止口 15.0114 mm。到达该位置仍须检验实际反力、撤离和保持。</p>
+<div id="tbl"></div></section>
+<section id="detail"></section>
+<section><h2>是否真的只用一套控制</h2>
+<p>旧协议给 A01 和 A05 使用短弧参数，给 A09 使用长弧参数。V8 统一了全部寻键与旋进参数，保留每项任务指定的搜索范围、扭转预算和时限。</p><div id="params"></div><details><summary>展开运行文件校验值</summary><div id="identity"></div></details></section>
+<section><h2>如何判断成功</h2><p>机械整程从托盘独立起步，要求试提、搬运、接触寻键、越肩、持续进给、抵肩、松开及撤手。随后核对 3 秒末窗，并在原轨迹终段复现一致后延长到 60 秒。手指不能继续托住插头，止口和螺纹都要保持承力。</p><aside>原 L 评分还要求 128 对接触件承载，本次无针空座不具备该条件。原评分、机械承载、指力参考分列。任一组失败都保留。三种来料在开发时已见过，无法据此估算未见来料的成功率。</aside><p>按实体手 F1、F2、F3 编号，峰值为单指三维接触合力最大值。30 N 为本轮分析参考，15 N 来自手册，当前数据不能用于真机放行。图像和力均为仿真值。</p></section>
+<footer>实验室重力 · 机械臂与指根传动 · 接触寻键 1,920 Hz · 旋进 7,680 Hz · 传感控制 240 Hz　<span id="back"></span></footer></main>
+<script>
+const data=@@TRIALS@@
+const $=k=>document.getElementById(k), N=(v,d=2)=>v==null?'—':Number(v).toFixed(d), max=a=>a?Math.max(...a):null
+const frame=(headers,body)=>'<div class="scroll"><table><thead><tr>'+headers.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const key=u=>u.name.replace('_L','')
+const input=new URLSearchParams(location.search)
+let v=input.get('version')==='V7'?1:0,k=Math.max(0,data.sets[v].cases.findIndex(u=>u.name===input.get('case')))
+function details(){
+ const group=data.sets[v],u=group.cases[k],path='验证/同版地面/'+group.name+'/地面/整程/'+u.name+'.json'
+ document.querySelectorAll('.tile').forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
+ const r=u.route,t=u.plan,w=u.pickup
+ let c='<div class="row"><h2>'+key(u)+'　'+u.scene+'</h2>'
+ if(u.canview)c+='<a class="jump" href="'+group.name+'/实手回放.html?case='+u.name+'">打开实手回放 ↗</a>'
+ else if(!data.local&&u.source)c+='<a href="'+path+'">查看原始核验摘要 ↗</a>'
+ c+='</div>'
+ if(u.grade_L)c+='<p>原判 <b>'+u.grade_L+'</b>　'+(u.mechanical?'撤手后 3 秒机械承载成立。':'未完成 3 秒机械承载验证。')+(u.why?'　'+u.why:'')+'</p>'
+ if(u.turns.length){
+  const x=i=>48+(i+1)*595/u.turns.length,y=d=>202-(Math.min(16,Math.max(5,d))-5)*15
+  let svg='<svg viewBox="0 0 695 245" role="img" aria-label="每段结束后本体进给深度">'
+  for(let d of [6,8,10,12,14,15.0114])svg+='<path stroke="'+(d>15?'#bb6b26':'#dce6ea')+'" stroke-dasharray="4 4" d="M48 '+y(d)+'H663"/><text x="41" y="'+(y(d)+4)+'" text-anchor="end" font-size="11" fill="#44647a">'+(d>15?'止口':d)+'</text>'
+  svg+='<text x="48" y="19" font-size="13" fill="#2c5265">每次正旋结束时的本体深度　mm</text><path stroke="#00776c" stroke-width="2.5" fill="none" d="'+u.turns.map((t,i)=>(i?'L':'M')+x(i)+' '+y(t.end_mm)).join(' ')+'"/>'
+  u.turns.forEach((t,i)=>{svg+='<circle fill="#00776c" r="3.5" cx="'+x(i)+'" cy="'+y(t.end_mm)+'"><title>动作 '+t.index+'　'+N(t.end_mm,4)+' mm</title></circle><text x="'+x(i)+'" y="220" font-size="10.5" text-anchor="middle" fill="#45657a">'+(i+1)+'</text>'})
+  c+='<div class="scroll">'+svg+'</svg></div>'
+ }
+ if(u.F)c+=frame(['手指','全程合力峰 N','1 ms 均值峰 N','100 ms 均值峰 N'],[0,1,2].map(i=>['F'+(i+1),N(u.F[i]),N(u.F1[i]),N(u.F100[i])]))
+ if(u.F)c+='<p class="hint">任一指超过 30 N 累计 '+N(u.over30,4)+' 秒，超过 15 N 累计 '+N(u.over15,3)+' 秒。正旋时三指同时无环载 '+u.no_contact+' 个积分步。</p>'
+ const info=[['查找偏置申请',N(u.actual['seek.axis_shift_deg'],1)+'°'],['允许的线束扭转','±'+u.cell.cable_turn_deg+'°'],['寻键时限',u.cell.seconds+' s']]
+ if(r)info.push(['预检选择偏置',N(r.selected,1)+'°'],['实际搜索指令范围',N(r.interval[0],1)+'° 至 '+N(r.interval[1],1)+'°'],['寻键最大扭转',N(r.actual_twist,2)+'°'],['最小预检关节余量',N(r.preflight_margin,2)+'°'])
+ let more=[['每次主旋申请',u.actual['turn.span']+'°'],['旋进尝试预算',u.actual['turn.steps']+' 次']]
+ if(w)more.push(['合指前测得偏心',N(w.measured,3)+' mm'],['取件预紧目标',N(w.target,4)+' rad'])
+ if(t)more.push(['动作表总行数',t.n])
+ if(u.F)more.push(['撤手抬升',u.actual_withdrawal==null?'—':N(u.actual_withdrawal)+' mm'],['保护触发次数',u.alarm])
+ c+='<div class="split"><div>'+frame(['接触寻键','任务与测量'],info)+'</div><div>'+frame(['取件及旋进','指令与核验'],more)+'</div></div>'
+ if(r&&r.first_screen==='CABLE_LIMIT')c+='<p class="hint">初始偏置方案需 '+N(r.initial_cable_need)+'°，已在执行前被拒绝。重新检查整个对称区间后才执行。</p>'
+ $('detail').innerHTML=c
+}
+function show(){
+ const g=data.sets[v],cases=g.cases,held=cases.filter(u=>u.confirmed).length,waiting=cases.filter(u=>['pending','review'].includes(u.state)).length
+ document.querySelectorAll('#methods button').forEach((b,i)=>b.setAttribute('aria-pressed',v===i))
+ $('launch').textContent=(data.live?'进度快照　'+data.asof.replace('T',' ')+'　':'整程复核　')+'当前显示 '+g.name+'　·　'+g.profiles+' 套运动参数'
+ $('summary').innerHTML='<b>'+(waiting?'已核实离手 60 秒承载 '+held+' 组，另有 '+waiting+' 组待核验':'三组中有 '+held+' 组通过离手 60 秒机械承载复核')+'</b>'+(g.equal?'这三组按同一份寻键和旋进参数运行。':'控制程序相同，原协议仍按来料选择两套运动参数。')
+ $('cases').innerHTML=cases.map((u,i)=>'<button class="tile '+u.state+'" onclick="selectTrial('+i+')" aria-pressed="'+(i===k)+'"><span class="row"><b>'+key(u)+'</b><span class="pill">'+u.progress+'</span></span><span class="n">'+N(u.height,3)+'</span> mm<div class="bar"><i style="width:'+Math.min(100,Math.max(0,(u.height||0)/15.0114*100))+'%"></i></div><small>'+u.scene+'</small></button>').join('')
+ $('tbl').innerHTML=frame(['来料','状态','正旋段','末 3 秒止口最低 N','60 秒止口最低 N','60 秒牙面最低 N','单指峰 N','仿真时长 s'],cases.map(u=>[key(u),u.progress,u.nturn??'—',N(u.minimum_stop),N(u.hold),N(u.hold_thread),N(max(u.F)),N(u.elapsed,1)]))
+ const labels={'seek.axis_shift_deg':'偏置申请 °','seek.close_limit':'寻键附加闭合上限 rad','seek.close_preset':'寻键附加闭合预设 rad','seek.redundancy_negative':'负向肘部增益','seek.redundancy_positive':'正向肘部增益','turn.span':'主旋申请角 °','turn.steps':'尝试预算'}
+ $('params').innerHTML=frame(['生效设置',...cases.map(key)],Object.keys(labels).map(a=>[labels[a],...cases.map(u=>u.actual[a])]))
+ $('identity').innerHTML='<p>构建源文件摘要 <code>'+g.native+'</code></p>'+frame(['来料','运动参数前 16 位','动作表前 16 位','执行库前 16 位'],cases.map(u=>[key(u),u.controller.slice(0,16),u.plan?.actions.slice(0,16)??'待记录',u.plan?.compiled.slice(0,16)??'待记录']))+'<p class="hint">对照的是全部生效设置，包含默认值。按测量选择的偏置和实际旋转量允许不同。</p>'
+ details()
+}
+function selectTrial(index){k=index;details()}
+document.querySelectorAll('#methods button').forEach((b,i)=>b.onclick=()=>{v=i;show()})
+$('back').innerHTML=data.local?'<a href="../打开模型.html">模型与报告 ↗</a>':'<a href="同版装配.md">试验说明 ↗</a>'
+show()
+</script></html>
