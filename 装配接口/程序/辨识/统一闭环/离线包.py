@@ -32,6 +32,9 @@ def review(version,seen):
     if read(folder/"统一登记.json").get("proof_measure")=="stroke_work":
         from 台架同窗反证 import audit
         audit()
+    if version=='G14':
+        from 传感偏差 import report as offset_test
+        assert read(folder/'去皮偏差.json')==offset_test(version)
     if seen:
         for line in (AD/'校验值.sha256').read_text().splitlines():
             expect,rel=line.split('  ',1);f=(AD/rel).resolve()

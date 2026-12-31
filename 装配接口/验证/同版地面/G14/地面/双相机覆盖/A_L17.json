@@ -1,0 +1,100 @@
+{
+ "code": "a921984ebcf2ccc9c9b85cc07d8cb6e5d63a0e691fa2114e9b2083bb2a395b47",
+ "trial": "019d34ee1dc6aaa2aac1914e3ba8fe9dd760756a0f0bf9f0e149d29fd0ae6591",
+ "tag": "A_L17",
+ "version": "G14",
+ "config": {
+  "twin/route.py": "3a45d3376526f2532102cf9ef690cb0d88790f8c47b656055eb4f9d091c9bc47",
+  "twin/estimate.py": "d1585115dc627f3b80a9020d36d2d459a7f0e29b9f9fddd2449114be1f6a1095",
+  "finish/后环测高.py": "6c8203c8880a908d60e51b50ba2b791ad2d2e92c5f8b13d68ab3fe0d6ef2bcca",
+  "finish/视觉止口.py": "66995db0ec6b2571b779722aba25f79c6e8d70c83e5efd099aa87434b139dbc6",
+  "finish/双侧余隙.py": "477bc0fa0b896c5ff610976d900c8311fefd024ecf01a25bf9005dff4519935e",
+  "finish/光学接口.py": "e49ec9bc7a601d84d1dd1a3b1ac9af4410cfc88fcc2def14ac24a9c5117cacb5",
+  "finish/protocol.json": "dc2d9fc9144d72bf7edc1abdf2067ca3320236f1bf05fb3888e03984c4c1bdb8"
+ },
+ "empty": "d5deadeac22e8f6dfc6ec6925432b02ec398b22380648da73dd773a05130460a",
+ "record": "388925edc790f54dcf087f83bf1ff151fa67cc58ea0b0c73f9ee6340d969028e",
+ "min_sectors": 8,
+ "min_points": 4,
+ "sectors": 12,
+ "checks": [
+  {
+   "open": 333,
+   "clock": 665.9852864735392,
+   "frame": "3733a025d9ee5bc29456f32406740089152d604e2d28a60c881eb179f4b28197",
+   "grip_mechanical": true,
+   "prior_open_ok": false,
+   "clear": false,
+   "compatible": true,
+   "views": {
+    "wrist": {
+     "counts": [
+      408,
+      553,
+      574,
+      583,
+      584,
+      596,
+      588,
+      604,
+      585,
+      576,
+      462,
+      1
+     ],
+     "sectors": 11,
+     "pixels": 6283,
+     "diagnostic": "plane fit",
+     "check": {
+      "status": "unconfirmed",
+      "minimum_mm": -0.092056141641529,
+      "center_mm": -0.0485331157639628,
+      "flange_samples": 1510,
+      "flange_sectors": 7,
+      "flange_delta_mm": 0.007743818975800565,
+      "flange_mad_mm": 0.11140461655653588,
+      "margin_mm": 0.2,
+      "rear_samples": 6114,
+      "rear_sectors": 11,
+      "tilt_deg": 0.12897273340265186,
+      "rear_mad_mm": 0.10720078449746762
+     }
+    },
+    "fixed": {
+     "counts": [
+      40,
+      8,
+      1,
+      64,
+      159,
+      158,
+      168,
+      159,
+      166,
+      135,
+      18,
+      1
+     ],
+     "sectors": 10,
+     "pixels": 1099,
+     "diagnostic": "plane fit",
+     "check": {
+      "status": "unconfirmed",
+      "minimum_mm": -0.057696577080794745,
+      "center_mm": -0.014075281411269458,
+      "flange_samples": 417,
+      "flange_sectors": 4,
+      "flange_delta_mm": 0.0026658047891565673,
+      "flange_mad_mm": 0.09938322651934328,
+      "margin_mm": 0.2,
+      "rear_samples": 1077,
+      "rear_sectors": 10,
+      "tilt_deg": 0.12926393891751434,
+      "rear_mad_mm": 0.09099897453293515
+     }
+    }
+   }
+  }
+ ],
+ "note": "Unknown is inconclusive. A compatible pair can only remove an optical veto. No trial is rescored."
+}

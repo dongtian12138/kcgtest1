@@ -47,6 +47,22 @@ def main(v):
         x=case['live'];y=case['prior'];w=x['reactions']or{}
         msg.append(textrow([f"[{case['title']}](地面/整程/{case['tag']}.json)",'保持 60 s'if x['held']else '未完成',
               fmt(max(y['peak_N'][0])),readings(x['peak_N'][0]),fmt(max(x['peak_N'][3])),x['alarm'],fmt(w.get('low_stop_N')),fmt(w.get('low_thread_N'))]).lstrip())
+    msg+=['','### 与旧版的逐组代价比较','',
+          '每一格先列 V10，再列当前结果。瞬时变化以每组最高的那根手指计算。计时从托盘开始，到原记录的末 3 秒或提前中止处结束。额外 57 秒的验证时间单列，不算入操作用时。','',
+          '| 工况 | 最高瞬时变化 N | 最高 100 ms 均值 N | 超 30 N 合计 ms | 主旋次数 | 操作用时 s |',
+          '|---|---:|---:|---:|---:|---:|']
+    for case in r['cases']:
+        before=case['prior'];after=case['live']
+        def values(getter,decimals=2):
+            return ' → '.join(fmt(getter(z),decimals)for z in (before,after))
+        change=max(after['peak_N'][0])-max(before['peak_N'][0])
+        msg.append(textrow([case['title'],f'{change:+.2f}',values(lambda z:max(z['peak_N'][3])),
+            values(lambda z:1000*z['seconds_over'],1),values(lambda z:z['motion_slices'],0),
+            values(lambda z:z['seconds'],1)]).lstrip())
+    rising=[k['title']for k in r['cases']if max(k['live']['peak_N'][0])>max(k['prior']['peak_N'][0])]
+    sustained=[k['title']for k in r['cases']if max(k['live']['peak_N'][3])>max(k['prior']['peak_N'][3])]
+    if rising:msg+=['','瞬时峰上升的组为 '+'、'.join(rising)+'。']
+    if sustained:msg+=['','100 ms 均值峰上升的组为 '+'、'.join(sustained)+'。']
     msg+=['',f"任一指超过 30 N 的时长，按每个积分步对三指取并集后在五组间求和，V10 为 {fmt(b['time_above30_s']*1000,1)} ms，{v} 为 {fmt(a['time_above30_s']*1000,1)} ms。30 N 是观察参考。整程是否合格按原机械判据判断。对照中的中止轨迹只覆盖中止前。",'',
           '止口与牙面数据分别取整个 60 秒的最低值，两者不要求出现在同一时刻。先核对原末 3 秒，再从同一试验撤手状态复演，8 路原始流一致后延长 57 秒。每条通过的试验均核对 460,800 个物理步的承载、手指脱离和线束接触。','',
           '## 统一控制与旧版差异','',
@@ -92,6 +108,21 @@ def main(v):
         trial=compare_marker()
         x=trial['live'];y=trial['test']
         msg+=['',f"在此前 {x['attempts']} 条固定复探记录上，保持原噪声裕量与做功逻辑，采用台架 50 ms 均值 {fmt(y['reference_Nm'],3)} N·m，会把 {x['without_load']} 个开手未连续承载的动作中的 {len(y['admitted_without_load'])} 个交给双相机检查。在用参考交给相机的是 {len(x['admitted_without_load'])} 个。这是历史信号的回查，不能推断实际撤手次数。"]
+    if v=='G14':
+        msg+=['','## 腕座与动态线束','',
+              '下表按独立完整来料分别检查。手座间隙为手与插座的距离下界。线束原始余量包括非相邻段自距的粗包络，单独再用逐段距离和运动界回查自距。复查值只对应线束本身，不能当作手与线束的距离。任务允许的扭转范围和线束实际扭转也与螺母累计转角分开。','',
+              '| 工况 | 腕座相对自由度 | 手座间隙 mm | 线束实际最大 / 允许 ° | 原包络下界 mm | 限制项 | 复查非相邻自距下界 mm | 手线交叠记录 |',
+              '|---|---:|---:|---:|---:|---|---:|---:|']
+        for case in r['cases']:
+            x=case['live'];name=case['tag'];f=name+'.json';q=top/'地面'
+            line=read(q/'线束自距'/f);a=read(q/'整程'/f);wire=x['drive']
+            assert line['original_all_lower_mm']==x['cable_clear'] and line['original_limiting']==a['clearance']['limiting']
+            assert line['self_distance']['unresolved_intervals']==0
+            msg.append(textrow([f"[{case['title']}](地面/线束自距/{f})",x['support'],fmt(x['flange_clear'],3),
+                readings([wire['final_peak_deg'],wire['limit_deg']]),fmt(x['cable_clear'],6),
+                '自距'if line['original_limiting']=='self'else line['original_limiting'],
+                fmt(line['self_distance']['physical_envelope_lower_mm'],3),a['hand_cable']['交叠记录数']]).lstrip())
+        msg+=['',f"回放中固定安装的相对变换误差最大为 {max(x['arms']for x in runs):.2e} mm。这一量反映仿真中的刚性连接，无法代替真实转接件的加工公差和刚度。"]
     if reg.get('charge')=='increment':
         msg+=['','## 正向压紧指令复核','',
           '对每个已收到的控制包，使用当时实际的历史指令，独立重算本次限速前的手指命令。仅统计允许联动的正转窗口。表内减少量是正向增量逐包求和，单位为毫弧度。它不能当作最终角度差或避开的实际接触力。','',
@@ -101,6 +132,8 @@ def main(v):
             key=case['tag'];src='地面/压紧回读/'+key+'.json';q=read(top/src)
             msg.append(textrow([f"[{case['title']}]({src})",q['inputs'],q['modified_packets'],readings(q['F123_removed_mrad']),q['changed_relief'],q['changed_guard']]).lstrip())
     if v=='G14':
+        from 传感偏差 import rows as offset_rows
+        msg+=offset_rows(v)
         from 片段外推 import audit as prediction
         msg+=['','## 早期片段与独立整程的对应','',
              '对同一来料第一次上部握持的主旋动作，从正式轨迹中按原物理步偏移截取等长记录。逐字节核对 4 路数据，包括控制输出与保护、传感信号、螺纹接触和指力。记录的终点为原片段的结束步，60 秒延长窗另查。没有将任何片段接入正式运行。','',
