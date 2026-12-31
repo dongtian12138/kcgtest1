@@ -26,6 +26,25 @@ def find(v,modes):
                     if name in z.get('streams',{}):assert sha(f)==z['streams'][name]['sha']
                     yield f
 
+    # Extra ungraded branches have two-sided seam checks in lieu of
+    # receipt.json. Only pack a named, closed, audited output. Preserve
+    # every activation point, optical decision, event and source artifact.
+    for cat,pattern,link,field in [('后继','*/*','registration','streams'),('换位','*/*/*','source','matched'),('卸载段','*/*/*/*','config','comparison')]:
+        for report in (O/v/cat).glob(pattern+'.json'):
+            if not report.stem.startswith('C_L')or (modes and report.parent.name not in modes):continue
+            doc=read(report)
+            assert doc.get('scored')==False or doc.get('tag')=='unscored'
+            run=D/report.relative_to(O).with_suffix('')
+            ledger=run/'记录'
+            assert sha(run/'登记.json')==doc[link] and ledger.resolve()==ledger
+            assert not read(ledger/'run.json')['warnings'] and len(doc[field])==6
+            for name in sorted(allowed):
+                f=ledger/name
+                if f.is_file()and f.stat().st_blocks*512>2**20:
+                    assert not f.is_symlink()and f.resolve()==f
+                    if name in doc[field]:assert sha(f)==doc[field][name]['sha']
+                    yield f
+
 def execute(op,v,*modes):
     assert v.startswith('P')and v[1:].isdigit()and op in ('pack','restore','verify')
     folder=D/v/'试段存储';folder.mkdir(exist_ok=True)

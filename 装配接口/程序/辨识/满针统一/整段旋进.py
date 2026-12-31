@@ -43,6 +43,11 @@ def variant(mode,s):
     if mode=='tactile':return tactile(s)
     if mode=='swivel':return swivel(s)
     if mode=='cushion':return swivel(s)
+    if mode in ('yield_roll','anticipate_roll','rate_roll'):
+        from 到位收速 import pulse_speed
+        from 连续减载 import pace
+        s=pulse_speed(s)if 'const double share=16.*u*u*(1.-u)*(1.-u);'not in s else s
+        return pace(s,mode)
     if mode=='relax':
         from 到位收速 import relax
         return relax(s)
