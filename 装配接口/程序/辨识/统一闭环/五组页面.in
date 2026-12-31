@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五组地面装配核验 · J599</title>
+<style>
+:root{--fg:#132a32;--dim:#506570;--thin:#dce5e6;--brand:#016b64;--pad:#e3f3ef;--warn:#ab492c;--ink:#19353c;--prior:#8f9fae;--f1:#00776c;--f2:#c35b30;--f3:#4166b1}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;cursor:pointer;color:inherit;background:transparent;border:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #549fcc;outline-offset:2px}
+a{color:var(--brand)}p,h1,h2,h3{margin:0}a,button{touch-action:manipulation}
+header{background:var(--ink);color:white}
+.container,main{max-width:1170px;padding:0 26px;margin:auto}
+.nav{height:59px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #365259;font-weight:600}
+.nav .brand{font-size:16px;letter-spacing:.7px;display:flex;align-items:center;gap:10px}
+svg{max-width:100%;display:block}.spacer{flex:1}.mono{font-family:ui-monospace,monospace;font-size:12px}
+.headerNote{color:#b4c8cc}.nav .button{border-radius:6px;color:#daf6f0;text-decoration:none;border:1px solid #779894;padding:6px 14px}
+.intro{padding:28px 0 26px;display:flex;justify-content:space-between;align-items:flex-end;gap:28px}
+h1{font-size:30px;letter-spacing:-.5px;line-height:1.35;font-weight:700}
+.intro p{font-size:13px;margin-top:7px;color:#c7d6d9}
+.tag{display:inline-block;color:#95e7d7;border:1px solid #4d7a79;padding:1px 8px;font-size:12px;vertical-align:middle;border-radius:4px;margin:0 0 4px 8px}
+.totals{display:flex;gap:37px;flex-shrink:0}.totals strong{font-family:Inter,Arial,sans-serif;font-size:28px;font-weight:600;display:block;line-height:1.1}
+.totals span{color:#c3d4d4;font-size:12px;display:block;margin-bottom:7px}.totals small{color:inherit;font-size:15px;font-weight:400}
+.totals>div:first-child strong{color:#8ce4d4}
+main{padding-bottom:28px}
+h2{font-size:18px;font-weight:700}h3{font-size:15px}
+.panel{border:1px solid #d9e2e2;border-radius:10px;background:white;margin-top:18px;box-shadow:0 2px 3px #123c3c04;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px 14px;flex-wrap:wrap}
+.control{border-radius:7px;background:#eef2f3;padding:3px;display:flex;gap:2px;flex-wrap:wrap}
+.control button{padding:5px 14px;border:1px solid transparent;border-radius:5px;color:#435c63;white-space:nowrap;font-size:13px}
+.control [aria-pressed=true]{color:#11433e;background:white;border:1px solid #d5dfde;box-shadow:0 1px 2px #123c3c0b;font-weight:600}
+.muted,small{color:var(--dim)}.note{padding:12px 22px;font-size:12px;color:var(--dim);line-height:1.75}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{border-bottom:1px solid #e4eaea;padding:11px 15px}
+th{font-size:12px;color:var(--dim);background:#f8fafa;font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:22px}
+th:last-child,td:last-child{padding-right:22px}td{font-family:Arial,"Noto Sans CJK SC",sans-serif}
+tr[data-key]{cursor:pointer}tr[data-key]:hover{background:#f5faf9}tr[aria-current=true]{background:#eef8f5;box-shadow:inset 4px 0 0 var(--brand)}
+.case{color:var(--brand);font-size:15px;font-weight:bold;padding:2px 0;min-width:34px;text-align:left}
+.badge{border-radius:4px;padding:3px 8px;background:#e1f3eb;color:#075b4f;font-size:12px;font-weight:600}
+.warn{color:var(--warn)}.badge.warn{background:#fbeee9}.better{color:var(--brand)}.prior{color:#6e7f8d}.n{font:600 16px/1.3 Arial,sans-serif}
+.bars{display:inline-flex;width:104px;vertical-align:middle;gap:3px;flex-direction:column;margin-right:10px}
+.bars i{height:5px;display:block;background:var(--prior);border-radius:0 3px 3px 0}
+.bars i+i{height:7px;background:var(--brand)}
+.rule{border-top:1px solid var(--thin)}
+#selection{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#selection h2{font-size:20px}
+.body{padding:16px 22px}.plot{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:25px;align-items:start}
+.plot section{min-width:0}.plot h3{margin-bottom:5px}.plot svg{width:100%;height:auto;overflow:visible}
+.side{padding:1px 0 0 22px;border-left:1px solid var(--thin)}.side .pair{padding:7px 0;border-bottom:1px solid #edf1f1}
+.pair{display:flex;align-items:baseline;gap:14px;justify-content:space-between;min-width:0}
+.pair span{color:var(--dim);font-size:13px}.pair b{text-align:right;overflow-wrap:anywhere}
+.side .pair:last-child{border-bottom:0}.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--dim);font-size:12px;align-items:center}
+.key:before{content:"";display:inline-block;width:13px;height:3px;background:var(--c);vertical-align:middle;margin-right:5px}
+.sliders{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:5px}
+.sliders input{width:100%;min-width:60px;accent-color:var(--brand)}.sliders button{border:1px solid var(--thin);padding:2px 10px;border-radius:5px}
+.sliders b{white-space:nowrap}.small{font-size:12px;line-height:1.7;color:var(--dim)}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:13px;border-top:1px solid var(--thin);padding-top:16px}
+.details .pair{margin-bottom:7px}.details h3{margin-bottom:8px;font-size:14px}
+details{padding:15px 22px}summary{cursor:pointer;font-weight:600}details p{font-size:13px;color:var(--dim);margin-top:9px;overflow-wrap:anywhere}
+#lines{margin-top:8px}#lines .pair{padding:5px}.under{margin-top:16px;line-height:1.75;font-size:12px;color:var(--dim)}
+.under a{margin-left:6px}.inline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#player{color:#fff;background:var(--brand);border-radius:6px;padding:7px 12px;text-decoration:none;font-weight:500}
+svg text{font-family:Arial,"Noto Sans CJK SC",sans-serif}
+@media(max-width:900px){.intro{display:block}.totals{margin-top:22px;gap:32px}.bars{width:54px}td,th{padding:10px}.plot{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;padding:0;border:0}.side h3{grid-column:1/-1}}
+@media(max-width:630px){.container,main{padding-left:12px;padding-right:12px}.nav{gap:9px;height:52px}.nav .mono,.headerNote{display:none}.nav .brand{font-size:14px}.intro{padding:20px 1px}.intro p{font-size:12px}h1{font-size:23px}.totals{justify-content:space-between;gap:9px}.totals strong{font-size:22px}.totals span{font-size:11px}.totals small{font-size:12px}.body,.head,details{padding:14px}.panel{margin-top:13px}.note{padding:10px 14px}th,td{padding:9px 7px;font-size:13px}th{font-size:11px}th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:12px}.details{grid-template-columns:1fr;gap:8px}.side{column-gap:14px}.side .pair{gap:4px;flex-wrap:wrap}#selection h2{font-size:17px}.side .pair span,.side .pair b{font-size:12px}.control button{padding:5px 9px;font-size:12px}.wide{display:none}.n{font-size:14px}.badge{font-size:11px;padding:3px 4px}.bars{display:none}.plot{gap:10px}.intro p{max-width:460px}.head .control{max-width:100%}}
+@media print{.panel{break-inside:avoid}.nav a,#player,.control{display:none}body{background:white}header{color:var(--fg);background:#eef4f4}header *{color:var(--fg)!important}.plot{grid-template-columns:1fr 245px}}
+</style>
+<header><div class="container">
+<div class="nav"><div class="brand"><svg viewBox="0 0 34 34" width="29" height="29" aria-hidden="true"><g stroke="#a5e5da" stroke-width="1.8" fill="none"><circle cx="17" cy="17" r="14"/><path d="M17 2v6M4 24l5-3m21 3-5-3"/><circle cx="17" cy="17" r="8.5"/></g><g fill="#a5e5da"><circle cx="17" cy="13.5" r="2"/><circle cx="13.5" cy="19.5" r="2"/><circle cx="20.5" cy="19.5" r="2"/></g></svg>J599 <span class="headerNote">/</span> 地面装配实验</div><div class="spacer"></div><span class="mono headerNote" id="hash"></span><a href="#method" class="button">核验方法</a></div>
+<div class="intro"><div><h1>五组同版装配核验<span id="ver" class="tag"></span></h1><p>地面 1g · S3.0 A 无针空座 · 三指手 · 32 芯线束 · 从托盘独立起步</p></div><div class="totals" id="totals"></div></div></div></header>
+<main><article class="panel"><div class="head"><div><h2>逐组比较三指接触力</h2><div class="small">各版均取三指中的最大值，单位 N</div></div><div class="control" id="windows" aria-label="选择平均时间窗"></div></div>
+<div class="tablewrap"><table aria-label="同输入版本对照"><thead id="top"></thead><tbody id="cases"></tbody></table></div><div class="note" id="verdict"></div></article>
+<article class="panel" id="detail"><div class="head"><div id="selection"></div><div class="inline"><div class="control" id="tabs" aria-label="详细数据"></div><a id="player" hidden>三维回放 ↗</a></div></div>
+<div id="body" class="body rule"></div></article>
+<article class="panel" id="method"><details><summary>控制版本、机械验收和证据边界</summary>
+<p id="versions"></p><p>控制器根据已收到的腕力矩、编码器和三桥反馈处理起扣、主旋、复探和卸载。两台相机在同一时刻复核，图像可否决，不能独立批准撤手。真实螺套角、本体深度、止口和牙面载荷只供事后核验。</p>
+<p>机械完成要求整程通过无针机械检查、撤手后原记录末 3 秒持续受载，延长到总计 60 秒后每一物理步仍有工作牙和止口承载，且未再接触手指。原 L 评分要求 128 对接触件。无针配置的原判只能单列。</p>
+<p>五组都用于设计控制，两个版本按相同来料比较。名义 15.0114 mm 用于画图。1.028 N·m 来自无手同轴仿真台架，30 N 为观察参考。三者均不能替代物理验收。未标定样件摩擦、密封和反向空程，不能推为实机、有针、其他型号或微重力环境的通过率。</p>
+<p id="identity" class="mono"></p></details></article>
+<footer class="under" id="footer"></footer>
+</main>
+<script>
+const data=_EVIDENCE_;
+const $=x=>document.getElementById(x), f=(x,n=2)=>x===null||x===undefined?'—':Number(x).toFixed(n), hi=a=>Math.max(...a), pct=x=>(x>0?'+':'')+f(x,1)+'%', measure=(a,i)=>hi(a.peak_N[i])
+const colors=['#00776c','#c35b30','#4166b1'],user=new URLSearchParams(location.search)
+let id=Math.max(0,data.cases.findIndex(x=>x.tag===user.get('case'))),w=0,page=0,grip=0
+const modes=['瞬时峰','1 ms','10 ms','100 ms'],titles=['旋进','指力','撤手','步长复核']
+function tabs(name,names,pos,event){
+ const p=$(name);p.replaceChildren();names.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===pos);b.onclick=()=>event(i);p.append(b)})
+}
+function pair(a,b){return '<div class="pair"><span>'+a+'</span><b>'+b+'</b></div>'}
+function legend(a){return '<div class="legend">'+a.map(([c,t])=>'<span class="key" style="--c:'+c+'">'+t+'</span>').join('')+'</div>'}
+function badge(z){return '<span class="badge '+(z.held?'':'warn')+'">'+(z.held?'已保持':'未完成')+'</span>'}
+function kpi(t,s){return '<div><span>'+t+'</span><strong>'+s+'</strong></div>'}
+function table(){
+ const a=data.overall.live,r=data.overall.prior,ver=data.version
+ $('totals').innerHTML=kpi('机械完成并保持 60 s',a.held+' <small>/ 5</small>')+kpi('最高瞬时峰',f(a.any_peak_N)+' <small>N</small>')+kpi('最高 100 ms 均值',f(a.any_mean100_N)+' <small>N</small>')
+ $('hash').textContent='执行库 / '+data.library.slice(0,12);$('ver').textContent=ver
+ $('top').innerHTML='<tr><th>工况</th><th class="wide">寻键范围</th><th>V10</th><th>'+ver+'</th><th>变化</th><th class="wide">保护次数</th><th class="wide">止口最小 N</th><th>保持 60 s</th></tr>'
+ const top=Math.max(...data.cases.flatMap(x=>[measure(x.live,w),measure(x.prior,w)]))
+ $('cases').innerHTML=data.cases.map(({live:z,prior:o,cell:c,title:t},i)=>{
+  const h=measure(z,w),p=measure(o,w),d=h-p
+  return '<tr data-key="'+i+'" aria-current="'+(i===id)+'"><td><button class="case" aria-label="查看 '+t+' 详情">'+t+'</button></td><td class="wide">'+c.half_arc_deg*2+'°</td><td class="prior">'+f(p)+'</td><td><span class="bars"><i style="width:'+100*p/top+'%"></i><i style="width:'+100*h/top+'%"></i></span><strong class="n">'+f(h)+'</strong></td><td class="'+(d<=0?'better':'warn')+'">'+(d>0?'+':'')+f(d)+'</td><td class="wide">'+z.alarm+'</td><td class="wide">'+f(z.reactions?.low_stop_N)+'</td><td>'+badge(z)+'</td></tr>'
+ }).join('')
+ for(const row of $('cases').rows)row.onclick=()=>select(+row.dataset.key)
+ const d=data.overall.change_percent
+ $('verdict').textContent='与 V10 相比，五组最高瞬时峰变化 '+pct(d.any_peak_N)+'，五个峰值的均值变化 '+pct(d.average_peak_N)+'。V10 完成 '+r.held+' 组，未完成的记录只覆盖停机前。选择工况查看每次旋进、三指力和撤手证据。'
+ $('versions').textContent='五条来料加载同一份 '+ver+' 执行库、设置和 489 项动作表。控制参数相同，环境与任务预算按各自登记值载入。相较 V10，直接改动为 '+data.patch.join(' 与 ')+'。'
+ $('identity').textContent='SHA-256 / '+data.library
+ $('footer').textContent='原始数据保留了每个积分步。页面内的扭矩、角度和深度均为该仿真模型的记录。'
+ tabs('windows',modes,w,i=>{w=i;table()})
+}
+function chart(series,opt={}){
+ const narrow=innerWidth<630,W=narrow?430:760,H=narrow?231:238,A=42,B=W-20,C=18,D=H-30
+ const min=opt.low??0,max=opt.high??1,n=opt.n??Math.max(...series.map(r=>r.val.length))
+ const x=i=>A+i*(B-A)/Math.max(1,n-1),y=a=>D-(a-min)*(D-C)/(max-min)
+ function line(x0,y0,x1,y1,c,d){return '<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" stroke="'+c+'" '+(d?'stroke-dasharray="4 4"':'')+'/>'}
+ function text(x,y,t,c='#546971',align='middle'){return '<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" font-size="'+(narrow?13:12)+'" fill="'+c+'">'+t+'</text>'}
+ let html='<svg aria-label="'+opt.label+'" role="img" viewBox="0 0 '+W+' '+H+'">'
+ for(let i=0;i<5;i++){let z=min+(max-min)*i/4;html+=line(A,y(z),B,y(z),'#dde6e8')+text(A-9,y(z)+4,f(z,opt.dec??0),'#546971','end')}
+ let ticks=opt.tick||[0,.25,.5,.75,1].map(t=>Math.round(t*(n-1)))
+ for(let i of new Set(ticks))html+=text(x(i),H-8,opt.time?f((i+1)*opt.time,0):opt.ticks?opt.ticks[i]:String(i+1))
+ if(opt.target!=null){let ty=y(opt.target);html+=line(A,ty,B,ty,'#b57341',1)+text(B-2,ty-5,opt.targetName,'#a45524','end')}
+ if(opt.marker!=null)html+=line(x(opt.marker),C,x(opt.marker),D,'#6e8e8a',1)
+ for(let r of series){
+  let prev=false,path=''
+  r.val.forEach((v,i)=>{if(v==null){prev=false;return} path+=(prev?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2);prev=true})
+  html+='<path d="'+path+'" stroke="'+r.c+'" fill="none" stroke-width="'+(n>200?1.35:2.2)+'" stroke-linejoin="round" '+(r.dash?'stroke-dasharray="5 4"':'')+'/>'
+  if(n<60)r.val.forEach((v,i)=>{if(v!=null)html+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===opt.marker?5:2.8)+'" fill="'+r.c+'" stroke="white" stroke-width="1.2"><title>'+i+' · '+f(v,3)+'</title></circle>'})
+ }
+ return html+'</svg>'
+}
+function newPlot(label){return '<div class="plot"><section><h3>'+label+'</h3><div id="fig"></div><div id="legend"></div><div id="tools"></div></section><div class="side" id="summary"></div></div><div id="lines"></div>'}
+function phase(a){return a===6?'主旋':a===5?'复探与卸载':a===4?'合指':a===3?'开指':a===0?'停稳':'阶段 '+a}
+function progress(z,k){
+ const old=k.prior,live=z.angle,st=z.comparison
+ if(!live.length){$('body').textContent='未进入主旋阶段。';return}
+ $('body').innerHTML=newPlot('每次主旋完成时的本体深度 · mm')
+ $('legend').innerHTML=legend([[colors[0],data.version],['#8f9fae','V10']])+ '<div class="small">横轴为主旋序号。开手前的复探也可能产生进给。</div>'
+ $('tools').innerHTML='<div class="sliders"><button id="left" aria-label="上一次">‹</button><input type="range" min="0" max="'+(live.length-1)+'" step="1" id="slide" aria-label="选择主旋段" value="'+grip+'"><button id="right" aria-label="下一次">›</button><b id="pos"></b></div>'
+ function draw(i){
+  grip=Math.min(live.length-1,Math.max(0,i));$('slide').value=grip
+  $('pos').textContent='第 '+(grip+1)+' / '+live.length+' 次'
+  const g=st[grip],a=live[grip],b=old.angle[grip]
+  $('fig').innerHTML=chart([{c:'#8f9fae',dash:true,val:old.angle.map(y=>y.body_mm)},{c:colors[0],val:live.map(y=>y.body_mm)}],{label:'旋进深度',low:6,high:16,dec:1,marker:grip,target:15.0114,targetName:'名义止口 15.0114'})
+  $('summary').innerHTML='<h3>动作 '+a.index+'　<span class="muted">'+f(g.t0_s,1)+' s</span></h3>'+pair('腕转指令',f(a.cmd,1)+'°')+pair('掌相对座',f(g.hand_to_socket_deg)+'°')+pair('连接环相对座',f(g.ring_to_socket_deg)+'°')+pair('本体相对座',f(g.body_to_socket_deg,3)+'°')+pair('主旋进给',f(a.feed,3)+' mm')+pair('开指时深度',f(g.last_depth_mm,3)+' mm')+pair('V10 主旋结束',b?f(b.body_mm,3)+' mm':'—')
+  $('left').disabled=!grip;$('right').disabled=grip===live.length-1
+  $('lines').innerHTML='<div class="small">选中抓次从主旋到开手，单指峰 '+g.peak_N.map(a=>f(a)).join(' / ')+' N，止口反力峰 '+f(g.highest_stop_N)+' N。环相对座的角度由仿真位姿单独复算。手、环与本体之间的角差均保留。</div>'
+ }
+ $('slide').oninput=e=>draw(+e.target.value);$('left').onclick=()=>draw(grip-1);$('right').onclick=()=>draw(grip+1);draw(grip)
+}
+function force(z){
+ $('body').innerHTML=newPlot('从托盘到结束的三指载荷 · N')
+ $('fig').innerHTML=chart(colors.map((c,i)=>({c,val:z.history.map(q=>q[i])})),{label:'逐指接触合力峰',high:4*Math.ceil(Math.max(32,measure(z,0)+1)/4),time:z.interval,target:30,targetName:'30 N 观察参考'})
+ $('legend').innerHTML=legend(colors.map((c,i)=>[c,'F'+(i+1)]))+ '<div class="small">横轴为仿真秒数。每 0.25 秒保留各指最大值，直接触及法兰的载荷另行核对。</div>'
+ const idx=z.peak_N[0].indexOf(measure(z,0)),loc=z.detail[idx],e=loc.windows['0'].highest
+ $('summary').innerHTML='<h3>最高瞬时峰 · F'+(idx+1)+'</h3>'+pair('峰值',f(measure(z,0),3)+' N')+pair('时刻',f(e.clock,4)+' s')+pair('动作',e.motion?e.motion.index+' · '+phase(e.motion.act):loc.local.phase)+pair('承载环接触点',loc.local.ring_points)+pair('闭指关节力矩',f(loc.local.close_drive_Nm,3)+' N·m')+pair('任一指超 30 N',f(z.seconds_over*1000,1)+' ms')+pair('触及固定法兰',z.fixture_steps+' 步')
+ $('lines').innerHTML='<div class="tablewrap"><table><thead><tr><th>手指</th><th>瞬时峰</th><th>1 ms</th><th>10 ms</th><th>100 ms</th><th>超 30 N</th></tr></thead><tbody>'+z.detail.map((d,i)=>'<tr><td><b style="color:'+colors[i]+'">'+d.finger+'</b></td>'+z.peak_N.map(r=>'<td>'+f(r[i])+'</td>').join('')+'<td>'+f(d.above30_ms,1)+' ms</td></tr>').join('')+'</tbody></table></div><p class="small">各列对应独立最大值。接触力为物理步三维合力，时间窗列为滑动平均峰，闭指关节力矩不同于传给环的力矩。</p>'
+}
+function held(z){
+ if(!z.held){
+  $('body').innerHTML='<h3>未取得完整 60 秒承载证据</h3><p class="muted">'+(z.reason||'本组未完成机械验收。')+'</p>'
+  return
+ }
+ const h=z.reactions,j=z.released,o=z.observations.at(-1),a=z.actual_open
+ $('body').innerHTML=newPlot('撤手后每 0.25 秒的最低承载 · N')
+ $('fig').innerHTML=chart([{c:colors[0],val:z.samples.map(y=>y[1])},{c:colors[2],val:z.samples.map(y=>y[2])}],{label:'离手承载',high:40*Math.ceil(hi(z.samples.map(y=>Math.max(y[1],y[2])))/40),time:.25})
+ $('legend').innerHTML=legend([[colors[0],'止口反力'],[colors[2],'工作牙法向力之和']])+ '<p class="small">横轴为撤手后的秒数。总计 460,800 个物理步，包含原记录末 3 秒。</p>'
+ $('summary').innerHTML='<h3>撤手后 60 秒</h3>'+pair('最低止口反力',f(h.low_stop_N)+' N')+pair('最低牙面法向和',f(h.low_thread_N)+' N')+pair('失载',h.bad_steps+' 步')+pair('最大轴向漂移',f(h.max_abs_um,3)+' μm')+pair('环相对座净转',f(z.drift.ring_socket_deg,4)+'°')+pair('手指再接触',h.touching_steps+' 步')+pair('原始满针评分',z.grade)
+ $('lines').innerHTML='<div class="details"><div><h3>控制器的判断</h3>'+pair('申请撤手的主旋动作',j.turn)+pair('测得 50 ms 腕矩峰',f(hi(j.peaks.map(x=>x.peak_Nm)),4)+' N·m')+pair('腕矩峰超出参考',f(j.torque_terms.preload*1000,2)+' mN·m')+pair('探测腕功',f(z.pulses.at(-1).work_J*1000,2)+' mJ')+pair('最弱指折算余量',f(j.weak_capacity_Nm-.55,4)+' N·m')+pair('双相机',o.available?'相容':'未确认')+'</div><div><h3>与实际承载对照</h3>'+pair('首次碰止口动作',z.first?.action)+pair('开指动作',a.action)+pair('开指期间止口最低',f(a.stop_min_N)+' N')+pair('开指期间失载',a.n-a.simultaneous_steps+' 步')+pair('手部实际撤离',f(z.withdrawal)+' mm')+'</div></div><p class="small">双视图只负责排除明显矛盾。台架参考和腕功均无法单独证明抵肩，右侧反力与运动来自事后核验。</p>'
+}
+function fine(z){
+ const raw=z.fine.short,long=z.fine.long
+ $('body').innerHTML=newPlot('相同局部电机指令下的积分步长复核 · N')
+ $('fig').innerHTML=chart([{c:colors[0],val:raw.map(a=>a.mean)},{c:colors[2],val:long.map(a=>a.mean)}],{label:'局部细化',ticks:raw.map(x=>'×'+x.factor),tick:raw.map((x,i)=>i),high:4*Math.ceil((Math.max(hi(raw.map(x=>x.mean)),hi(long.map(x=>x.mean)))+1)/4)})
+ $('legend').innerHTML=legend([[colors[0],'瞬时峰窗口'],[colors[2],'100 ms 窗口']])+'<p class="small">横轴为积分频率倍数。两组窗口分别选择，×1 为 7680 Hz。</p>'
+ $('summary').innerHTML='<h3>局部数值敏感性</h3>'+pair('原始瞬时峰',f(raw[0].mean,3)+' N')+pair('×64 瞬时峰',f(raw.at(-1).mean,3)+' N')+pair('×64 与 ×32 的差',f(raw.at(-1).mean-raw.at(-2).mean,3)+' N')+pair('原始 100 ms 峰',f(long[0].mean,3)+' N')+pair('×32 的 100 ms 峰',f(long.at(-1).mean,3)+' N')+pair('×32 与 ×16 的差',f(long.at(-1).mean-long.at(-2).mean,3)+' N')
+ $('lines').innerHTML='<p class="small">用同一次装配的状态和控制包重建窗口。原频率须先逐字节复现，再细分积分。不同频率仅供判断峰值对步长的敏感性，保留全程原始记录。局部细化不能证实实机峰值上界。</p>'
+}
+function detail(){
+ const k=data.cases[id],z=k.live
+ $('selection').innerHTML='<h2>'+k.title+' · '+({'uniform':'常规来料','edge':'边界来料','local':'局部来料'}[k.condition.split('_')[1]]||k.condition)+'</h2>'+badge(z)
+ if(data.local){$('player').hidden=false;$('player').href='实手回放.html?case='+k.tag+'&view=wrist'}
+ tabs('tabs',titles,page,i=>{page=i;detail()})
+ ;[progress,force,held,fine][page](z,k)
+}
+function select(num){
+ id=num;grip=Math.max(0,data.cases[id].live.angle.length-1)
+ for(const r of $('cases').rows)r.setAttribute('aria-current',String(+r.dataset.key===id))
+ detail()
+}
+document.querySelector('.button').onclick=()=>{$('method').querySelector('details').open=true}
+table();select(id)
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(detail,100)})
+</script></html>
