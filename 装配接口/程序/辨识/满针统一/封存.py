@@ -1,0 +1,94 @@
+"""Lossless on-machine storage, only for completed new full-pin experiments.
+No grades, checkpoints, source, camera evidence, decisions or active processes
+are altered. The stored transfer bytes are decoded and compared before unlink."""
+from 公用 import *
+import numpy as np,stat,fcntl,io
+sys.path.insert(0,str(W/'管理'))
+import 五组整程封存 as archive
+archive.widths['orbit.f64']=(42,8)
+archive.widths['trace.csv.ticks']=(29,8)
+def trial(v,t):
+    assert len(v)<13 and v.startswith('P')and v[1:].isdigit()
+    assert t.startswith('C_L')and t[3:].isdigit()and len(t)==5
+    p,m,o=paths(v,t)
+    doc=read(o/'整程.json')
+    assert doc['version']==v and doc['trial']==t
+    meta=read(o/'原生复核.json')
+    assert meta['manifest']==sha(p/'manifest.json')
+    assert meta['original_result']==sha(p/'result.json')==doc['record']
+    assert sha(o/'指力.json')==doc['force_record'] and (o/'接触分解.json').exists()
+    if doc['short_verified']:assert (o/'保持60秒.json').exists()
+    if (o/'回放提取.json').exists():
+        assert (O/v/'帧核对/显示回读'/(t+'.json')).is_file()
+    elif doc['outcome']:raise ValueError('display not checked')
+    return p,m,o
+def space(v,t,action,*where):
+    assert action in ('pack','verify','restore')
+    p,m,o=trial(v,t);d=D/v
+    folder=d/'存储'/t;folder.mkdir(parents=True,exist_ok=True)
+    stem=folder/'清单.json'
+    with (folder/'操作锁').open('a')as fp:
+        fcntl.flock(fp,fcntl.LOCK_EX)
+        catalog=read(stem)if stem.exists()else {}
+        if action!='pack':
+            count=0
+            for key,row in catalog.items():
+                if where and not any(h in key for h in where):continue
+                file=d/row['rel'];assert file.resolve()==file and file.is_relative_to(d)
+                if action=='restore'and not file.exists():
+                    assert shutil.disk_usage(file.parent).free-row['size']>305*2**30
+                    tmp=file.with_name(file.name+'.recovery')
+                    with tmp.open('xb')as f:archive.unpack(row,f);f.flush();os.fsync(f.fileno())
+                    assert sha(tmp)==row['sha'];os.chmod(tmp,row['mode']);os.utime(tmp,ns=(row['atime'],row['mtime']));tmp.rename(file)
+                else:archive.unpack(row)
+                if file.is_file():assert sha(file)==row['sha']
+                count+=1
+            print(action,t,count,len(catalog));return
+        assert not where
+        objects=archive.candidates(d,t,False)
+        manifest=read(p/'manifest.json');stages=read(m/'summary.json')['stages']
+        cont=d/'延长'/t
+        hold={}
+        if cont.exists():
+            assert (o/'保持60秒.json').exists()
+            hold=read(O/v/'延长'/(t+'.json'))['streams']
+            objects.update(archive.candidates(d,t,True))
+        for prefix,w in [('主试',p),('延长',cont)]:
+            if (w/'orbit.f64').exists():objects[prefix+'/orbit.f64']=w/'orbit.f64'
+        restored=0
+        for k,file in sorted(objects.items(),key=lambda y:-y[1].stat().st_size):
+            assert file.resolve()==file and file.is_relative_to(d)and file.stat().st_uid==os.getuid()
+            a=file.stat()
+            if a.st_nlink!=1 or a.st_blocks*512<2**21:continue
+            assert archive.closed(file)and shutil.disk_usage(file).free-a.st_size>303*2**30
+            h=sha(file)
+            if k.startswith('主试/'):assert h==manifest[k.split('/',1)[1]]
+            if k.startswith('监测/')and file.name in ('0.f64','1.f64','2.f64'):
+                assert h==stages[('transfer','entry','finish')[int(file.name[0])]]['file_sha256']
+            if k.startswith('延长/')and file.name in hold:assert h==hold[file.name]['full']
+            if k in catalog:
+                row=catalog[k];assert row['sha']==h;gain=a.st_blocks*512
+            else:
+                tmp=folder/(k.replace('/','_')+'.zst')
+                partial=tmp.with_suffix('.part');assert not tmp.exists()
+                with partial.open('xb')as f,sp.Popen(['zstd','-q','-T1','-8','-c'],stdin=sp.PIPE,stdout=f)as z,file.open('rb')as r:
+                    with z.stdin:got=archive.coded(r,z.stdin,file.name,False)
+                    assert z.wait()==0 and got==(h,a.st_size);f.flush();os.fsync(f.fileno())
+                gain=512*(a.st_blocks-partial.stat().st_blocks)
+                if gain<=0:partial.unlink();continue
+                partial.rename(tmp)
+                row=dict(rel=file.relative_to(d).as_posix(),size=a.st_size,mode=stat.S_IMODE(a.st_mode),
+                  method='diff-zstd',store=tmp.relative_to(archive.d).as_posix(),atime=a.st_atime_ns,mtime=a.st_mtime_ns,
+                  sha=h,transform=file.name,packed=sha(tmp))
+            archive.unpack(row)
+            assert file.stat().st_ino==a.st_ino and file.stat().st_mtime_ns==a.st_mtime_ns and archive.closed(file)and sha(file)==h
+            catalog[k]=row;archive.save(stem,catalog);file.unlink();restored+=gain
+        print(v,t,len(catalog),'save GiB',round(restored/2**30,3),'remaining',round(shutil.disk_usage(d).free/2**30,2))
+def sample(v,t,key,width,fmt='<f8'):
+    p,g,o=paths(v,t);group,item=key.split('/',1)
+    path={'主试':p,'监测':g,'延长':D/v/'延长'/t}[group]/item
+    if path.exists():return np.memmap(path,dtype=fmt,mode='r').reshape(-1,width)
+    index=read(D/v/'存储'/t/'清单.json')
+    h=io.BytesIO();archive.unpack(index[key],h)
+    return np.frombuffer(h.getbuffer(),fmt).reshape(-1,width)
+if __name__=='__main__':assert __debug__;space(*sys.argv[1:])
