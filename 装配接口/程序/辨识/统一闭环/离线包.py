@@ -12,6 +12,7 @@ def sources(v):
     for n in ['整程存证.py','实手核验.py','离手保持.py','离手转角.py','开手光学.py','图像复核.py','续到撤手.py','地面回放.py']:
         files.add(HERE.parent/'复握'/n)
     files.add(BASE.parent/'追加顺序.json')
+    if read(folder/'统一登记.json').get('charge')=='increment':files.add(HERE/'压紧回读.cpp')
     files.add(BASE.parent/'G11/统一登记.json')
     if (folder/'冷编译比对.json').is_file():
         files.update(BASE.parent/'G13'/n for n in ['统一登记.json','运行差异.patch','预跑说明.md'])
@@ -28,6 +29,9 @@ def review(version,seen):
     assert len(checks)==5 and read(folder/'五组汇总.json')['summary']['live']['held']==sum(checks)
     assert sha(folder/'五组逐例.csv')==read(folder/'五组汇总.json')['table']
     assert len(stress(version))>=6
+    if read(folder/"统一登记.json").get("proof_measure")=="stroke_work":
+        from 台架同窗反证 import audit
+        audit()
     if seen:
         for line in (AD/'校验值.sha256').read_text().splitlines():
             expect,rel=line.split('  ',1);f=(AD/rel).resolve()

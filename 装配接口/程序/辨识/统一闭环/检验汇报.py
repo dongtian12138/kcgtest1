@@ -15,7 +15,16 @@ def stress(v):
         a=read(d/'复验'/(e['name']+'.json'))
         assert a['source']==sha(d/'设计.json')and not a['score']and a['shifted']==seq['alternate']
         assert a['plan']==e and a['control']==e['lib'] and a['new_signal']!=a['base_signal']and a['first_packet_difference']>0
-        logs.append(a)
+        plan=read(BASE.parent/v/'统一登记.json')
+        ref=OUT/'短段核对'/plan['name']/(e['name']+'.json')
+        sample=read(ref)
+        assert sha(ref)==e['reference'] and sample['motion_digest']==plan['controller_delta']
+        assert sample['program']==e['lib'] and not sample['score']
+        assert sample['station']==e['station']
+        permit=a['proof']['permitted']
+        assert bool(permit)==any(x['actual_permit']for x in a['evidence']['data'])
+        if a['three_second_hold']:assert permit and not a['released_before_load']
+        logs.append(dict(a,ref_peak=max(sample['max_N']),ref_permit=sample['sole_permit'],ref_hold=sample['terminal_observed']))
     assert len(logs)==len(seq['inputs'])>=6 and sum(int(q['primary'])for q in logs)==5
     return logs
 def main(v):
@@ -62,10 +71,13 @@ def main(v):
         msg.append(textrow([row['title'],*[fmt(y,3)for y in (s[0]['mean'],s[-2]['mean'],s[-1]['mean'],l[0]['mean'],l[-1]['mean'])]]).lstrip())
     msg+=['','两个窗口在同一正式轨迹中分别按瞬时和持续峰选出。先重放至峰前并逐字节核对，再保持电机目标和时长，单独细分积分步。局部细化用于揭示跳变和步长敏感性。它不会替换正式成绩，也不能给出实机峰值上界。','',
           f'额外检验沿用已登记的短段起点与同一短段执行库，将未来六维测量残差整体循环移位半个记录周期。五条末段中 {new} 条完成 3 秒保持，另含 {len(stress_cases)-5} 条提前结束的边界对照。所有片段共发现 {wrong} 次开手窗口没有持续承载却已获得撤离许可。局部片段没有加入整程统计。','',
-          '| 短段 | 复验最高单指 N | 末深度 mm | 末止口 N | 3 秒离手保持 |','|---|---:|---:|---:|---|']
+          '下面的动作编号和单指峰值各列两项，依次为原短段和残差换相短段。每一对的输入历史、起点与力学模型相同。移位改变测量噪声出现的时刻，可能改变后续换抓。','',
+          '| 短段 | 许可开手动作 | 单指峰值 N | 复验最高 100 ms N | 复验末深度 mm | 复验末止口 N | 复验 3 秒保持 |','|---|---:|---:|---:|---:|---:|---|']
     for k in stress_cases:
-        msg.append(textrow([k['plan']['name'],fmt(max(k['peak_N'])),fmt(k['end_depth_mm'],4),fmt(k['end_stop_N']),
-             '通过'if k['three_second_hold']else ('未完成'if k['primary']else '对照，未撤手')]).lstrip())
+        permission=(k['proof']['permitted']or{}).get('open')
+        result='保持'if k['three_second_hold']else '未撤手' if not permission else '未保持'
+        msg.append(textrow([k['plan']['name'],str(k['ref_permit']or'—')+' / '+str(permission or'—'),
+             readings([k['ref_peak'],max(k['peak_N'])]),fmt(max(k['mean100_N'])),fmt(k['end_depth_mm'],4),fmt(k['end_stop_N']),result]).lstrip())
     images=[i for a in runs for i in a['privacy']]
     if images:
         msg+=['',f"共 {len(images)} 对原始同步图像。在相同原始帧上轮流移除任一台相机，所有缺帧试验均被否决。纯估计在本机重复七次的最大用时 {max(i['estimate_max_s'] for i in images):.3f} s，视野规划最大用时 {max(i['planner_s']for i in images):.3f} s。包含仿真渲染的同步回调最大用时 {max(i['capture_and_render_s']for i in images):.3f} s。同步计算期间仿真时钟暂停。真实相机的曝光、传输、超时处理与控制时限需实测。"]
@@ -78,6 +90,18 @@ def main(v):
               '腕部负载增大或任一指风险上升时，主旋降速。指令中每个正向闭指增量同步缩小，负向卸力保留。三指都要有承载证据。估算传矩能力时允许贡献不同，单指最多计入一半。估算只决定是否试探，指面打滑仍可能使实际传矩下降。','',
               '同一抓内，用扣除空载基准的腕矩和实际腕角增量计算有符号功，回弹会扣掉一部分正功。按原 0.55 N·m 参考、三倍噪声和 0.20° 裕量检查整段功，中段另外检查正向反力与高于噪声的正扭矩。原先重复要求中段时间均值也跨过整段工作参考的逻辑已撤下。独立的测矩峰、静稳、卸载和双相机检查仍保留。','',
               '[同起点控制对照](../../../程序/辨识/统一闭环/测矩与牵引.md) 记录了这些选择的依据。']
+        from 台架同窗反证 import audit as compare_marker
+        trial=compare_marker()
+        x=trial['live'];y=trial['test']
+        msg+=['',f"在此前 {x['attempts']} 条固定复探记录上，保持原噪声裕量与做功逻辑，采用台架 50 ms 均值 {fmt(y['reference_Nm'],3)} N·m，会把 {x['without_load']} 个开手未连续承载的动作中的 {len(y['admitted_without_load'])} 个交给双相机检查。在用参考交给相机的是 {len(x['admitted_without_load'])} 个。这是历史信号的回查，不能推断实际撤手次数。"]
+    if reg.get('charge')=='increment':
+        msg+=['','## 正向压紧指令复核','',
+          '对每个已收到的控制包，使用当时实际的历史指令，独立重算本次限速前的手指命令。仅统计允许联动的正转窗口。表内减少量是正向增量逐包求和，单位为毫弧度。它不能当作最终角度差或避开的实际接触力。','',
+          '| 工况 | 复算包数 | 联动改变包数 | 减少的 F1 / F2 / F3 正增量 mrad | 被削弱的卸力指令 | 被改的保护指令 |',
+          '|---|---:|---:|---:|---:|---:|']
+        for case in r['cases']:
+            key=case['tag'];src='地面/压紧回读/'+key+'.json';q=read(top/src)
+            msg.append(textrow([f"[{case['title']}]({src})",q['inputs'],q['modified_packets'],readings(q['F123_removed_mrad']),q['changed_relief'],q['changed_guard']]).lstrip())
     if (top/'冷编译比对.json').exists():
         msg+=['','G13 预跑在寻键后、首次主旋之前终止。加载器按新缓存名生成了两份内容重复的库。G14 启动前从源码生成全部依赖并重新登记，控制算法、传感输入和参数未变。[比对记录](冷编译比对.json) 列出 6 个产物的逐字节核验。预跑不计分。']
     msg+=['','## 适用范围' ,'',

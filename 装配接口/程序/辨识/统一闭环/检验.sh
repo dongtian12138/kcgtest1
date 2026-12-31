@@ -14,6 +14,9 @@ case "$job" in
     nice -n14 "$p" -Bu "$c/动窗实测.py" margin "$u" "$v" "$tag"
     nice -n14 "$p" -Bu "$c/牵引复算.py" "$u" "$v" "$tag"
     nice -n14 "$p" -Bu "$c/时窗反例.py" "$u" "$v" "$tag"
+    if python3 -B -c 'import json,sys;sys.exit(json.load(open(sys.argv[1])).get("charge")!="increment")' "$o/../统一登记.json";then
+      nice -n14 "$p" -Bu "$c/压紧回读.py" "$u" "$v" "$tag" final
+    fi
   fi
   nice -n14 "$p" -Bu "$c/深度复查.py" "$u" "$v" "$tag"
   nice -n14 "$p" -Bu "$c/受力全窗.py" "$u" "$v" "$tag"

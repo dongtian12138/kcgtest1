@@ -24,8 +24,8 @@ def process(L,z,v,t,op):
     instrument=procedure(独立核实.instrument,check=check)
     procedure(独立核实.process,instrument=instrument)(L,z,v,t,op)
 
-def margins(u,v,t):
-    identify(v)
+def diagnostic(v):
+    profile=identify(v)
     method=放行边界.diagnostic
     text=inspect.getsource(method)
     mark='            val,i,h=crest(a[:,3]-zero)'
@@ -35,6 +35,16 @@ def margins(u,v,t):
             h=info['window']['end']+1 if info['window']else None
             i=h-12 if h is not None else None""")
     if identify(v).get('allocation')=='limited_share':
+        earlier="    assert 'tripod::min3(mean)-band)/.120' in (model/'finish/continuous.cpp').read_text()"
+        assert text.count(earlier)==1
+        new="""    srcfile=model/'finish/continuous.cpp'
+    assert sha(srcfile)==locked_source
+    law=srcfile.read_text()
+    assert 'const double weak=tripod::min3(mean)-band;' in law
+    assert 'if(weak<=0.)return 0.;' in law
+    assert 'const double spread=std::min(available,2.*(available-largest));' in law
+    assert 'return tripod::mu*(.001*tripod::radius)*spread/.120;' in law"""
+        text=text.replace(earlier,new)
         token="        assert abs(weak-float(q['balanced_capacity']))"
         assert text.count(token)==1
         text=text.replace(token,"""        minimum=weak
@@ -45,8 +55,12 @@ def margins(u,v,t):
 """+token)
         text=text.replace('weak_capacity_Nm=weak','weak_capacity_Nm=minimum,allocated_Nm=weak')
     ns=dict(method.__globals__,observe=reader(v),restored=restored)
+    ns['locked_source']=profile['controller_delta']['finish/continuous.cpp']
     exec(compile(text,'<motion-diagnostic>','exec'),ns)
-    procedure(放行边界.main,diagnostic=ns['diagnostic'])(u,v,t)
+    return ns['diagnostic']
+
+def margins(u,v,t):
+    procedure(放行边界.main,diagnostic=diagnostic(v))(u,v,t)
     rows=verify(u,v,t,True)
     d=BASE.parent/v/'地面'
     z=read(d/'整程'/(t+'.json'))
