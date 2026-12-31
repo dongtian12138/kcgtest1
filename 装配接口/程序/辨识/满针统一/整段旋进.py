@@ -35,6 +35,15 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('axial_only','guide_center','grip_center','tip_center'):
+        from 起扣柔顺 import set_axis
+        return set_axis(s,mode)
+    if mode in ('pivot','tilt','mid_floating'):
+        from 起扣柔顺 import balance_axis
+        return balance_axis(s,mode)
+    if mode in ('arrest','float_rim','side_rim','free_rim'):
+        from 起扣柔顺 import admission
+        return admission(s,mode)
     if mode=='sector':return sector(s)
     if mode=='repeat_pose':return repeat_pose(s)
     if mode=='register_land':return register_land(s)

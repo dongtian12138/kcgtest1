@@ -1,0 +1,156 @@
+{
+ "version": "P54",
+ "identity": "9623304e7004eecca8988210dbeabe28cae4c44a9f702750eb402e69ac54b649",
+ "cases": [
+  {
+   "t": "C_L01",
+   "scene": "地面",
+   "quality": "原条件",
+   "supply": "1693_uniform",
+   "program": "9623304e7004eecca8988210dbeabe28cae4c44a9f702750eb402e69ac54b649",
+   "motion": "c507fc415cc64627c2897a3448defb22148cb5c5ae2ea3ea937ce458b7a43bfc",
+   "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+   "external": {
+    "cable_turn_deg": 45.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 39.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 405.0
+   },
+   "input": "f8cf4d4703f58eee636e2f0a3590dad3608ef476d740d9f0529207353a7efbfd",
+   "recipe": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+   "manifest": "e41922f28822bee40c2ee0c8558530ee7eadd90ebd210158e1cf3bb1c9714c18",
+   "original": "SEATED_AND_LOADED",
+   "short": true,
+   "hold": true,
+   "complete": true,
+   "unsupported_vote": false,
+   "body_final": 15.011876156975433,
+   "stop_final": 71.42355690711905,
+   "active_pairs": 128,
+   "alarms": 0,
+   "grip_max": [
+    34.43551131177181,
+    34.26389707672634,
+    33.664986809886685
+   ],
+   "mean100": [
+    31.552708161868697,
+    31.205849370875512,
+    31.36861328293162
+   ],
+   "above30_ms": [
+    257.8125,
+    447.65625,
+    208.07291666666669
+   ],
+   "turns": 13,
+   "lifter_mm": null,
+   "cable_peak_N": 0.30621055169235634,
+   "wire_contacts": 0,
+   "fixture_steps": 0,
+   "minimum_60_N": 67.69769337071396,
+   "eligibility": [
+    {
+     "turn": 193,
+     "available": 0.5526915091447977,
+     "threshold": 1.6972132034355965,
+     "observed": 1.7127170277079433,
+     "work": 0.041520951499608744,
+     "required": 0.03944444109507186,
+     "raw_approval": true,
+     "check_passed": true,
+     "supported": true,
+     "visual": 1,
+     "opening": 198
+    }
+   ],
+   "evidence": "95b07601000d84af5e7154e633cfdc14d96aebd27a49bf2141af6569d2d3bafb",
+   "env": "4fa5afbe0205a0935038af9d8d36c5013697a1a5b798162320aea65994ada5db"
+  },
+  {
+   "t": "C_L03",
+   "scene": "轨道",
+   "quality": "原条件",
+   "supply": "1693_uniform",
+   "program": "9623304e7004eecca8988210dbeabe28cae4c44a9f702750eb402e69ac54b649",
+   "motion": "c507fc415cc64627c2897a3448defb22148cb5c5ae2ea3ea937ce458b7a43bfc",
+   "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+   "external": {
+    "cable_turn_deg": 45.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 39.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 405.0
+   },
+   "input": "a94aa115723ebf0d7d82327e274037c8cd159abbf6be105d05b5aca386113135",
+   "recipe": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+   "manifest": null,
+   "original": "solver_abort",
+   "short": false,
+   "hold": null,
+   "complete": false,
+   "unsupported_vote": null,
+   "body_final": 8.1642457198177,
+   "stop_final": 0.0,
+   "active_pairs": 0,
+   "alarms": 0,
+   "grip_max": [
+    45.594082169572935,
+    37.88196801704607,
+    34.67695057663563
+   ],
+   "mean100": [
+    22.49122028467779,
+    31.135970296762633,
+    23.393182456241146
+   ],
+   "above30_ms": [
+    0.78125,
+    114.32291666666667,
+    0.13020833333333334
+   ],
+   "turns": null,
+   "lifter_mm": null,
+   "partial": true,
+   "cable_peak_N": 0.10049554213878659,
+   "wire_contacts": 0,
+   "fixture_steps": 0,
+   "evidence": "745c8f2c82da4cc3a119e1d1cb16cb932b9cbb3d4c49ea0bea1576a0af3373a1",
+   "env": "745c8f2c82da4cc3a119e1d1cb16cb932b9cbb3d4c49ea0bea1576a0af3373a1",
+   "reason": "RuntimeError: no separation inside B4 geometric search domain"
+  }
+ ],
+ "pairs": [
+  {
+   "keys": [
+    "C_L01",
+    "C_L03"
+   ],
+   "supply": "1693_uniform",
+   "quality": "原条件",
+   "both_present": true,
+   "both_confirmed": false
+  }
+ ],
+ "by_scene": {
+  "地面": {
+   "checked": 1,
+   "native": 1,
+   "held60": 1,
+   "solver_abort": 0,
+   "unsupported": 0
+  },
+  "轨道": {
+   "checked": 1,
+   "native": 0,
+   "held60": 0,
+   "solver_abort": 1,
+   "unsupported": 0
+  }
+ },
+ "pending": [],
+ "input_list": "215c6a8f9047c77a933cc06abd5acdd9e65b3144b892df06ab1b5973317e755a",
+ "source": "a5b279132f58cd58e70c27c7841ed7a47990c5a7f87dee62cece2b4c4b9ed777",
+ "csv": "7b6e0e67e95461b848f2c9bdc08d56fe84e9a938b5e1a07e88b8a5465a8cd03a"
+}

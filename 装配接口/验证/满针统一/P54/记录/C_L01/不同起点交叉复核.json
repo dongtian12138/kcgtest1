@@ -1,0 +1,245 @@
+{
+ "observation_only": true,
+ "trial": "C_L01",
+ "version": "P54",
+ "enrolled": "f8cf4d4703f58eee636e2f0a3590dad3608ef476d740d9f0529207353a7efbfd",
+ "measurement": "e41922f28822bee40c2ee0c8558530ee7eadd90ebd210158e1cf3bb1c9714c18",
+ "reference": "bc64faa79a9872d1d2119821e70f09e50b71b237ce43bed0ccaa565865f3579f",
+ "early": {
+  "start/entry.csv": true,
+  "start/poses.npy": true,
+  "start/carry.npz": true,
+  "harness.json": true,
+  "wire_contact.json": true,
+  "meter/0.f64": true,
+  "meter/1.f64": true
+ },
+ "comparison": [
+  {
+   "context": "P52 full ground until the held grip",
+   "identical": true,
+   "by_channel": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "observation": {
+    "first_op": 0,
+    "first_step": 0,
+    "after": 178,
+    "last_step": 1951680,
+    "channels": [
+     {
+      "width": 22,
+      "stride": 1,
+      "rows": 1951680,
+      "hash": "dc653f83a25135c015bc0bf5b8d4767bd9e69b8d5d4fcad868b75b52f3b3cd44"
+     },
+     {
+      "width": 18,
+      "stride": 1,
+      "rows": 1951680,
+      "hash": "cd73305a50e04162f7f065a046a83600d7d7af8a3c15aa5f51e95785ea318370"
+     },
+     {
+      "width": 78,
+      "stride": 32,
+      "rows": 60990,
+      "hash": "c4b490d1e2d5f20fc77ca2df9d6b5a2e677595892414071c92bdcbbd0219e38d"
+     },
+     {
+      "width": 14,
+      "stride": 32,
+      "rows": 60990,
+      "hash": "88d9ae8155bf6627b3440228ea7b469b300725409c37080cc212f01f8fb1f8dd"
+     },
+     {
+      "width": 31,
+      "stride": 1,
+      "rows": 1951680,
+      "hash": "c5f11a076c84e1a6bed50471cd46359a573bd3c37091af717dd2f14427c0c03d"
+     },
+     {
+      "width": 4,
+      "stride": 1,
+      "rows": 1951680,
+      "hash": "e887c5aebfdcf2553f1b299911b6b1797a8d7c03cc05e7ed549e1aef3bc11344"
+     }
+    ]
+   }
+  },
+  {
+   "context": "proof_fixed diagnostic to the start of the hold",
+   "identical": true,
+   "by_channel": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "observation": {
+    "first_op": 178,
+    "first_step": 1951680,
+    "after": 194,
+    "last_step": 2272256,
+    "channels": [
+     {
+      "width": 22,
+      "stride": 1,
+      "rows": 320576,
+      "hash": "7c6e8f5d4ca93cbd333332473f904422c0882184bc6211f13c0bdd8ca4b1e015"
+     },
+     {
+      "width": 18,
+      "stride": 1,
+      "rows": 320576,
+      "hash": "de0b6709617b53cd2a0ef10364e509e85d9b740b89d23371654486e431df900e"
+     },
+     {
+      "width": 78,
+      "stride": 32,
+      "rows": 10018,
+      "hash": "d5bf9d65fc7e53ad3c96d42f7815cd47ea7d4bee9e9d2c426b2961d381a4ce54"
+     },
+     {
+      "width": 14,
+      "stride": 32,
+      "rows": 10018,
+      "hash": "fc618db9d24ea877271ec86d4171635f4ffea1816720781ddcbac7dd7136ccc0"
+     },
+     {
+      "width": 31,
+      "stride": 1,
+      "rows": 320576,
+      "hash": "a4744fd2fb922861ed140e33253bfd30c0fd98184576806cec2339670ab69a68"
+     },
+     {
+      "width": 4,
+      "stride": 1,
+      "rows": 320576,
+      "hash": "a29057ef9c1115983ec85f382d8dbd8a9586395dd75ccde526f8d71b0ed9de2a"
+     }
+    ]
+   }
+  },
+  {
+   "context": "shared_duty same-grasp diagnostic",
+   "identical": true,
+   "by_channel": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "observation": {
+    "first_op": 193,
+    "first_step": 2200256,
+    "after": 194,
+    "last_step": 2272256,
+    "channels": [
+     {
+      "width": 22,
+      "stride": 1,
+      "rows": 72000,
+      "hash": "7378766d35631657e4af7196a5a9d6395c78cdc01b1e0f6befb238d1773f00e4"
+     },
+     {
+      "width": 18,
+      "stride": 1,
+      "rows": 72000,
+      "hash": "c1abd2b55f1edbb1251365d4c6697c88020ac1ce499277d4d9fa81e21c321aee"
+     },
+     {
+      "width": 78,
+      "stride": 32,
+      "rows": 2250,
+      "hash": "70167d0e3a466daedf69ffafa83b5948998519133c810b1018b977ec247f3f0e"
+     },
+     {
+      "width": 14,
+      "stride": 32,
+      "rows": 2250,
+      "hash": "8dd85f8deb9b383f5797a69693f5980982b9bfda9559354fee9281b6e7fbd0da"
+     },
+     {
+      "width": 31,
+      "stride": 1,
+      "rows": 72000,
+      "hash": "d069c217d1b46be66717033ae9b5db11285a98400f7844c0bffbf63a860d16ee"
+     },
+     {
+      "width": 4,
+      "stride": 1,
+      "rows": 72000,
+      "hash": "3dbaa6dec54d7149be8da372e0cbc90d9c9e40532e2dbfabf3f33379d9f6b8a2"
+     }
+    ]
+   }
+  },
+  {
+   "context": "pulse_speed from the loaded hold",
+   "identical": true,
+   "by_channel": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "observation": {
+    "first_op": 194,
+    "first_step": 2272256,
+    "after": null,
+    "last_step": 2422459,
+    "channels": [
+     {
+      "width": 22,
+      "stride": 1,
+      "rows": 150203,
+      "hash": "95362c1ed3ca51552e3520f6d7ba21ea923c76da29b2c2c3849cfe9ed2a994c0"
+     },
+     {
+      "width": 18,
+      "stride": 1,
+      "rows": 150203,
+      "hash": "74f8f2be57a997842ef7f69e922e1337c9747e074f9f6028a8ef962c0f8e8b27"
+     },
+     {
+      "width": 78,
+      "stride": 32,
+      "rows": 4693,
+      "hash": "7f709c1e5781fa7adcbeb7805785b368589897b61ae918c7132e4f9c6ccb5780"
+     },
+     {
+      "width": 14,
+      "stride": 32,
+      "rows": 4693,
+      "hash": "0694676ff2fcd37119d0bad8c7e05b8fbf82a025108fabe315ae621723fab6ed"
+     },
+     {
+      "width": 31,
+      "stride": 1,
+      "rows": 150203,
+      "hash": "7fc41fa1e94efe7d09c1be333f5d8b80206df2c47305323cf7ae29585c0bcf2b"
+     },
+     {
+      "width": 4,
+      "stride": 1,
+      "rows": 150203,
+      "hash": "6f4d62824c3223502b8872db56c90febb993667bf80b6012b1008f490d7fc721"
+     }
+    ]
+   }
+  }
+ ],
+ "all_equal": true,
+ "code": "157ba33584684daf1e4c77e63b7f8dfba1d1808a0cec0077e3e53c38cd0fded5"
+}

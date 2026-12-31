@@ -73,4 +73,5 @@ def inspect(v,t,publish=True):
         assert sha(p/'harness.f64')==read(p/'manifest.json')['harness.f64']
         z['cable_log']=sha(p/'harness.f64');write(o/'环境核对.json',z)
     print(t,obs['lab'],publish,len(y),np.round(z['cable_length_mm'],6),round(z['twist_peak_deg'],3),proof.get('max_abs_error_m_s2'))
+    return z
 if __name__=='__main__':assert __debug__;inspect(*sys.argv[1:3],'preview'not in sys.argv)

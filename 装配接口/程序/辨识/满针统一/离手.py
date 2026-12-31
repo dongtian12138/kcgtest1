@@ -25,7 +25,15 @@ def extend(v,t):
     env=dict(base.evaluate.__globals__,library=compile_only)
     src=inspect.getsource(base.evaluate)
     exec(compile(src,'<identical mechanical criteria>','exec'),env)
-    env['evaluate'](D/v,t,target)
+    from 止推顺序 import aligned
+    with aligned(v,t)as journal:
+        # Only the reference byte reader differs from the old observer.
+        # The original drive, the extension and all compared columns stay.
+        native_matrix=env['matrix'];native_digest=env['digest']
+        def address(path):return journal if path==g/'bearing.f64' else path
+        env['matrix']=lambda path,*args:native_matrix(address(path),*args)
+        env['digest']=lambda path,*args:native_digest(address(path),*args)
+        env['evaluate'](D/v,t,target)
     doc=read(target/(t+'.json'))
     assert doc['rows']==460800 and doc['shared_steps']>=23040
     assert doc['evidence']==sha(p/'result.json')and len(doc['streams'])==8 and all(r['matched']for r in doc['streams'].values())
@@ -51,7 +59,7 @@ def extend(v,t):
     rec=dict(trial=t,version=v,software=sha(Path(__file__)),inspector=sha(AD/'程序/辨识/复握/离手保持.py'),
             origin=sha(o/'整程.json'),result=sha(target/(t+'.json')),orbit=extra,summary=complete,
             matched=doc['shared_steps'],metal_pairs=128,observed=passed,history_128=('p.interface.reversed[n]'in marker.read_text()if not fifth(v)else ('mjSTATE_INTEGRATION'in marker.read_text()and spec(v)['physical_history']==1016)),
-            serializer=sha(marker),primary_unchanged=True)
+            serializer=sha(marker),bearing_index=sha(o/'止推原始顺序.json'),primary_unchanged=True)
     write(o/'保持60秒.json',rec)
     print(v,t,passed,complete['bad_steps'],complete['low_stop_N'],complete['low_thread_N'],complete['pair_min'])
 if __name__=='__main__':assert __debug__;extend(*sys.argv[1:])
