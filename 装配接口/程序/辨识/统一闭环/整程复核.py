@@ -16,7 +16,8 @@ def same(v,complete=True):
     assert all(sha(HERE/k)==h for k,h in s['generator'].items())
     assert s['common_toml']==prior['common_toml']and s['parameters']==prior['parameters']
     assert s['actions']==prior['actions']and s['expanded']==prior['expanded']
-    assert s['changes']==['finish/continuous.cpp','finish/光学接口.py']
+    from 配置核对 import model_rules
+    model_rules(s)
     assert s['source_patch']==sha(top/'运行差异.patch')and s['bench_reference']==sha(OUT/'标尺.json')
     assert len(s['candidate']['native'])==6 and s['candidate']['files']==155
     for k,h in prior['candidate']['components'].items():
@@ -96,6 +97,11 @@ def audit_case(v,a,full=True):
     p=obj('测功复算');ev=z['witness_epochs'];assert p['actual']==c['trial_result']and p['receipt']==ev
     assert p['post']==sha(HERE/'末段判读.py') and p['windows']['script']==sha(HERE/'回读测功.py')
     assert p['windows']['manifest']==c['trial_manifest']
+    if full and 'observer'in read(top/'统一登记.json'):
+        sig=obj('测矩渠道')
+        assert sig['source']==c['trial_manifest'] and sig['base']==sha(path('整程'))
+        assert sig['method']==sha(HERE/'动窗实测.py')and sig['limits']==sha(path('放行边界'))
+        assert sig['measure']==sha(OUT/'通道复核'/v/fn)
     assert z['witness_order']=='same_grasp_directional_proof'
     assert len(z['regrasp'])==len(ev['entries']) and all(x['repeat']=='0'for x in z['regrasp'])
     used=[x for x in ev['entries']if x['permitted']]

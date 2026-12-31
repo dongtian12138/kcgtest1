@@ -6,7 +6,8 @@ import 生成本机包, 包内回读, subprocess as sp,zipfile
 def export(u,v):
     spec=identity(u.parents[1],v)
     assert all(not a['extra']for a in spec['cases'])
-    assert spec['changes']==['finish/continuous.cpp','finish/光学接口.py']
+    from 配置核对 import model_rules
+    model_rules(spec)
     old=生成本机包.here
     folder=HERE
     # The legacy builder finds the recipe and runner relative to 'here'.

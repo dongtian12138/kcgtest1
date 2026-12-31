@@ -8,7 +8,11 @@ case "$job" in
  monitors)
   c="$AD/程序/辨识/统一闭环"
   nice -n14 "$p" -Bu "$c/观测重算.py" "$u" "$v" "$tag"
-  nice -n14 "$p" -Bu "$c/放行边界.py" "$u" "$v" "$tag"
+  if test "$v" = G11 ;then
+    nice -n14 "$p" -Bu "$c/放行边界.py" "$u" "$v" "$tag"
+  else
+    nice -n14 "$p" -Bu "$c/动窗实测.py" margin "$u" "$v" "$tag"
+  fi
   nice -n14 "$p" -Bu "$c/深度复查.py" "$u" "$v" "$tag"
   nice -n14 "$p" -Bu "$c/受力全窗.py" "$u" "$v" "$tag"
   nice -n14 "$p" -Bu "$q/带载反转.py" "$u" "$v" "$tag"
@@ -18,6 +22,10 @@ case "$job" in
   nice -n14 "$p" -Bu "$c/过程证据.py" "$u" "$v" "$tag"
   nice -n14 "$p" -Bu "$c/同窗传矩.py" "$u" "$v" "$tag"
   nice -n14 "$p" -Bu "$c/支点比对.py" "$u" "$v" "$tag"
+  if test "$v" = G11 ;then
+    nice -n14 "$p" -Bu "$c/运动测矩.py" "$u" "$v" "$tag"
+    nice -n14 "$p" -Bu "$c/电桥连续.py" "$u" "$v" "$tag"
+  fi
   ;;
  signals)
   test -s "$AD/验证/同版地面/$v/实参.json"
