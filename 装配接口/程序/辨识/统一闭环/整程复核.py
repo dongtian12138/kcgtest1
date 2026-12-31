@@ -18,6 +18,8 @@ def same(v,complete=True):
     assert s['actions']==prior['actions']and s['expanded']==prior['expanded']
     from 配置核对 import model_rules
     model_rules(s)
+    from 编译复核 import validate as verified_build
+    verified_build(v)
     assert s['source_patch']==sha(top/'运行差异.patch')and s['bench_reference']==sha(OUT/'标尺.json')
     assert len(s['candidate']['native'])==6 and s['candidate']['files']==155
     for k,h in prior['candidate']['components'].items():
@@ -102,6 +104,21 @@ def audit_case(v,a,full=True):
         assert sig['source']==c['trial_manifest'] and sig['base']==sha(path('整程'))
         assert sig['method']==sha(HERE/'动窗实测.py')and sig['limits']==sha(path('放行边界'))
         assert sig['measure']==sha(OUT/'通道复核'/v/fn)
+        expert=obj('牵引复算')
+        assert expert['trial']==c['trial_manifest'] and expert['observer']==sha(HERE/'牵引复算.py')
+        assert read(OUT/'时窗复核'/v/fn)['channel']==sig['measure']
+        spec=read(top/'统一登记.json')
+        for point in expert['reserve_observations']:
+            if spec.get('allocation')=='limited_share':assert point['scalar_feasible']==point['screened']
+            if point['granted']:
+                assert point['screened']and point['final_open_N']>0 and point['working_teeth_N']>0
+                assert point['hand_in_open']==0 and point['measured_Nm']>point['criterion_Nm']
+        if spec.get('proof_measure')=='stroke_work':
+            tests=p['windows']['data']
+            for w in tests:
+                assert math.isclose(w['load_ref_Nm']-w['signal_min_Nm'],.55)
+                if w['actual_permit']:
+                    assert w['work_J']>w['min_work_J']and w['moving_Nm']>w['signal_min_Nm']
     assert z['witness_order']=='same_grasp_directional_proof'
     assert len(z['regrasp'])==len(ev['entries']) and all(x['repeat']=='0'for x in z['regrasp'])
     used=[x for x in ev['entries']if x['permitted']]

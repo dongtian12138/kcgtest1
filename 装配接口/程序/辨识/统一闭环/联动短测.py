@@ -49,7 +49,7 @@ def review(u,group,key,j,name):
     equal=3*.45*.0236/.120*max(0.,float(measured.min())-band)
     pool=nominal(measured,band)
     if not stats['events']:
-        estimate=pool if name in ('poolrate','pooled','proportional')else equal
+        estimate=pool if name in ('poolrate','pooled','proportional','stroke')else equal
         assert abs(estimate-float(report['balanced_capacity']))<1.e-8
     y=raw(d/'thread.f64',18)
     assert len(y)==len(ours)
@@ -69,6 +69,13 @@ def review(u,group,key,j,name):
     write(plan.parent/(target.name+'.json'),doc)
     print(target.name,k,prefix,'old/new',[(round(max(a['peak_N']),3),round(max(a['peak100_N']),3),round(a['over30_ms'],2))for a in [doc['before'],doc['actual']]],
         'events',len(doc['events']),'load',round(doc['end_stop_N'],2),'clear',ready)
+def inspect_pilot(u,name,label):
+    check=正转短段.review
+    if name=='stroke':
+        from 单次做功 import observer
+        check=procedure(check,measure=observer())
+    return check(u,name,label)
+
 def main(u,op,name,*args):
     if op=='build':
         短段.make(u,name,policy(u,name));return
@@ -76,8 +83,15 @@ def main(u,op,name,*args):
         procedure(末段预选.select,policy=policy)(u,name)
         短段.make(u,name,policy(u,name));return
     if op=='summary':
-        procedure(同批检查.check_finished,select=procedure(末段预选.select,policy=policy),assess=正转短段.review)(u,name)
+        procedure(同批检查.check_finished,select=procedure(末段预选.select,policy=policy),assess=inspect_pilot)(u,name)
         return
+    if op=='pilot':
+        t,a,b=args
+        短段.row(u,name,t,int(a),int(b));return
+    if op=='metrics':
+        t,a,b=args
+        procedure(短段.result,raw=正转短段.samples(u))(u,name,t,int(a),int(b))
+        inspect_pilot(u,name,'_'.join(args));return
     assert op in ('run','read')
     group,key,j=args
     (launch if op=='run'else review)(u,group,key,int(j),name)

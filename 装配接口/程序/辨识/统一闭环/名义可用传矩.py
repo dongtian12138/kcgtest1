@@ -24,6 +24,11 @@ def assign(s):
     }
 ''')
 def policy(u,name):
+    if name=='stroke':
+        from 单次做功 import generate
+        a=policy(u,'proportional')
+        a['finish/continuous.cpp']=generate(a['finish/continuous.cpp'])
+        return a
     assert name in ('pooled','scaled','poolrate','proportional','shared_rate')
     k='finish/continuous.cpp'
     if name=='pooled':a=协同限速.reference(u,'coherent')

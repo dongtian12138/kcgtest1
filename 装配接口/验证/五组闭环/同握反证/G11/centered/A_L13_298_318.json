@@ -1,0 +1,158 @@
+{
+ "trial": "86677043e38b93f5637cb865faba194772b96f97b5bab9500555aeb84e1781ad",
+ "reader": "9b3c4e43f633a2d6c3e74550df17dd0819229b7fed9a84aaf7ccd6d54ecfe387",
+ "tag": "A_L13",
+ "turn": 298,
+ "streams": {
+  "2.f64": {
+   "offset": 3271104,
+   "minimum": 84411,
+   "same": 133820,
+   "actual": "6bcdf334884146401c7c535d24d9581fc63153d16195cff1c215d4e0a0997897",
+   "prefix": "07342cf38fda1e00c8a476674825d6fb5483d07d417747c01768dca54018cc63"
+  },
+  "thread.f64": {
+   "offset": 3271104,
+   "minimum": 84411,
+   "same": 133820,
+   "actual": "5e0d2bb139476c57380c7a49a16ad9af46debd20db9e526b5e1c0476c1f704d1",
+   "prefix": "6175ae0dadeaffa9b95a07d615e170033972b5c66d4bdc7fb0faed59cf66bbcf"
+  },
+  "trace.csv.guard": {
+   "offset": 102222,
+   "minimum": 2637,
+   "same": 2646,
+   "actual": "c81609b2fdd8d1497fbc335eb1b38df3492d5bec34b5fbcf1e64b88c7a1c9778",
+   "prefix": "e467165c6a17435883f2014728b3afbecfafd34627d0912073224d37adfbb778"
+  },
+  "trace.csv.sensing": {
+   "offset": 102222,
+   "minimum": 2637,
+   "same": 2637,
+   "actual": "fc5c8ac1a29768b190b92a74bc7823a6be9b54bfda89236512f84f2ccee00e73",
+   "prefix": "60d6195905ca63e550049209fc00ef2be3380ec3a63074e98ebfcef132ad7899"
+  },
+  "trace.csv.poses": {
+   "offset": 3271104,
+   "minimum": 84411,
+   "same": 84412,
+   "actual": "f4e3b6d83b2b447dcc80a363869b1202261b3aad46d8d36ff1aa90a85373e7e4",
+   "prefix": "93fcbad85b9e2dc795124d226b6112b12eb71b7c16073babaa0f054cd4231034"
+  }
+ },
+ "lib": "140cf7d97d01639650e657d8f9eddf29dad5b8005967a66d5fa1f232ed678c80",
+ "classification": {
+  "entries": [
+   {
+    "turn": 298,
+    "open": 303,
+    "valid": true,
+    "strong": false,
+    "work": true,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 313,
+    "open": 318,
+    "valid": true,
+    "strong": true,
+    "work": true,
+    "balanced": true,
+    "alarm": false,
+    "views": 1,
+    "eligible": true,
+    "permitted": true
+   }
+  ],
+  "permitted": {
+   "turn": 313,
+   "open": 318
+  }
+ },
+ "final_code": 0,
+ "reason": "recorded",
+ "local_hold": true,
+ "armed": [
+  {
+   "turn": 298,
+   "probe": 300,
+   "observations": 600,
+   "preload_until_s": 1.3541666666666667,
+   "approach_samples": 267,
+   "opening": 303,
+   "measured_peaks": [
+    0.827911048696779,
+    0.9868474612970838
+   ],
+   "torque_ref": 1.0492132034355965,
+   "work_J": 0.05661385006801047,
+   "min_work_J": 0.03944444109507185,
+   "arm_roll_deg": 3.8,
+   "moving_Nm": 0.8518489801437367,
+   "load_ref_Nm": 0.5650000000000001,
+   "margin": {
+    "preload": -0.06236574213851276,
+    "moving": 0.2868489801437366,
+    "work": 0.017169408972938623,
+    "balance": 0.12038432177315361
+   },
+   "proposed_before_camera": false,
+   "actual_permit": false,
+   "actual_views": -2,
+   "stop_N": 0.0,
+   "thread_N": 189.89041804959,
+   "hand_steps": 0
+  },
+  {
+   "turn": 313,
+   "probe": 315,
+   "observations": 600,
+   "preload_until_s": 1.2125,
+   "approach_samples": 267,
+   "opening": 318,
+   "measured_peaks": [
+    0.9810624813304448,
+    1.1098794955264495
+   ],
+   "torque_ref": 1.0492132034355965,
+   "work_J": 0.04840899415074411,
+   "min_work_J": 0.04043055212244865,
+   "arm_roll_deg": 3.900000000000001,
+   "moving_Nm": 0.7526885099150556,
+   "load_ref_Nm": 0.5650000000000001,
+   "margin": {
+    "preload": 0.06066629209085295,
+    "moving": 0.1876885099150556,
+    "work": 0.007978442028295459,
+    "balance": 0.05518761338189149
+   },
+   "proposed_before_camera": true,
+   "actual_permit": true,
+   "actual_views": 1,
+   "stop_N": 78.131002235803,
+   "thread_N": 285.69533019676,
+   "hand_steps": 0
+  }
+ ],
+ "events": [],
+ "count": 351803,
+ "peak_N": [
+  35.41365764579962,
+  30.22344007098467,
+  28.276140011377787
+ ],
+ "peak100_N": [
+  30.001581793979312,
+  25.842675726164998,
+  28.091126995853454
+ ],
+ "fixture_steps": 0,
+ "hand_wire": 0,
+ "final_depth_mm": 15.011913378124063,
+ "final_stop_N": 77.00670700732216,
+ "as_full_course": false
+}

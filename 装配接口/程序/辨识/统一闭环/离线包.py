@@ -13,8 +13,10 @@ def sources(v):
         files.add(HERE.parent/'复握'/n)
     files.add(BASE.parent/'追加顺序.json')
     files.add(BASE.parent/'G11/统一登记.json')
+    if (folder/'冷编译比对.json').is_file():
+        files.update(BASE.parent/'G13'/n for n in ['统一登记.json','运行差异.patch','预跑说明.md'])
     if 'prior_pilot'in read(folder/'统一登记.json'):files.add(BASE.parent/'G12/统一登记.json')
-    files.update(k for d in [BASE,folder]for k in d.rglob('*') if k.is_file()and k.suffix in ('.json','.csv','.patch','.html','.md'))
+    files.update(k for d in [BASE,folder,BASE.parent/'G11',BASE.parent/'G12']if d.exists()for k in d.rglob('*') if k.is_file()and k.suffix in ('.json','.csv','.patch','.html','.md'))
     files.update(k for k in OUT.rglob('*')if k.is_file() and k.suffix in ('.json','.csv'))
     assert all(p.resolve()==p and p.is_relative_to(AD)and p.is_file()for p in files)
     for x in files:

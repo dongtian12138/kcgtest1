@@ -104,7 +104,7 @@ function table(){
  for(const row of $('cases').rows)row.onclick=()=>select(+row.dataset.key)
  const d=data.overall.change_percent
  $('verdict').textContent='与 V10 相比，五组最高瞬时峰变化 '+pct(d.any_peak_N)+'，五组峰值的均值变化 '+pct(d.average_peak_N)+'。V10 完成 '+r.held+' 组，中止记录只覆盖停机前。选择工况查看每次旋进、三指力和撤手证据。'
- $('versions').textContent='五条来料加载同一份 '+ver+' 执行库、设置和 489 项动作表。控制参数相同，环境与任务预算按各自登记值载入。相较 V10，直接改动为 '+data.patch.join(' 与 ')+'。'
+ $('versions').textContent='五个工况加载同一份 '+ver+' 执行库、设置和 489 项动作表。控制参数相同，环境与任务预算按各自登记值载入。相较 V10，直接改动为 '+data.patch.join(' 与 ')+'。'
  $('identity').textContent='SHA-256 / '+data.library
  $('footer').textContent='原始数据保留了每个积分步。页面内的扭矩、角度和深度均为该仿真模型的记录。'
  tabs('windows',modes,w,i=>{w=i;table()})

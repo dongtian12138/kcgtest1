@@ -8,9 +8,10 @@ def model_rules(spec):
         if 'prior_pilot'in spec:
             name=spec['name']
             assert spec['prior_pilot']==sha(BASE.parent/'G12/统一登记.json')
-            assert name in ('pooled','poolrate','proportional','shared_rate','scaled')
-            assert spec['allocation']==('limited_share'if name in ('pooled','poolrate','proportional')else'equal')
-            assert spec['charge']==('increment'if name in ('scaled','proportional')else'cap'if name in ('poolrate','shared_rate')else'unchanged')
+            assert name in ('pooled','poolrate','proportional','shared_rate','scaled','stroke')
+            assert spec['allocation']==('limited_share'if name in ('pooled','poolrate','proportional','stroke')else'equal')
+            assert spec['charge']==('increment'if name in ('scaled','proportional','stroke')else'cap'if name in ('poolrate','shared_rate')else'unchanged')
+            assert spec['proof_measure']==('stroke_work'if name=='stroke'else'dual_time_and_work')
             smooth=True
         else:
             assert spec['name']in ('coherent','transit')

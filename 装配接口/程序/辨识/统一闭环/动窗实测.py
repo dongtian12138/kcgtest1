@@ -13,9 +13,14 @@ def identify(v):
     assert all(sha(HERE/k)==h for k,h in s['generator'].items())
     return s
 
+def reader(v):
+    if identify(v).get('proof_measure')=='stroke_work':
+        from 单次做功 import observer
+        return observer()
+    return measure
+
 def process(L,z,v,t,op):
-    identify(v)
-    check=procedure(末段判读.check,compute=measure)
+    check=procedure(末段判读.check,compute=reader(v))
     instrument=procedure(独立核实.instrument,check=check)
     procedure(独立核实.process,instrument=instrument)(L,z,v,t,op)
 
@@ -39,7 +44,7 @@ def margins(u,v,t):
         assert fits==(weak>=.55)
 """+token)
         text=text.replace('weak_capacity_Nm=weak','weak_capacity_Nm=minimum,allocated_Nm=weak')
-    ns=dict(method.__globals__,observe=measure,restored=restored)
+    ns=dict(method.__globals__,observe=reader(v),restored=restored)
     exec(compile(text,'<motion-diagnostic>','exec'),ns)
     procedure(放行边界.main,diagnostic=ns['diagnostic'])(u,v,t)
     rows=verify(u,v,t,True)

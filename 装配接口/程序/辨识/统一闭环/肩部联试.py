@@ -72,7 +72,9 @@ def inspect(u,v,method,ident):
     assert size>0 and np.array_equal(x[:size],base_force[idx:idx+size])
     readrows=lambda name:table(area/('trace.csv.'+name))
     led={n:readrows(n)for n in ('qualification','regrasp','gap','events','reserve','preload','forces')}
-    proof=measure(area,area/'receipt.json')
+    from 单次做功 import observer
+    calculate=observer()if method=='stroke'else measure
+    proof=calculate(area,area/'receipt.json')
     status=receipt(led,proof)
     result=led['forces'][-1];issued=status['permitted']
     assert not any(a['actual_permit'] and (a['stop_N']<=0 or a['thread_N']<=0 or a['hand_steps'])for a in proof['data'])
@@ -83,7 +85,7 @@ def inspect(u,v,method,ident):
         avg=w[:,16:19].mean(0)
         equal=max(0.,(min(avg)-bound)/.120*3*.45*.0236);pool=nominal(avg,bound)
         label=float(next(z for z in led['qualification']if int(z['turn'])==turn)['balanced_capacity'])
-        exp=pool if method in ('poolrate','proportional','pooled')else equal
+        exp=pool if method in ('poolrate','proportional','pooled','stroke')else equal
         assert len(w)==24 and abs(label-exp)<1.e-8
         active.append(dict(turn=turn,indicator_Nm=label,equal_Nm=equal,allocatable_Nm=pool))
     held=bool(issued and result['index']=='-1'and int(result['steps'])==23040 and

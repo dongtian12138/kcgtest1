@@ -12,6 +12,8 @@ case "$job" in
     nice -n14 "$p" -Bu "$c/放行边界.py" "$u" "$v" "$tag"
   else
     nice -n14 "$p" -Bu "$c/动窗实测.py" margin "$u" "$v" "$tag"
+    nice -n14 "$p" -Bu "$c/牵引复算.py" "$u" "$v" "$tag"
+    nice -n14 "$p" -Bu "$c/时窗反例.py" "$u" "$v" "$tag"
   fi
   nice -n14 "$p" -Bu "$c/深度复查.py" "$u" "$v" "$tag"
   nice -n14 "$p" -Bu "$c/受力全窗.py" "$u" "$v" "$tag"
