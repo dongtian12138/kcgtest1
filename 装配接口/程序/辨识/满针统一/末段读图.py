@@ -20,6 +20,11 @@ def records():
     yield 'P57','试段/indexed_seal/C_L13_208_243',238,'地面 2034 · P61 再握'
     yield 'P58','同抓/indexed_seal+traction_view/phase_grid/C_L03_193_198',193,'微重力 1693 · P62'
     yield 'P59','同抓/seal_mode/full_sector/C_L17_179_213',193,'地面 2037 · 回摆角程'
+    yield 'P57','同抓/indexed_seal/phase_grid/C_L13_239_258',253,'地面 2034 · P62 再进给'
+    yield 'P57','同抓/indexed_seal+phase_grid/phase_grid/C_L13_254_273',268,'地面 2034 · P62 末抓'
+    yield 'P59','同抓/seal_mode+full_sector/phase_grid/C_L17_209_228',223,'地面 2037 · P62 再握'
+    for j in (193,208,223):
+        yield 'P60','试段/phase_grid/C_L09_178_228',j,'地面 1867 · P62 动作 %d'%j
 def record(v,tag,j,name):
     folder=D/v/tag;d=folder/'记录'
     path=O/v/(tag+'.json')

@@ -3,6 +3,27 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode=='flank_entry':
+        k='                    if(turn)nominal=19.6;'
+        return once(src,k,"""                    if(turn){
+                        // During the first approach, reserve radial space
+                        // for one loaded flank even before the other pads
+                        // have begun to contribute. Project the pre-existing
+                        // 27.6 N budget along that limiting direction.
+                        static const double h=.5*1.84*3.141592653589793/180.;
+                        static const double beta=std::atan2(.355-24.*(1.-std::cos(h)),24.*std::sin(h));
+                        static const double entry=27.6*std::cos(beta+std::atan(mu));
+                        nominal=braced?19.6:std::min(19.6,entry);
+                    }""")
+    if mode=='effort_entry':
+        # Take up the load with just the existing service pressure.
+        # Restore the common spring law once the three fingers support
+        # the turn. T and F come only from the current wrist packet.
+        k='                    if(turn)nominal=19.6;'
+        return once(src,k,"""                    // While acquiring purchase, the required radial
+                    // effort is the wrist demand on a smooth cylinder.
+                    // Never add radial effort above the original spring.
+                    if(turn)nominal=braced?19.6:std::min(19.6,normal_plan);""")
     if mode in ('shear_rate','shared_hold'):
         from 剪力带宽 import match
         return match(src)

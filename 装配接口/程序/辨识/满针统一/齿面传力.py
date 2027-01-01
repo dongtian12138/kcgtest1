@@ -27,3 +27,17 @@ def allocate(src):
                                 share-=std::min(1.,.26*deficit/speed);
                             }
                             planar=tripod::sum(planar,tripod::scale(share,tripod::t[h]));''')
+
+def purchase(src):
+    """Stop chasing load differences once both outer fingers can
+    contribute the same service torque. Keep the very same palm travel
+    and rate as well as the original unloading and risk overrides.
+    """
+    key='                    const double aim=range*tripod::bound((lateral1-lateral3)/baseline,1.);'
+    return once(src,key,'''                    // Once the grip is established, treat shared support
+                    // as a capacity. A falling radial estimate cannot
+                    // raise a digit's credit above its service share.
+                    const auto credit=[&](double y){
+                        return touch.reliable()?std::min(baseline,y):y;
+                    };
+                    const double aim=range*tripod::bound((credit(lateral1)-credit(lateral3))/baseline,1.);''')

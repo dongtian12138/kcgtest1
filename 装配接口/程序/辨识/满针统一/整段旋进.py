@@ -35,6 +35,13 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='takeup_rate':
+        from 共同带载 import approach
+        return approach(variant('phase_grid',s))
+    if mode in ('effort_entry','flank_entry'):return variant('phase_grid',s)
+    if mode=='palm_credit':
+        from 齿面传力 import purchase
+        return purchase(variant('phase_grid',s))
     if mode=='pressure_cone':
         from 齿面传力 import allocate
         return allocate(variant('phase_grid',s))

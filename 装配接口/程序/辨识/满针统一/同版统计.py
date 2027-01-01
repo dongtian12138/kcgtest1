@@ -23,7 +23,7 @@ def stats(v):
                 manifest=None,original=log['assessment'],short=False,hold=None,complete=False,unsupported_vote=None,
                 body_final=last['depth_mm'],stop_final=last['stop_N'],active_pairs=last['loaded_pairs'],alarms=len(log['alerts']),
                 grip_max=[j['levels'][0]for j in digits],mean100=[j['levels'][3]for j in digits],
-                above30_ms=[j['above30_ms']for j in digits],turns=None,lifter_mm=None,partial=True,
+                above30_ms=[j['above30_ms']for j in digits],turns=None,handoff_mm=None,partial=True,
                 cable_peak_N=log['environment']['peak_wire_load_N'],wire_contacts=log['wire_count'],fixture_steps=log['fixture'],
                 evidence=sha(p/'求解中止.json'),env=sha(p/'求解中止.json'),reason=log['message']))
             continue
@@ -44,6 +44,11 @@ def stats(v):
             pack=read(p/'保持60秒.json')
             cont=pack['observed']
             assert cont==z['approved']and pack['metal_pairs']==128 and pack['history_128']
+        withdrawal={}
+        if (p/'撤手观测.json').is_file():
+            withdrawal=read(p/'撤手观测.json')
+            assert withdrawal['official']==sha(p/'整程.json') and withdrawal['manifest']==obs['manifest']
+            assert withdrawal['handoff_mm']==a['handoff']
         q=read(p/'控制标尺.json')
         approvals=[x for x in q['check']if x['raw_approval']]
         bad=any(not x['supported']for x in approvals)
@@ -52,7 +57,8 @@ def stats(v):
             table=obs['table'],external=sub['preset'],input=sha(enroll),recipe=r['recipe'],manifest=obs['manifest'],
             original=a['original'],short=z['short'],hold=cont,complete=z['approved'],unsupported_vote=bad,
             body_final=a['end_depth_mm'],stop_final=a['end_seat_N'],active_pairs=a['end_pairs'],alarms=a['alarms'],
-            grip_max=a['peak'],mean100=a['peak100'],above30_ms=a['over30_ms'],turns=a['num_rotations'],lifter_mm=a.get('handoff_mm'),
+            grip_max=a['peak'],mean100=a['peak100'],above30_ms=a['over30_ms'],turns=a['num_rotations'],handoff_mm=a.get('handoff'),
+            withdrawal_mm=withdrawal.get('command_mm'),observed_clear_mm=withdrawal.get('minimum_mm'),
             cable_peak_N=e['peak_wire_load_N'],wire_contacts=a['wire_entries'],fixture_steps=a['fixture_count'],
             minimum_60_N=pack['summary']['low_stop_N']if cont else None,eligibility=approvals,
             evidence=sha(p/'整程.json'),env=sha(p/'环境核对.json')))
@@ -74,12 +80,13 @@ def stats(v):
     output=home/'同版整程.csv'
     with output.open('w',encoding='utf-8-sig',newline='')as fp:
         w=csv.writer(fp,lineterminator='\n')
-        w.writerow('工况 环境 来料 条件 原生结果 独立复核3秒 延长60秒 末深度_mm 末止口_N 承载对数 F1瞬时_N F2瞬时_N F3瞬时_N F1百毫秒_N F2百毫秒_N F3百毫秒_N 保护次数 无承载许可 线束力峰_N 程序'.split())
+        w.writerow('工况 环境 来料 条件 原生结果 独立复核3秒 延长60秒 末深度_mm 末止口_N 承载对数 F1瞬时_N F2瞬时_N F3瞬时_N F1百毫秒_N F2百毫秒_N F3百毫秒_N 保护次数 无承载许可 线束力峰_N 程序 交接深度_mm 撤手指令_mm 撤手窗最小实测位移_mm'.split())
         for x in data:
             fmt=lambda z:''if z is None else '通过'if z else '未通过'
             w.writerow([x['t'],x['scene'],x['supply'],x['quality'],x['original'],fmt(x['short']),fmt(x['hold']),
                         round(x['body_final'],7),round(x['stop_final'],5),x['active_pairs'],*[round(j,4)for j in x['grip_max']+x['mean100']],
-                        x['alarms'],''if x['unsupported_vote']is None else int(x['unsupported_vote']),round(x['cable_peak_N'],4),x['program']])
+                        x['alarms'],''if x['unsupported_vote']is None else int(x['unsupported_vote']),round(x['cable_peak_N'],4),x['program'],
+                        x.get('handoff_mm'),x.get('withdrawal_mm'),x.get('observed_clear_mm')])
     doc=dict(version=v,identity=config['root'],cases=data,pairs=matrix,by_scene=groups,pending=pending,
              input_list=sha(home/'配对条件.json'),source=sha(Path(__file__)),csv=sha(output))
     (home/'同版整程.json').write_text(json.dumps(doc,ensure_ascii=False,allow_nan=False,indent=1)+'\n')
