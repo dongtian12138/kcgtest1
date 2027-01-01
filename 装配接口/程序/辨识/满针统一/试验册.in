@@ -35,7 +35,7 @@ $('version').textContent=data.model+' · '+data.version;
 $('title').textContent='整程与撤手通过 '+D.filter(x=>x.passed).length+' / '+D.length+' 次';
 $('sample').textContent='同一控制版本。整程包含离手 3 秒保持，60 秒延长观察单独列出。只统计已完成核验的运行。';
 const groups=new Map;
-D.forEach(a=>{let title=lab(a)+' · '+a.quality;if(!groups.has(title))groups.set(title,[]);groups.get(title).push(a)});
+D.forEach(a=>{let title=lab(a)+' · '+a.quality+(a.t.startsWith('C_H')?' · 预留来料':'');if(!groups.has(title))groups.set(title,[]);groups.get(title).push(a)});
 groups.forEach((g,label)=>{
  const item=document.createElement('div');item.className='scene'+(g[0].lab==='轨道'?' orbit':'');
  const n=g.length,p=g.filter(a=>a.passed).length,h=g.filter(a=>a.complete).length,m=g.filter(a=>a.passed&&!a.hold).length;

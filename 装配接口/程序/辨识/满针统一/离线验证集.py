@@ -10,11 +10,19 @@ def archive(v):
     ix=read(info/'整程索引.json');doc=read(info/'同版整程.json')
     menu=read(info/'定版.json');program=read(info/'离线复编.json')
     assert not doc['pending']and ix['code']==doc['identity']==menu['root']
-    assert len(doc['cases'])==ix['total'] and ix['total']>=1
+    from 独立供件验证 import summarize
+    extra,pending=summarize(v)
+    assert not pending and len(doc['cases'])+len(extra)==ix['total'] and ix['total']>=1
+    if extra:
+        assert set(extra)<=set(program['outside_L'])
+        sidecar=read(info/'独立供件结果.json')
+        assert sidecar['verified']==list(extra.values()) and not sidecar['other']
     page=folder/'满针验证.html';screen=folder/'实手回放.html';media=folder/'回放数据'
     assert ix['page']==sha(page) and program['sha']==sha(folder/program['archive']) and program['cold_build']
     cases=json.loads((media/'目录.js').read_text().strip().removeprefix('window.K_RUNS=').rstrip(';'))
     records={i['t']:i for i in doc['cases']}
+    assert not set(records)&set(extra)
+    records.update(extra)
     assert set(ix['checks'])==set(records)=={k['id']for k in cases}
     for row in cases:
         tag=row['id'];val=records[tag];q=info/'记录'/tag
@@ -27,6 +35,7 @@ def archive(v):
     assert ix['complete']==sum(r['complete']for r in records.values())
     docs=['同版整程.json','同版整程.csv','定版.json','配对条件.json','整程索引.json','离线复编.json']
     docs += [p.name for p in info.glob('*五种来料.json')]
+    if extra:docs+=['独立供件结果.json','独立供件预登记.json','独立供件结果.md']
     items={'满针验证.html':page,'实手回放.html':screen,program['archive']:folder/program['archive']}
     items.update({'回放数据/'+p.name:p for p in media.iterdir()if p.is_file()and p.suffix in ('.js','.txt')})
     items.update({'试验记录/'+r:info/r for r in docs})
@@ -41,6 +50,9 @@ def archive(v):
         '以下每项均为独立仿真。两类任务角程分开设置。没有进行实机操作。手册指尖操作力 15 N 与多点接触合力并非同一测量口径。','',
         '| 环境 | 来料 | 腕力噪声 N | 原生判定 | 3 秒 | 60 秒 | 三指最高合力 N |','|---|---|---:|---|---|---|---:|']
     for k in records.values():
+        if extra and k['t']==next(iter(extra)):
+            notes+=['','### 单独预登记的来料','','以下未混入原 L 条件统计。使用历史见「试验记录/独立供件结果.md」。','',
+            '| 环境 | 来料 | 腕力噪声 N | 原生判定 | 3 秒 | 60 秒 | 三指最高合力 N |','|---|---|---:|---|---|---|---:|']
         held=('通过'if k['complete']else '未通过')if k['hold']is not None else '未执行'
         notes.append(f"| {k['scene']} | {k['supply']} | {0.1 if k['quality']=='原条件'else 0.2:.2f} | {k['original']} | {'通过'if k['short']else '未通过'} | {held} | {max(k['grip_max']):.2f} |")
     notes+=['','控制摘要 `'+registered(v)+'`','', '程序清单 `'+menu['root']+'`']
@@ -59,7 +71,7 @@ def archive(v):
     digest=sha(dest)
     dest.with_suffix('.sha256').write_text(digest+'  '+name+'\n')
     write(info/'离线验证集.json',dict(archive=name,sha256=digest,bytes=dest.stat().st_size,source=sha(Path(__file__)),
-         scored=ix['total'],hold60=ix['complete'],program=program['sha'],profile=sha(info/'同版整程.json'),
+         scored=ix['total'],outside_L=sorted(extra),hold60=ix['complete'],program=program['sha'],profile=sha(info/'同版整程.json'),
          page=sha(page),all_files=hashlib.sha256(bag).hexdigest()))
     print(v,digest,dest.stat().st_size,len(index),sorted(records))
 if __name__=='__main__':assert __debug__;archive(sys.argv[1])

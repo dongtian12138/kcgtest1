@@ -104,3 +104,24 @@ def excess_slide(s,kind):
 '''
     if kind!='lead_guard':raise ValueError(kind)
     return once(s,k,correction+k)
+
+def tactile_span(s):
+    """Share load and begin withdrawal earlier when a change in consecutive
+    rim heights is unresolved within the measured band and the full axial
+    play reaches the seal. No reference to gravity, absolute pose or IDs."""
+    s=share_lift(s,'share_lift')
+    k='        constexpr double compression=14.605-7.85;'
+    s=once(s,k,k+'''
+        // A small change of the last two shoulder readings is ambiguous
+        // if the whole end play could already span initial seal contact.
+        // This is caution during motion only. It gives no permission to
+        // release and carries no evidence of actual thread displacement.
+        const bool unresolved_rim=mark.bearing && mark.count>=2. &&
+            mark.samples>=60. && !mark.reject && mark.advance<compression &&
+            mark.advance+2.*article::half>=compression &&
+            std::abs(mark.increment)<=std::max(mark.dispersal,2.*trial.quant);''')
+    k='mark.advance>=compression || repeated_support'
+    assert s.count(k)==2
+    s=s.replace(k,k+' || unresolved_rim')
+    return once(s,'j==shoulder+3 && !reg.active && !bridge.bad){\n                    const double credit',
+          'j==shoulder+3 && unresolved_rim && !reg.active && !bridge.bad){\n                    const double credit')

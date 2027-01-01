@@ -43,7 +43,17 @@ def files(v):
             assert pair[0]['expanded']==pair[1]['expanded'] and pair[0]['settings']==pair[1]['settings']
     # Validate the launcher against every actually registered trial.
     # A tray run in one lab cannot count as the other lab's result.
-    registry=sorted((O/v/'记录').glob('C_L??/登记.json'))
+    from 独立供件验证 import profiles
+    from 台位 import target
+    for tag,prop in profiles(v).items():
+        original=cases[prop['template']]
+        meta,txt,part,_=target(v,tag)
+        assert hashlib.sha256(txt.encode()).hexdigest()==original['settings']==prop['settings']
+        assert meta['scene']==dict(original['scene'],id=part['id'])==prop['scene']
+        assert part['supply']==original['supply'] and part['id']!=original['id']
+        cases[tag]=dict(original,scene=meta['scene'],id=part['id'],external_to_L=True,template=prop['template'])
+        bundle['条件/'+tag+'.toml']=txt.encode()
+    registry=sorted((O/v/'记录').glob('C_[LH]??/登记.json'))
     assert registry
     for path in registry:
         a=read(path);key=path.parent.name
@@ -59,9 +69,10 @@ def files(v):
     for name in ('环境入口.py','独立运行.py'):bundle[name]=(HERE/name).read_bytes()
     bundle['腕座.js']=(W/'交付件/校正双环境/回放数据/腕座.js').read_bytes()
     solver_note='本版在原内层 640 次压力迭代仍未收敛时，使用同一平衡修正继续求解，残差标准不变。'if doc.get('pressure_solver')else '保留发布时的压力求解过程。'
+    extra_note='另有 C_H01 至 C_H04 四组预登记来料及噪声条件，单独核验，不计入原 L 成绩。' if 'C_H01' in cases else ''
     guide=f"""# J599 第五版满针双环境仿真 {v}
 
-仅限仿真。{solver_note}程序包含本机模型副本、冻结的控制源、腕部转接件遮挡几何、场景参数和传感器设定。模型的机械接触件数量为 128 对，线束为 32 芯等效模型。场景菜单包含原 L 配对条件，实际跑过的条件以另附验证记录为准。
+仅限仿真。{solver_note}程序包含本机模型副本、冻结的控制源、腕部转接件遮挡几何、场景参数和传感器设定。模型的机械接触件数量为 128 对，线束为 32 芯等效模型。场景菜单包含原 L 配对条件。{extra_note}实际跑过的条件以另附验证记录为准。
 
 ## 使用
 
@@ -102,7 +113,11 @@ def package(v):
             pack.extractall(directory)
         work=Path(directory)/title(v)
         log=[]
-        for args in [['check'],['build'],['plan','C_L01'],['plan','C_L03'],['plan','C_L02'],['plan','C_L11']]:
+        cases=json.loads(items['实验.json'])['cases']
+        standard=['C_L01','C_L03','C_L02','C_L11']
+        extra=sorted(t for t in cases if t.startswith('C_H'))
+        assert len(cases)==32+len(extra)
+        for args in [['check'],['build']]+[['plan',key]for key in standard+extra]:
             out=sp.check_output([sys.executable,'-B','独立运行.py',*args],cwd=work,text=True,env=clean_env())
             log.append([args,out.splitlines()]);print(out.strip(),flush=True)
         assert all(sha(work/k)==hashlib.sha256(z).hexdigest()for k,z in items.items())
@@ -110,7 +125,7 @@ def package(v):
     final=path.with_suffix('.zip');path.rename(final)
     digest=sha(final);final.with_suffix('.sha256').write_text(digest+'  '+final.name+'\n')
     write(O/v/'离线复编.json',dict(version=v,archive=final.name,sha=digest,bytes=final.stat().st_size,files=len(items),
-         cold_build=True,menu_entries=32,reader=sha(Path(__file__)),launcher=sha(HERE/'独立运行.py'),manifest=sha(O/v/'定版.json'),
+         cold_build=True,menu_entries=len(cases),outside_L=extra,reader=sha(Path(__file__)),launcher=sha(HERE/'独立运行.py'),manifest=sha(O/v/'定版.json'),
          checks=[i[0]for i in log],actual_control=spec(v)['assembly']['finish/continuous.cpp'],additional_full_runs=0))
     print('local program',final.name,final.stat().st_size,digest)
 if __name__=='__main__':assert __debug__;package(sys.argv[1])

@@ -13,7 +13,9 @@ from 分支复查 import audit
 def short(v,t,prior,j,mode):
     data=run(prior,t,mode,j,j+5)
     assert data['control']==registered(v)and data['held3']and not data['collision_rows']and not data['alarms']
-    doc=O/prior/f'接续试段/{mode}/{t}_{j+1}_{j+35}.json';record=read(doc)
+    doc=O/data['continuation']['path']
+    assert doc.parent==O/prior/'接续试段'/mode and doc.stem.startswith(f'{t}_{j+1}_')
+    record=read(doc)
     x,q,initial=points(prior,t,j,j+5,mode);u=D/doc.relative_to(O).with_suffix('')/'记录'
     assert record['retained'] and not record['scored'] and sha(doc)==data['continuation']['digest']
     assert not controller_difference(spec(v),spec(prior)['assembly'],read(initial)['plan']['program'])

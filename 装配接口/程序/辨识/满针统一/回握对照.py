@@ -24,11 +24,16 @@ def run(v,t,mode,j,k):
     b0=get(v,d/'2.f64',22);f0=get(v,d/'thread.f64',18)
     assert len(f0)==len(b0)==a['count']
     ext=None;ft=a['turns'];votes=a['release'];guards=a['alerts'];station=canonical(p0['inputs'])
-    extra=O/v/'接续试段'/mode/(f'{t}_{j+1}_{j+35}.json')
-    if extra.is_file():
+    # The number of prospective grasps is a diagnostic bound. Do
+    # not assume a fixed horizon or choose a branch by its outcome.
+    extensions=list((O/v/'接续试段'/mode).glob(f'{t}_{j+1}_*.json'))
+    assert len(extensions)<=1,extensions
+    if extensions:
+        extra,=extensions
         y=read(extra);root=(D/extra.relative_to(O)).with_suffix('');b=read(root/'登记.json');e=root/'记录'
         assert y['scored']==b['scored']==False and sha(root/'登记.json')==y['registration']
         assert b['source']==sha(r) and b['assembly']==p0['program'] and b['activation']==j+1
+        assert b['limit']>k and extra.stem==f"{t}_{j+1}_{b['limit']}" and b['trial']==t
         assert not read(e/'run.json')['warnings'] and b['prefix']==n and not a['release']
         for suffix in ('','.ctrl'):
             key=f'finish/trajectory.csv.at_{j+1}'+suffix

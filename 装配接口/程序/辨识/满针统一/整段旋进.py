@@ -35,7 +35,10 @@ def sector(s):
     return s
 
 def variant(mode,s):
-    if mode in ('proof_ceiling',):
+    if mode=='tactile_span':
+        from 张指退腕 import tactile_span
+        return tactile_span(s)
+    if mode in ('proof_ceiling','proof_balance','proof_roll','proof_helix'):
         from 测功随载 import pulse
         return pulse(variant('share_lift',s),mode)
     if mode=='lead_guard':

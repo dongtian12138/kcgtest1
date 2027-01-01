@@ -36,9 +36,13 @@ def row(v,t):
 def create(v):
     folder=O/v;dest=W/'交付件/满针统一'/v;dest.mkdir(parents=True,exist_ok=True)
     trials=[]
-    for p in sorted((folder/'记录').glob('C_L??/整程.json')):
+    extra=any((folder/'记录').glob('C_H??/登记.json'))
+    if extra:
+        from 独立供件验证 import write_summary
+        write_summary(v)
+    for p in sorted((folder/'记录').glob('C_[LH]??/整程.json')):
         trials.append(row(v,p.parent.name))
-    for path in sorted((folder/'记录').glob('C_L??/求解中止.json')):
+    for path in sorted((folder/'记录').glob('C_[LH]??/求解中止.json')):
         t=path.parent.name;x=read(path);entry=read(path.parent/'登记.json');end=x['partial_end']
         assert x['registered']==sha(path.parent/'登记.json') and not x['complete']and x['from_tray']
         assert t not in {w['t']for w in trials}
@@ -49,7 +53,7 @@ def create(v):
             pairs=end['loaded_pairs'],maxPairs=end['loaded_pairs'],peak=[r['levels'][0]for r in a],mean=[r['levels'][3]for r in a],
             duration=[r['above30_ms']for r in a],drives=[],forces=a,turns=[],review=None,movie=False,fixture=x['fixture'],
             wires=x['wire_count'],confirmed=sha(path),config=sha(path.parent/'登记.json'),partial=x['first_unfinished']))
-    trials.sort(key=lambda r:r['t'])
+    trials.sort(key=lambda r:(r['t'].startswith('C_H'),r['t']))
     assert trials and len({a['code']for a in trials})==len({a['controller']for a in trials})==1
     unique={a['quality']for a in trials}
     for item in unique:assert len({a['motion']for a in trials if a['quality']==item})==1
