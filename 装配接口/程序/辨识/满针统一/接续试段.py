@@ -19,6 +19,7 @@ def run(v,t,previous,mode,entry,up_to,grip,end):
     old=(O/v/s).with_suffix('.json');r=read(old)
     lib=tool(v,mode);build=read(lib.parent/'build.json')
     assert build['binary']==sha(lib)
+    prior_reverse=0
     if previous=='slice':
         # The original post-turn branch must be complete and unscored.
         registration=read(prior/'登记.json');receipt=read(src/'receipt.json')
@@ -26,7 +27,13 @@ def run(v,t,previous,mode,entry,up_to,grip,end):
         assert not registration['scored'] and not registration['from_tray']
         assert registration['program']==build and receipt['program']==build and not receipt['scored']
         assert receipt['registration']==r['inputs']==sha(prior/'登记.json')
-        assert registration['case']==t and registration['parent']==v and registration['reverse']==0
+        assert registration['case']==t and registration['parent']==v
+        # A pre-existing reverse stroke is part of the stored controller
+        # history. Verify it from the command ledger rather than assuming
+        # every origin had the same acquisition path.
+        prior_reverse=sum(r0['record']=='turn' and float(r0['command_deg'])<0
+            for r0 in lines(p/'finish/trajectory.csv.policy') if int(r0['index'])<entry)
+        assert registration['reverse']==prior_reverse and 'J35_BOUNDARY_IO' in (lib.parent/'slice.cpp').read_text()
         assert not r['release'] and not any(int(x['event'])>0 for x in r['alerts'])
         assert len(r['streams'])==6 and all(sha(src/k)==v0['sha'] for k,v0 in r['streams'].items())
         signals=registration['inputs']
@@ -65,8 +72,8 @@ def run(v,t,previous,mode,entry,up_to,grip,end):
     baseline=sum(int(z['steps'])for z in phase if 0<=int(z['index'])<=grip)
     assert baseline>0
     write(x/'登记.json',dict(scored=False,method=mode,source=sha(old),inputs=inputs,code=sha(Path(__file__)),trial=t,
-         activation=grip+1,limit=end,prefix=baseline,assembly=build,time=now()))
-    os.environ.update(J35_LAST_SLICE=str(end),J35_SLICE='0')
+         activation=grip+1,limit=end,earlier_reverse_count=prior_reverse,prefix=baseline,assembly=build,time=now()))
+    os.environ.update(J35_LAST_SLICE=str(end),J35_SLICE=str(prior_reverse))
     print(mode,'recovery',grip+1,end,flush=True)
     call(cmodel(v),root,d,grip+1,lib)
     first=raw(d/'trace.csv.guard',78)[0,0]

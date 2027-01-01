@@ -39,7 +39,13 @@ def distance(m,d,u):
 def gauge(v,t,k,j,window=.60):
     point=D/v/k;r=point/'记录';p=paths(v,t)[0]
     z=read(O/v/(k+'.json'));s=read(point/'登记.json')
-    assert not s['scored'] and z.get('entry',z.get('plan'))==s and not read(r/'run.json')['warnings']
+    assert not s['scored'] and not read(r/'run.json')['warnings']
+    if Path(k).parts[0]=='接续试段':
+        assert s['trial']==t and z['version']==v and not z['scored'] and z['registration']==sha(point/'登记.json')
+        for label,width in [('trace.csv.guard',78),('trace.csv.poses',31),('2.f64',22)]:
+            import hashlib
+            assert hashlib.sha256(get(v,r/label,width)).hexdigest()==z['streams'][label]['sha']
+    else:assert z.get('entry',z.get('plan'))==s
     model=mj.MjModel.from_binary_path(str(p/'start/live.mjb'));data=mj.MjData(model);load(model,data,p)
     a=get(v,r/'trace.csv.guard',78);u=get(v,r/'trace.csv.poses',31);y=get(v,r/'2.f64',22)
     event=next(z for z in lines(r/'trace.csv.transfer_state') if int(z['index'])==j+1)

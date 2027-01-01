@@ -1,0 +1,54 @@
+--- P69/finish/continuous.cpp
++++ P70/finish/continuous.cpp
+@@ -562,8 +562,9 @@
+         // opportunity to change the loaded face. Compare against unresolved
+         // *wrist* travel, not physical ring motion. A full sector is a
+         // pressure-selection scale, not a condition for successful assembly.
+         constexpr double hand_sector=360./(3.*8.);
++        const bool repeated_support=clamp.enabled && clamp.high.n>=24;
+         const bool reindex=mode==6 && motion.n>=24 && history.forward &&
+             motion.seen-std::max(0.,motion.loading)>=hand_sector+.20;
+         if(mode==6){grasp_pose=a.goal;recover=false;touch={};collar_visible=false;}
+         // The grip forecast uses a measured advance and the absence of
+@@ -598,10 +599,11 @@
+         // an already compressed seal needs the force reserve for a loaded
+         // flank. The previous and current depths are both tactile.
+         const double measured=mark.origin-mark.last;
+         constexpr double compression=14.605-7.85;
+-        tripod::recontact=reindex && mark.count>=2. && !mark.reject &&
+-            std::min(measured,measured-mark.increment)>=compression+trial.quant;
++        tripod::recontact=mark.count>=2. && !mark.reject &&
++            ((reindex && std::min(measured,measured-mark.increment)>=compression+trial.quant) ||
++             (repeated_support && measured<compression));
+         N+=int(std::lround(build_time/dt));
+         if(mode==12)mark.begin(a.goal[2],a.digits);
+         if(release.station>=0 && j==release.station+3 && (mode==2||mode==7)){
+             const double light=table[COL*release.station+19];
+@@ -1238,12 +1240,12 @@
+                         prior_delta=delta;
+                     }
+                     const double swing=std::min(tripod::max3(bridge_delta),-tripod::min3(bridge_delta));
+                     const double band=bridge.band();
+-                    // A rim observation, latched while open for
+-                    // this whole stroke. Do not infer compression from
+-                    // accumulated wrist degrees or unobserved shell depth.
+-                    if(mark.advance>=14.605-7.85)
++                    // Either the rim measurement has reached the seal
++                    // band, or this is a further drive on measured support.
++                    // Slow down only on actual measured load transfer.
++                    if(mark.advance>=compression || repeated_support)
+                         transfer_room=std::clamp(2.-swing/band,0.,1.);
+                     // Do not wind up while a stale low packet is in dispute.
+                     // The usual braking and overload paths remain active.
+                     const double recovery=!reacquiring?1.:
+@@ -1564,9 +1566,9 @@
+                     const double track=reg.anchor[k]+reg.adjust[k]-actual;
+                     const double shear=f[k]-reg.model.rest[k];
+                     double speed=actual-a.goal[k]+2.*track+.45*shear;
+                     if(flat && support && touch.useful && !touch.lost && !bridge.bad &&
+-                       mark.advance>=14.605-7.85){
++                       (mark.advance>=compression || repeated_support)){
+                         // The observed excess over smooth Coulomb resistance
+                         // is evidence of mechanical purchase only. Favour it
+                         // for drive unless the same digit is already loaded.
+                         const auto& e=reg.model;

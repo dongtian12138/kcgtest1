@@ -20,10 +20,16 @@ def check(v,t,s):
                    trace.select.__name__,trace.select.__defaults__)
     d=D/v/s/'记录';doc=O/v/(s+'.json')
     a=read(doc);e=read(d.parent/'登记.json')
-    assert not e['scored']and (a.get('entry')or a.get('plan'))==e and e['case']==t
-    assert sha(d.parent/'登记.json')==read(d/'receipt.json')['registration']
     arm=read(p/'pickup/parameters.json');states=get(v,d/'trace.csv.poses',31)
-    assert len(states)==a.get('steps',a.get('count'))
+    if Path(s).parts[0]=='接续试段':
+        assert not e['scored']and not a['scored'] and e['trial']==t and a['version']==v
+        assert a['registration']==sha(d.parent/'登记.json') and not read(d/'run.json')['warnings']
+        record=a['streams']['trace.csv.poses']
+        assert record['total']==len(states) and record['sha']==hashlib.sha256(states).hexdigest()
+    else:
+        assert not e['scored']and (a.get('entry')or a.get('plan'))==e and e['case']==t
+        assert sha(d.parent/'登记.json')==read(d/'receipt.json')['registration']
+        assert len(states)==a.get('steps',a.get('count'))
     idx,err=select(p,states,arm)
     assert np.max(err[8:21])<=.32
     counts=[int(k['steps'])for k in lines(d/'trace.csv.forces') if int(k['index'])>=0]
