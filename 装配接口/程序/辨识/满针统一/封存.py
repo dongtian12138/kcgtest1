@@ -41,19 +41,28 @@ def trial(v,t,digits=False):
     elif doc['outcome']:raise ValueError('display not checked')
     return p,m,o
 def space(v,t,action,*where):
-    assert action in ('pack','verify','restore','closed_digits','verify_digits')
+    assert action in ('pack','verify','restore','closed_digits','verify_digits','closed_motion','verify_motion')
+    from 保持读取 import motion,required
+    early=action in ('closed_motion','verify_motion')
+    if early:action='pack' if action=='closed_motion' else 'verify'
     digits=action in ('closed_digits','verify_digits')
     if digits:action='pack'if action=='closed_digits' else 'verify'
-    p,m,o=trial(v,t,digits);d=D/v
+    p,m,o=trial(v,t,digits or early);d=D/v
+    if early:
+        assert read(o/'整程.json')['short_verified'] and not(d/'延长'/t).exists()
+        assert (o/'操作力量级.json').is_file() and (o/'同步力矩与力峰.json').is_file()
     folder=d/'存储'/t;folder.mkdir(parents=True,exist_ok=True)
     stem=folder/'清单.json'
     with (folder/'操作锁').open('a')as fp:
         fcntl.flock(fp,fcntl.LOCK_EX)
         catalog=read(stem)if stem.exists()else {}
+        if early:assert completed_digits <= set(catalog)
         if action!='pack':
+            if early:assert required <= set(catalog)
             count=0
             for key,row in catalog.items():
                 if digits and key not in completed_digits:continue
+                if early and key not in motion:continue
                 if where and not any(h in key for h in where):continue
                 file=d/row['rel'];assert file.resolve()==file and file.is_relative_to(d)
                 if action=='restore'and not file.exists():

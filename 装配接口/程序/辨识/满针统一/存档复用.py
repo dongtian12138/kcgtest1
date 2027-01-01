@@ -16,6 +16,9 @@ def cold(archive,path):
 
 def decode(archive,row,target=None):
     if row['method']!='pin-zstd':return archive.unpack(row,target)
+    if 'tail_share'in row:
+        from 尾段无损 import unpack
+        return unpack(archive,row,target)
     from 前缀字节 import parts
     lead=cold(archive,row['lead']);end=cold(archive,row['store'])
     assert sha(lead)==row['lead_hash'] and sha(end)==row['packed']
