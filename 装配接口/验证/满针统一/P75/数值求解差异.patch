@@ -1,0 +1,22 @@
+--- published/physics/coupling.hpp
++++ research/physics/coupling.hpp
+@@ -330,11 +330,18 @@
+         // stick/slip release on the coarse check step it may need more
+         // corrections. Extend the inner solve only. Never accept a missed
+         // residual or adjust time, position, loads or material coefficients.
+-        constexpr int max_iter=640;
++        constexpr int max_iter=4096;
+         if(!max_iter)return;
+         mj_fwdActuation(m,d);mj_fwdAcceleration(m,d);
+         for(int iter=0;iter<max_iter;++iter){
+             mj_fwdConstraint(m,d);
++            if(iter>=640){
++                // Keep the same constraints, material history and step.
++                // Refine the velocity solve before updating pressure.
++                static thread_local FreeBearingBalance refine;
++                refine.m=m;refine.d=d;refine.first=thrust;
++                refine.elastic_start=elastic_start;refine.balance();
++            }
+             mj_mulJacVec(m,d,jac_acc.data(),d->qacc);
+             double sum=0.;
+             for(int i=thrust;i<limit;++i){

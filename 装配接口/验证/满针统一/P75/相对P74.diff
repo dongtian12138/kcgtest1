@@ -1,0 +1,32 @@
+--- P74/finish/continuous.cpp
++++ P75/finish/continuous.cpp
+@@ -1370,21 +1370,18 @@
+                     // The bridge transient can clear in a few packets,
+                     // even while a rising wrist torque is not yet seen
+                     // by the 45 ms estimate. Do not restore full speed
+                     // until the two observed moments have caught up.
+-                    if(fast>packet.moment-reference.ref_m+3.*reference.sm)
+-                        shared_room=std::min(shared_room,transfer_room);
+-                    else shared_room=transfer_room;
+-                    // A premature release of the brake *before*
+-                    // the first sustained working moment identifies an
+-                    // uneven purchase. Keep that observation for this
+-                    // grasp. A later torque peak alone is not evidence
+-                    // that the load has redistributed safely.
++                    const bool rising=fast>packet.moment-reference.ref_m+3.*reference.sm;
++                    // On the first crossing, retain a transfer only when
++                    // the fast torque already carries the working load
++                    // but its 100 ms mean has never sustained that load.
+                     if(measured>=compression && measured-mark.increment<compression &&
+-                       shared_room<transfer_room && curve.maximum<service())
++                       transfer_room<1. && rising && fast>service() && curve.maximum<service())
+                         unsettled_grip=true;
+-                    const double available=unsettled_grip?shared_room:transfer_room;
+-                    const double room=high_effort?0.:recovery*std::min(available,
++                    shared_room=unsettled_grip && rising ?
++                        std::min(shared_room,transfer_room):transfer_room;
++                    const double room=high_effort?0.:recovery*std::min(shared_room,
+                         std::clamp((tripod::limit-expected)/(tripod::limit-26.2),0.,1.));
+                     if(excess>0. && touch.useful && !touch.lost && !reg.active && !bridge.bad){
+                         const double width=3.*std::hypot(reference.sm,reference.sm);
+                         const double deficit=std::max(0.,required_moment()-approach_window.crest);
