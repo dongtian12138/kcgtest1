@@ -1,0 +1,65 @@
+"""Build an offline copy for the local owner, including every completed
+L rollout of this version. Do not stage the generated hardware, program
+or the original manufacturer's assets for Git publication."""
+from 公用 import *
+import zipfile,io,datetime as dt
+from 可取证 import check
+from 控制身份 import registered
+def archive(v):
+    out=W/'交付件/满针统一';folder=out/v;info=O/v
+    ix=read(info/'整程索引.json');doc=read(info/'同版整程.json')
+    menu=read(info/'定版.json');program=read(info/'离线复编.json')
+    assert not doc['pending']and ix['code']==doc['identity']==menu['root']
+    assert len(doc['cases'])==ix['total'] and ix['total']>=1
+    page=folder/'满针验证.html';screen=folder/'实手回放.html';media=folder/'回放数据'
+    assert ix['page']==sha(page) and program['sha']==sha(folder/program['archive']) and program['cold_build']
+    cases=json.loads((media/'目录.js').read_text().strip().removeprefix('window.K_RUNS=').rstrip(';'))
+    records={i['t']:i for i in doc['cases']}
+    assert set(ix['checks'])==set(records)=={k['id']for k in cases}
+    for row in cases:
+        tag=row['id'];val=records[tag];q=info/'记录'/tag
+        assert val['program']==menu['root'] and val['supply']==row['key']
+        assert row['result']==val['original']and (media/(tag+'.js')).is_file()
+        assert (info/'帧核对/显示回读'/(tag+'.json')).is_file()
+        assert val['evidence']==ix['checks'][tag]==sha(q/'整程.json')
+        assert check(v,tag)['approved']==val['complete']
+        assert not val['short']or val['hold']is not None
+    assert ix['complete']==sum(r['complete']for r in records.values())
+    docs=['同版整程.json','同版整程.csv','定版.json','配对条件.json','整程索引.json','离线复编.json']
+    docs += [p.name for p in info.glob('*五种来料.json')]
+    items={'满针验证.html':page,'实手回放.html':screen,program['archive']:folder/program['archive']}
+    items.update({'回放数据/'+p.name:p for p in media.iterdir()if p.is_file()and p.suffix in ('.js','.txt')})
+    items.update({'试验记录/'+r:info/r for r in docs})
+    for tag in records:
+        for p in (info/'记录'/tag).iterdir():
+            if p.suffix in ('.json','.csv','.toml'):items[f'试验记录/记录/{tag}/'+p.name]=p
+    assert all(p.is_file() and p.resolve()==p and p.is_relative_to(W)for p in items.values())
+    name=v+'-实手回放与试验记录.zip';dest=out/name;temp=out/(name+'.partial')
+    assert not temp.exists()and shutil.disk_usage(out).free>305*2**30
+    notes=['# J599 第五版满针机械装配 · '+v,'','完整解压到同一文件夹，再用本机浏览器打开「满针验证.html」。每次试验可跳到手臂、腕座、抓持面、线缆和末态回放。回放数据按时间抽取，只用于查看动作。原生结果和接触峰值按积分步独立复核。','',
+        '「试验记录」中提供同版条件、整程、判定与持续保持记录。完整模型和仿真入口在本包内的「'+program['archive']+'」，它有单独的运行说明。未打包体积较大的高频原始日志和动作断点，它们在原研究工作区单独保留。','',
+        '以下每项均为独立仿真。两类任务角程分开设置。没有进行实机操作。手册指尖操作力 15 N 与多点接触合力并非同一测量口径。','',
+        '| 环境 | 来料 | 腕力噪声 N | 原生判定 | 3 秒 | 60 秒 | 三指最高合力 N |','|---|---|---:|---|---|---|---:|']
+    for k in records.values():
+        held=('通过'if k['complete']else '未通过')if k['hold']is not None else '未执行'
+        notes.append(f"| {k['scene']} | {k['supply']} | {0.1 if k['quality']=='原条件'else 0.2:.2f} | {k['original']} | {'通过'if k['short']else '未通过'} | {held} | {max(k['grip_max']):.2f} |")
+    notes+=['','控制摘要 `'+registered(v)+'`','', '程序清单 `'+menu['root']+'`']
+    readme=('\n'.join(notes)+'\n').encode()
+    index={k:sha(f)for k,f in items.items()};index['打开说明.md']=hashlib.sha256(readme).hexdigest()
+    bag=''.join(f'{h}  {n}\n'for n,h in sorted(index.items())).encode()
+    with zipfile.ZipFile(temp,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+        z.writestr('打开说明.md',readme)
+        for k,f in sorted(items.items()):z.write(f,k,compress_type=zipfile.ZIP_STORED if k.endswith('.zip')else zipfile.ZIP_DEFLATED)
+        z.writestr('文件校验.sha256',bag)
+    with zipfile.ZipFile(temp)as z:
+        assert set(z.namelist())==set(index)|{'文件校验.sha256'} and z.read('文件校验.sha256')==bag
+        for k,r in index.items():
+            with z.open(k)as f:assert hashlib.file_digest(f,'sha256').hexdigest()==r
+    temp.replace(dest)
+    digest=sha(dest)
+    dest.with_suffix('.sha256').write_text(digest+'  '+name+'\n')
+    write(info/'离线验证集.json',dict(archive=name,sha256=digest,bytes=dest.stat().st_size,source=sha(Path(__file__)),
+         scored=ix['total'],hold60=ix['complete'],program=program['sha'],profile=sha(info/'同版整程.json'),
+         page=sha(page),all_files=hashlib.sha256(bag).hexdigest()))
+    print(v,digest,dest.stat().st_size,len(index),sorted(records))
+if __name__=='__main__':assert __debug__;archive(sys.argv[1])

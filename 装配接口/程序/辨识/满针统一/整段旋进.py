@@ -35,6 +35,9 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='direct_flank':
+        from 受载换相 import return_control
+        return return_control(s,'support_effort')
     if mode=='cone_preview':
         from 随载握压 import plan
         return plan(s)

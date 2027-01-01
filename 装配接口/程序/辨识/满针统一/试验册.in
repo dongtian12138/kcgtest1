@@ -3,16 +3,23 @@
 <style>
 *{box-sizing:border-box}body{background:#f3f5f5;color:#162f3c;margin:0;font:15px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;padding:30px 26px 48px;margin:auto}header{display:flex;align-items:center;gap:13px;flex-wrap:wrap}b,th{font-weight:650}.logo{background:#143d4b;border-radius:6px;line-height:32px;font-weight:700;text-align:center;padding:0 10px;color:white}h1{font-size:clamp(25px,3vw,34px);margin:18px 0 8px;letter-spacing:-.025em}h2{font-size:18px;margin:0 0 10px}p{margin:.4em 0}.muted,small,th{color:#566b75}small{font-size:13px}section,article{min-width:0;border-radius:12px;padding:21px;background:white;border:1px solid #dce3e4}section{margin:18px 0}.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}td,th{text-align:right;padding:9px 10px;white-space:nowrap;border-bottom:1px solid #e8ecec}tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left}table{border-collapse:collapse;font-size:14px;width:100%}.table{overflow:auto}.clickable{cursor:pointer}.clickable:hover,tr.hit{background:#e6f4f2}.pill{border-radius:5px;padding:3px 9px;display:inline-block;font-size:13px}.ok{color:#08685b;background:#e2f4ed}.wait{color:#93460c;background:#fcf0e2}.lead{font-weight:700;color:#0b615a}code{font-size:13px;overflow-wrap:anywhere}#stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:15px;padding:15px 0 0;border-top:1px solid #dce3e4}#stats strong{font-size:23px;display:block;font-weight:640}a{color:#087167;text-decoration:none}a.act{background:#007569;padding:8px 14px;color:white;border-radius:6px;font-weight:bold}svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:13px system-ui,sans-serif;fill:#516774}input{width:100%;accent-color:#087167}#legend{color:#42636d;border-left:3px solid #16887c;background:#f3f8f8;padding:10px 14px}details{margin-top:14px}summary{cursor:pointer}.mini{font-size:13px;color:#55707a}button{font:inherit;cursor:pointer;border:1px solid #cbd7d7;padding:4px 11px;border-radius:7px;background:white;color:#285761}button:hover{background:#e6f4f2}#trace{padding:14px 4px}#trace .track{min-width:585px}.table::-webkit-scrollbar{height:5px}.table::-webkit-scrollbar-thumb{background:#c7d5d6;border-radius:5px}
 @media(max-width:810px){main{padding:14px 12px 34px}section,article{padding:14px}.grid{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr;row-gap:12px}th,td{padding:7px 8px}h2{font-size:17px}}
+#groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:14px 0 20px}
+.scene{padding:13px 16px;background:white;border:1px solid #d9e2e2;border-left:4px solid #08766c;border-radius:7px}
+.scene.orbit{border-left-color:#4867a2}.scene h3{font-size:14px;margin:0 0 4px}
+.scene span{color:#476476;font-size:13px;display:block}.scene b{font-size:18px;color:#133841}
+.scene .values{display:flex;gap:10px 20px;flex-wrap:wrap}.scene .values div{flex:1}
+#operating{font-size:13px;margin:10px 0 0;line-height:1.6;border-left:3px solid #b58c39;padding:7px 11px;background:#fffbef}
+.holding{background:#e6effb;color:#305c8b}tr.clickable[aria-selected=true]{outline:2px solid #579e97;outline-offset:-2px}
 </style><main>
 <header><span class="logo">J599</span><b>满针带线装配核验</b><span class="muted" id="version"></span></header>
-<h1 id="title"></h1><p id="sample" class="muted"></p>
+<h1 id="title"></h1><p id="sample" class="muted"></p><div id="groups"></div>
 <section><div class="row"><h2>独立整程</h2><small>选择一行查看对应抓次和接触证据</small></div>
 <div class="table"><table><thead><tr><th>工况</th><th>环境</th><th>测量条件</th><th>来料</th><th>开手与撤离</th><th>保持 60 s</th><th>瞬时峰 N</th><th>100 ms 峰 N</th></tr></thead><tbody id="cases"></tbody></table></div>
 </section>
 <section><div class="row"><h2 id="current"></h2><a id="play" class="act">打开实手回放 ↗</a></div><p id="status"></p><div id="stats"></div></section>
 <div class="grid">
 <article><h2>三指合力峰值 <small>单位 N</small></h2><div class="table"><table><thead><tr><th>手指</th><th>瞬时</th><th>1 ms</th><th>10 ms</th><th>100 ms</th><th>超 30 N 累计 ms</th></tr></thead><tbody id="loads"></tbody></table></div>
-<p class="mini">各指分别取最大值，峰值时刻不一定相同。30 N 为仿真对照线。保留超限读数。</p></article>
+<p class="mini">各指分别取最大值，峰值时刻不一定相同。30 N 为仿真对照线。保留超限读数。</p><p hidden id="operating"></p></article>
 <article><h2>开手与保持</h2><div id="hold"></div></article>
 </div>
 <section id="steps"><div class="row"><h2>每次带载动作</h2><div><button id="prev">上一步</button> <button id="next">下一步</button></div></div>
@@ -25,8 +32,16 @@
 const data=__TRIALS__,D=data.rows,$=s=>document.getElementById(s),fine=(x,n=2)=>x==null?'—':Number(x).toFixed(n),mx=x=>fine(Math.max(...x)),lab=a=>a.lab==='轨道'?'微重力':'地面',badge=(b,t,f)=>'<span class="pill '+(b?'ok':'wait')+'">'+(b?t:f)+'</span>',box=(n,v)=>'<div><small>'+n+'</small><strong>'+v+'</strong></div>';
 let active=0;
 $('version').textContent=data.model+' · '+data.version;
-$('title').textContent='完整核验通过 '+D.filter(x=>x.complete).length+' / '+D.length+' 次';
-$('sample').textContent='地面 '+D.filter(x=>x.lab!=='轨道').length+' 次，微重力 '+D.filter(x=>x.lab==='轨道').length+' 次。当前版本采用同一套控制代码。';
+$('title').textContent='整程与撤手通过 '+D.filter(x=>x.passed).length+' / '+D.length+' 次';
+$('sample').textContent='同一控制版本。整程包含离手 3 秒保持，60 秒延长观察单独列出。只统计已完成核验的运行。';
+const groups=new Map;
+D.forEach(a=>{let title=lab(a)+' · '+a.quality;if(!groups.has(title))groups.set(title,[]);groups.get(title).push(a)});
+groups.forEach((g,label)=>{
+ const item=document.createElement('div');item.className='scene'+(g[0].lab==='轨道'?' orbit':'');
+ const n=g.length,p=g.filter(a=>a.passed).length,h=g.filter(a=>a.complete).length,m=g.filter(a=>a.passed&&!a.hold).length;
+ item.innerHTML='<h3>'+label+'</h3><div class="values"><div><span>整程与撤手</span><b>'+p+' / '+n+'</b></div><div><span>保持 60 秒</span><b>'+h+' / '+n+'</b></div><div><span>最高单指合力</span><b>'+fine(Math.max(...g.flatMap(a=>a.peak)))+' N</b></div></div>'+(m?'<span>另有 '+m+' 次等待长时核验</span>':'');
+ $('groups').appendChild(item);
+});
 const literal={solver_abort:'几何求解中止',STOP_GUARD:'保护中止',STOP_ROUTE:'路径受限',SEATED_AND_LOADED:'原生装配通过'};
 function chart(val){
  const a=D[active],rows=a.turns;if(!rows.length)return;
@@ -58,11 +73,14 @@ function select(i){
  if(a.partial)$('status').textContent=a.partial==='entry'?'寻键后试插时接触压力迭代未收敛，未产生原生评分。以下为中止前读数。':'动作 '+a.partial+' 碰牙时几何求解中止，未产生原生评分。以下为中止前读数。';
  $('stats').innerHTML=box('记录末深度 / mm',fine(a.end,4))+box('记录末止口力 / N',a.stop==null?'—':fine(a.stop))+box('记录末承载对数',a.pairs==null?'—':a.pairs+' / 128')+box('单指瞬时峰 / N',mx(a.peak));
  $('loads').innerHTML=a.forces.map((r,k)=>'<tr><td>'+r.id+'</td>'+r.levels.map(z=>'<td>'+fine(z)+'</td>').join('')+'<td>'+fine(a.duration[k],1)+'</td></tr>').join('');
+ $('operating').hidden=!a.fifteen;
+ $('operating').textContent=a.fifteen?'合力超过 15 N 的累计秒数为 '+a.fifteen.map((x,i)=>'F'+(i+1)+' '+fine(x,1)).join('，')+'。手册的 15 N 指尖操作力与多点接触合力的换算未验证。':'';
+
  $('hold').innerHTML='<p>开手许可 '+a.release.length+' 次。记录中手指与法兰接触 '+a.fixture+' 步。</p>'+(a.release.length?'<p>开手观察期止口力最低 '+fine(a.release[0].shoulder_min_N)+' N，螺纹法向力之和最低 '+fine(a.release[0].thread_min_N)+' N。</p>':'')+(a.hold?'<p>离手 60 秒内止口力最低 <b>'+fine(a.hold.low_stop_N)+' N</b>，螺纹法向力之和最低 '+fine(a.hold.low_thread_N)+' N，最少 '+a.hold.pair_min+' 对承载。异常 '+a.hold.bad_steps+' 步。</p>':a.passed?'尚无 60 秒保持结论。':'未进入延长保持。');
  $('steps').hidden=!a.turns.length;$('sel').max=Math.max(0,a.turns.length-1);chart(a.turns.length-1);
  $('hash').innerHTML=[['控制源码',a.controller],['程序清单',a.code],['本次原始记录',a.trajectory],[a.partial?'中止复核':'整程复核',a.confirmed]].map(k=>'<p>'+k[0]+' <code>'+k[1]+'</code></p>').join('');
 }
 $('sel').oninput=e=>chart(e.target.value);$('prev').onclick=()=>chart(+$('sel').value-1);$('next').onclick=()=>chart(+$('sel').value+1);
-D.forEach((a,i)=>{const r=document.createElement('tr');r.className='clickable';r.tabIndex=0;r.onclick=()=>select(i);r.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(i)}};r.innerHTML=[a.t,lab(a),a.quality,a.case,badge(a.passed,'通过',a.partial?'求解中止':'未通过'),badge(a.complete,'通过',a.hold?'未通过':'—'),mx(a.peak),mx(a.mean)].map(x=>'<td>'+x+'</td>').join('');$('cases').appendChild(r)});
+D.forEach((a,i)=>{const r=document.createElement('tr');r.className='clickable';r.tabIndex=0;r.onclick=()=>select(i);r.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(i)}};r.innerHTML=[a.t,lab(a),a.quality,a.case,badge(a.passed,'通过',a.partial?'求解中止':'未通过'),a.passed&&!a.hold?'<span class="pill holding">核验中</span>':badge(a.complete,'通过',a.hold?'未通过':'—'),mx(a.peak),mx(a.mean)].map(x=>'<td>'+x+'</td>').join('');$('cases').appendChild(r)});
 select(Math.max(0,D.findIndex(q=>q.t===new URLSearchParams(location.search).get('case'))));
 </script></html>

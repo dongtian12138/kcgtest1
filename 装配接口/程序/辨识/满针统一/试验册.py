@@ -22,10 +22,16 @@ def row(v,t):
     vdir=W/'交付件/满针统一'/v
     movie=all(f.is_file()for f in [vdir/'实手回放.html',vdir/'回放数据'/(t+'.js'),O/v/'帧核对/显示回读'/(t+'.json')])
     if z['approved']:assert release and mark['observed']
+    reference=case/'操作力量级.json'
+    if reference.is_file():
+        info=read(reference)
+        assert info['physics']==sha(case/'整程.json')and info['nominal_cut_N']==15. and len(info['over_s'])==3
+        fifteen=info['over_s']
+    else:fifteen=None
     return dict(t=t,version=v,lab=b['lab'],quality=b['quality'],case=b['case'],trajectory=z['receipt'],controller=z['controller'],
             code=z['execution'],motion=z['sensor'],grade=a['original'],reason=a['reason'],passed=z['short'],complete=z['approved'],hold=mark and mark['summary'],
             release=release,alerts=a['alarms'],gaps=a.get('geometry'),end=a['end_depth_mm'],stop=a['end_seat_N'],pairs=a['end_pairs'],
-            maxPairs=a['max_pairs'],peak=a['peak'],mean=a['peak100'],duration=a['over30_ms'],drives=a['max_drive_abs'],forces=times,turns=pack,review=w['release'],
+            maxPairs=a['max_pairs'],peak=a['peak'],mean=a['peak100'],duration=a['over30_ms'],fifteen=fifteen,drives=a['max_drive_abs'],forces=times,turns=pack,review=w['release'],
             movie=movie,fixture=a['fixture_count'],wires=a['wire_entries'],confirmed=sha(case/'整程.json'),config=sha(case/'实际装载.json'))
 def create(v):
     folder=O/v;dest=W/'交付件/满针统一'/v;dest.mkdir(parents=True,exist_ok=True)

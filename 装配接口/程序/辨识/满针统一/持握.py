@@ -3,6 +3,11 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode=='direct_flank':
+        # Test the torque-controlled pressure during every loaded drive.
+        # The separate evidence for renewing a lost grip is unchanged.
+        return once(src,'nominal=recontact?std::clamp(X,entry,19.6):19.6;',
+               'nominal=std::clamp(X,entry,19.6);')
     if mode=='cone_preview':
         from 随载握压 import light
         return light(src)
