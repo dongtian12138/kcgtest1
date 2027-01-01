@@ -8,7 +8,11 @@ import 五组整程封存 as archive
 from 存档复用 import decode
 archive.widths['orbit.f64']=(42,8)
 archive.widths['trace.csv.ticks']=(29,8)
-def trial(v,t):
+# Unused by the extended hold. Whitelist exactly these completed
+# per-contact diagnostics, never any of the eight matching streams,
+# their solver inputs, orbit ledger or hold output.
+completed_digits=frozenset('主试/digits.f32'+x for x in ('','.hand','.split','.contact'))
+def trial(v,t,digits=False):
     assert len(v)<13 and v.startswith('P')and v[1:].isdigit()
     assert t.startswith('C_L')and t[3:].isdigit()and len(t)==5
     p,m,o=paths(v,t)
@@ -18,14 +22,20 @@ def trial(v,t):
     assert meta['manifest']==sha(p/'manifest.json')
     assert meta['original_result']==sha(p/'result.json')==doc['record']
     assert sha(o/'指力.json')==doc['force_record'] and (o/'接触分解.json').exists()
-    if doc['short_verified']:assert (o/'保持60秒.json').exists()
+    if digits:
+        assert doc['short_verified'] and doc['outcome']and doc['retained3']==23040
+        assert (o/'撤手观测.json').exists() and (o/'指力口径.json').exists()
+        assert (o/'回放提取.json').exists()
+    elif doc['short_verified']:assert (o/'保持60秒.json').exists()
     if (o/'回放提取.json').exists():
         assert (O/v/'帧核对/显示回读'/(t+'.json')).is_file()
     elif doc['outcome']:raise ValueError('display not checked')
     return p,m,o
 def space(v,t,action,*where):
-    assert action in ('pack','verify','restore')
-    p,m,o=trial(v,t);d=D/v
+    assert action in ('pack','verify','restore','closed_digits','verify_digits')
+    digits=action in ('closed_digits','verify_digits')
+    if digits:action='pack'if action=='closed_digits' else 'verify'
+    p,m,o=trial(v,t,digits);d=D/v
     folder=d/'存储'/t;folder.mkdir(parents=True,exist_ok=True)
     stem=folder/'清单.json'
     with (folder/'操作锁').open('a')as fp:
@@ -34,6 +44,7 @@ def space(v,t,action,*where):
         if action!='pack':
             count=0
             for key,row in catalog.items():
+                if digits and key not in completed_digits:continue
                 if where and not any(h in key for h in where):continue
                 file=d/row['rel'];assert file.resolve()==file and file.is_relative_to(d)
                 if action=='restore'and not file.exists():
@@ -53,12 +64,16 @@ def space(v,t,action,*where):
         manifest=read(p/'manifest.json');stages=read(m/'summary.json')['stages']
         cont=d/'延长'/t
         hold={}
-        if cont.exists():
+        if cont.exists() and not digits:
             assert (o/'保持60秒.json').exists()
             hold=read(O/v/'延长'/(t+'.json'))['streams']
             objects.update(archive.candidates(d,t,True))
         for prefix,w in [('主试',p),('延长',cont)]:
             if (w/'orbit.f64').exists():objects[prefix+'/orbit.f64']=w/'orbit.f64'
+        if digits:
+            objects={k:x for k,x in objects.items() if k in completed_digits}
+            assert completed_digits <= set(objects)|set(catalog)
+            assert all(x.parent==p and x.name.startswith('digits.f32') for x in objects.values())
         restored=0
         for k,file in sorted(objects.items(),key=lambda y:-y[1].stat().st_size):
             assert file.resolve()==file and file.is_relative_to(d)and file.stat().st_uid==os.getuid()
