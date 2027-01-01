@@ -27,6 +27,8 @@ def instrument(c):
             Station(prefix,false).visit(j,p,memory,a,sensor,wrist,out,daq,bridge,release,clamp,motion);
             exchange(prefix+".ctrl",false,j);
         }'''
+    if 'double support_from=0.'in c:
+        extra=extra.replace('touch.wrist,touch.positive','touch.wrist,touch.positive,touch.support_from,touch.span_max,touch.last_roll,touch.sampled_roll')
     if 'probe_ticks=0' in c:
         extra=extra.replace('touch.wrist,touch.positive','touch.probe_ticks,touch.wrist,touch.positive')
     if 'tripod::V eccentricity{};'in c:

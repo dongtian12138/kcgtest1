@@ -35,6 +35,9 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('flank_span','flank_return'):
+        from 连续握持角 import choose
+        return choose(s if 'bool high_effort=false;'in s else variant('monotone_stop',s),mode=='flank_span')
     if mode in ('neutral','keep_z','hold_turn','positive'):
         from 卸手回退 import unloading
         return unloading(s,mode)
