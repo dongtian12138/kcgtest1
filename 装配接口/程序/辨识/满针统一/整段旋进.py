@@ -35,6 +35,9 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='cone_preview':
+        from 随载握压 import plan
+        return plan(s)
     if mode=='free_grip':return s
     if mode in ('support_pair','support_effort','support_grip'):
         from 受载换相 import return_control

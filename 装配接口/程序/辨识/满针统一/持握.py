@@ -3,6 +3,9 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode=='cone_preview':
+        from 随载握压 import light
+        return light(src)
     if mode=='free_grip':
         from 随载握压 import free_grip
         return free_grip(src)

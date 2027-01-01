@@ -1,0 +1,178 @@
+{
+ "official": false,
+ "first": {
+  "v": "P67",
+  "t": "C_L19",
+  "controller": "8253b939301a14617a534bfc8db2144bc3c047f387a831636d04019e17aaf560",
+  "manifest": "283b8a33a284fa2aea8dbe523317541a9cd69abee97460adaa76cd04f7ac9d70",
+  "reg": "d97e64901a52855a798dcbc5bb698022d958997c02c8a3838cdda6c4dc37ed63",
+  "native": "STOP_GUARD",
+  "verdict": false,
+  "sha": "d66aef8d6461f7e074adb832ba442e78ac614f3aed20743e8135b68e4d9b31cc",
+  "program": "e943bc28f649bafca5c1ee6464dee30e859a377c6a05270a139eb6c75f6a35c0",
+  "solver": "balance_after_limit",
+  "actual_steps": 4442695,
+  "initial": "2bc574939d67ad620353e7130dc93b2f03087fecdb57696fc267bf00910c6f80"
+ },
+ "second": {
+  "v": "P69",
+  "t": "C_L19",
+  "controller": "08df0491f4ab824ba96dd00925a065444b6fcf2d8b83127afd78215ff97f1984",
+  "manifest": "34dc620184078c0f750353ef699ba8d2395674846177527a9bec28c57331eb1c",
+  "reg": "fcb344cc24a83dc192d77de3ab4e0f607d5fcb0802d41051c011ae373c72817b",
+  "native": "STOP_GUARD",
+  "verdict": false,
+  "sha": "8aa20d353aa1e732f2a4c7020546c59d33cce8cccd7e15d4ca34cbcacfbc7b8f",
+  "program": "8bad03ecc45d46e7280aa61f20616910af0ca8e62546af5b39197399df60d499",
+  "solver": "balance_after_limit",
+  "actual_steps": 2805831,
+  "initial": "2bc574939d67ad620353e7130dc93b2f03087fecdb57696fc267bf00910c6f80"
+ },
+ "vectors": {
+  "pickup/coordinates.npz": [
+   "2924a1d66a7f05b476c57eb5369e752aba837671c6dde594d1ed43192ad18464",
+   "2924a1d66a7f05b476c57eb5369e752aba837671c6dde594d1ed43192ad18464"
+  ],
+  "pickup/state.npz": [
+   "1fd1cabf45049c695fd6b6665ff62daa81b7d5f44d82c385cfe60ada173802fc",
+   "1fd1cabf45049c695fd6b6665ff62daa81b7d5f44d82c385cfe60ada173802fc"
+  ],
+  "start/poses.npy": [
+   "9830f106c91c7c940701b50a3b0becfaec89263a450c70352d3dcd6c9c58a8ce",
+   "9830f106c91c7c940701b50a3b0becfaec89263a450c70352d3dcd6c9c58a8ce"
+  ],
+  "start/carry.npz": [
+   "2699682bca974d4b1282c886172055f967c69fa1c6352eb2d5c69c8b77f0a1bb",
+   "2699682bca974d4b1282c886172055f967c69fa1c6352eb2d5c69c8b77f0a1bb"
+  ],
+  "start/packets.npz": [
+   "c7c48728a6baa7b68c5b889474566ba875fca1b77fa3c95cedff51128fa53240",
+   "c7c48728a6baa7b68c5b889474566ba875fca1b77fa3c95cedff51128fa53240"
+  ],
+  "finish/m2_steps.f64": [
+   "0f6e8efac65c328749a20f4e850e1002f3e8f12efbe47b1bb1f51b0bfcf70a66",
+   "56b4053f9a6c73d86839f2e962aa445f411a95daa3e5c8711168c358c572efcc"
+  ],
+  "finish/trajectory.csv.poses": [
+   "ce59396aeabed00c6fadf8804c5bb9cb20cd78a6bdb9aac0adc886cfac3c0b01",
+   "dce8b88fc63b85c6f68aa2880096a81745ce65fc7cb0de027766cc79b154c6bd"
+  ],
+  "finish/trajectory.csv.mesh": [
+   "43ae7a3bcc01037fd58aae0e52b2dfa39076b67ea10174e812210969d718ed7c",
+   "98ad3e4d10c95a9d0fc8bc52abcf9a97effc6cd4754157272e51f77abf51f731"
+  ],
+  "finish/trajectory.csv.guard": [
+   "0920b080e3a75f0762cc15586f9a6bbee663799f4f72b05a0ec5f56a682bc26d",
+   "8a368cffb8ebad30b20693cd975c3e8fd97ad69614e2e745c5ae58cd4013b513"
+  ],
+  "finish/trajectory.csv.sensing": [
+   "d15d2018543e983d9cf2f9c3b3e76af5cca32b8b7044d0ca1bbcda41ba5be9ba",
+   "6759e6cb45e8cdea24379e43dcac877044d51ea94e38f101f354ee7fec075c57"
+  ],
+  "finish/trajectory.csv.forces": [
+   "28b33a09eb500dd29cde2f17c906ea5bbcbfd112b379ee4c5cdef5c0b97eb532",
+   "24c5330f00f1d7e640b83bc402f006456cdcd2472295afca6f4ef2f44cec041d"
+  ],
+  "finish/trajectory.csv.events": [
+   "125f55baa1e0b587ddb8088c64c596d991947dbe28a4438f41995817c60d6892",
+   "bb9023121ae7a0a140f7948d01c735598944809fe6ae25797eba3556744c886a"
+  ],
+  "finish/trajectory.csv.regrasp": [
+   "38f7a04b128aee3a6718d308c9a1724bb69cb5aa7388e2345b78fa1462a9dff1",
+   "8587613598adbc57c28a6bbed183158d7cb6c82feabf9d46066b66fec4ed0670"
+  ],
+  "harness.f64": [
+   "3e2299d73a8af0a24045a8d2ce767fbb3ca0fa03c764e572ed3fc3111eb16cbd",
+   "4179199e904f3898d6cc4effbd7959ab0e4e0a7f187b2f79d2ad44d1ab3ed45b"
+  ],
+  "cable_hand.f64": [
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  ],
+  "digits.f32.hand": [
+   "bd17bdd016c27aea6ba64634b319030002095045f8b1b336bae2047ad8921602",
+   "13ffbe9ddd3d484c9fbb3a1b116356a8b6684af83b0a016e5b8e7cc2c942e55e"
+  ],
+  "digits.f32": [
+   "7f8b287acf49725d11dcfd544955e8367edf0ec90614f7c3ac9550a03dc24d68",
+   "9875bfcd5d816f4a26fcbd18ef6a20589738e3282008d1c9e8e7b5c0de487ef8"
+  ],
+  "digits.f32.contact": [
+   "b988c5847dd40ff62c24f0029b3b7f64b00e375ee69eb70013f046f885a611c9",
+   "2ffdbaa7f9fc0422fc2e24a37918baf6644fd6b721654bfc37c1d70b7cf34b79"
+  ],
+  "digits.f32.split": [
+   "e9d6cbe3909cb926b32d2dfc5a094594010aefd1c595d5694c82919e11962eec",
+   "a668bec14e91c2d11348f7fbec783b2228791620dabdab8f18d56ae488ff4e47"
+  ],
+  "digits.f32.fixture": [
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  ],
+  "orbit.f64": [
+   "1dccdc68b11cc5ad330bd856f415532f4d9d5b0f7c5fe673a898637c790e2605",
+   "64d7304585cd954c2b5fa53c7d1598736377e02296b40e6999ec060d9045d231"
+  ],
+  "load/transfer": [
+   "b0e02f9ef7baf8633aeb2b8a3b1453377e7b34d9acc85f2747f69857e85d17ae",
+   "b0e02f9ef7baf8633aeb2b8a3b1453377e7b34d9acc85f2747f69857e85d17ae"
+  ],
+  "load/entry": [
+   "17f5ac18f78be63a2f551de975410a1448abbef48753f10bf24f82777fa8af6d",
+   "17f5ac18f78be63a2f551de975410a1448abbef48753f10bf24f82777fa8af6d"
+  ],
+  "load/finish": [
+   "464333fa0abac7882a9c83c04366411362a7f2565b4da910ced1605707525718",
+   "7ac5102654990a092bd0b313bc30181907b51656115b0b6d79a101b42c4d6923"
+  ]
+ },
+ "equal": {
+  "pickup/coordinates.npz": true,
+  "pickup/state.npz": true,
+  "start/poses.npy": true,
+  "start/carry.npz": true,
+  "start/packets.npz": true,
+  "finish/m2_steps.f64": false,
+  "finish/trajectory.csv.poses": false,
+  "finish/trajectory.csv.mesh": false,
+  "finish/trajectory.csv.guard": false,
+  "finish/trajectory.csv.sensing": false,
+  "finish/trajectory.csv.forces": false,
+  "finish/trajectory.csv.events": false,
+  "finish/trajectory.csv.regrasp": false,
+  "harness.f64": false,
+  "cable_hand.f64": true,
+  "digits.f32.hand": false,
+  "digits.f32": false,
+  "digits.f32.contact": false,
+  "digits.f32.split": false,
+  "digits.f32.fixture": true,
+  "orbit.f64": false,
+  "load/transfer": true,
+  "load/entry": true,
+  "load/finish": false
+ },
+ "complete_chosen_streams": false,
+ "geometry_equal": false,
+ "geometry": {
+  "pickup/parameters.json": "4412cdb7272200a97f12af8595f9474fea7b5807504f049066c0b6fd83308f99",
+  "pickup/coordinates.npz": "2924a1d66a7f05b476c57eb5369e752aba837671c6dde594d1ed43192ad18464",
+  "start/poses.npy": "9830f106c91c7c940701b50a3b0becfaec89263a450c70352d3dcd6c9c58a8ce",
+  "finish/trajectory.csv.poses": "dce8b88fc63b85c6f68aa2880096a81745ce65fc7cb0de027766cc79b154c6bd",
+  "finish/path.py": "e6cc748386f151f61eb24aacaf3c04d5082b77b1262a957badb855c8f34eb80e",
+  "finish/clear.py": "ae9d9c513cff71409774a63bb2280f2daaca6988f22c8809a19bf69d87e5dc62",
+  "data/grasp.xml": "3a6eba310896ad1573ea9dbc811b110300515641e4fe3e5a51f7673ef53def5c",
+  "data/surfaces.npz": "c533ca569f7fc9867e26f57bb920f52f26867ae87461106142a4e7329f66a5b3"
+ },
+ "match_keys": [
+  "pickup/parameters.json",
+  "pickup/coordinates.npz",
+  "start/poses.npy",
+  "finish/path.py",
+  "finish/clear.py",
+  "data/grasp.xml",
+  "data/surfaces.npz"
+ ],
+ "earlier_additional_check": null,
+ "reader": "1fd3a1a6454fb312dcec5ba0bfb38bee88697e21e88342b3126477c45efeedb9"
+}

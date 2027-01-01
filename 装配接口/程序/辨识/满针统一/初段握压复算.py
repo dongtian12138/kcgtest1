@@ -32,8 +32,17 @@ def check(v,t,mode,j,last):
     assert s['scored']==rec['score']==s['from_tray']==False and s==rec['plan']
     assert sha(folder/'登记.json')==read(d/'receipt.json')['registration']==rec['inputs']
     assert sha(p/f'finish/trajectory.csv.at_{j}')==s['inputs'][f'finish/trajectory.csv.at_{j}']
-    assert control(v,mode)==control(v,'exact')
+    exact=control(v,'exact');current=control(v,mode)
+    assert hashlib.sha256(current.encode()).hexdigest()==s['program']['program']
+    if mode=='cone_preview':
+        from 随载握压 import plan
+        from 受载换相 import return_control
+        assert plan(exact)==current and return_control(exact,'support_effort')==control('P70','exact')
+        changes=['control/load_guard.hpp','finish/continuous.cpp']
+    else:
+        assert current==exact;changes=['control/load_guard.hpp']
     h=(cmodel(v)/'control/load_guard.hpp').read_text()
+    assert not any(int(row['release'])for row in lines(d/'trace.csv.regrasp'))
     assert s['program']['regulator']==hashlib.sha256(change_pinch(mode,h).encode()).hexdigest()
     data=lines(p/'finish/trajectory.csv.forces')
     before=sum(int(a['steps'])for a in data if 0<=int(a['index'])<j)
@@ -49,7 +58,7 @@ def check(v,t,mode,j,last):
     src=source()
     results=[describe(x,y,z,src['nominal_N'])for x,y,z in [(X,Y,a),(Z,T,b)]]
     doc=dict(model=v,t=t,policy=mode,observed=src,archive=sha(r),checker=sha(Path(__file__)),start=j,end=last,
-        scored=False,control_change_only='control/load_guard.hpp',original=results[0],trial=results[1],
+        scored=False,changed_sources=changes,original=results[0],trial=results[1],
         alarms=sum(int(row['event'])>0 for row in rec['alerts']))
     write(O/v/f'低载-{mode}-{t}-{j}-{last}.json',doc)
     for x in results:

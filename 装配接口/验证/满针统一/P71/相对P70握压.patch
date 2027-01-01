@@ -1,0 +1,34 @@
+--- P70/control/load_guard.hpp
++++ P71/control/load_guard.hpp
+@@ -5,6 +5,7 @@
+ namespace tripod {
+ inline thread_local bool flat_finish=false;
+ inline thread_local bool braced=false;
++inline thread_local double preview_force=0.;
+ inline thread_local double probe_pressure=0.;
+ inline thread_local bool fresh_proof=false;
+ inline thread_local bool recontact=false;
+@@ -136,7 +137,8 @@
+                 for(int k=0;k<3;k++)action[k]=std::min(x.old[k],x.planned[k]);
+             }else if(closing||loaded){
+                 const double F=std::clamp(e.axial_sum,0.,30.);
+-                const double T=std::max(std::abs(e.twist),.55);
++                const bool seeking=preview_force>0. && !flat_finish && !x.late && !x.proof;
++                const double T=seeking?std::abs(e.twist):std::max(std::abs(e.twist),.55);
+                 // Grip effort from the friction circle, not equal bridge
+                 // readings. The 0.55 Nm design point is inherited from J.
+                 // On the chamfer, part of axial support is supplied by
+@@ -146,8 +148,12 @@
+                 const double axial_residual=std::max(0.,F-3.*22.*slope);
+                 const double normal_plan=std::hypot(1000.*T/radius,axial_residual)/(3.*mu);
+                 const double normal_cap=(limit-2.6)/std::hypot(1.,mu);
++                // While clear of the springs, size the common preload
++                // for the planned axial reaction. Increase it with the
++                // measured combined effort, retaining the 12% reserve.
++                const double unloaded=1.12*preview_force/(3.*mu);
+                 double nominal=x.late?std::clamp(normal_plan,21.4,23.1):
+-                    std::min(normal_cap,std::max(1.12*normal_plan,19.6));
++                    std::min(normal_cap,std::max(1.12*normal_plan,seeking?unloaded:19.6));
+                 // After braking use only the holding design moment, not
+                 // the breakaway demand. Do not wind up the low-side drive
+                 // to compensate a change in the pressure direction.

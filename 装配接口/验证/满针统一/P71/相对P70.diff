@@ -1,0 +1,28 @@
+--- P70/finish/continuous.cpp
++++ P71/finish/continuous.cpp
+@@ -594,8 +594,25 @@
+         bool building=support;
+         const bool consolidate=mode==0 && flat && release.armed &&
+             j==release.station+1 && attained() && !reg.active && !bridge.bad;
+         tripod::fresh_proof=flat && support;
++        // Estimate the upper end of the next drive using the two
++        // existing observers and the full axial travel. The first
++        // possible spring mouth is a geometric scale only. A loaded
++        // regrasp, missing datum or reverse never earns lighter effort.
++        tripod::preview_force=0.;
++        if(engaged && !flat && !support && mark.count>0. && !mark.reject){
++            for(int ix=j;ix<count;++ix){
++                const double *move=ix==j?r:table+ix*COL;
++                if(move[0]!=6.)continue;
++                constexpr double margin=9.4615+1.87-7.85;
++                const double upper=std::max(mark.advance,history.center(0.))
++                    + 2.*article::half + move[2]*across::lead;
++                if(move[2]>0. && upper+trial.quant<margin)
++                    tripod::preview_force=move[13];
++                break;
++            }
++        }
+         // Before first contact, follow the established grip. Re-engaging
+         // an already compressed seal needs the force reserve for a loaded
+         // flank. The previous and current depths are both tactile.
+         const double measured=mark.origin-mark.last;
