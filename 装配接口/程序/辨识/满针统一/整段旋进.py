@@ -35,6 +35,9 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='bearing_transfer':
+        from 载荷回稳 import working
+        return working(s if 'bool unsettled_grip=false;'in s else variant('continuous_feed',s))
     if mode=='continuous_feed':
         from 进口卸载 import carry,light_probe
         return carry(light_probe(variant('short_contact',s)))

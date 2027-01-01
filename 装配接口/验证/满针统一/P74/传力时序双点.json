@@ -1,0 +1,225 @@
+{
+ "graded": false,
+ "reader": "b2aa0b961232c8c7d82d7b68c8aac296cc3be039a2cf2b17a3bc1276c51ed9ec",
+ "builds": {
+  "P69": {
+   "whole": "08ae335834f69762ec35c20178c53da1834a31b5e5a4d9ed8d178e566949e834",
+   "program": "84daac3ef4a548bff39ba1cac000952fa01c761d2ce0b508abca105715bddd5a",
+   "pilot": "d6b9ae894457b1c047310eda566407a3c1ab7fc9aa9d8c0eec1f314c335e89dd",
+   "sections": {
+    ".text": "461be667b5890f2c69f0aa01ee7eeb39f0975119f9a10171be4c96a144c318db",
+    ".rodata": "9ae227970f0aff1e66923d24e570746b1837c2f1be1a9074398640875a987853",
+    ".nv_fatbin": "0f5eef852727e7ff9930d10ae39d7e1d46d227b49c946cab554b9189062d6d4a"
+   }
+  },
+  "P73": {
+   "whole": "13b5186afd351e3e7ed0683c8fa3b0480ec7cb0340770c82ca424f8cf4fe659b",
+   "program": "84daac3ef4a548bff39ba1cac000952fa01c761d2ce0b508abca105715bddd5a",
+   "pilot": "d6b9ae894457b1c047310eda566407a3c1ab7fc9aa9d8c0eec1f314c335e89dd",
+   "sections": {
+    ".text": "461be667b5890f2c69f0aa01ee7eeb39f0975119f9a10171be4c96a144c318db",
+    ".rodata": "9ae227970f0aff1e66923d24e570746b1837c2f1be1a9074398640875a987853",
+    ".nv_fatbin": "0f5eef852727e7ff9930d10ae39d7e1d46d227b49c946cab554b9189062d6d4a"
+   }
+  },
+  "P74": {
+   "whole": "6e3baeafcd2a5c58b32c0969c22afc9d66ea6bc03c2b4c81fad105b975bbfdcc",
+   "program": "84daac3ef4a548bff39ba1cac000952fa01c761d2ce0b508abca105715bddd5a",
+   "pilot": "d6b9ae894457b1c047310eda566407a3c1ab7fc9aa9d8c0eec1f314c335e89dd",
+   "sections": {
+    ".text": "461be667b5890f2c69f0aa01ee7eeb39f0975119f9a10171be4c96a144c318db",
+    ".rodata": "9ae227970f0aff1e66923d24e570746b1837c2f1be1a9074398640875a987853",
+    ".nv_fatbin": "0f5eef852727e7ff9930d10ae39d7e1d46d227b49c946cab554b9189062d6d4a"
+   }
+  }
+ },
+ "cases": [
+  {
+   "t": "C_L13",
+   "v": "P69",
+   "j": 223,
+   "end": 228,
+   "start": "8a01212fbafc90a079974fc77e91df999fe3f90e39abb51156f053d2693f6f13",
+   "modes": [
+    {
+     "method": "continuous_feed",
+     "controller": "1832c45bc7bfd7e1b589ba12ae959090ba4d6324bfc8605df5688bc2521dc0f1",
+     "report": "6a3035a7eaec2cda1bd372d9823b1985f572313e40c2c53e513c5123e8278d2e",
+     "steps": 78617,
+     "turn_steps": 46919,
+     "peak": [
+      29.838974544710613,
+      33.321947839576914,
+      30.548507489358894
+     ],
+     "highest100ms_N": 31.713459932851265,
+     "advance_mm": 0.11986607297800056,
+     "end_mm": 14.906650531940386,
+     "turn_deg": 5.674501165108613,
+     "full_match": false
+    },
+    {
+     "method": "bearing_transfer",
+     "controller": "84daac3ef4a548bff39ba1cac000952fa01c761d2ce0b508abca105715bddd5a",
+     "report": "ad07a3aecb275de05fa1fbed00885367aeba2eb5b222cb71436133fbbd975a53",
+     "steps": 79321,
+     "turn_steps": 47591,
+     "peak": [
+      29.544514005301178,
+      33.463594499315505,
+      30.41649530838327
+     ],
+     "highest100ms_N": 31.858429190335148,
+     "advance_mm": 0.09423033521400015,
+     "end_mm": 14.88095730766861,
+     "turn_deg": 4.459653159342842,
+     "full_match": true
+    }
+   ],
+   "evidence": {
+    "2.f64": {
+     "lengths": [
+      78617,
+      79321
+     ],
+     "prefix": 14880,
+     "equal": false
+    },
+    "thread.f64": {
+     "lengths": [
+      78617,
+      79321
+     ],
+     "prefix": 14880,
+     "equal": false
+    },
+    "trace.csv.guard": {
+     "lengths": [
+      2456,
+      2478
+     ],
+     "prefix": 464,
+     "equal": false
+    },
+    "trace.csv.sensing": {
+     "lengths": [
+      2456,
+      2478
+     ],
+     "prefix": 465,
+     "equal": false
+    },
+    "trace.csv.poses": {
+     "lengths": [
+      78617,
+      79321
+     ],
+     "prefix": 14880,
+     "equal": false
+    },
+    "trace.csv.mesh": {
+     "lengths": [
+      78617,
+      79321
+     ],
+     "prefix": 14880,
+     "equal": false
+    }
+   }
+  },
+  {
+   "t": "C_L07",
+   "v": "P73",
+   "j": 193,
+   "end": 193,
+   "start": "964e990ddd5cf350db33f6c7249e3437ecb7e7db3b7b0bf508e6b27249460148",
+   "modes": [
+    {
+     "method": "continuous_feed",
+     "controller": "1832c45bc7bfd7e1b589ba12ae959090ba4d6324bfc8605df5688bc2521dc0f1",
+     "report": "6bc7c52469946044fd1347eb5fef9e621b8ebaee5c60d19868659e7e44dbd830",
+     "steps": 86215,
+     "turn_steps": 86215,
+     "peak": [
+      29.552955962844948,
+      31.788982051247125,
+      31.11536148342884
+     ],
+     "highest100ms_N": 31.30278257344374,
+     "advance_mm": 0.40730076173599983,
+     "end_mm": 14.980973318875215,
+     "turn_deg": 19.296584461262103,
+     "full_match": false
+    },
+    {
+     "method": "bearing_transfer",
+     "controller": "84daac3ef4a548bff39ba1cac000952fa01c761d2ce0b508abca105715bddd5a",
+     "report": "ba4e6844ac0efc94a50597ff33c86db86aaf425b5f22a5c14c6b1f57aaf0b22e",
+     "steps": 86215,
+     "turn_steps": 86215,
+     "peak": [
+      29.552955962844948,
+      31.788982051247125,
+      31.11536148342884
+     ],
+     "highest100ms_N": 31.30278257344374,
+     "advance_mm": 0.40730076173599983,
+     "end_mm": 14.980973318875215,
+     "turn_deg": 19.296584461262103,
+     "full_match": false
+    }
+   ],
+   "evidence": {
+    "2.f64": {
+     "lengths": [
+      86215,
+      86215
+     ],
+     "prefix": 86215,
+     "equal": true
+    },
+    "thread.f64": {
+     "lengths": [
+      86215,
+      86215
+     ],
+     "prefix": 86215,
+     "equal": true
+    },
+    "trace.csv.guard": {
+     "lengths": [
+      2694,
+      2694
+     ],
+     "prefix": 2694,
+     "equal": true
+    },
+    "trace.csv.sensing": {
+     "lengths": [
+      2694,
+      2694
+     ],
+     "prefix": 2694,
+     "equal": true
+    },
+    "trace.csv.poses": {
+     "lengths": [
+      86215,
+      86215
+     ],
+     "prefix": 86215,
+     "equal": true
+    },
+    "trace.csv.mesh": {
+     "lengths": [
+      86215,
+      86215
+     ],
+     "prefix": 86215,
+     "equal": true
+    }
+   }
+  }
+ ],
+ "signal_screen": "ab383e47215309c27dd329a141bbbf88ea9850006e09d19e8ececa420f71369b"
+}

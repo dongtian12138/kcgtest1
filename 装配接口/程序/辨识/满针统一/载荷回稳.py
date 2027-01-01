@@ -49,3 +49,30 @@ def crossing(s):
     k='                    if(shared_room<transfer_room && curve.maximum<service())'
     return once(before_seated(s),k,'''                    if(measured>=compression && measured-mark.increment<compression &&
                        shared_room<transfer_room && curve.maximum<service())''')
+
+def working(s):
+    """Identify a loaded transfer with the *same* torque reference
+    on both time scales. No delay for a hand still taking up slack."""
+    a='''                    if(fast>packet.moment-reference.ref_m+3.*reference.sm)
+                        shared_room=std::min(shared_room,transfer_room);
+                    else shared_room=transfer_room;
+                    // A premature release of the brake *before*
+                    // the first sustained working moment identifies an
+                    // uneven purchase. Keep that observation for this
+                    // grasp. A later torque peak alone is not evidence
+                    // that the load has redistributed safely.
+                    if(measured>=compression && measured-mark.increment<compression &&
+                       shared_room<transfer_room && curve.maximum<service())
+                        unsettled_grip=true;
+                    const double available=unsettled_grip?shared_room:transfer_room;
+                    const double room=high_effort?0.:recovery*std::min(available,'''
+    return once(s,a,'''                    const bool rising=fast>packet.moment-reference.ref_m+3.*reference.sm;
+                    // On the first crossing, retain a transfer only when
+                    // the fast torque already carries the working load
+                    // but its 100 ms mean has never sustained that load.
+                    if(measured>=compression && measured-mark.increment<compression &&
+                       transfer_room<1. && rising && fast>service() && curve.maximum<service())
+                        unsettled_grip=true;
+                    shared_room=unsettled_grip && rising ?
+                        std::min(shared_room,transfer_room):transfer_room;
+                    const double room=high_effort?0.:recovery*std::min(shared_room,''')
