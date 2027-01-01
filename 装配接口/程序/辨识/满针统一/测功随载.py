@@ -61,3 +61,19 @@ def budget(s):
                     const double demand=std::max(held_pressure,(target-test.work)/(remaining*unit));
                     const double smooth=std::min(.55/unit,demand);
                     tripod::probe_pressure=held_pressure+share*(smooth-held_pressure);''')
+
+def level_first(s):
+    """Avoid simultaneous power-based radial unloading and wrist leveling.
+    Use exactly the same observability check as the measured tilt correction.
+    No new threshold, pressure, proof trajectory or calibration."""
+    align='''mode==5 && flat && held_pressure>0. && test.active && !reg.active &&
+                   !bridge.bad && channel.valid && mark.samples>=60. && !mark.reject &&
+                   mark.minB<=.5*flexion::quant'''
+    # These two reads are separated by reg.update(). Do not move either.
+    assert s.count(align)==1
+    key='                    const double smooth=std::min(.55/unit,demand);'
+    return once(s,key,'''                    // With a simultaneous correcting rotation, axial
+                    // work alone no longer represents wrist work.
+                    // Retain the original envelope while leveling.
+                    const bool correcting='''+align+''';
+                    const double smooth=correcting?.55/unit:std::min(.55/unit,demand);''')

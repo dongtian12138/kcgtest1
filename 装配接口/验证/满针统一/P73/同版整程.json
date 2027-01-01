@@ -1,8 +1,73 @@
 {
  "version": "P73",
  "identity": "5519373a08d93b70a052fa5e17ca0b323c8788a94e74fa6ceefbfaad42894dba",
- "cases": [],
- "pairs": [],
+ "cases": [
+  {
+   "t": "C_L15",
+   "scene": "轨道",
+   "quality": "原条件",
+   "supply": "2034_edge",
+   "program": "5519373a08d93b70a052fa5e17ca0b323c8788a94e74fa6ceefbfaad42894dba",
+   "motion": "c507fc415cc64627c2897a3448defb22148cb5c5ae2ea3ea937ce458b7a43bfc",
+   "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+   "external": {
+    "cable_turn_deg": 45.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 39.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 405.0
+   },
+   "input": "a026960d6f0653422195f054bcfc20aa2242594cd43dbcbd58e7d8a7b1a811be",
+   "recipe": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+   "manifest": null,
+   "original": "solver_abort",
+   "short": false,
+   "hold": null,
+   "complete": false,
+   "unsupported_vote": null,
+   "body_final": 8.162886520134805,
+   "stop_final": 0.0,
+   "active_pairs": 0,
+   "alarms": 0,
+   "grip_max": [
+    29.729151432672467,
+    30.175953319402755,
+    23.885565298892804
+   ],
+   "mean100": [
+    22.997308633304783,
+    21.124940975935413,
+    22.55778601507336
+   ],
+   "above30_ms": [
+    0.0,
+    0.13020833333333334,
+    0.0
+   ],
+   "turns": null,
+   "handoff_mm": null,
+   "partial": true,
+   "aborted_stage": "turn",
+   "cable_peak_N": 0.12236212256556867,
+   "wire_contacts": 0,
+   "fixture_steps": 0,
+   "evidence": "08c2592d8ec71243bad9d2748083d9697d0ea1e6f24c6afc5e2002913a6044d3",
+   "env": "08c2592d8ec71243bad9d2748083d9697d0ea1e6f24c6afc5e2002913a6044d3",
+   "reason": "RuntimeError: no separation inside B4 geometric search domain"
+  }
+ ],
+ "pairs": [
+  {
+   "keys": [
+    "C_L13",
+    "C_L15"
+   ],
+   "supply": "2034_edge",
+   "quality": "原条件",
+   "both_present": false,
+   "both_confirmed": false
+  }
+ ],
  "by_scene": {
   "地面": {
    "checked": 0,
@@ -12,10 +77,10 @@
    "unsupported": 0
   },
   "轨道": {
-   "checked": 0,
+   "checked": 1,
    "native": 0,
    "held60": 0,
-   "solver_abort": 0,
+   "solver_abort": 1,
    "unsupported": 0
   }
  },
@@ -35,5 +100,5 @@
  ],
  "input_list": "b28d8262161c45b645d91e7e9b994f530a90318617aee6f3f71e67f9bedda8d3",
  "source": "2f3896b05789a5dc09c6c7fb1e915085ceb56d36360c275f711e3ce75e7638bc",
- "csv": "0e14e477110f8f843f125f4ab20b827400ed0e96746f730e0864879bb46611e9"
+ "csv": "97eaab56448173dad75b7d2d1530aac882d4ec3a6257adb56aaf369c434cd9fc"
 }

@@ -35,6 +35,25 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='crest_clear':
+        from 进口卸载 import clear
+        return clear(s)
+    if mode=='crest_coast':
+        from 进口卸载 import coast
+        return coast(s)
+    if mode=='crest_yield':
+        from 进口卸载 import give
+        return give(s)
+    if mode=='early_drag':
+        from 早期阻转 import early
+        return early(s)
+    if mode=='support_check':
+        from 承载一致性 import select
+        x=variant('lead_guard',s) if 'bool axial_relief=false;' not in s else s
+        return select(x)
+    if mode=='level_first':
+        from 测功随载 import level_first
+        return level_first(variant('wrist_rise',s))
     if mode=='wrist_rise':
         from 腕矩先行 import project
         return project(variant('measured_step',s))

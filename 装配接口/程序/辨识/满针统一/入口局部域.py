@@ -8,7 +8,8 @@ from 承载位置 import load,mj
 import tempfile
 def audit(v,t):
     p,g,o=paths(v,t);e=read(o/'求解中止.json')
-    assert not e['complete'] and e['message'].endswith('distributed patch outside local separation test')
+    outside_radius=e['message'].endswith('no separation inside B4 geometric search domain')
+    assert not e['complete'] and (outside_radius or e['message'].endswith('distributed patch outside local separation test'))
     prod=cmodel(v)/'finish';cpu=published(v)/'finish'
     assert sha(cpu/'socket.bin')==sha(prod/'socket.bin')
     txt=(prod/'plant.hpp').read_text()
@@ -62,13 +63,18 @@ int main(int argc,char**argv){
                 assert old[5]==n and abs(old[9]-chord)<1.e-8 and abs(old[10]-width)<1.e-8 and abs(old[13]-move)<1.e-8
             rows.append(dict(socket_start=int(a),nut_start=int(b),intersecting=int(n),branches=int(c),
                   translation_found=bool(ok),angular_extent_from_first_vertex_deg=float(np.degrees(2.*np.arcsin(.5*chord))),
-                  axial_extent_mm=float(width),separating_translation_mm=float(move),surface_min_mm=float(minimum),
+                  axial_extent_mm=float(width),separating_translation_mm=(float(move) if ok else None),
+                  excluded_under_mm=(None if ok else .080),surface_min_mm=float(minimum),
                   outside_angular=bool(chord**2>2.-2.*math.cos(math.pi/12.)),outside_axial=bool(width>7.62/6.)))
         reports.append(rows)
-        print(i,[(r['socket_start'],r['nut_start'],r['intersecting'],round(r['angular_extent_from_first_vertex_deg'],6),round(r['axial_extent_mm'],4),round(r['separating_translation_mm'],7)) for r in rows])
+        print(i,[(r['socket_start'],r['nut_start'],r['intersecting'],round(r['angular_extent_from_first_vertex_deg'],6),round(r['axial_extent_mm'],4),round(r['separating_translation_mm'],7) if r['translation_found'] else 'no translation below 0.080 mm') for r in rows])
     assert all(len(d)==len(prev)for d in reports[:2])
     assert not any(r['outside_angular']or r['outside_axial']for r in reports[1])
-    assert any(r['outside_angular']or r['outside_axial']for r in reports[2])
+    assert all(r['translation_found'] for r in reports[1])
+    if outside_radius:
+        assert any(not r['translation_found'] for r in reports[2])
+    else:
+        assert any(r['outside_angular']or r['outside_axial']for r in reports[2])
     write(o/'局部域复核.json',dict(scored=False,caller=sha(Path(__file__)),contact_source=sha(prod/'plant.hpp'),
          cpu_geometry=sha(cpu/'surface.hpp'),reference=sha(o/'求解中止.json'),transform_error=err,mesh=sha(cpu/'socket.bin'),
          h_file=sha(g/'separation.f64'),geometry_only=True,after_stop_steps=0,angular_limit_deg=15.,
