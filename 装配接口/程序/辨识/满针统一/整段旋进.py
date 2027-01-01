@@ -35,6 +35,20 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('hold_plane','held_budget'):
+        from 失载制动 import hold_plane
+        from 测功随载 import budget
+        x=hold_plane(variant('release_loss',s))
+        return budget(x) if mode=='held_budget' else x
+    if mode in ('guarded_withdrawal','guarded_budget'):
+        from 失载制动 import guarded_withdrawal
+        from 测功随载 import budget
+        x=guarded_withdrawal(variant('release_loss',s))
+        return budget(x) if mode=='guarded_budget' else x
+    if mode=='release_loss':
+        from 失载制动 import release
+        s=variant('lead_guard',s) if 'bool axial_relief=false;'not in s else s
+        return release(s)
     if mode=='loss_hold':
         # If the existing 3-pad observation has already declared loss
         # then the brake is a dwell. Do not spend any more rotation or

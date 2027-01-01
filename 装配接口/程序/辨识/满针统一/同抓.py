@@ -41,15 +41,41 @@ def from_probe(v,t,parent,start,last,j,end,mode):
         # Only a closed extension with its two-sided overlap receipt
         # may be used as a source. It remains outside the scored group.
         point=D/v/'接续试段'/parent/idname(t,start,last);origin=point/'记录'
-        stub=read(point/'登记.json');report=read((O/point.relative_to(D)).with_suffix('.json'))
-        assert not stub['scored'] and not report['scored'] and not read(origin/'run.json')['warnings']
-        assert report['registration']==sha(point/'登记.json') and report['version']==v
+        stub=read(point/'登记.json');stamp=(O/point.relative_to(D)).with_suffix('.json')
+        assert not stub['scored']and stub['method']==parent
         assert stub['trial']==t and stub['activation']==start and stub['limit']==last and start<j<=last
-        assert stub['assembly']['mode']==parent and len(report['streams'])==6
-        for key,width in [('2.f64',22),('trace.csv.guard',78)]:
-            data=closed_rows(v,origin/key,width)
-            assert 0<report['streams'][key]['prefix']<=len(data)==report['streams'][key]['total']
-            assert hashlib.sha256(memoryview(data)).hexdigest()==report['streams'][key]['sha']
+        assert stub['assembly']['mode']==parent
+        if stamp.is_file():
+            report=read(stamp)
+            assert not report['scored'] and not read(origin/'run.json')['warnings']
+            assert report['registration']==sha(point/'登记.json') and report['version']==v
+            assert len(report['streams'])==6
+            for key,width in [('2.f64',22),('trace.csv.guard',78)]:
+                data=closed_rows(v,origin/key,width)
+                assert 0<report['streams'][key]['prefix']<=len(data)==report['streams'][key]['total']
+                assert hashlib.sha256(memoryview(data)).hexdigest()==report['streams'][key]['sha']
+        else:
+            # The parent may continue beyond a CLOSED earlier observation.
+            # Require its immutable before-state, exact overlap and an
+            # already completed comparison window, with a later row.
+            from 临界复算 import sources
+            assert end<last and not (origin/'run.json').exists()
+            first=O/v/'试段'/parent/(idname(t,start-1,start+4)+'.json')
+            assert stub['source']==sha(first) and not read(first)['score']
+            oldroot=D/first.relative_to(O).with_suffix('')/'记录'
+            assert stub['assembly']==read(first)['plan']['program']
+            assert sha(D/v/'短测库'/parent/'slice.so')==stub['assembly']['binary']
+            act=lines(origin/'trace.csv.forces')
+            assert max(int(rr['index'])for rr in act)>end
+            n=sum(int(rr['steps'])for rr in act if start<=int(rr['index'])<=end)
+            assert n>0 and not any(int(r['release'])for r in lines(origin/'trace.csv.regrasp')if int(r['open'])<=end)
+            for key,width,hop in sources:
+                a=closed_rows(v,oldroot/key,width)
+                assert hashlib.sha256(a).hexdigest()==read(first)['streams'][key]['sha']
+                y=raw(origin/key,width)
+                i=stub['prefix']if hop==1 else int(np.searchsorted(a[:,0],y[0,0]))
+                assert len(y)>=n//hop>len(a)-i>0
+                assert np.array_equal(a[i:].view('u8'),y[:len(a)-i].view('u8'))
         shared=dict(parent=v,case=t,scored=False,reverse=None,inputs=stub['inputs'])
     elif not point.exists():
         # The continuation replays a hold, exactly one slot after its
