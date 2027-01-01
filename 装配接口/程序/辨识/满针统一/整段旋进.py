@@ -35,6 +35,28 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='continuous_feed':
+        from 进口卸载 import carry,light_probe
+        return carry(light_probe(variant('short_contact',s)))
+    if mode in ('seal_transfer','short_contact'):
+        from 载荷回稳 import crossing
+        from 承载一致性 import short_bearing
+        x=crossing(variant('rising_feed',s))
+        return short_bearing(x) if mode=='short_contact' else x
+    if mode=='rear_plane':
+        from 后盘观测动作 import compose
+        return compose(variant('light_probe',s))
+    if mode=='carry_entry':
+        from 进口卸载 import carry
+        return carry(variant('light_probe',s))
+    if mode=='light_probe':
+        from 进口卸载 import light_probe
+        return light_probe(variant('grip_timing',s))
+    if mode in ('grip_timing','axis_timing'):
+        from 载荷回稳 import before_seated
+        from 进口卸载 import remember
+        x=before_seated(variant('rising_feed',s))
+        return remember(x) if mode=='axis_timing' else x
     if mode=='axis_hold':
         from 进口卸载 import remember
         return remember(variant('purchase_ramp',s))

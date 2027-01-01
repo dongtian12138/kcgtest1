@@ -45,3 +45,14 @@ def whole_contact(s):
         const bool unconfirmed_feed=repeated_support && mark.count>=2. &&
                 mark.samples>=60. && !mark.reject && mark.increment<=trial.quant &&
                 rim_lower>observed_limit;''')
+
+def short_bearing(s):
+    k='        const bool repeated_support=clamp.enabled && clamp.high.n>=24;'
+    x=once(s,k,k+'''
+        // Capture before motion.begin() clears the last observation.
+        // A loaded turn shorter than the estimator's own slack has no
+        // resolved drive at all. Retouch lightly on the next grip.
+        const bool short_loading=motion.n>=24 && motion.loading>=0. &&
+                                 motion.seen<=across::tooth;''')
+    return once(x,'                rim_lower>observed_limit;',
+        '                (short_loading || rim_lower>observed_limit);')

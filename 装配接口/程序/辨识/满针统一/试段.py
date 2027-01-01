@@ -65,7 +65,7 @@ def tool(v,mode):
         if desired!=stock:specdoc['regulator']=sha(header)
         if isolated.exists():
             specdoc['isolated_contact']={'base':sha(h/'plant.hpp'),'variant':sha(isolated)}
-        if 'install_band('in src and not (m/'finish/外环角观测.py').exists():
+        if ('install_band('in src and not (m/'finish/外环角观测.py').exists()) or ('install_rear('in src and not(m/'finish/后盘轴向.py').exists()):
             from 视觉落指 import ids
             specdoc['optics']=ids(m,mode)
         if not (where/'build.json').exists():write(where/'build.json',specdoc)

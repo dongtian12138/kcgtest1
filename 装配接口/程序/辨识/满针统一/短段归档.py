@@ -54,6 +54,21 @@ def find(v,modes):
                     if filename in audit['prefix']:assert sha(f)==audit['prefix'][filename]['sha']
                     yield f
 
+    if '同抓中止' in modes:
+        for report in (O/v/'同抓中止').glob('*.json'):
+            doc=read(report);run=D/v/doc['location'];d=run/'记录'
+            assert d.resolve()==d and d.is_relative_to(D/v/'同抓') and not doc['complete']
+            assert doc['version']==v and doc['unmatched_phase_rows']>0 and not doc['scored']
+            assert sha(d/'receipt.json')==doc['receipt'] and sha(run/'登记.json')==doc['registration']
+            assert not read(run/'登记.json')['scored'] and not read(d/'receipt.json')['scored']
+            summary=read(d/'run.json')
+            assert summary['code']<0 and not summary['warnings'] and summary['decision']==doc['message']
+            for filename in sorted(allowed):
+                f=d/filename
+                if f.exists() and f.stat().st_blocks*512>2**20:
+                    assert f.resolve()==f and not f.is_symlink()
+                    if filename in doc['raw']:assert sha(f)==doc['raw'][filename]['sha']
+                    yield f
     # Extra ungraded branches have two-sided seam checks in lieu of
     # receipt.json. Only pack a named, closed, audited output. Preserve
     # every activation point, optical decision, event and source artifact.

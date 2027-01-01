@@ -25,7 +25,14 @@ def preview(v,t,name,j,last=None):
     b=int(ends[list(labels).index('s'+str(j))-1])
     assert b==ends[-1]-read(o/'整程.json')['steps_7680']+u['plan']['pre_steps']
     frames=lines(f/'trace.csv.forces');length=[int(h['steps']) for h in frames if int(h['index'])>=0]
-    assert len(poses)==sum(length) and z['common']>=sum(length[:2])
+    # With a speed adjustment the first mismatch may be inside
+    # the first active stroke. Require a byte-exact prefix instead
+    # of assuming two entire first actions are always identical.
+    from 封存 import reference_rows
+    assert len(poses)==sum(length) and 0<z['common']<=len(poses)
+    start=u['plan']['pre_steps']
+    baseline=reference_rows(v,t,p/'finish/trajectory.csv.poses',31,start,start+z['common'])
+    assert np.array_equal(baseline.view('u8'),poses[:z['common']].view('u8'))
     matches=np.flatnonzero(anchors & (idx>=b) & (idx<b+z['common']))
     assert len(matches)>=10
     at=matches[0];anchor=int(idx[at]-b)

@@ -212,3 +212,25 @@ def remember(s):
     k='if(open_test && !reg.active && !bridge.bad && free_reference && mark.count>=2. && !mark.bearing && mark.advance<2.*article::half){'
     return once(s,k,'''if(open_test && !reg.active && !bridge.bad && free_reference && mark.count>=2. &&
                    !mark.bearing && mark.advance>trial.quant && mark.advance<2.*article::half){''')
+
+def light_probe(s):
+    """A programmed count of prior attempts is not proof of guidance.
+    Draw the probe force from the existing low-load re-grasp action."""
+    s=once(s,'        double bearing_time=-1.;','''        double bearing_time=-1.;
+        const double align_force=capturing && !lead_observed ?
+            std::min(r[3],r[19]):r[3];''')
+    for before,after in [('M>R*std::max(r[3],F)+noise','M>R*std::max(align_force,F)+noise'),
+        ('const double push=settle*r[3]+reference.ref_f-f[2];','const double push=settle*align_force+reference.ref_f-f[2];'),
+        ('f[2]-reference.ref_f>=r[3])bearing_time=x;', 'f[2]-reference.ref_f>=align_force)bearing_time=x;')]:
+        s=once(s,before,after)
+    return s
+
+def carry(s):
+    # 'engaged' means a turn has been attempted, not that the initial
+    # thread has taken up. Keep the existing first-grasp angular envelope
+    # while earlier low-force touch cannot confirm positive insertion.
+    old='''        if(mode==6 && !engaged && r[2]>0. && channel.valid && steering[0]==1.){'''
+    return once(s,old,'''        const bool no_purchase=!mark.bearing && mark.count>=2. && !mark.reject &&
+                mark.advance<=trial.quant && !reverse_done && !reg.active && !bridge.bad &&
+                reference.opened && std::abs(reference.ref_f)<3.*reference.sf;
+        if(mode==6 && (!engaged || no_purchase) && r[2]>0. && channel.valid && steering[0]==1.){''')

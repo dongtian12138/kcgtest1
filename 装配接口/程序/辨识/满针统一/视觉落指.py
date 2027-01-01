@@ -101,6 +101,9 @@ def optical(src):
     sdk.install_band.argtypes=[band_type];sdk.install_band.restype=None;sdk.install_band(angular)
     return wrapped,sdk,projected,angular''')
 def files(m,mode=None):
+    if mode in ('rear_plane',):
+        from 后盘观测动作 import files as rear
+        return rear(m)
     if mode in ("probe_fall_rebound_lift","proof_no_feed","shallower_land","rim_vote","rim_envelope","rim_exchange","rim_between","rim_median","rim_radius","pivot_rim"):mode="rebound_lift"
     source=optical((m/'finish/光学接口.py').read_text())
     if mode in ('paired_view','paired_window','guided_unload','clear_lift','sector_load','ready_load','rebound_lift'):

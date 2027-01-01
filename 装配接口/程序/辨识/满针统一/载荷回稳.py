@@ -24,3 +24,28 @@ def before_drive(s):
         '                    if(fast>packet.moment-reference.ref_m+3.*reference.sm)',
         '''                    if(curve.maximum<service() &&
                        fast>packet.moment-reference.ref_m+3.*reference.sm)''')
+
+def before_seated(s):
+    """Classify pressure transfer at the grip level. Use measured
+    motor/wrist behavior in this grip only, forgetting it on re-opening."""
+    s=retain(s)
+    s=once(s,'        double shared_room=1.;',
+             '        double shared_room=1.;\n        bool unsettled_grip=false;')
+    return once(s,'''                    const double room=high_effort?0.:recovery*std::min(shared_room,''',
+     '''                    // A premature release of the brake *before*
+                    // the first sustained working moment identifies an
+                    // uneven purchase. Keep that observation for this
+                    // grasp. A later torque peak alone is not evidence
+                    // that the load has redistributed safely.
+                    if(shared_room<transfer_room && curve.maximum<service())
+                        unsettled_grip=true;
+                    const double available=unsettled_grip?shared_room:transfer_room;
+                    const double room=high_effort?0.:recovery*std::min(available,''')
+
+def crossing(s):
+    # On crossing the nominal seal position the previous low-load
+    # motion cannot establish pressurized support. Detect it directly
+    # from two rim readings; the contact decision is still independent.
+    k='                    if(shared_room<transfer_room && curve.maximum<service())'
+    return once(before_seated(s),k,'''                    if(measured>=compression && measured-mark.increment<compression &&
+                       shared_room<transfer_room && curve.maximum<service())''')
