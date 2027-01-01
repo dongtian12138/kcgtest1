@@ -1,0 +1,103 @@
+{
+  "source": {
+    "S20_housing": "55ef07fc6971d62601eca9ffbeef7513ea5d20f766f5054b433c4c279e3245af",
+    "P26_coupling_ring": "65d9b76f69443b902b0becbaaaa59e6eea119a3c814e271389baaa6c869a336c"
+  },
+  "n_angles": 120,
+  "n_radial": 5,
+  "radii_mm": [
+    20.0044,
+    20.127275,
+    20.25015,
+    20.373025000000002,
+    20.495900000000002
+  ],
+  "phase_stations_deg": [
+    17.938,
+    96.0,
+    161.8076951545867
+  ],
+  "poses": 21,
+  "backlash_mm": 0.19064105888641322,
+  "fallback_step_classified_endpoints": [
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 13.12143,
+      "mesh_guess_mm": -6.738890144080491,
+      "cad_classified_mm": -6.740180556983324
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 67.12142999999999,
+      "mesh_guess_mm": -8.136300970685376,
+      "cad_classified_mm": -8.137180563580884
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 100.12142999999999,
+      "mesh_guess_mm": -7.437604814439247,
+      "cad_classified_mm": -7.438680564790199
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 133.12143,
+      "mesh_guess_mm": -6.738890277831058,
+      "cad_classified_mm": -6.740180553404788
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 187.12143,
+      "mesh_guess_mm": -8.136300610903778,
+      "cad_classified_mm": -8.137180564288176
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 220.12143000000003,
+      "mesh_guess_mm": -7.4376044753523125,
+      "cad_classified_mm": -7.438680560442949
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 253.12143000000003,
+      "mesh_guess_mm": -6.738890227268703,
+      "cad_classified_mm": -6.740180554340847
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 268.12143000000003,
+      "mesh_guess_mm": -6.421800661968621,
+      "cad_classified_mm": -6.422680563854607
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 271.12143000000003,
+      "mesh_guess_mm": -6.358646907373932,
+      "cad_classified_mm": -6.359180559679535
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 307.12143000000003,
+      "mesh_guess_mm": -8.136300932149021,
+      "cad_classified_mm": -8.137180559376803
+    },
+    {
+      "mesh": "socket",
+      "radius_mm": 20.495900000000002,
+      "azimuth_deg": 340.12143000000003,
+      "mesh_guess_mm": -7.437604674275464,
+      "cad_classified_mm": -7.438680561955517
+    }
+  ],
+  "max_error_mm": 3.56737963266851e-08,
+  "note": "三头牙未展平。分别从最终 STEP 提取插座与螺套同一条轴线平行射线上的有材区间。按实际角度和深度刚体变换后直接求最近轴向间隔。遇奇数交点时，用网格预估区间，再依 STEP 内外判别二分求缺失端点。有限采样不能替代每一角度的连续布尔证明。"
+}

@@ -1,0 +1,199 @@
+{
+  "version": "苏州闽航 J599 第5版",
+  "model_id": "J599-S5.0",
+  "target": "C",
+  "metal_pairs": 128,
+  "source_nq": 30,
+  "definition_sha256": "50d5b7cb81caf70af9b2c7f516bcbc410912fcf68adfa1cb200ca5b0f255d638",
+  "assembly_step": "总装/J599 满针.step",
+  "assembly_sha256": "0f834990720c6e2a20d5772832ad89b65779b77a0a05aa1e0fed1c592859bd19",
+  "glb": "总装/J599 满针.glb",
+  "glb_sha256": "ab886af19023e94f4af2c40dd62ed53ea645658ef0616efd082edde55cdff215",
+  "reference_only": true,
+  "source_spec_parent": "苏州闽航 J599 第4版",
+  "base_provenance_sha256": "99945e84defa4174398d7427674e9dd5935d9a35f2a9a09e8eddbdb68898d6f9",
+  "registered_L": {
+    "launcher": "049c07624ad9d72b2eb5841db3a44e47bddbabb29a17a888a1b675b44085b10b",
+    "source": "dec44cc0d7deffec632fe2919f012d0c85a51428fe46c0b6954e56b83259a8d0",
+    "record": "b8c344c1b82516d28ab2cc943bd4e79ecdaec011a44096bbcbeed76d6f27f125",
+    "secondary_model": "884fe2edd91eabce4bd484f7c427cbc0415b8945ed33e4322a3c5ad56fdde5d9",
+    "program": "6c02794d0d821cf925d14f7ccaebcc01d659421731767810e765f7eda349f4ec",
+    "profile": "dc2d9fc9144d72bf7edc1abdf2067ca3320236f1bf05fb3888e03984c4c1bdb8",
+    "radial_extent_mm": 23.75,
+    "clearance_radius_mm": 23.76,
+    "clearance_center_mm": 15.475,
+    "clearance_length_mm": 30.95,
+    "cable_cores": 32,
+    "physical_positions": 128,
+    "active_pairs": 128,
+    "unmodified_128_pair_check": true,
+    "kit_geometry": "L registered original",
+    "policy": "L",
+    "source_entries": 142
+  },
+  "axial_bearing": {
+    "resolve": true,
+    "nodes": 12,
+    "active_surfaces": "front annulus + rear land + four rear bevels",
+    "adhesion": false,
+    "preload_N": 0
+  },
+  "pin_radial_balance": {
+    "enabled": true
+  },
+  "retested_arm_complete": false,
+  "thread": {
+    "indexed": [
+      {
+        "vertices": 9813,
+        "faces": 19614
+      },
+      {
+        "vertices": 11304,
+        "faces": 22596
+      }
+    ],
+    "step_deg": 0.5,
+    "source_sha": "e7acb927c068e1ba307aef6c1bc928ee9458b799b52483f3b8c4cad96bea9876",
+    "out_sha": "1c505b744ca375b548e6b45349b483bdd9e0fbad780d3c2e13e8d8df17eb3909"
+  },
+  "grip_parts": 396,
+  "collar_parts": 28,
+  "visual_surfaces": {
+    "body": [
+      1857913,
+      2348792
+    ],
+    "core": [
+      250785,
+      472538
+    ],
+    "band": [
+      14400,
+      13608
+    ],
+    "nut": [
+      99179,
+      160382
+    ],
+    "socket": [
+      1542476,
+      1965352
+    ]
+  },
+  "half_mm": 0.525,
+  "tail_mask": "exposed rear body and 44 teeth retained. 23.96 mm is the first possible exposed shell station.",
+  "collar_ownership": "ring",
+  "internal_contact": "12 oriented samples with three independent elastic levels, 4 front, 4 rear flat and 4 cam",
+  "solver": {
+    "nq": 30,
+    "ngeom": 1945,
+    "nmesh": 1944,
+    "nuserdata": 1016,
+    "plug_g": 46.739871924658765,
+    "sleeve_g": 19.206485957231404,
+    "outer_pressure": "Check sum of unrelaxed corrections < 1e-5 N. Allow additional fixed-point iterations after 64. Abort if not converged.",
+    "shear_memory": "mm in stationary socket frame, slots 140:1016 for strips 0:36 then plus/minus leaves by pin. Each slot has three projected Cartesian components.",
+    "band_k_total_N_mm": 350.0,
+    "pin_k_pair_N_mm": 100.0,
+    "pressure_model": "Coulomb return with saved tangential stretch. Socket insert envelope separate.",
+    "thread_quadrature_sectors": 48,
+    "max_contacts_allocated": 2048
+  },
+  "law": {
+    "shield_sha256": "d1cde0d9d76150ec7d3538c2908d17f1ba2cbc1e10d9726e404f1f4c9845c7a8",
+    "lut_dims": [
+      201,
+      1001
+    ],
+    "terminal_sha256": "f4075cb51d9fda63ccd4feb132dba777e8deb3177515a58ea9686a9c0003f454",
+    "axis_moment": "d8dfd477735bc1f1c732c36848a10aa5843e0cbb266927775b5359be699b36db",
+    "variant": "C",
+    "material": {
+      "mu_thread": 0.12,
+      "mu_bearing": 0.1,
+      "mu_cam": 0.16,
+      "mu_shield": 0.18,
+      "mu_pin": 0.25,
+      "mu_pad_nominal": 0.45,
+      "mu_bore": 0.24,
+      "k_bearing": 80000.0,
+      "k_cam": 10000.0,
+      "k_thread": 80000.0,
+      "k_stop": 150000.0,
+      "k_shield": 350.0,
+      "k_pin_tangent": 100.0,
+      "ratio": 0.35,
+      "tangential": 0.35,
+      "G_ring": 1.0,
+      "G_lip": 1.0,
+      "k_unit": "N/mm, totals for coincident rigid-body coordinates; pin tangent per pair",
+      "G_unit": "MPa"
+    },
+    "config": "929c997b3d82e6e5835c76242e07b1c65875353fedd3b317fb6fcc0d55e87758",
+    "lip": "f969af3f88fdb5c2731dd4189afc93792dcc2dbb95be1375a484a585f62acbb9",
+    "sha256": "205eb9de930d8693891588a3e145d006122c8d8f63b97d3bc5662f1d90085d4b"
+  },
+  "diff": {
+    "data/grasp.xml": {
+      "input": "9afa556c4071b1b3f1ff30310847781c45f969ca0c4dd5bda5225c8e314e7620",
+      "output": "3a6eba310896ad1573ea9dbc811b110300515641e4fe3e5a51f7673ef53def5c"
+    },
+    "data/surfaces.npz": {
+      "input": "6a263d4bb8787d5683a839986820e20ea79869ab731f48d9f2a88cf4498c305b",
+      "output": "c533ca569f7fc9867e26f57bb920f52f26867ae87461106142a4e7329f66a5b3"
+    },
+    "finish/insert_load.hpp": {
+      "input": "d02c05625963fc54c6d186bbe7e07bcaf08766400239059c6f461132502a588a",
+      "output": "5925a6da09761ac119984aa35dc9f6c575283368dc6f06445822a4479f0a20ae"
+    },
+    "finish/plant.hpp": {
+      "input": "a8e9f0d2e29f2caa930554fd489e47bb2a7e72f74d349323c2038161bee57e40",
+      "output": "84e8e6046f00b0b15de8e2dbc8c1b895477b726316caf6aaa492649789c93902"
+    },
+    "finish/socket.bin": {
+      "input": "f922e14d33dbc7b67b23f957f74b0eb6933af022fd93805dc08200536cc693be",
+      "output": "1c505b744ca375b548e6b45349b483bdd9e0fbad780d3c2e13e8d8df17eb3909"
+    },
+    "physics/coupling.hpp": {
+      "input": "96c87e3417505e80cef3a4477e71175677e949092779ef13d0d7773fa33c5275",
+      "output": "394d5b6952fc1c4185209cc20d4463c907313fd67a6a091b2cfbcd11b9d80699"
+    },
+    "physics/empty.hpp": {
+      "input": "5745999975c05318c3a1ce35a50076cb598a597a0277a926bf3ad9fae5b4e1a7",
+      "output": "7a6a92a8944c95383c17a1a778d7c3cb461369260e04729c4b3afca0ce0de961"
+    },
+    "physics/mate_tables.hpp": {
+      "input": "17d73d892d4b649dcb8f3a4ec85d6aac20e5ca4113dc94302af054579bae5cc5",
+      "output": "205eb9de930d8693891588a3e145d006122c8d8f63b97d3bc5662f1d90085d4b"
+    },
+    "twin/design.py": {
+      "input": "fe35c71c957c8dfebb357212ad898d600111ee4130a185352156ad4bfd440cb2",
+      "output": "1c0f55e5ebb80d177983491e8b8828a5cd46fb9de3c9eb28059a15a7e1ba4dd8"
+    },
+    "twin/dynamics.py": {
+      "input": "c1da725b613a84fc3f81afaf0b9890d91d74ba466f0fdf034b2aeba3f4d40779",
+      "output": "b8fe2590dfd8c413b0c15488ea1d8675cbf5047bd5affffb9dfc4581876d1955"
+    },
+    "twin/inhand.py": {
+      "input": "8fb6dbffeca291808cb0f26f2d610d8b87d489e115bc402e9de6bad7d42c84c9",
+      "output": "d315db6c803749e9f60a8e2662e37168851b408296296925ab83d5f8dfdb2b8e"
+    },
+    "twin/sequence.py": {
+      "input": "78bef6f32729d542cfa98a62a28d2cce78b34c8f0ef71285d78f93ffcca7ca74",
+      "output": "92f0081975212963bbdfa0bcded9fffa085237e487796e3d989adbd84b99c963"
+    },
+    "twin/tray.py": {
+      "input": "6d925dc37d3ad22c08a8990ecff2f1ea845ea0c3b56dce4eda3acfbf11b56c0d",
+      "output": "3121937adcefe120b53dc224a2a206e0a6801bb6a07ee1fff5ccea016b4f660f"
+    },
+    "finish/crossing.hpp": {
+      "input": "469bc36ea16222c0cbda77c6cedf5639cfbf3b3d9dcc24ccabb08d1814a8c1c1",
+      "output": "d3756fc62be2fb4531f855a36e2fbbe9ef6b68505468e209b8765896eff80e2d"
+    },
+    "finish/surface.hpp": {
+      "input": "73b459ab9c9ccdaba120275c17c89f32a6bcc2d789d78a32ad719488001fa2f7",
+      "output": "8a61348222195f54101df250b95afdb0fdfea87be044e6a64bdc2d0e4ef06f49"
+    }
+  }
+}

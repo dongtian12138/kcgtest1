@@ -1,0 +1,163 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J599 第五版 · 胶唇局部换向检具</title>
+<style>
+:root{--ink:#142d40;--muted:#52687a;--line:#d2dee2;--paper:#fff;--blue:#235598;--teal:#007665;--rust:#b25124;--violet:#77499a}
+*{box-sizing:border-box}body{background:#edf2f3;margin:0;color:var(--ink);font:15px/1.55 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1420px;padding:28px clamp(13px,2.5vw,40px) 40px;margin:auto}
+header,nav,.sectionbar,.switch,.hint,.legend,.nums,.notes,.sum,.actions{display:flex;align-items:center;gap:12px}
+header,.sectionbar,.hint,.sum{justify-content:space-between}
+header{margin-bottom:19px}h1,h2,p{margin:0}h1{font-weight:670;font-size:clamp(24px,2.4vw,34px);line-height:1.25;letter-spacing:-.02em;margin:5px 0 6px}h2{font-size:18px;line-height:1.35;font-weight:680}
+.eyebrow,header p,.copy,.hint,.caption,footer{color:var(--muted);font-size:13.5px}.eyebrow{font-size:12px;color:#32636a;letter-spacing:.13em;font-weight:700}.eyebrow i{display:inline-block;height:8px;width:8px;border-radius:50%;background:#248778;margin-right:8px}
+button,a,select{font:inherit;font-size:14px;color:var(--ink);text-decoration:none;cursor:pointer;background:white;border:1px solid #c5d3d9;border-radius:7px;padding:8px 14px;font-weight:550}
+button:hover,a:hover,select:hover{border-color:#689299;background:#f6faf9}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5ab8ad;outline-offset:3px}
+nav{gap:5px;background:#dae5e7;border-radius:10px;padding:4px}nav button{background:none;border:0;white-space:nowrap}nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+.cards{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(338px,1fr);gap:17px;align-items:start}
+article{background:var(--paper);border:1px solid #dae3e5;border-radius:14px;padding:clamp(14px,1.65vw,24px);box-shadow:0 2px 3px #1b344006;min-width:0}
+.badge{font-size:12px;font-weight:630;line-height:1.6;padding:3px 8px;background:#e5f3f0;color:#15695d;border-radius:5px;white-space:nowrap}
+.switch{gap:8px;flex-wrap:wrap;margin-top:13px}.switch button{padding:6px 12px;font-size:13px}.switch button[aria-pressed=true]{background:#e9f5f2;color:#006e5a;border-color:#64a89e}.slider{margin-top:17px;padding:14px 16px 12px;background:#f5f8f9;border-radius:10px}.slider label,.slider output{display:inline-block;margin-bottom:2px;font-weight:600}.slider output{font-size:21px;color:var(--teal)}
+input[type=range]{accent-color:var(--teal);width:100%;height:23px;margin:4px 0;cursor:ew-resize;display:block}.hint{font-size:12px;gap:6px}.hint span:nth-child(2){text-align:center}
+.nums{gap:4px;margin:18px 0 5px;align-items:stretch}.nums div{flex:1;padding-left:14px;border-left:1px solid var(--line)}.nums div:first-child{padding-left:0;border-left:0}.nums span{font-size:13px;color:var(--muted);display:block}.nums strong{display:inline-block;font-size:clamp(21px,2.15vw,29px);line-height:1.3;font-weight:620;color:var(--ink)}.nums em{font-style:normal;font-size:13px;margin-left:4px;color:var(--muted)}
+.legend{margin:15px 0 0;flex-wrap:wrap;gap:9px 18px;color:var(--muted);font-size:13px}.legend i{display:inline-block;width:24px;border-top:3px solid var(--blue);vertical-align:middle;margin-right:6px}.legend .ret{border-color:var(--teal)}.legend .big{border-top:2px dashed var(--rust)}.legend .fine{border-top:2px dotted var(--violet)}.legend .mark{width:8px;height:8px;border-radius:50%;border:1.6px solid var(--violet);margin-left:5px}
+.chart{position:relative;margin-top:2px}.chart svg{display:block;width:100%;cursor:crosshair;touch-action:pan-y}.tip{position:absolute;max-width:230px;pointer-events:none;top:20px;padding:8px 12px;background:#142d40ed;color:white;border-radius:8px;font-size:12px;line-height:1.7;z-index:2}
+.notes{display:block;margin-top:10px;border-left:3px solid #91b9b3;padding-left:12px;font-size:13.5px;color:#415a67;min-height:42px}
+.actions{flex-wrap:wrap;gap:8px;margin-top:17px}.actions button,.actions a{font-size:13px;padding:7px 12px}
+.side .copy{margin-top:8px}.side svg{width:100%;display:block;max-height:342px;margin:8px auto 6px}.side .sum{padding:8px 0;border-bottom:1px solid #e4eaec;font-size:14px}.side .sum b{font-size:17px;font-weight:630}.sum.net{border-bottom:none;font-weight:650}.sum.net b{font-size:22px;color:var(--teal)}.caption{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+footer{margin-top:17px;line-height:1.65}footer strong{color:var(--ink)}[hidden]{display:none!important}
+@media(max-width:890px){.cards{grid-template-columns:1fr}.side .content{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:15px}main{padding-top:16px}}
+@media(max-width:630px){header{display:block}nav{margin-top:12px;width:fit-content}.nums span{font-size:12px}.nums em{display:block;font-size:12px;margin-left:0}.nums strong{font-size:20px}.nums div{padding-left:8px}.side .content{display:block}.switch button{padding:5px 9px}.legend{gap:6px 11px}.slider{padding:11px}.hint span:nth-child(2){display:none}h2{font-size:17px}.badge{font-size:11px}}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow"><i></i>J599　/　第五版　·　局部力学检具</div><h1>界面胶唇的局部换向</h1><p>128 孔同深度 · 剪切模量 1 MPa · 仅计界面胶唇 · 准静态计算</p></div>
+<nav aria-label="装针状态"><button id="A" aria-pressed="true">A　两端空孔</button><button id="B" aria-pressed="false">B　插座装孔</button></nav></header>
+<div class="cards">
+<article><div class="sectionbar"><h2>压入和退出的反力</h2><span class="badge" id="kind"></span></div>
+<div class="slider"><div class="sectionbar"><label for="depth">最深插入位置 M</label><output for="depth" id="read"></output></div>
+<input type="range" id="depth" min="155" max="400" step="1" value="400">
+<div class="hint"><span id="lower"></span><span>移动滑块，改变从哪里开始退出</span><span>15.0114 mm 抵肩</span></div>
+<div class="switch" id="jumps"></div></div><div id="compare" hidden class="switch">
+<button id="stepBtn" aria-pressed="true">卸载增量对照</button>
+<button id="roundBtn" aria-pressed="false">后肩圆角对照</button></div>
+<div class="nums"><div><span>压入力峰值</span><strong id="push"></strong><em>N</em></div>
+<div><span>退出最小反力</span><strong id="pull"></strong><em>N</em></div>
+<div><span>回线净输入功</span><strong id="work"></strong><em>N·mm</em></div></div>
+<div class="legend"><span><i></i>尖角压入</span><span><i class="ret"></i>尖角退出</span><span id="ref"><i class="big"></i>五倍卸载步长</span>
+<span id="rounded"><i class="big"></i>0.010 mm 圆角退出</span><span id="roundedIn"><i class="fine"></i>圆角压入</span><span id="half"><i class="fine"></i>半步加密</span><span id="held"><i class="mark"></i>独立留出点</span></div>
+<div id="plot" class="chart"><svg id="chart" role="img" aria-label="不同插深下的胶唇加载和卸载合力"></svg><div class="tip" id="tip" hidden></div></div>
+<div class="notes" id="insight" aria-live="polite"></div>
+<div class="actions"><button id="download">导出当前曲线 ↓</button><a href="记录/留出试验.csv" download>留出误差 ↓</a><a href="记录/卸载增量与网格.csv" download>增量与网格 ↓</a><a href="说明.md">计算说明</a></div>
+</article>
+<article class="side"><div class="sectionbar"><h2>回拉力来自哪里</h2><span class="badge" id="cuttype">尖角截面</span></div>
+<p class="copy" id="snapshot"></p><div class="content"><svg id="section" aria-label="单孔轴对称截面与反肩受力点" role="img" viewBox="0 0 355 330"></svg>
+<div><div class="sum">入口锥面 <b id="cone"></b></div><div class="sum">孔内后肩 <b id="ledge"></b></div><div class="sum net">胶唇合力 <b id="total"></b></div>
+<div class="caption" id="comment"></div></div></div></article>
+</div>
+<footer><strong>适用范围</strong>　正值表示阻碍插入，负值表示回拉。回线功来自两条反力曲线的积分。未计入螺纹、屏蔽簧、防松机构、周边密封圈或金属针孔摩擦。压力对孔内圆角、网格和卸载增量敏感，不能由单个回拉峰判定防松卡顿。所有曲线均为模型输出。</footer>
+</main>
+<script>
+const model=__MODEL_DATA__;
+const $=id=>document.getElementById(id),svgns='http://www.w3.org/2000/svg',fmt=(n,k=2)=>(Math.abs(n)<.5*10**(-k)?0:Number(n)).toFixed(k).replace('-','−');
+let tag='empty',idx=400,V=model[tag],lineAt=null,ray,isRound=false;
+const read=(key,v)=>$(key).textContent=v;
+const signed=x=>(x>0?'+':'')+fmt(x)+' N';
+function append(svg,tag,attrs={},txt=''){const n=document.createElementNS(svgns,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(txt)n.textContent=txt;svg.append(n);return n}
+function shape(svg,pts,color,xtra={}){return append(svg,'polyline',{points:pts.map(([x,y])=>x.toFixed(3)+','+y.toFixed(3)).join(' '),fill:'none',stroke:color,'stroke-width':2.1,'stroke-linejoin':'round','stroke-linecap':'round',...xtra})}
+function label(svg,x,y,t,size=12,anchor='start',color='#52687a'){return append(svg,'text',{x,y,'text-anchor':anchor,'font-size':size,fill:color},t)}
+function section(){
+ const alt=idx===400&&isRound&&V.rounded_control,s=alt?alt.snapshot:V.snapshot,svg=$('section');svg.replaceChildren();const map=([r,d])=>[34+125*r,62+125*d];
+ const base=[[.825,.7366],[.825,.8016],[.46355,1.16305],[.46355,1.37],[.79,1.37],[.79,1.96],[2.47,1.96],[2.47,.7366],[.825,.7366]];
+ if(alt)base.splice(3,1,...Array.from({length:17},(_,i)=>[.47355+.01*Math.cos(Math.PI*(1-i/32)),1.36+.01*Math.sin(Math.PI*(1-i/32))]));
+ read('cuttype',alt?'R 0.010 mm':'尖角截面');
+ shape(svg,base.map(map),'#8da4b6',{fill:'#dce6ec','stroke-width':1.2});
+ if(tag==='socket')shape(svg,[[.60,1.37],[.43,1.54],[.43,1.63],[.681,1.805],[.681,1.96],[.77,1.96],[.77,1.425],[.715,1.37],[.60,1.37]].map(map),'#596d80',{fill:'#a9becb','stroke-width':1.2});
+ shape(svg,s.section.concat([s.section[0]]).map(map),'#087963',{'stroke-width':1.5,fill:'#b5e2d5'});
+ shape(svg,[[34,15],[34,306]],'#899ea4',{'stroke-width':1.15,'stroke-dasharray':'5 4'});
+ label(svg,34,326,'孔轴',12,'middle');
+ for(let [x,d,f] of s.points){if(Math.abs(f)<1.e-4)continue;let [cx,cy]=map([x,d]);append(svg,'circle',{cx,cy,r:f<0?4:2,fill:f<0?'#b25124':'#235598'})}
+ label(svg,209,43,'变形胶唇',13,'start','#086955');
+ shape(svg,[[164,49],[196,37],[203,37]],'#087963',{'stroke-width':1.15});
+ const ledge=map([.47,1.37]),cone=map([.52,1.108]);
+ shape(svg,[cone,[182,179],[215,179]],'#235598',{'stroke-width':1.1});
+ label(svg,221,184,'入口锥面',13,'start','#235598');
+ shape(svg,[ledge,[185,245],[215,245]],'#a74b22',{'stroke-width':1.2});
+ label(svg,221,250,'孔内后肩',13,'start','#a74b22');
+ label(svg,315,284,'插座前板',12,'end');
+ shape(svg,[[250,78],[250,83],[312.5,83],[312.5,78]],'#69828a',{'stroke-width':1.3});
+ label(svg,281,72,'0.5 mm',11,'middle');
+ if(tag==='socket'){label(svg,117,324,'金属护筒',12,'middle');shape(svg,[[120,307],[116,282]],'#607c91',{'stroke-width':1.1})}
+ read('snapshot','完整抵肩后退出至 D = '+fmt(s.D,5)+' mm，取该回程最小反力状态。');
+ read('cone',signed(s.force[1]));read('ledge',signed(s.force[0]));read('total',signed(s.force[2]));
+ read('comment',alt?'圆角对照从胶唇接触后肩之前开始。此处负向分量包含平面后肩和圆弧过渡段，截面来自圆角的完整卸载路径。':tag==='empty'?'胶唇越过窄喉后在宽腔内张开。退出时，后肩上的局部压力产生向内的轴向分量。此处仅两个积分位置承担后肩压力。':'金属护筒缩小了喉口后方的可用空间，胶唇扩张受到限制。入口锥面的反向分量抵消了部分后肩作用。')
+}
+function setup(){
+ V=model[tag];$('A').setAttribute('aria-pressed',tag==='empty');$('B').setAttribute('aria-pressed',tag==='socket');
+ const a=V.trials[0].j;$('depth').min=a;$('depth').max=V.D.length-1;read('lower',fmt(V.D[a],3)+' mm');
+ const box=$('jumps');box.replaceChildren();
+ for(const x of [14.80,14.84,14.88,14.90,14.96,14.98,15.0114]){
+   let j=V.D.reduce((best,d,i)=>Math.abs(d-x)<Math.abs(V.D[best]-x)?i:best,0);
+   let b=document.createElement('button');b.textContent=x>15?'抵肩':fmt(x);b.dataset.j=j;b.onclick=()=>{idx=j;render()};box.append(b)
+ }
+ render()
+}
+function render(){
+ section();const allowRound=idx===400&&!!V.rounded_control;
+ $('compare').hidden=!allowRound;
+ $('roundBtn').setAttribute('aria-pressed',isRound);$('stepBtn').setAttribute('aria-pressed',!isRound);
+ const alternative=allowRound&&isRound?V.rounded_control:null;
+ $('rounded').hidden=$('roundedIn').hidden=!alternative;
+ $('depth').value=idx;const t=V.trials[idx-V.trials[0].j],D=V.D[idx],f=t.force,c=!alternative&&V.coarse[idx],h=V.hold[idx],fine=!alternative&&V.finer[idx];
+ $('tip').hidden=true;
+ for(let b of $('jumps').querySelectorAll('button'))b.setAttribute('aria-pressed',Number(b.dataset.j)===idx);
+ read('kind',alternative?'圆角对照':idx===400?'完整抵肩':h?'独立留出':V.train[idx]?'建表点':'插值工况');
+ read('read',fmt(D,5)+' mm');read('push',fmt(Math.max(...(alternative?alternative.up:V.L.slice(0,idx+1)))));read('pull',fmt(Math.min(...(alternative?alternative.down:f))));read('work',fmt(alternative?alternative.work:t.work));
+ $('ref').hidden=!c;$('held').hidden=!h;$('half').hidden=!fine;
+ let insight=f.some(x=>x<0.)?'退出时出现了向内的胶唇合力。':'此换向点的回程合力均非负。';
+ if(c)insight='同一起点把卸载增量从 1.921 μm 增至 9.604 μm，最低反力由 '+fmt(Math.min(...f))+' N 变为 '+fmt(Math.min(...c.map(x=>x[1])))+' N。';
+ if(fine)insight+=' 卸载增量再减至 0.960 μm 时，最低反力为 '+fmt(Math.min(...fine.map(x=>x[1])))+' N。';
+ if(alternative)insight='尖角和圆角各自压到底再退出。在尖角回拉最强的 D = '+fmt(V.snapshot.D,5)+' mm，尖角反力为 '+signed(V.snapshot.force[2])+'，圆角反力为 '+signed(alternative.at_old)+'。';
+ if(h)insight='此换向深度未参与建表。紫色点为独立平衡求解，反力均方根误差 '+fmt(Math.sqrt(h.reduce((s,y,j)=>s+(f[j]-y)**2,0)/h.length))+' N，最大绝对误差 '+fmt(Math.max(...h.map((y,j)=>Math.abs(f[j]-y))))+' N。';
+ if(!h&&!c&&!V.train[idx])insight+=' 当前为相邻换向深度之间的估计。';
+ read('insight',insight);
+ const svg=$('chart');svg.replaceChildren();const W=Math.max(300,Math.round($('plot').getBoundingClientRect().width)),H=W<500?285:322;
+ const ym=Math.min(-80,40*Math.floor(Math.min(...f,...(fine?fine.map(v=>v[1]):[0]),...(alternative?alternative.down:[0]))/40));
+ const l=W<450?36:46,r=W-14,b=H-38,top=26,X=x=>l+(r-l)*(x-14.24)/.79,Y=y=>top+(b-top)*(120-y)/(130-ym);
+ svg.setAttribute('viewBox',[0,0,W,H].join(' '));svg.setAttribute('height',H);
+ for(let y=ym;y<=120;y+=40){
+   shape(svg,[[l,Y(y)],[r,Y(y)]],y?'#dfE7eb':'#a1b0bb',{'stroke-width':y?1:1.5});
+   label(svg,l-7,Y(y)+4,String(y).replace('-','−'),11,'end')
+ }
+ for(let a of (W<500?[14.3,14.5,14.7,14.9,15]:[14.3,14.4,14.5,14.6,14.7,14.8,14.9,15])){
+  label(svg,X(a),b+15,a.toFixed(1),11,'middle')
+ }
+ label(svg,l,14,'合力 / N',12);label(svg,(l+r)/2,H-2,'局部插深 D / mm',12,'middle');
+ let A=f.map((_,i)=>[X(V.D[i]),Y(V.L[i])]),B=f.map((y,i)=>[X(V.D[i]),Y(y)]);
+ shape(svg,A.concat(B.slice().reverse()),'none',{fill:'#c5e5e0',opacity:.48});
+ shape(svg,[[X(D),top],[X(D),b]],'#94afa9',{'stroke-width':1.1,'stroke-dasharray':'4 3'});
+ shape(svg,A,'#235598');shape(svg,B,'#007665',{'stroke-width':2.6});
+ if(alternative){
+  shape(svg,alternative.up.map((y,i)=>[X(V.D[i]),Y(y)]),'#77499a',{'stroke-width':2.1,'stroke-dasharray':'1 4'});
+  shape(svg,alternative.down.map((y,i)=>[X(V.D[i]),Y(y)]),'#b25124',{'stroke-width':2,'stroke-dasharray':'6 4'});
+ }
+ if(c)shape(svg,c.map(([x,y])=>[X(x),Y(y)]),'#b25124',{'stroke-width':2,'stroke-dasharray':'6 4'});
+ if(fine)shape(svg,fine.map(([x,y])=>[X(x),Y(y)]),'#77499a',{'stroke-width':2.1,'stroke-dasharray':'1 4'});
+ if(h)h.forEach((y,i)=>{if(i%5===0||i===h.length-1)append(svg,'circle',{cx:X(V.D[i]),cy:Y(y),r:2.4,stroke:'#77499a',fill:'white','stroke-width':1.5})});
+ let [cx,cy]=A.at(-1);append(svg,'circle',{cx,cy,r:4.2,stroke:'white','stroke-width':1.6,fill:'#142d40'});
+ let focus=alternative?alternative.down:f,peak=focus.indexOf(Math.min(...focus));if(focus[peak]<-2){append(svg,'circle',{cx:X(V.D[peak]),cy:Y(focus[peak]),r:3.6,stroke:'white','stroke-width':1.4,fill:alternative?'#b25124':'#007665'})}
+ ray=append(svg,'path',{fill:'none',stroke:'#527e83','stroke-width':1,'stroke-dasharray':'3 3'});
+ lineAt=(event)=>{
+   const rect=svg.getBoundingClientRect(),x=(event.clientX-rect.left)*W/rect.width,dep=(x-l)*.79/(r-l)+14.24;
+   const i=Math.min(idx,Math.max(0,Math.round((dep-V.D[0])/(V.D[1]-V.D[0]))));
+   let px=X(V.D[i]);ray.setAttribute('d','M '+px+' '+top+' V '+b);const t=$('tip');t.hidden=false;
+   t.innerHTML='D　'+fmt(V.D[i],5)+' mm<br>尖角压入　'+signed(V.L[i])+'<br>尖角退出　'+signed(f[i])+(h?'<br>留出　'+signed(h[i]):'')+(alternative?'<br>圆角压入　'+signed(alternative.up[i])+'<br>圆角退出　'+signed(alternative.down[i]):'');
+   t.style.left=Math.min(Math.max(0,px+(px>(W/2)?-t.offsetWidth-10:10)),W-t.offsetWidth)+'px'
+ }
+}
+$('stepBtn').onclick=()=>{isRound=false;render()};$('roundBtn').onclick=()=>{isRound=true;render()};
+$('A').onclick=()=>{tag='empty';setup()};$('B').onclick=()=>{tag='socket';setup()};$('depth').oninput=e=>{idx=Number(e.target.value);render()};
+$('chart').onpointermove=e=>lineAt(e);$('chart').onpointerleave=()=>{ray.setAttribute('d','');$('tip').hidden=true};
+$('download').onclick=()=>{const f=V.trials[idx-V.trials[0].j].force,h=V.hold[idx];
+ let alt=idx===400&&isRound?V.rounded_control:null;
+ let t='D_mm,loading_N,return_N,independent_holdout_N,rounded_loading_N,rounded_return_N\n'+f.map((y,i)=>[V.D[i],V.L[i],y,h?h[i]:'',alt?alt.up[i]:'',alt?alt.down[i]:''].join(',')).join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='lip_'+tag+'_'+idx+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1300)};
+setup();window.addEventListener('resize',render);
+</script></body></html>

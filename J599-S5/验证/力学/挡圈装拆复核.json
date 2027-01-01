@@ -1,0 +1,31 @@
+{
+  "assumption": "圆弧纯弯曲与钳孔两点加载两种估计。钳孔模型积分变形后的力臂，不把卡环维持正圆。装入前可让环相对轴线横移重新定心。",
+  "source": "https://www.elgiloy.com/wp-content/uploads/2024/06/301-Alloy-Stainless-Steel-Data-Sheet-06042024.pdf",
+  "E_MPa": 193000.0,
+  "reference_yield_strengths_MPa": [
+    310,
+    965
+  ],
+  "nominal": {
+    "expansion_mm": 0.42,
+    "hub_radial_clearance_mm": 0.10000000000000142,
+    "skirt_clearance_mm": 0.59253103214159,
+    "uniform_curvature_bending_MPa": 187.4339926469278,
+    "force_per_tip_N": 2.9207548035682804,
+    "center_x_mm": 0.4200000004993975,
+    "tool_hole_spacing_mm": 9.882479943830608,
+    "tool_hole_radius_position_mm": 19.856626536833275,
+    "min_inner_mm": 18.94,
+    "max_outer_mm": 20.99746896785841,
+    "min_without_recenter_mm": 18.52,
+    "max_local_bending_MPa": 332.38961569197323,
+    "mean_bearing_at_tool_hole_MPa": 5.760857600726404,
+    "iterations": 8
+  },
+  "refinement_1200_to_4800_abs": {
+    "min_inner_mm": 9.390044695578581e-06,
+    "max_outer_mm": 9.642311539437287e-06,
+    "max_local_bending_MPa": 0.0001556161735720707
+  },
+  "caveat": "实际牌号、孔边局部应力、张钳定位工具、成形残余应力未知。倍率行是情景，不是预测应力集中系数或许用值。"
+}

@@ -1,0 +1,216 @@
+{
+  "base": "1bbcafdc773521aa9ed17a5d56a6e922a2797e12a37d56b4f791d146794885bc",
+  "model": {
+    "version": "苏州闽航 J599 第5版",
+    "model_id": "J599-S5.0",
+    "target": "B",
+    "metal_pairs": 0,
+    "source_nq": 30,
+    "definition_sha256": "50d5b7cb81caf70af9b2c7f516bcbc410912fcf68adfa1cb200ca5b0f255d638",
+    "assembly_step": "总装/J599 无针带插孔.step",
+    "assembly_sha256": "cc8c2152130f306e37bb0386704b6e91536f46e525f10c26eda71328ae1d302c",
+    "glb": "总装/J599 无针带插孔.glb",
+    "glb_sha256": "7f00b35a57564cc15ba266105574ed4482ecb5ec6a74c0bb1d26167c2f25c025",
+    "reference_only": true,
+    "source_spec_parent": "苏州闽航 J599 第4版",
+    "base_provenance_sha256": "51cb0ac3ab369fb030c3152900d3617957a01afacda34d94c113dd7dc07cd453",
+    "registered_L": {
+      "launcher": "049c07624ad9d72b2eb5841db3a44e47bddbabb29a17a888a1b675b44085b10b",
+      "source": "dec44cc0d7deffec632fe2919f012d0c85a51428fe46c0b6954e56b83259a8d0",
+      "record": "b8c344c1b82516d28ab2cc943bd4e79ecdaec011a44096bbcbeed76d6f27f125",
+      "secondary_model": "7b5d0e1741f75532f490f5af498d074845b2cdcdaf0f4156f0e806fe1b727dab",
+      "program": "6c02794d0d821cf925d14f7ccaebcc01d659421731767810e765f7eda349f4ec",
+      "profile": "dc2d9fc9144d72bf7edc1abdf2067ca3320236f1bf05fb3888e03984c4c1bdb8",
+      "radial_extent_mm": 23.75,
+      "clearance_radius_mm": 23.76,
+      "clearance_center_mm": 15.475,
+      "clearance_length_mm": 30.95,
+      "cable_cores": 32,
+      "physical_positions": 128,
+      "active_pairs": 0,
+      "unmodified_128_pair_check": true,
+      "kit_geometry": "L registered original",
+      "policy": "L",
+      "source_entries": 142
+    },
+    "axial_bearing": {
+      "resolve": true,
+      "nodes": 12,
+      "active_surfaces": "front annulus + rear land + four rear bevels",
+      "adhesion": false,
+      "preload_N": 0
+    },
+    "pin_radial_balance": {
+      "enabled": false
+    },
+    "retested_arm_complete": false,
+    "thread": {
+      "indexed": [
+        {
+          "vertices": 9813,
+          "faces": 19614
+        },
+        {
+          "vertices": 11304,
+          "faces": 22596
+        }
+      ],
+      "step_deg": 0.5,
+      "source_sha": "e7acb927c068e1ba307aef6c1bc928ee9458b799b52483f3b8c4cad96bea9876",
+      "out_sha": "1c505b744ca375b548e6b45349b483bdd9e0fbad780d3c2e13e8d8df17eb3909"
+    },
+    "grip_parts": 396,
+    "collar_parts": 28,
+    "visual_surfaces": {
+      "body": [
+        1204217,
+        1767928
+      ],
+      "core": [
+        250785,
+        472538
+      ],
+      "band": [
+        14400,
+        13608
+      ],
+      "nut": [
+        99179,
+        160382
+      ],
+      "socket": [
+        1542476,
+        1965352
+      ]
+    },
+    "half_mm": 0.525,
+    "tail_mask": "exposed rear body and 44 teeth retained. 23.96 mm is the first possible exposed shell station.",
+    "collar_ownership": "ring",
+    "internal_contact": "12 oriented samples with three independent elastic levels, 4 front, 4 rear flat and 4 cam",
+    "solver": {
+      "nq": 30,
+      "ngeom": 1945,
+      "nmesh": 1944,
+      "nuserdata": 1016,
+      "plug_g": 37.466611445887544,
+      "sleeve_g": 19.206485957231404,
+      "outer_pressure": "Check sum of unrelaxed corrections < 1e-5 N. Allow additional fixed-point iterations after 64. Abort if not converged.",
+      "shear_memory": "mm in stationary socket frame, slots 140:1016 for strips 0:36 then plus/minus leaves by pin. Each slot has three projected Cartesian components.",
+      "band_k_total_N_mm": 350.0,
+      "pin_k_pair_N_mm": 100.0,
+      "pressure_model": "Coulomb return with saved tangential stretch. Socket insert envelope separate.",
+      "thread_quadrature_sectors": 48,
+      "max_contacts_allocated": 2048
+    },
+    "law": {
+      "shield_sha256": "d1cde0d9d76150ec7d3538c2908d17f1ba2cbc1e10d9726e404f1f4c9845c7a8",
+      "lut_dims": [
+        201,
+        1001
+      ],
+      "terminal_sha256": null,
+      "axis_moment": null,
+      "variant": "B",
+      "material": {
+        "mu_thread": 0.12,
+        "mu_bearing": 0.1,
+        "mu_cam": 0.16,
+        "mu_shield": 0.18,
+        "mu_pin": 0.25,
+        "mu_pad_nominal": 0.45,
+        "mu_bore": 0.24,
+        "k_bearing": 80000.0,
+        "k_cam": 10000.0,
+        "k_thread": 80000.0,
+        "k_stop": 150000.0,
+        "k_shield": 350.0,
+        "k_pin_tangent": 100.0,
+        "ratio": 0.35,
+        "tangential": 0.35,
+        "G_ring": 1.0,
+        "G_lip": 1.0,
+        "k_unit": "N/mm, totals for coincident rigid-body coordinates; pin tangent per pair",
+        "G_unit": "MPa"
+      },
+      "config": "929c997b3d82e6e5835c76242e07b1c65875353fedd3b317fb6fcc0d55e87758",
+      "lip": "5adfe4125d172f0c0e82c96ff0fb37511db7fcd60a977367d45c2f2ece2e8525",
+      "sha256": "344d8521d025bc5d9cf617e6f8d401597ff457ba471ae9e85ad8ccdc85dfa79f"
+    },
+    "diff": {
+      "data/grasp.xml": {
+        "input": "845b332a7672b9ef44cc757e965abb987f2814df907ed3f8ef49d7512acd4089",
+        "output": "fb34fd2af49daeb1de320f85c73417850d4fa5b283de2da828ce2405b24e4a48"
+      },
+      "data/surfaces.npz": {
+        "input": "1e1a58543f1a072202adf4e814d11ed884e5d1f650763a1bb653ab641a8ac900",
+        "output": "361f8908e32e4342cee23dfd29667c327b167ae8c3e37cca54fef65516a06358"
+      },
+      "finish/insert_load.hpp": {
+        "input": "d02c05625963fc54c6d186bbe7e07bcaf08766400239059c6f461132502a588a",
+        "output": "5925a6da09761ac119984aa35dc9f6c575283368dc6f06445822a4479f0a20ae"
+      },
+      "finish/plant.hpp": {
+        "input": "da9b09d9ba35d661e625ffb73964292d6941488dd8adc67aef1510c74df03ea4",
+        "output": "f6535f543adee05e3f54d6e706924d3da2acb0a8b4cc2ca6ddb726eca2d968e2"
+      },
+      "finish/socket.bin": {
+        "input": "f922e14d33dbc7b67b23f957f74b0eb6933af022fd93805dc08200536cc693be",
+        "output": "1c505b744ca375b548e6b45349b483bdd9e0fbad780d3c2e13e8d8df17eb3909"
+      },
+      "physics/coupling.hpp": {
+        "input": "1115b68d934c1eb08da55ae30916b2741de134318821d16fd2002590f06a2062",
+        "output": "394d5b6952fc1c4185209cc20d4463c907313fd67a6a091b2cfbcd11b9d80699"
+      },
+      "physics/empty.hpp": {
+        "input": "5745999975c05318c3a1ce35a50076cb598a597a0277a926bf3ad9fae5b4e1a7",
+        "output": "7a6a92a8944c95383c17a1a778d7c3cb461369260e04729c4b3afca0ce0de961"
+      },
+      "physics/mate_tables.hpp": {
+        "input": "3d48d9d5426d51837b945baf62dcd6e47a3bd86116c2eb55fffe3040dc20680e",
+        "output": "344d8521d025bc5d9cf617e6f8d401597ff457ba471ae9e85ad8ccdc85dfa79f"
+      },
+      "twin/design.py": {
+        "input": "fe35c71c957c8dfebb357212ad898d600111ee4130a185352156ad4bfd440cb2",
+        "output": "1c0f55e5ebb80d177983491e8b8828a5cd46fb9de3c9eb28059a15a7e1ba4dd8"
+      },
+      "twin/dynamics.py": {
+        "input": "c1da725b613a84fc3f81afaf0b9890d91d74ba466f0fdf034b2aeba3f4d40779",
+        "output": "b8fe2590dfd8c413b0c15488ea1d8675cbf5047bd5affffb9dfc4581876d1955"
+      },
+      "twin/inhand.py": {
+        "input": "8fb6dbffeca291808cb0f26f2d610d8b87d489e115bc402e9de6bad7d42c84c9",
+        "output": "d315db6c803749e9f60a8e2662e37168851b408296296925ab83d5f8dfdb2b8e"
+      },
+      "twin/sequence.py": {
+        "input": "78bef6f32729d542cfa98a62a28d2cce78b34c8f0ef71285d78f93ffcca7ca74",
+        "output": "92f0081975212963bbdfa0bcded9fffa085237e487796e3d989adbd84b99c963"
+      },
+      "twin/tray.py": {
+        "input": "6d925dc37d3ad22c08a8990ecff2f1ea845ea0c3b56dce4eda3acfbf11b56c0d",
+        "output": "3121937adcefe120b53dc224a2a206e0a6801bb6a07ee1fff5ccea016b4f660f"
+      },
+      "finish/crossing.hpp": {
+        "input": "469bc36ea16222c0cbda77c6cedf5639cfbf3b3d9dcc24ccabb08d1814a8c1c1",
+        "output": "d3756fc62be2fb4531f855a36e2fbbe9ef6b68505468e209b8765896eff80e2d"
+      },
+      "finish/surface.hpp": {
+        "input": "73b459ab9c9ccdaba120275c17c89f32a6bcc2d789d78a32ad719488001fa2f7",
+        "output": "8a61348222195f54101df250b95afdb0fdfea87be044e6a64bdc2d0e4ef06f49"
+      }
+    }
+  },
+  "boundary": "Active build. The registered near-field article is retained as model_provenance.json for restart compatibility. Only finish/plant.hpp adds certified lateral separation and a separate plain inlet band against external thread crests. No parameter or control edits.",
+  "replay": "检验/空间边界.py",
+  "sleeve_rim": {
+    "s_mm": [
+      1.5494,
+      5.88
+    ],
+    "bore_r_mm": 21.0693,
+    "tip_outer_r_mm": 22.14,
+    "land_outer_r_mm": 22.2,
+    "segments": 720,
+    "source_of_socket": "same finite BB mesh",
+    "friction": 0.12
+  }
+}

@@ -1,0 +1,1630 @@
+{
+  "sources": {
+    "P26_housing": "d1b2edeba8bd0a1e16f0ddaa7c738c648e4045eaac133dfcd7076bf635826676",
+    "P26_rear": "132b63feb024803d106960fed3bde97b2aa512459af1a1ea993f44db394939ff",
+    "P26_rear_stop": "8d3a705e5f6489edaa20f436e6915082b8c095397e0ece80337ce58ebc4eb713",
+    "P26_snap_ring": "08881b7561f8adee304650b428f293f926cc2c1b3ed1cd45c916b08b9ffb3acd",
+    "P26_rear_collar": "67ab05194bf62ea44ffa594315e5c011683489c4fddd15f7ab61c01a2020ceed",
+    "P26_coupling_ring": "65d9b76f69443b902b0becbaaaa59e6eea119a3c814e271389baaa6c869a336c"
+  },
+  "summary": {
+    "checks": 159,
+    "negative_controls": 149,
+    "positive_controls": 10,
+    "max_allowed_pose_overlap_mm3": 0,
+    "min_positive_overlap_mm3": 0.05712304821700054,
+    "dimensions": 34
+  },
+  "motions": "螺套前移、静止环沿双槽入位并前移 0.015、张圈入槽、退舌装尾环。逆序可拆。外露塑料环由退扣孔解除舌片。几何上包络包含刚体平移和弹性件变形范围。",
+  "narrowest_at_thrust_lip_mm": 0.3500000000000014,
+  "narrowest_at_passing_internal_crest_mm": 0.1244000000000014,
+  "limit": "局部 0.14 mm 要求若扩展为全路径，内牙越前肩为 0.1244 mm。几何按名义同轴检具验证，不是实测间隙或量产公差鉴定。",
+  "elasticity": {
+    "snap_neutral_radius_mm": 19.41,
+    "snap_opening_change_mm": 0.42,
+    "snap_expanded_gap_deg": 20.34947049924358,
+    "nominal_change_in_snap_outer_fibre_strain": 0.0009711605836628383,
+    "arm_effective_length_mm": 6.316870161743077,
+    "arm_thickness_mm": 0.5,
+    "arm_radial_deflection_mm": 0.36,
+    "arm_bending_strain_estimate": 0.013532868414170177,
+    "inextensible_arm_head_extra_angle_deg": 0.18090304400770946,
+    "extra_angle_while_above_bore_deg": 0.14555560646444943,
+    "pocket_side_clearance_deg": 0.20000000000000018,
+    "unloaded_window_clearance_deg": 0.7000000000000002,
+    "limit": "挡圈按中性层弧长不变。卡舌按两端切向连续曲线估算，未包含根部应力集中、倒角和温变。仅用于几何可达性，不能据此报材料强度或循环寿命。"
+  },
+  "checks": [
+    {
+      "feature": "01 螺套沿轴向装入及反向抽出全路程",
+      "motion": "swept_envelope",
+      "pose": {
+        "x_min": 0.0,
+        "x_max": 31.1
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "02 止推环含止转键越主壳",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "02 止推环含止转键越尾牙",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "02 止推环含止转键越螺套",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "03 张圈沿轴向越主壳",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "04 挡圈径向回缩及反向扩张对主壳",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "03 张圈沿轴向越尾牙",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "04 挡圈径向回缩及反向扩张对尾牙",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "03 张圈沿轴向越止推环",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "04 挡圈径向回缩及反向扩张对止推环",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "03 张圈沿轴向越螺套",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "04 挡圈径向回缩及反向扩张对螺套",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "05 挡圈钳通道对主壳",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "05 挡圈钳通道对尾牙",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "05 挡圈钳通道对螺套",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "05 挡圈钳通道对止推环",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "06 尾环退舌含导键越主壳",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "06 尾环退舌含导键越尾牙",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "06 尾环退舌含导键越螺套",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "06 尾环退舌含导键越挡圈",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "06 尾环退舌含导键越止推环",
+      "motion": "swept_envelope",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "07 卡舌径向锁入与释放",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "08 四爪退扣刀对螺套",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "08 退扣刀通过尾环背面",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "07 卡舌径向锁入与释放",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 1
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "08 四爪退扣刀对螺套",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 1
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "08 退扣刀通过尾环背面",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 1
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "07 卡舌径向锁入与释放",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 2
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "08 四爪退扣刀对螺套",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 2
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "08 退扣刀通过尾环背面",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 2
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "07 卡舌径向锁入与释放",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 3
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "08 四爪退扣刀对螺套",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 3
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "08 退扣刀通过尾环背面",
+      "motion": "swept_envelope",
+      "pose": {
+        "tab": 3
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 31.1
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 22.65
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 15.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 8.4
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 0.8
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 12.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 2.2
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 0.52
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环装入关键帧",
+      "motion": "-s",
+      "pose": {
+        "x_mm": -0.015
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈就位",
+      "motion": "-s",
+      "pose": {
+        "x_mm": -0.0075
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈就位",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 0.8925000000000001
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈就位",
+      "motion": "-s",
+      "pose": {
+        "x_mm": 9.8925
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈落槽",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.42
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈落槽",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.315
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈落槽",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.21
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈落槽",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.10499999999999998
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈落槽",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "拆卸张圈",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "拆卸张圈",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.105
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "拆卸张圈",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.21
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "拆卸张圈",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.315
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "拆卸张圈",
+      "motion": "radial",
+      "pose": {
+        "expansion_mm": 0.42
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈取出",
+      "motion": "+s",
+      "pose": {
+        "x_mm": -0.0075
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈取出",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 1.8125
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "张圈取出",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 10.2925
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": -0.015
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 0.62
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 2.55
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "止推环拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 12.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 0.52
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 7.6
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 15.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 23.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套拆出关键帧",
+      "motion": "+s",
+      "pose": {
+        "x_mm": 31.1
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "静环和主壳",
+      "motion": "assembly",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "挡圈和主壳",
+      "motion": "assembly",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "静环和挡圈",
+      "motion": "assembly",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环和螺套",
+      "motion": "assembly",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "静环与尾牙",
+      "motion": "assembly",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "挡圈与尾牙",
+      "motion": "assembly",
+      "pose": {},
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 0.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 22.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 45.0,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.0
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 0.5
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "螺套与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与主壳",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与静环",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "尾环与挡圈",
+      "motion": "stroke",
+      "pose": {
+        "cw_deg": 67.5,
+        "x_mm": 1.05
+      },
+      "expected_interference": false,
+      "overlap_mm3": 0,
+      "passed": true
+    },
+    {
+      "feature": "前肩压入 0.020",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 1.5940126965048869,
+      "passed": true
+    },
+    {
+      "feature": "后平地压入 0.020",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 0.07177048598221969,
+      "passed": true
+    },
+    {
+      "feature": "峰顶压入 0.020",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 0.05712304821700054,
+      "passed": true
+    },
+    {
+      "feature": "峰顶错误地强给满游隙",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 1.845728501106733,
+      "passed": true
+    },
+    {
+      "feature": "止转键错 8°",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 1.038699755201359,
+      "passed": true
+    },
+    {
+      "feature": "挡圈未张开跨过轴颈",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 22.865557500795312,
+      "passed": true
+    },
+    {
+      "feature": "挡圈未取出就拔静环",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 3.2587700801355526,
+      "passed": true
+    },
+    {
+      "feature": "尾环未退舌强拔",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 0.10746712676482208,
+      "passed": true
+    },
+    {
+      "feature": "尾环导键错 10°",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 1.5429378348760097,
+      "passed": true
+    },
+    {
+      "feature": "挡圈留在槽内先拔螺套",
+      "motion": "positive",
+      "pose": {},
+      "expected_interference": true,
+      "overlap_mm3": 10.648322465106666,
+      "passed": true
+    }
+  ]
+}

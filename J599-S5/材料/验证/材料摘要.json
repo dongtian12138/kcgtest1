@@ -1,0 +1,364 @@
+{
+  "shield": {
+    "nominal_free_tangent_D_mm": 8.965638653574336,
+    "lead_to_nominal_leaf_mm": 2.8053613464256646,
+    "actual_conductivity_verified": false,
+    "supported_tabs": 32.92907703135493,
+    "center_agreement_N": 4.985167834092863e-11,
+    "moving_table_shape": [
+      201,
+      1001,
+      4
+    ],
+    "max_qualified_work_error_Nmm_per_tab": 9.270211022427421e-08,
+    "maximum_force_ratio_qualified": 0.9933048217533255,
+    "maximum_ratio_times_mu022": 0.2185270607857316,
+    "qualified_offset_mm": [
+      -0.5,
+      0.11
+    ],
+    "extrapolation_warning": "valid=0 at positive radial offset above +0.1105 mm. Above +0.135 mm the guard continuation is not a conservative elastic response.",
+    "plateau_N": 91.4761372635,
+    "plateau_mu018_N": 16.46570470743,
+    "insertion_elastic_work_Nmm": 6.890346714167265,
+    "nonlinear_gauge_N": 90.79299605174522,
+    "nominal_s_min_mm": 8.065927283531133,
+    "nominal_edge_overlap_with_old_step_mm": 0.03407271646886656,
+    "new_recess_margin_mm": 0.04954479999999872,
+    "representative_radial_overstep_um": 2.4605274446081182,
+    "max_radial_overstep_um": 7.118437100000818,
+    "max_FEM_shape_displacement_difference_mm_at_given_load": 0.047526166639117406,
+    "max_FEM_shape_relative_difference_at_given_load": 0.19273904515785592
+  },
+  "clips": [
+    {
+      "thickness_mm": 0.12,
+      "max_push_128_N": 95.9937935405473,
+      "steady_128_N": 69.70252163931161,
+      "hood_gap_mm": 0.13600000000000012,
+      "max_work_error_one_pair_Nmm": 2.301257198862594e-06,
+      "max_relative_displacement_difference": 0.0033954954421852035,
+      "max_stress_indicator_MPa": 576.7092469994024,
+      "L3_L4_all_stations_max": null,
+      "L3_L4_at_lip_max": null
+    },
+    {
+      "thickness_mm": 0.14,
+      "max_push_128_N": 127.37648918502852,
+      "steady_128_N": 92.45420272990224,
+      "hood_gap_mm": 0.1160000000000001,
+      "max_work_error_one_pair_Nmm": 4.521075729277402e-06,
+      "max_relative_displacement_difference": 0.004657749592288263,
+      "max_stress_indicator_MPa": 603.8721942137779,
+      "L3_L4_all_stations_max": 0.04766820931146665,
+      "L3_L4_at_lip_max": 0.0010334869671753122
+    },
+    {
+      "thickness_mm": 0.15,
+      "max_push_128_N": 145.34947394170422,
+      "steady_128_N": 105.48975833760039,
+      "hood_gap_mm": 0.1060000000000001,
+      "max_work_error_one_pair_Nmm": 5.729521490888123e-06,
+      "max_relative_displacement_difference": 0.00569812178364959,
+      "max_stress_indicator_MPa": 620.455767864531,
+      "L3_L4_all_stations_max": 0.047735181904067225,
+      "L3_L4_at_lip_max": 0.0012448369964563888
+    }
+  ],
+  "elastomers": {
+    "lips": [
+      {
+        "variant": "empty",
+        "peak_loading_N": 70.6927310208,
+        "shoulder_N": 29.495634816,
+        "minimum_unloading_N": -70.4097986176,
+        "D_at_min_mm": 14.57923125,
+        "loading_work_Nmm": 30.493634140745314,
+        "signed_unloading_work_Nmm": 12.282147112933774,
+        "cycle_loss_Nmm": 42.775781253679085,
+        "max_reloading_difference_N": 6.144000010976924e-07,
+        "mesh_history": [
+          {
+            "source": "lip_empty5",
+            "mesh": 5,
+            "cycle_work_Nmm": 58.464271338516156,
+            "min_release_N": -94.23923407561891
+          },
+          {
+            "source": "lip_empty6",
+            "mesh": 6,
+            "cycle_work_Nmm": 51.75222110052745,
+            "min_release_N": -86.86109931517602
+          },
+          {
+            "source": "lip_empty7_n280",
+            "mesh": 7,
+            "cycle_work_Nmm": 54.01867904655364,
+            "min_release_N": -92.03037825654764
+          },
+          {
+            "source": "lip_empty8_n320",
+            "mesh": 8,
+            "cycle_work_Nmm": 47.365196563303996,
+            "min_release_N": -80.02399936909767
+          },
+          {
+            "source": "lip_empty9_n360",
+            "mesh": 9,
+            "cycle_work_Nmm": 46.816244376491895,
+            "min_release_N": -77.9268436155072
+          },
+          {
+            "source": "lip_empty10_n400",
+            "mesh": 10,
+            "cycle_work_Nmm": 42.77578125341014,
+            "min_release_N": -70.40979862396298
+          }
+        ]
+      },
+      {
+        "variant": "socket",
+        "peak_loading_N": 107.2234874752,
+        "shoulder_N": 107.2234874752,
+        "minimum_unloading_N": -7.28705235584,
+        "D_at_min_mm": 14.59459725,
+        "loading_work_Nmm": 37.34220871380039,
+        "signed_unloading_work_Nmm": -24.81083827278198,
+        "cycle_loss_Nmm": 12.53137044101841,
+        "max_reloading_difference_N": 1.4079999957061773e-06,
+        "mesh_history": [
+          {
+            "source": "lip_socket6",
+            "mesh": 6,
+            "cycle_work_Nmm": 18.510222245725373,
+            "min_release_N": -16.318459353618735
+          },
+          {
+            "source": "lip_socket7_n280",
+            "mesh": 7,
+            "cycle_work_Nmm": 14.07013009672125,
+            "min_release_N": -8.181599270720135
+          },
+          {
+            "source": "lip_socket8_n320",
+            "mesh": 8,
+            "cycle_work_Nmm": 13.653571024652422,
+            "min_release_N": -8.881962417635641
+          },
+          {
+            "source": "lip_socket9_n360",
+            "mesh": 9,
+            "cycle_work_Nmm": 12.478000073042605,
+            "min_release_N": -7.08892951758293
+          },
+          {
+            "source": "lip_socket10_n400",
+            "mesh": 10,
+            "cycle_work_Nmm": 12.531370440815916,
+            "min_release_N": -7.287052355383256
+          }
+        ]
+      },
+      {
+        "variant": "populated",
+        "peak_loading_N": 114.6530995712,
+        "shoulder_N": 49.5891141632,
+        "minimum_unloading_N": 0.0,
+        "D_at_min_mm": null,
+        "loading_work_Nmm": 45.19003683795833,
+        "signed_unloading_work_Nmm": -45.00242705394044,
+        "cycle_loss_Nmm": 0.1876097840178943,
+        "max_reloading_difference_N": 0.0681132544000036,
+        "mesh_history": [
+          {
+            "source": "lip_populated1_n80",
+            "mesh": 1,
+            "cycle_work_Nmm": 2.4506101539145675e-06,
+            "min_release_N": 0.0
+          },
+          {
+            "source": "lip_populated2_n120",
+            "mesh": 2,
+            "cycle_work_Nmm": 0.0030178271626013498,
+            "min_release_N": 0.0
+          },
+          {
+            "source": "lip_populated3_n160",
+            "mesh": 3,
+            "cycle_work_Nmm": 0.008060181879642414,
+            "min_release_N": 0.0
+          },
+          {
+            "source": "lip_populated4_n200",
+            "mesh": 4,
+            "cycle_work_Nmm": 0.012647539785007211,
+            "min_release_N": 0.0
+          },
+          {
+            "source": "lip_populated6_n240",
+            "mesh": 6,
+            "cycle_work_Nmm": 0.05730794075469703,
+            "min_release_N": 0.0
+          },
+          {
+            "source": "lip_populated8_n320",
+            "mesh": 8,
+            "cycle_work_Nmm": 0.11206350396800246,
+            "min_release_N": 0.0
+          },
+          {
+            "source": "lip_populated10_n400",
+            "mesh": 10,
+            "cycle_work_Nmm": 0.18760978415543406,
+            "min_release_N": 0.0
+          }
+        ]
+      }
+    ],
+    "ring_shoulder_N": 141.28204011015453,
+    "ring_alt_volumetric_shoulder_N": 140.473939105044,
+    "ring_integral_error_Nmm": 0.034944297962383075,
+    "coarse_mesh_causal_controls": [
+      {
+        "case": "环口_free_L3_n120",
+        "min_N": -78.770604956544,
+        "D_at_min_mm": 14.3135275,
+        "loss_Nmm": 51.304481047210274,
+        "max_penetration_um": 1.51382521152
+      },
+      {
+        "case": "环口_nominal_L3_n120",
+        "min_N": -95.158836170368,
+        "D_at_min_mm": 14.26871,
+        "loss_Nmm": 62.07426944356594,
+        "max_penetration_um": 1.8924423731500002
+      },
+      {
+        "case": "环口_penalty_L3_n120",
+        "min_N": -81.01300502016,
+        "D_at_min_mm": 14.3135275,
+        "loss_Nmm": 54.73259285458152,
+        "max_penetration_um": 1.2607917938400002
+      },
+      {
+        "case": "环口_straight_L3_n120",
+        "min_N": 0.0,
+        "D_at_min_mm": null,
+        "loss_Nmm": 21.510385950615035,
+        "max_penetration_um": 1.77446550957
+      },
+      {
+        "case": "环口_wire_L3_n120",
+        "min_N": -13.361865394432,
+        "D_at_min_mm": 14.588835,
+        "loss_Nmm": 20.917840403809553,
+        "max_penetration_um": 1.8660654378400001
+      }
+    ],
+    "pressure_perturbations": [
+      {
+        "case": "12000",
+        "kp": 12000.0,
+        "edge": "fixed",
+        "rounding_mm": 0.0,
+        "iterations": 0,
+        "D_mm": 14.57923125,
+        "net_N": -70.40979862396298,
+        "rear_axial_N": -80.84904320080439,
+        "front_axial_N": 10.439244576841405,
+        "loaded_rear_count": 2,
+        "max_penetration_um": 4.366396458472366,
+        "min_J": 0.21895582264441582,
+        "max_J": 1.6091345247520474,
+        "residual_N": 2.5377500852477586e-07,
+        "peak_rearrangement_mm": 0.0
+      },
+      {
+        "case": "24000",
+        "kp": 24000.0,
+        "edge": "fixed",
+        "rounding_mm": 0.0,
+        "iterations": 9,
+        "D_mm": 14.57923125,
+        "net_N": -70.77073814044103,
+        "rear_axial_N": -82.17707937781144,
+        "front_axial_N": 11.4063412373704,
+        "loaded_rear_count": 1,
+        "max_penetration_um": 2.4242143231774094,
+        "min_J": 0.25422748626771013,
+        "max_J": 1.5637489015320818,
+        "residual_N": 2.0191483734999238e-08,
+        "peak_rearrangement_mm": 0.0034292462711746907
+      },
+      {
+        "case": "6000",
+        "kp": 6000.0,
+        "edge": "fixed",
+        "rounding_mm": 0.0,
+        "iterations": 26,
+        "D_mm": 14.57923125,
+        "net_N": -68.11537565363432,
+        "rear_axial_N": -79.5741211440446,
+        "front_axial_N": 11.45874549041029,
+        "loaded_rear_count": 9,
+        "max_penetration_um": 5.09856210941384,
+        "min_J": 0.1484761449843069,
+        "max_J": 1.5679966392588212,
+        "residual_N": 2.99439730511164e-08,
+        "peak_rearrangement_mm": 0.020270135240483766
+      },
+      {
+        "case": "R005",
+        "kp": 12000.0,
+        "edge": "fixed",
+        "rounding_mm": 0.005,
+        "iterations": 0,
+        "D_mm": 14.57923125,
+        "net_N": -70.40979862396298,
+        "rear_axial_N": -80.84904320080439,
+        "front_axial_N": 10.439244576841405,
+        "loaded_rear_count": 2,
+        "max_penetration_um": 4.366396458472366,
+        "min_J": 0.21895582264441582,
+        "max_J": 1.6091345247520474,
+        "residual_N": 2.5377500852477586e-07,
+        "peak_rearrangement_mm": 0.0
+      },
+      {
+        "case": "R010",
+        "kp": 12000.0,
+        "edge": "fixed",
+        "solver_budget": 500,
+        "rounding_mm": 0.01,
+        "iterations": 238,
+        "D_mm": 14.57923125,
+        "net_N": 37.448883090011556,
+        "rear_axial_N": 0.0,
+        "front_axial_N": 37.448883090011556,
+        "loaded_rear_count": 0,
+        "max_penetration_um": 1.3845970043739886,
+        "min_J": 0.5829041426044157,
+        "max_J": 1.2465385975478434,
+        "residual_N": 2.102713552998292e-07,
+        "peak_rearrangement_mm": 0.700322618752832
+      },
+      {
+        "case": "free",
+        "kp": 12000.0,
+        "edge": "free",
+        "rounding_mm": 0.0,
+        "iterations": 5,
+        "D_mm": 14.57923125,
+        "net_N": -67.85174415731021,
+        "rear_axial_N": -80.04606121146993,
+        "front_axial_N": 12.194317054159733,
+        "loaded_rear_count": 2,
+        "max_penetration_um": 4.264062236426724,
+        "min_J": 0.24294863136457973,
+        "max_J": 1.5953547127961822,
+        "residual_N": 4.886274718174377e-11,
+        "peak_rearrangement_mm": 0.02158818416187369
+      }
+    ]
+  }
+}

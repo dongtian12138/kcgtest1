@@ -1,0 +1,131 @@
+{
+  "version": "苏州闽航 J599 第5版",
+  "S4_input_sha256": "da5de85027b644d68f1fd5d4c0c7849de89da3139ec0c4cc031373670e551216",
+  "stage_columns": 89,
+  "npz": 30,
+  "arrays": 162,
+  "full_cases": 204,
+  "completed_time_step_cycles": 25,
+  "step_cycles": 25,
+  "incomplete_runs": [
+    {
+      "case": "B",
+      "tag": "胶料G=1.5",
+      "hold_N": 0.0,
+      "final_mm": -0.020089284067431976
+    },
+    {
+      "case": "C",
+      "tag": "stiffness=2500",
+      "hold_N": 0.0,
+      "final_mm": -0.019625020680809097
+    }
+  ],
+  "max_errors": {
+    "substep_positive_normal_error_mJ": 2.9889874673086795e-12,
+    "substep_positive_shear_error_mJ": 4.740493393094911e-16,
+    "substep_positive_back_error_mJ": 1.4220750686489815e-13,
+    "balance_force_N": 1.999999721391532e-09,
+    "balance_moment_Nmm": 3.999999620418748e-08,
+    "sum_abs_balance_error_mJ": 6.262372141342404e-08
+  },
+  "observations_compared": 82,
+  "proposal_differences": [
+    {
+      "test": "T3",
+      "case": "A -3 N 顺",
+      "comparison": "止推反矩峰值 N·m",
+      "reading": 0.0427257710918,
+      "agrees_with_proposal": "否",
+      "evidence": "单插头/双向整圈.csv"
+    },
+    {
+      "test": "T3",
+      "case": "A -3 N 逆",
+      "comparison": "止推反矩峰值 N·m",
+      "reading": 0.0427242512955,
+      "agrees_with_proposal": "否",
+      "evidence": "单插头/双向整圈.csv"
+    },
+    {
+      "test": "T5",
+      "case": "A",
+      "comparison": "60°指令结束时 x 达后止推 mm",
+      "reading": 1.0326324697356668,
+      "agrees_with_proposal": "否",
+      "evidence": "中段/中段摘要.json"
+    },
+    {
+      "test": "T5",
+      "case": "A",
+      "comparison": "前59°含启动的扭矩绝对峰 N·m",
+      "reading": 0.05673781831476543,
+      "agrees_with_proposal": "否",
+      "evidence": "中段/中段摘要.json"
+    },
+    {
+      "test": "T5",
+      "case": "B",
+      "comparison": "60°指令结束时 x 达后止推 mm",
+      "reading": 1.0326324697356668,
+      "agrees_with_proposal": "否",
+      "evidence": "中段/中段摘要.json"
+    },
+    {
+      "test": "T5",
+      "case": "B",
+      "comparison": "前59°含启动的扭矩绝对峰 N·m",
+      "reading": 0.05673781831476543,
+      "agrees_with_proposal": "否",
+      "evidence": "中段/中段摘要.json"
+    },
+    {
+      "test": "T6",
+      "case": "A",
+      "comparison": "旋松行程近停总数",
+      "reading": 2,
+      "agrees_with_proposal": "否",
+      "evidence": "A_同轴.json"
+    },
+    {
+      "test": "T6",
+      "case": "A",
+      "comparison": "其中近停时斜坡有负载",
+      "reading": 2,
+      "agrees_with_proposal": "否",
+      "evidence": "A_同轴.json"
+    },
+    {
+      "test": "T6",
+      "case": "B",
+      "comparison": "旋松行程近停总数",
+      "reading": 2,
+      "agrees_with_proposal": "否",
+      "evidence": "B_同轴.json"
+    },
+    {
+      "test": "T6",
+      "case": "B",
+      "comparison": "其中近停时斜坡有负载",
+      "reading": 2,
+      "agrees_with_proposal": "否",
+      "evidence": "B_同轴.json"
+    },
+    {
+      "test": "T6",
+      "case": "C",
+      "comparison": "其中近停时斜坡有负载",
+      "reading": 2,
+      "agrees_with_proposal": "否",
+      "evidence": "C_同轴.json"
+    },
+    {
+      "test": "T7",
+      "case": "C",
+      "comparison": "前置凸包 的旋紧 / 旋松原始近停",
+      "reading": "5 / 2",
+      "agrees_with_proposal": "否",
+      "evidence": "机构/C_前置凸包.json"
+    }
+  ]
+}

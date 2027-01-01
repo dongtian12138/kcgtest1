@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>螺母转了，本体为什么没动 · J599</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#edf2f4;color:#0f3340;font:15px/1.63 system-ui,'Noto Sans CJK SC','Microsoft YaHei',sans-serif}main{max-width:1160px;margin:0 auto;padding:28px 25px}a{color:#17609a;text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,35px);letter-spacing:-.04em;margin:7px 0}h2{font-size:18px;letter-spacing:-.02em}.gray{color:#516875;font-size:14px}.over{color:#096c5c;font-weight:700;font-size:13px;letter-spacing:.06em}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}button,select,input{cursor:pointer;font:inherit;color:inherit;accent-color:#147b6b}button,select{font-size:13px;border:1px solid #c9d9dd;background:white;padding:7px 12px;border-radius:8px}
+button[aria-pressed=true]{background:#143d50;border-color:#143d50;color:#fff}button:hover{background:#eef7f5}button:disabled,select:disabled{opacity:.6}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.sb{justify-content:space-between}.card{border:1px solid #d8e3e8;background:white;border-radius:15px;padding:21px 24px;min-width:0}nav{margin-top:16px;padding:13px 18px!important}
+.layout{display:grid;grid-template-columns:1.58fr 1fr;gap:14px;margin-top:14px}.right{display:flex;flex-direction:column;gap:15px}
+.unit{display:block;font-size:12px;color:#4e6a79}b,output,strong{font-variant-numeric:tabular-nums}output{font-weight:700;color:#115e8e}#angle{font-size:24px}#range{font-size:clamp(20px,2vw,28px);line-height:1.35;color:#126959}#width{font-size:25px;letter-spacing:-.02em}
+input[type=range]{display:block;margin:8px 0;width:100%;height:20px}
+svg{width:100%;height:auto;overflow:visible;display:block;font-size:13px;user-select:none}
+#chart{touch-action:pan-y;cursor:crosshair;margin:12px 0}
+.lg{margin-bottom:3px;font-size:13px;gap:15px}.lg i{display:inline-block;width:14px;height:4px;vertical-align:4px;margin-right:6px;border-radius:5px}hr{border:0;border-top:1px solid #e1e9ec;width:100%;margin:0}
+.tip{background:#edf8f5;padding:11px 13px;margin-top:auto;border-left:3px solid #0b816a;border-radius:3px;font-size:14px}
+#note{min-height:63px}.sline{font-size:13px;margin-top:8px;color:#5a6e78}.numbers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:14px 0}
+.numbers b{display:block;font-size:23px;line-height:1.4;color:#115f88;margin-bottom:5px}
+.numbers .card{padding:14px 17px;font-size:13px;color:#425f6e}
+.left{display:flex;flex-direction:column;gap:5px}.left .tip{margin-top:auto}
+kbd{border-radius:4px;border:1px solid #d9e1e6;background:white;padding:3px 5px;font-size:12px;white-space:nowrap}
+footer{font-size:13px;color:#536774;margin:14px 0}
+@media(max-width:800px){main{padding:17px 11px}.layout{grid-template-columns:1fr}.card{padding:17px}.right{gap:12px}nav{align-items:flex-start!important;padding:11px!important}.numbers{grid-template-columns:1fr;gap:9px}.numbers b{font-size:20px}#chart{margin:5px 0}.lg{gap:6px 10px}.gray{font-size:13px}button,select{padding:6px 9px}svg{font-size:15px}h2{font-size:17px}}
+</style></head><body><main>
+<header><span class="over">J599 · 第五版　 / 　换向游隙</span><span class="gray">名义几何推算　·　固定插头本体</span></header>
+<h1>螺母转了，本体为什么没动？</h1>
+<p class="gray">从拧紧方向的牙侧和前肩都已贴合处反拧。绿色区域表示本体不动时螺母能到达的位置。拖动角度，再试试沿轴推拉。</p>
+<nav class="card row sb">
+<div class="row"><button id="joined" aria-pressed="true">螺纹已啮合</button><button id="bare" aria-pressed="false">单插头</button></div>
+<div class="row"><label for="depth">起始位置</label><select id="depth"><option value="turn">碰牙后约 200°</option><option value="12.5">本体插深 12.50 mm</option><option value="15.0114">名义止口</option></select>
+<label for="entry">起扣</label><select id="entry"><option value="0">基准</option><option value="120">错开 120°</option><option value="240">错开 240°</option></select></div>
+</nav>
+<div class="layout">
+<section class="card left">
+ <div class="row sb"><h2>反转角与轴向位置</h2><span id="closure" class="over"></span></div>
+ <div class="lg row"><span><i style="background:#bce4d6;height:10px"></i>可达区域</span><span><i style="background:#126796"></i>牙侧边界</span><span><i style="background:#ba652b"></i>后止推边界</span></div>
+ <svg id="chart" viewBox="0 0 582 331" role="img" aria-label="固定本体时的可达位移区间"></svg>
+ <div class="gray" id="note"></div>
+ <div class="tip">同一角度能上下窜多少，看绿色区域的<strong>竖向宽度</strong>。反拧到首次承载前能转多少，看绿色区域能沿<strong>横向</strong>连续走多远。</div>
+</section>
+<section class="card right">
+ <div><div class="row sb"><label for="turn"><b>1　反拧角度</b></label><output id="angle" for="turn"></output></div>
+ <input type="range" id="turn" min="0" max="60" step="any" value="30">
+ <div class="row sb"><button id="zero">起点</button><button id="flank">换完牙侧</button><button id="middle">中间</button><button id="end">碰到后挡</button></div></div>
+ <hr>
+ <div><div class="row sb"><label for="axial"><b>2　固定角度，推拉螺母</b></label></div>
+ <svg id="rod" viewBox="0 0 340 80" aria-label="螺母位移标尺"></svg>
+ <input type="range" id="axial" min="0" max="1" value="0" step="0.001">
+ <div class="row sb"><button id="push">向前推</button><output id="current" for="axial"></output><button id="pull">向后拉</button></div></div>
+ <hr>
+ <div><div class="gray">此角度能到达的位置</div><output id="range"></output><p>剩余纯轴向窜量 <strong id="width"></strong> mm</p></div>
+ <div class="gray" id="caption"></div>
+</section></div>
+<div class="numbers">
+ <div class="card"><b id="n1"></b>切换承力牙侧，按名义中径差折算。这段角度可以只换边，螺母还没开始明显后退。</div>
+ <div class="card"><b id="n2"></b>沿螺纹走完平面处的螺母游隙。螺母沿轴运动，插头本体可以暂时留在原处。</div>
+ <div class="card"><b id="n3"></b>用两段未舍入的角度相加。遇到后坡时会提前传力。若本体也能移动，实际转角还能改变。</div>
+</div>
+<footer>插座固定。电缆端为后，螺母相对本体后移记为 x。忽略预紧、弹性压入、惯性和摩擦，仅展示刚体几何边界。实际中段反拧还要克服起动阻力。自由状态能有微弱回弹，不代表有较大的常驻预紧。</footer>
+</main><script>
+const p={"b": 0.19064105888641322, "D": 15.0114, "play": 1.05, "tight": 161.8076951545867, "height": 0.25, "blend": 3.0, "top": 0.4493786628477045, "slope": 0.1, "phase": 37.641683508261, "lead": 7.62};
+const $=k=>document.getElementById(k),put=(id,t)=>$(id).textContent=t;
+let alone=false,fn=p.lead/360,first=p.b/fn,total=first+p.play/fn,start=0,last=0,limit,rate=0;
+const x=v=>54+v*502/limit,y=v=>276-v*207,fmt=(v,n=2)=>(v<5e-10?0:v).toFixed(n);
+function cam(a){
+ const d=Math.abs(((a+p.phase+45)%90+90)%90-45);
+ const c=Math.max(0,d-p.top),drop=c<=p.blend?p.slope*c*c/(2*p.blend):p.slope*(c-p.blend/2);
+ return Math.max(0,p.height-drop)
+}
+function aBounds(v){const h=p.play-cam(start-v),lo=alone?0:Math.max(0,v*fn-p.b),hi=alone?h:Math.min(v*fn,h);return [lo,Math.max(lo,hi),h]}
+function close(){
+ if(alone)return 360;
+ let left=0,right=total;
+ for(let i=1;i<=1800;i++){let a=total*i/1800,[lo,hi,cap]=aBounds(a);if(lo>=cap-1e-12){right=a;break}left=a}
+ for(let i=0;i<42;i++){let z=(left+right)/2;let [lo,hi,cap]=aBounds(z);if(lo>=cap)right=z;else left=z}
+ return Math.min(total,(left+right)/2)
+}
+function line(x1,y1,x2,y2,c,w=1,pattern=''){return '<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+pattern+'"/>'}
+function text(x,y,s,c='#5b7280',pos='middle',sz=13){return '<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+sz+'" text-anchor="'+pos+'">'+s+'</text>'}
+function sPath(pts,color,fill,w){return '<path d="M'+pts.map(a=>a.join(',')).join(' L')+'" fill="'+fill+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linejoin="round"/>'}
+function render(){
+ const v=Math.min(last,+$('turn').value),[lo,hi,h]=aBounds(v),rem=hi-lo,val=lo+rem*rate;
+ put('angle',fmt(v)+'°');put('current','后移 '+fmt(val,3)+' mm');put('range',fmt(lo,3)+' – '+fmt(hi,3)+' mm');put('width',fmt(rem,3));
+ for(const k of ['axial','push','pull'])$(k).disabled=rem<1e-8;
+ let a=text(7,17,'螺母相对本体后移 x（mm）','#506978','start',14);
+ for(let i=0;i<=5;i++){a+=line(54,y(i/5),556,y(i/5),'#dce7e9');a+=text(45,y(i/5)+4,(i/5).toFixed(1),'#536c77','end')}
+ for(let j=0;j<=limit;j+=alone?60:10){
+    a+=line(x(j),32,x(j),276,'#e4edef');a+=text(x(j),296,j+'°')
+ }
+ a+=text(301,324,'反转角度','#4c6471','middle',14);
+ let camPts=[],up=[],low=[];
+ for(let j=0;j<=900;j++){let phi=j*limit/900;camPts.push([x(phi),y(aBounds(phi)[2])]);let u=j*last/900,[l,r]=aBounds(u);low.push([x(u),y(l)]);up.push([x(u),y(r)])}
+ a+=sPath([...low,...up.slice().reverse()],'none','#bce4d6',0);
+ if(!alone){
+   a+=sPath(low,'#126796','none',2)+sPath(up,'#126796','none',2);
+   a+=line(x(last),25,x(last),276,'#b56d34',1.3,'4 4');
+   a+=text(x(last)-7,41,'碰到后挡 '+fmt(last)+'°','#995527','end',14)
+ }
+ a+=sPath(camPts,'#b9632b','none',2.25);
+ a+=line(x(v),48,x(v),276,'#315361',1.5,'3 5');
+ a+=line(x(v),y(lo),x(v),y(hi),'#0e7160',5);
+ a+='<circle cx="'+x(v)+'" cy="'+y(val)+'" r="6" fill="#076e5f" stroke="white" stroke-width="2"/>';
+ $('chart').innerHTML=a;
+ const r=t=>19+302*t/1.05;
+ let b=line(19,37,321,37,'#dce6eb',11)+line(r(lo),37,r(hi),37,'#78c6b2',11);
+ b+=line(r(h),21,r(h),52,'#bc6e36',2);
+ b+=line(r(val),23,r(val),51,'#144960',4);
+ b+=text(19,70,'前肩 0','#567385','start',12)+text(321,70,'后挡 1.05 mm','#567385','end',12);
+ b+=text(Math.max(32,Math.min(300,r(val))),15,fmt(val,3),'#144960','middle',13);
+ $('rod').innerHTML=b;
+ put('closure',alone?'每圈四个凸起':'碰到后挡 '+fmt(last)+'°');
+ put('note',alone?'撤去插座后，牙侧约束消失。螺母沿轴能走多远取决于当前后挡高度。后坡顶的可用行程约 0.80 mm，平面处约 1.05 mm。':last<total-.005?'这个起扣下，反拧途中会提前压到后坡。之后若还要旋转，需要抬动本体、压缩接触面或改变载荷。':'该起扣可以先换牙侧，再沿导程后移直至后挡。反拧角大，不代表在同一个角度仍能上下窜满 1 mm。')
+ put('caption',alone?'单插头可继续转动。把角度移到凸起附近，观察标尺的橙色后挡向前移动。':rem<1e-8?(v<.001?'在前肩和拧紧牙侧同时贴合的起点，轴向很难晃动。':'已碰到后止推。螺纹与后挡一起限制了螺母的轴向运动。'):'保持插头本体和插座不动。若手上感到更大的轴向窜量，可能还伴有回转、本体微动、结构弹性或更大的实际牙隙。')
+ document.body.dataset.first=last;document.body.dataset.play=rem
+}
+function setup(free=false){
+ alone=free;limit=alone?360:60;
+ $('joined').setAttribute('aria-pressed',String(!alone));$('bare').setAttribute('aria-pressed',String(alone));$('flank').hidden=alone;
+ for(const k of ['depth','entry'])$(k).disabled=alone;
+ let d=$('depth').value;
+ start=alone?0:(d==='turn'?p.tight-160:p.tight+(Number(d)-p.D)/fn)+Number($('entry').value);
+ last=close();$('turn').max=last;$('turn').value=alone?0:30;
+ put('end',alone?'一圈':'碰到后挡');put('middle',alone?'转到坡顶':'中间');
+ setRate(0)
+}
+function setRate(f){rate=f;$('axial').value=f;render()}
+$('joined').onclick=()=>setup(false);$('bare').onclick=()=>setup(true);
+for(const i of ['entry','depth'])$(i).onchange=()=>setup(false);
+$('axial').oninput=()=>setRate(+$('axial').value);
+$('turn').oninput=()=>render();$('push').onclick=()=>setRate(0);$('pull').onclick=()=>setRate(1);
+for(const i of ['zero','flank','middle','end'])$(i).onclick=()=>{$('turn').value={zero:0,flank:first,middle:alone?p.phase:last*.5,end:last}[i];render()};
+function pick(e){let rc=$('chart').getBoundingClientRect();$('turn').value=Math.max(0,Math.min(last,((e.clientX-rc.left)*582/rc.width-54)*limit/502));render()}
+$('chart').onpointerdown=e=>{$('chart').setPointerCapture(e.pointerId);pick(e)};
+$('chart').onpointermove=e=>{if($('chart').hasPointerCapture(e.pointerId))pick(e)};
+put('n1',fmt(p.b,4)+' mm　≈ '+fmt(first)+'°');put('n2',fmt(p.play)+' mm　≈ '+fmt(p.play/fn)+'°');put('n3',fmt(total)+'°');
+setup(false)
+</script></body></html>

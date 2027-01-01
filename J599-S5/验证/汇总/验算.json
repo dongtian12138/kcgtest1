@@ -1,0 +1,352 @@
+{
+  "version": "苏州闽航 J599 第5版",
+  "model": "J599-S5.0",
+  "sample": "A",
+  "qualification": false,
+  "policy_verified": false,
+  "all_proposal_values_match": false,
+  "scope": "Local model review. Passing internal consistency checks does not certify material values or assembly on a robot.",
+  "tests": [
+    {
+      "id": "T1",
+      "criterion": "装入及压入正反检具",
+      "reading": "149 组无交叠，10 组压入有响应。另有 20 组接口实体布尔。",
+      "agreement": "符合",
+      "evidence": "几何/交付核查.json"
+    },
+    {
+      "id": "T1",
+      "criterion": "内牙越前肩全程至少 0.14 mm",
+      "reading": "0.1244 mm。附件同时指定的两处半径之差小于建议下限。",
+      "agreement": "有差异",
+      "evidence": "几何/装拆尺寸链.csv"
+    },
+    {
+      "id": "T2",
+      "criterion": "单插头 0 N，顺 / 逆近停",
+      "reading": "0 / 0 次。驱动峰 0.00000、接触反矩峰 0.00000 N·m。",
+      "agreement": "符合",
+      "evidence": "同轴/单插头/双向整圈.csv"
+    },
+    {
+      "id": "T3",
+      "criterion": "单插头 5 N，顺 / 逆近停",
+      "reading": "0 / 0 次。驱动峰 0.00976、接触反矩峰 0.00976 N·m。",
+      "agreement": "符合",
+      "evidence": "同轴/单插头/双向整圈.csv"
+    },
+    {
+      "id": "T3",
+      "criterion": "单插头 -3 N，顺 / 逆近停",
+      "reading": "0 / 0 次。驱动峰 0.02885、接触反矩峰 0.04273 N·m。",
+      "agreement": "符合",
+      "evidence": "同轴/单插头/双向整圈.csv"
+    },
+    {
+      "id": "T3",
+      "criterion": "轻拉峰值小于 0.04 N·m",
+      "reading": "同轴驱动峰符合，接触反矩瞬时峰较大。",
+      "agreement": "有差异",
+      "evidence": "同轴/单插头/双向整圈.csv"
+    },
+    {
+      "id": "T4",
+      "criterion": "单插头 -25 N，顺 / 逆近停",
+      "reading": "4 / 4 次。驱动峰 0.23707、接触反矩峰 0.23564 N·m。",
+      "agreement": "符合",
+      "evidence": "同轴/单插头/双向整圈.csv"
+    },
+    {
+      "id": "T5",
+      "criterion": "A 在 12.5 mm 处反拧 60°",
+      "reading": "螺母退 1.0788 mm，本体退 0.0460 mm，x 到 1.0326 mm。含启动的前 59° 扭矩峰 0.0567 N·m。",
+      "agreement": "有差异",
+      "evidence": "同轴/中段/换向.csv"
+    },
+    {
+      "id": "T5",
+      "criterion": "B 在 12.5 mm 处反拧 60°",
+      "reading": "螺母退 1.0788 mm，本体退 0.0460 mm，x 到 1.0326 mm。含启动的前 59° 扭矩峰 0.0567 N·m。",
+      "agreement": "有差异",
+      "evidence": "同轴/中段/换向.csv"
+    },
+    {
+      "id": "T5",
+      "criterion": "另一工况，约 200° 脉冲后持续 10 s",
+      "reading": "螺母转 61.185°，退 1.1047 mm，本体退 0.0544 mm。",
+      "agreement": "证据边界",
+      "evidence": "三维换向/实牙换向.json"
+    },
+    {
+      "id": "T6",
+      "criterion": "同轴主配置四档时间步",
+      "reading": "共 12 条名义记录。旋入、保持和退出按原始指标复核。",
+      "agreement": "符合",
+      "evidence": "同轴/步长/整程.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "A 配接反向受载坡",
+      "reading": "三维 105.82 / 195.82 / 285.82°。按同一坡合并重复触点。",
+      "agreement": "符合",
+      "evidence": "三维/三维后坡.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "A 严格低速判据与次数",
+      "reading": "同轴 2 次，三维 3 次，三维有 3 段和坡重叠。",
+      "agreement": "有差异",
+      "evidence": "三维/近停计数.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "A 卸驱保持与端面退出",
+      "reading": "2 s 最低止口 199.53 N。中心越口时仍有边缘未过平面。按原驱动走完余程，两件分离。",
+      "agreement": "符合",
+      "evidence": "退出/端面与退出.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "A 脱牙与完全退出角位",
+      "reading": "同轴末次有载 322.87°，全相位清牙 330.52°。不把建议的 346° 设为硬截止。",
+      "agreement": "证据边界",
+      "evidence": "同轴/A_同轴.json"
+    },
+    {
+      "id": "T6",
+      "criterion": "B 配接反向受载坡",
+      "reading": "三维 105.79 / 195.81 / 285.79°。按同一坡合并重复触点。",
+      "agreement": "符合",
+      "evidence": "三维/三维后坡.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "B 严格低速判据与次数",
+      "reading": "同轴 2 次，三维 3 次，三维有 3 段和坡重叠。",
+      "agreement": "有差异",
+      "evidence": "三维/近停计数.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "B 卸驱保持与端面退出",
+      "reading": "2 s 最低止口 121.58 N。中心越口时仍有边缘未过平面。按原驱动走完余程，两件分离。",
+      "agreement": "符合",
+      "evidence": "退出/端面与退出.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "B 脱牙与完全退出角位",
+      "reading": "同轴末次有载 322.84°，全相位清牙 330.50°。不把建议的 346° 设为硬截止。",
+      "agreement": "证据边界",
+      "evidence": "同轴/B_同轴.json"
+    },
+    {
+      "id": "T6",
+      "criterion": "C 配接反向受载坡",
+      "reading": "三维 105.40 / 195.42 / 285.80°。按同一坡合并重复触点。",
+      "agreement": "符合",
+      "evidence": "三维/三维后坡.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "C 严格低速判据与次数",
+      "reading": "同轴 3 次，三维 5 次，三维有 3 段和坡重叠。",
+      "agreement": "有差异",
+      "evidence": "三维/近停计数.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "C 卸驱保持与端面退出",
+      "reading": "2 s 最低止口 117.53 N。中心越口时仍有边缘未过平面。按原驱动走完余程，仍有接触。",
+      "agreement": "有差异",
+      "evidence": "退出/端面与退出.csv"
+    },
+    {
+      "id": "T6",
+      "criterion": "C 脱牙与完全退出角位",
+      "reading": "同轴末次有载 322.84°，全相位清牙 331.56°。不把建议的 346° 设为硬截止。",
+      "agreement": "证据边界",
+      "evidence": "同轴/C_同轴.json"
+    },
+    {
+      "id": "T6",
+      "criterion": "粗步长与主步长比较",
+      "reading": "不同时间步下逐条保留端面、接触力与倾角。",
+      "agreement": "有差异",
+      "evidence": "退出/端面与退出.csv"
+    },
+    {
+      "id": "T7",
+      "criterion": "后平面，正 / 反近停",
+      "reading": "A 0 / 0，B 0 / 0，C 0 / 0",
+      "agreement": "符合",
+      "evidence": "同轴/机构/机构.csv"
+    },
+    {
+      "id": "T7",
+      "criterion": "前置凸包，正 / 反近停",
+      "reading": "A 3 / 0，B 3 / 0，C 5 / 2",
+      "agreement": "有差异",
+      "evidence": "同轴/机构/机构.csv"
+    },
+    {
+      "id": "T7",
+      "criterion": "三等分，正 / 反近停",
+      "reading": "A 0 / 2，B 0 / 1，C 0 / 2",
+      "agreement": "证据边界",
+      "evidence": "同轴/机构/机构.csv"
+    },
+    {
+      "id": "T7",
+      "criterion": "第三版预紧复现",
+      "reading": "旧零位 7.58 N，中段实算相对位移 0.1963 mm。静态平衡值不直接代表动态窜量。",
+      "agreement": "证据边界",
+      "evidence": "同轴/历史/S3复跑.csv"
+    },
+    {
+      "id": "T8",
+      "criterion": "CAD 体积、显示网格与动画回读",
+      "reading": "三版 STEP 与 FreeCAD 按实体核对，Blender 按 GLB 核对。每版另查 6 帧。",
+      "agreement": "符合",
+      "evidence": "几何/格式比较.csv"
+    },
+    {
+      "id": "T8",
+      "criterion": "三角网与解析实体体积差小于 1 ppm",
+      "reading": "A/B/C 分别为 19.9 / 64.7 / 83.8 ppm。",
+      "agreement": "有差异",
+      "evidence": "几何/格式比较.csv"
+    },
+    {
+      "id": "T8",
+      "criterion": "黑尾环和接触几何随动",
+      "reading": "逐版核对 424 块随动表面和 21 个位姿。黑尾环占转动惯量增量约 0.276 kg·mm²。",
+      "agreement": "符合",
+      "evidence": "抓持/装配表面.json"
+    }
+  ],
+  "cases": [
+    {
+      "case": "A",
+      "plug_g": 56.673097403118945,
+      "receptacle_g": 56.662842406732636,
+      "active_pairs": 0,
+      "force_gauge_N": 187.24338008601558,
+      "equivalent_Nm": 1.1226582725200966,
+      "coax_before_stop_Nm": 1.1213832888147932,
+      "spatial_before_stop_Nm": 1.143354072569847,
+      "spatial_postload_Nm": 2.3098833854661365,
+      "release_peak_Nm": 1.3496069747108095,
+      "hold_230ms_N": 199.71478354463505,
+      "hold_2s_N": 199.53008217986158,
+      "limit150_stop_window_N": 63.22602452922438,
+      "limit150_max_depth_mm": 15.011821590519475,
+      "limit150_held": true,
+      "turning_ramps": 0,
+      "unwinding_ramps": 3,
+      "unwind_lows": 3,
+      "low_on_ramp": 3,
+      "loaded_deg": "105.82 / 195.82 / 285.82",
+      "peak_Nm": "0.27 / 0.27 / 0.23",
+      "near_stop_ms": "17.58 / 17.97 / 13.54",
+      "exit_datum": true,
+      "exit_clear": "False",
+      "exit_after_extra": "True",
+      "original_tail_clear": true
+    },
+    {
+      "case": "B",
+      "plug_g": 56.673097403118945,
+      "receptacle_g": 79.23395885942922,
+      "active_pairs": 0,
+      "force_gauge_N": 264.97123274520885,
+      "equivalent_Nm": 1.5886924615684912,
+      "coax_before_stop_Nm": 1.58792104948615,
+      "spatial_before_stop_Nm": 1.6039238476825333,
+      "spatial_postload_Nm": 2.311432067131798,
+      "release_peak_Nm": 1.1766996716106697,
+      "hold_230ms_N": 121.76370096357896,
+      "hold_2s_N": 121.5798446262478,
+      "limit150_stop_window_N": 0.0,
+      "limit150_max_depth_mm": 15.002814241636758,
+      "limit150_held": false,
+      "turning_ramps": 0,
+      "unwinding_ramps": 3,
+      "unwind_lows": 3,
+      "low_on_ramp": 3,
+      "loaded_deg": "105.79 / 195.81 / 285.79",
+      "peak_Nm": "0.27 / 0.27 / 0.23",
+      "near_stop_ms": "17.84 / 18.10 / 11.72",
+      "exit_datum": true,
+      "exit_clear": "False",
+      "exit_after_extra": "True",
+      "original_tail_clear": true
+    },
+    {
+      "case": "C",
+      "plug_g": 65.94635788189017,
+      "receptacle_g": 79.23395885942922,
+      "active_pairs": 128,
+      "force_gauge_N": 277.0393810722588,
+      "equivalent_Nm": 1.6610496607770202,
+      "coax_before_stop_Nm": 1.659990221176985,
+      "spatial_before_stop_Nm": 1.6759774118032975,
+      "spatial_postload_Nm": 2.3109713029279324,
+      "release_peak_Nm": 1.2076602672362107,
+      "hold_230ms_N": 117.73358460478192,
+      "hold_2s_N": 117.53138953860699,
+      "limit150_stop_window_N": 0.0,
+      "limit150_max_depth_mm": 14.972939237673714,
+      "limit150_held": false,
+      "turning_ramps": 0,
+      "unwinding_ramps": 3,
+      "unwind_lows": 5,
+      "low_on_ramp": 3,
+      "loaded_deg": "105.40 / 195.42 / 285.80",
+      "peak_Nm": "1.21 / 1.03 / 0.23",
+      "near_stop_ms": "79.04 / 57.42 / 12.63",
+      "exit_datum": true,
+      "exit_clear": "False",
+      "exit_after_extra": "False",
+      "original_tail_clear": false
+    }
+  ],
+  "formats": [
+    {
+      "case": "A",
+      "solids": 441,
+      "glb_instances": 406,
+      "step_reference": 9.504625975154113e-10,
+      "fc_reference": 4.956792754029493e-10,
+      "glb_tessellated_reference": -1.1958544487988831e-08,
+      "glb_step": -1.9919350411568004e-05,
+      "blender_glb": 0.0,
+      "blender_checked_frames": 6,
+      "cross_format_at_1ppm": false
+    },
+    {
+      "case": "B",
+      "solids": 953,
+      "glb_instances": 790,
+      "step_reference": 9.038372272840434e-10,
+      "fc_reference": 4.713454071492151e-10,
+      "glb_tessellated_reference": -1.0789104165631613e-08,
+      "glb_step": -6.467705806967317e-05,
+      "blender_glb": 0.0,
+      "blender_checked_frames": 6,
+      "cross_format_at_1ppm": false
+    },
+    {
+      "case": "C",
+      "solids": 1081,
+      "glb_instances": 918,
+      "step_reference": 7.632487974973401e-10,
+      "fc_reference": 3.392517378131288e-10,
+      "glb_tessellated_reference": -8.10548639318398e-09,
+      "glb_step": -8.380478225034071e-05,
+      "blender_glb": 0.0,
+      "blender_checked_frames": 6,
+      "cross_format_at_1ppm": false
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "measurement": "从回读实体沿轴向与表面求交。圆顶对斜面的支持函数对径向取最不利值。另以实体布尔验证两侧。",
+  "model": "理想坡面在半径 r 处按角度线性升程。随动件为沿局部 X 的圆柱顶，抬高量为 max_y[h(u−atan(y/x)) + √(ρ²−y²) − ρ]。",
+  "support_first_x_mm": 19.55,
+  "cad_samples": 7548,
+  "cad_profile_error_max_mm": 1.4988033036900106e-10,
+  "arc_asymmetry_max_mm": 7.140954494389007e-13,
+  "ideal_lift_mm": 0.25,
+  "arc_radius_mm": 0.055,
+  "arc_max_difference_mm": 0.0023133719895005456,
+  "percent_of_lift": 0.9253487958002182,
+  "entry_advance_deg": 0.023133719895005456,
+  "ideal_flat_range_deg": 85.0,
+  "arc_flat_range_deg": 84.95373256020999,
+  "unguarded_cycle_events": [
+    {
+      "direction": "CCW",
+      "order": 1,
+      "arc_entry_from_tight_deg": 14.976866280104995,
+      "ideal_entry_from_tight_deg": 15.0,
+      "crest_from_tight_deg": 17.5,
+      "arc_exit_from_tight_deg": 20.023133719895007,
+      "contact_limit_mm": 0.8
+    },
+    {
+      "direction": "CCW",
+      "order": 2,
+      "arc_entry_from_tight_deg": 104.976866280105,
+      "ideal_entry_from_tight_deg": 105.0,
+      "crest_from_tight_deg": 107.5,
+      "arc_exit_from_tight_deg": 110.023133719895,
+      "contact_limit_mm": 0.8
+    },
+    {
+      "direction": "CCW",
+      "order": 3,
+      "arc_entry_from_tight_deg": 194.97686628010499,
+      "ideal_entry_from_tight_deg": 195.0,
+      "crest_from_tight_deg": 197.5,
+      "arc_exit_from_tight_deg": 200.02313371989501,
+      "contact_limit_mm": 0.8
+    },
+    {
+      "direction": "CCW",
+      "order": 4,
+      "arc_entry_from_tight_deg": 284.976866280105,
+      "ideal_entry_from_tight_deg": 285.0,
+      "crest_from_tight_deg": 287.5,
+      "arc_exit_from_tight_deg": 290.023133719895,
+      "contact_limit_mm": 0.8
+    },
+    {
+      "direction": "CW",
+      "order": 1,
+      "arc_entry_from_tight_deg": 69.976866280105,
+      "ideal_entry_from_tight_deg": 70.0,
+      "crest_from_tight_deg": 72.5,
+      "arc_exit_from_tight_deg": 75.023133719895,
+      "contact_limit_mm": 0.8
+    },
+    {
+      "direction": "CW",
+      "order": 2,
+      "arc_entry_from_tight_deg": 159.97686628010499,
+      "ideal_entry_from_tight_deg": 160.0,
+      "crest_from_tight_deg": 162.5,
+      "arc_exit_from_tight_deg": 165.02313371989501,
+      "contact_limit_mm": 0.8
+    },
+    {
+      "direction": "CW",
+      "order": 3,
+      "arc_entry_from_tight_deg": 249.97686628010499,
+      "ideal_entry_from_tight_deg": 250.0,
+      "crest_from_tight_deg": 252.5,
+      "arc_exit_from_tight_deg": 255.02313371989501,
+      "contact_limit_mm": 0.8
+    },
+    {
+      "direction": "CW",
+      "order": 4,
+      "arc_entry_from_tight_deg": 339.976866280105,
+      "ideal_entry_from_tight_deg": 340.0,
+      "crest_from_tight_deg": 342.5,
+      "arc_exit_from_tight_deg": 345.023133719895,
+      "contact_limit_mm": 0.8
+    }
+  ],
+  "tip_radius_sensitivity": [
+    {
+      "tip_radius_mm": 0.03,
+      "maximum_gap_delta_um": 1.2618396294838963,
+      "entry_shift_deg": 0.012618396294838963,
+      "percent_of_lift": 0.5047358517935585
+    },
+    {
+      "tip_radius_mm": 0.055,
+      "maximum_gap_delta_um": 2.3133719895005456,
+      "entry_shift_deg": 0.023133719895005456,
+      "percent_of_lift": 0.9253487958002182
+    },
+    {
+      "tip_radius_mm": 0.08,
+      "maximum_gap_delta_um": 3.36490317677951,
+      "entry_shift_deg": 0.0336490317677951,
+      "percent_of_lift": 1.345961270711804
+    },
+    {
+      "tip_radius_mm": 0.11,
+      "maximum_gap_delta_um": 4.626738302960232,
+      "entry_shift_deg": 0.046267383029602316,
+      "percent_of_lift": 1.8506953211840926
+    },
+    {
+      "tip_radius_mm": 0.15,
+      "maximum_gap_delta_um": 6.3091797248704395,
+      "entry_shift_deg": 0.0630917972487044,
+      "percent_of_lift": 2.523671889948176
+    }
+  ],
+  "qualification": "从紧端绕满圈的几何位置。空程与脱牙裁切及是否产生扭矩峰由台架判定。半径 20.4 mm 是总反力简化半径，初始线接触偏向内缘。"
+}
