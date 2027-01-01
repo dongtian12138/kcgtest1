@@ -35,6 +35,21 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('sector_load','ready_load'):
+        from 承力行程 import gate
+        return gate(variant('clear_lift',s))
+    if mode=='clear_lift':
+        from 松力先抬 import early
+        return early(variant('guided_unload',s))
+    if mode=='guided_unload':
+        from 松力先抬 import synchronized
+        return synchronized(variant('paired_window',s))
+    if mode in ('paired_view','paired_window'):
+        from 终检视角 import select
+        return select(variant('confirmed_seal' if mode=='paired_view' else 'rim_reserve',s))
+    if mode=='rim_reserve':
+        from 载荷恢复 import tactile
+        return tactile(variant('settled_share',s))
     if mode=='settled_share':
         from 载荷恢复 import settle
         return settle(variant('confirmed_seal',s))

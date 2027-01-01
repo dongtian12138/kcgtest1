@@ -30,7 +30,7 @@ a.button,button,select{font:inherit;border-radius:7px;background:white;color:inh
 const data=@BUNDLE@;
 const el=id=>document.getElementById(id),vs=data.profiles.slice().reverse(),rs=data.records;
 const titles={pass:'通过',failed:'未通过',abort:'求解中止',none:'未运行',wait:'待复核',hold:'保持待核'};
-const modeNames={confirmed_seal:'复测口沿后按扭矩调压',settled_share:'腕矩回升后复核三指承载',pulse_speed:'末端测功',power_hold:'测功后卸力',capture_once:'起扣交接',acquired:'进给确认',neutral:'卸握回弹控制',continuous_drive:'受力后连续旋进',monotone_stop:'三指载荷转移与腕部卸力',phase_grid:'按承载状态选位与测功',indexed_seal:'双相机观测外环与力觉换抓',seal_mode:'根据触测区分旋进与密封压缩',locating_load:'轻载寻找共同承力位置',flank_span:'按持续承载角换抓',flank_return:'按持续承载角重新落指'};
+const modeNames={paired_window:'带载复测与主动选择观测角',paired_view:'触测复核与主动选择观测角',confirmed_seal:'复测口沿后按扭矩调压',settled_share:'腕矩回升后复核三指承载',pulse_speed:'末端测功',power_hold:'测功后卸力',capture_once:'起扣交接',acquired:'进给确认',neutral:'卸握回弹控制',continuous_drive:'受力后连续旋进',monotone_stop:'三指载荷转移与腕部卸力',phase_grid:'按承载状态选位与测功',indexed_seal:'双相机观测外环与力觉换抓',seal_mode:'根据触测区分旋进与密封压缩',locating_load:'轻载寻找共同承力位置',flank_span:'按持续承载角换抓',flank_return:'按持续承载角重新落指'};
 const first=vs.find(p=>rs.some(r=>r.v===p.version&&r.group<5&&r.i%2===1&&r.state!=='none'));
 let current=(first||vs[0]).version,noise=0,scope=0,id='';
 const rows=v=>rs.filter(x=>x.v===v&&(x.group>=5)===Boolean(scope)&&(x.i%2===0)===Boolean(noise));

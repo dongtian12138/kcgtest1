@@ -21,8 +21,12 @@ def collect():
         runview=view/v
         if not list((home/'记录').glob('C_L??/登记.json')):continue
         index=home/'同版整程.json'
-        if not index.exists() or any(not (x.parent/'整程.json').exists()or x.stat().st_mtime_ns>index.stat().st_mtime_ns
-                                     for x in (home/'记录').glob('C_L??/登记.json')):
+        # The hold receipt and diagnostics arrive after initial
+        # registration. Checking only the registration timestamp would
+        # leave a previous 3-second result visible after a verified minute.
+        ledgers=('登记.json','整程.json','环境核对.json','指力口径.json','撤手观测.json','求解中止.json','保持60秒.json')
+        if not index.exists() or any(q.stat().st_mtime_ns>index.stat().st_mtime_ns
+                  for f in (home/'记录').glob('C_L??') for q in (f/k for k in ledgers) if q.is_file()):
             import contextlib
             with contextlib.redirect_stdout(io.StringIO()):stats(v)
         raw=read(index)

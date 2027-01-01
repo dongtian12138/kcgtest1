@@ -15,7 +15,7 @@ a{color:#155f90;text-decoration:none}a:hover{text-decoration:underline}button,se
 <aside><h2>游标读数</h2><b class="time" id="clock"></b><div id="now"></div><div class="grid"><h2>定位到单指真峰</h2><div class="jumps" id="jump"></div></div><p class="sub" id="means"></p><div class="grid"><h2>本抓之后</h2><div id="review" class="sub"></div></div></aside>
 </div>
 <section><h2>读数口径</h2><p class="sub">接触区以 7680 Hz 求解。每 32 步为一窗，末窗可以更短。力曲线取每指窗内合力最大值，传矩取同窗平均值。浅灰虚线为 30 N 参考，保护逻辑另用带噪声及滤波的估计值。止口初触和保护事件在对应时刻标注。</p>
-<p class="sub">腕转为编码器读数，螺套转角相对于插头本体，两者之差还受弹性变形与本体运动影响。测功使用另一次腕部运动，不能从图上的螺套传矩积分直接推得。保持需要完成后续检查、开手、撤离和 3 秒无手接触。</p>
+<p class="sub">腕转为编码器读数，螺套转角相对于插头本体，两者之差还受弹性变形与本体运动影响。测功使用另一次腕部运动，不能从图上的螺套传矩积分直接推得。本抓保持要求后续测功、开手、撤离和 3 秒无手接触。整段有法兰或手与线束干涉时剔除。</p>
 <div class="links"><small id="method"></small><a id="original">查看对应试段摘要 ↗</a></div></section>
 </main><script>
 const records=@SIGNAL@;
@@ -51,7 +51,7 @@ get('metrics').innerHTML=[['本次正旋单指峰值',num(Math.max(...a.high))+'
 get('jump').innerHTML=a.high.map((v,k)=>'<button data-k="'+k+'" style="color:'+col[k]+'">F'+(k+1)+' · '+num(v,2)+'</button>').join('')
 get('means').textContent='三指 100 ms 均值峰依次为 '+a.span.map(x=>num(x)).join('、')+' N。'
 const z=a.proof,more=!z?'本段没有完整的测功记录。':Number(z.challenge_n)===600?'腕部测功 '+num(+z.actual_work_J*1000)+' mJ，要求超过 '+num(+z.required_J*1000)+' mJ。':'本抓未完成 600 包测功。'
-get('review').textContent='含前后动作的整段峰值 '+num(a.segment_peak)+' N。'+more+(a.closure?'撤手后 3 秒最低止口力 '+num(a.hold)+' N。':'')
+get('review').textContent='整段手指对插头合力峰值 '+num(a.segment_peak)+' N。'+more+(a.fixture_steps?'法兰接触 '+a.fixture_steps+' 步，计入法兰后峰值 '+num(Math.max(...a.segment_plug_fixture_peak_N))+' N。':'')+(a.closure?'撤手后 3 秒最低止口力 '+num(a.hold)+' N。':'')
 get('method').innerHTML=a.task+'　动作 '+a.index+'　<code>'+a.method+' · 控制组合 '+a.controller.slice(0,12)+'</code>'
 get('original').href=encodeURI(a.source);get('cursor').max=n-1
 active=Math.floor(a.peak_time[a.high.indexOf(Math.max(...a.high))]*240-1e-6);layout()}

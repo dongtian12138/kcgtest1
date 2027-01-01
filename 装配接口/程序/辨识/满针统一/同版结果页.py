@@ -57,11 +57,18 @@ def page(v):
             assert e['field']['height_m']==400000
             brief=f"400 km 轨道旋转参考系，基座模拟扰动均方根 {e['field']['base_rms_micro_g']:.2f} μg"
         else:brief=f"地面工位，线束竖直加速度 {e['harness_gravity_m_s2']:.2f} m/s²"
-        out.append(f"- [{t}](记录/{t}/环境核对.json) 采用 {brief}。线束峰值 {x['cable_peak_N']:.3f} N。")
+        out.append(f"- [{t}](记录/{t}/环境核对.json)采用{brief}。线束峰值 {x['cable_peak_N']:.3f} N。")
         if x['short']:
             depart=read(f/'撤手观测.json');a,=x['eligibility']
             out.append(f"  - 实际交接深度 {z['handoff']:.3f} mm，环净转 {z['angle_deg']:.2f}°。终检[实测做功](记录/{t}/控制标尺.json) {a['work']*1000:.2f} mJ，要求超过 {a['required']*1000:.2f} mJ。")
             out.append(f"  - [撤手](记录/{t}/撤手观测.json)指令 {depart['command_mm']:.1f} mm，观测窗最小位移 {depart['minimum_mm']:.1f} mm。最后 3 秒手指接触 {z['hold']['hand_contact_steps']} 步。")
+            if (f/'卸力法兰.json').is_file():
+                side=read(f/'卸力法兰.json')
+                assert side['official']==sha(f/'整程.json') and side['case']==t
+                final,=[y for y in side['rows']if y['final']]
+                margin=min(final['signed_min_mm'])
+                label='至少 1.00' if margin>=1 else f'{margin:.4f}'
+                out.append(f"  - [最终卸力窗口](记录/{t}/卸力法兰.json)内，指尖等部件与有限法兰的最小间距为{label} mm。整次记录的法兰接触条目数为 {z['fixture_count']}。")
             if x['hold']is not None:
                 a=read(f/'保持60秒.json');y=a['summary']
                 out.append(f"  - [离手观察](记录/{t}/保持60秒.json)回读 {a['matched']:,} 个重叠步。60 秒共 {y['total']:,} 步，异常 {y['bad_steps']} 步，牙面法向力合计最低 {y['low_thread_N']:.2f} N。")

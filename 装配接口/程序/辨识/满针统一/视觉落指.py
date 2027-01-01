@@ -100,14 +100,21 @@ def optical(src):
     angular=band_type(band)
     sdk.install_band.argtypes=[band_type];sdk.install_band.restype=None;sdk.install_band(angular)
     return wrapped,sdk,projected,angular''')
-def files(m):
-    return {'finish/光学接口.py':optical((m/'finish/光学接口.py').read_text()),
+def files(m,mode=None):
+    source=optical((m/'finish/光学接口.py').read_text())
+    if mode in ('paired_view','paired_window','guided_unload','clear_lift','sector_load','ready_load'):
+        from 终检视角 import estimate
+        source=estimate(source)
+        if mode=='ready_load':
+            from 终检视角 import prepared
+            source=prepared(source)
+    return {'finish/光学接口.py':source,
             'finish/外环角观测.py':(Path(__file__).parent/'外环角观测.py').read_text()}
-def ids(m):return {k:hashlib.sha256(v.encode()).hexdigest()for k,v in files(m).items()}
-def local(m):
+def ids(m,mode=None):return {k:hashlib.sha256(v.encode()).hexdigest()for k,v in files(m,mode).items()}
+def local(m,mode=None):
     f=m/'finish/光学接口.py'
     scope={'__file__':str(f),'__name__':'isolated_band'}
-    exec(compile(files(m)['finish/光学接口.py'],str(f),'exec'),scope)
+    exec(compile(files(m,mode)['finish/光学接口.py'],str(f),'exec'),scope)
     return scope['install']
 
 def demonstrated(s):

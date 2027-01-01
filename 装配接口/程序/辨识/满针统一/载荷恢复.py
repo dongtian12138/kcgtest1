@@ -79,3 +79,15 @@ def settle(src):
     k='                    const double change=velocity*tripod::dt*transfer_room;'
     return once(s,k,'''                    const double change=reacquiring && fresh_share<6 ? 0.:
                                         velocity*tripod::dt*transfer_room;''')
+
+def tactile(src):
+    """Use one compression-state decision for both the low-load
+    acquisition and stationary reassessment. Two quantised axial readings
+    can contribute at most half a tick apiece to their difference. This
+    accounts for axial rounding only, not pad flexion or a sensor bias.
+    """
+    k='            std::min(measured,measured-mark.increment)>=compression;'
+    s=once(src,k,'''            std::min(measured,measured-mark.increment)>=compression+trial.quant;''')
+    k='                         recent_packets>=6?recent_sum/6.:0.,fresh_share,reacquiring);'
+    return once(s,k,'''                         tripod::recontact && recent_packets>=6?recent_sum/6.:0.,
+                         fresh_share,reacquiring);''')

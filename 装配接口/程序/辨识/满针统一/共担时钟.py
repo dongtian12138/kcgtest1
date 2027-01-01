@@ -14,7 +14,8 @@ def assess(v,path,j):
     report=O/v/(path+'.json');payload=read(report)
     assert not payload.get('score',payload.get('scored',True))
     table=lines(folder/'trace.csv.qualification')
-    candidate=next(k for k in table if int(k['turn'])==j)
+    candidate=next((k for k in table if int(k['turn'])==j),None)
+    if candidate is None:return
     n=int(candidate['approach_n'])
     if n==0:return
     z=next(r for r in lines(folder/'trace.csv.lock')if r['index']==str(j))
@@ -71,6 +72,21 @@ def assess(v,path,j):
                     fast_values_Nm=raw_m[at-5:at+1].tolist(),share_F123_N=traction[at-5:at+1,::-1].tolist(),
                     peak_already=bool(acc[at]>float(candidate['required_Nm'])),
                     overlap=bool(end-begin>=24 and now[at]>threshold[at] and shared[at-5:at+1].all()))
+                if end-begin>=24:
+                    six=np.flatnonzero((moving(shared.astype(float),6)>=1.-1.e-10)&(np.arange(len(s))>=at))
+                    joined=shared&(slow>service)
+                    full=np.flatnonzero((moving(joined.astype(float),24)>=1.-1.e-10)&(np.arange(len(s))>=at+23))
+                    renewed=int(full[0])if len(full)else None
+                    # Command values were logged before processing this tick.
+                    # The response to packet i is visible at i+1.
+                    still=int(six[0]) if len(six) else len(s)-1
+                    stationary=s[at:min(len(s),still+1),10]
+                    row.update(recent_above=bool(now[at]>threshold[at]),
+                         first_six_s=float(g[still,3]) if len(six)else None,
+                         verified_s=float(g[renewed,3]) if renewed is not None else None,
+                         delay_ms=(renewed-at)*1000/240 if renewed is not None else None,
+                         before_six_command_span_deg=float(np.ptp(stationary)),
+                         actual_window_ms=(still-at)*1000/240. if len(six)else None)
                 lows.append(row)
             begin=None
         if not attained and (low>=24 or witnessed and span>=2.18-1.e-10 and last-s[i,5]>=2.18):
@@ -84,6 +100,8 @@ def run():
       ('P55','同抓/seal_mode+phase_grid/flank_entry/C_L05_208_213',208),
       ('P55','同抓/seal_mode+phase_grid/flank_normal/C_L05_208_213',208),
       ('P55','同抓/seal_mode+phase_grid/coherent_return/C_L05_208_213',208),
+      ('P55','同抓/seal_mode+phase_grid/coherent_rate/C_L05_208_213',208),
+      ('P55','试段/confirmed_seal/C_L05_178_213',208),
       ('P55','同抓/seal_mode/phase_grid/C_L05_179_213',193),
       ('P55','同抓/seal_mode/phase_grid/C_L05_179_213',208),
       ('P56','试段/seal_mode/C_L01_178_198',193),
@@ -91,7 +109,9 @@ def run():
       ('P58','同抓/indexed_seal+traction_view/phase_grid/C_L03_193_198',193),
       ('P59','同抓/seal_mode+full_sector+phase_grid/flank_normal/C_L17_223_228',223),
       ('P59','同抓/seal_mode+full_sector+phase_grid/coherent_return/C_L17_223_228',223),
-      ('P60','试段/phase_grid/C_L09_178_228',208)]:
+      ('P60','试段/phase_grid/C_L09_178_228',208),
+      ('P60','同抓/phase_grid/confirmed_seal/C_L09_208_228',208),
+      ('P60','同抓/phase_grid/settled_share/C_L09_208_213',208)]:
         if not (O/v/(d+'.json')).exists():continue
         r=assess(v,d,j)
         if r is None:continue

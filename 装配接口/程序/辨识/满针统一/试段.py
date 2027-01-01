@@ -55,7 +55,7 @@ def tool(v,mode):
         if desired!=stock:specdoc['regulator']=sha(header)
         if 'install_band('in src and not (m/'finish/外环角观测.py').exists():
             from 视觉落指 import ids
-            specdoc['optics']=ids(m)
+            specdoc['optics']=ids(m,mode)
         if not (where/'build.json').exists():write(where/'build.json',specdoc)
         assert read(where/'build.json')==specdoc
     return lib
@@ -78,10 +78,12 @@ def call(m,u,target,at,lib):
     obs=once(obs,"    (path/'run.json').write_text(","    np.savetxt(path/'motion.csv',result,delimiter=',')\n    (path/'run.json').write_text(")
     if (lib.parent/'build.json').exists() and 'optics'in read(lib.parent/'build.json'):
         from 视觉落指 import local as install_angular,ids
-        assert ids(m)==read(lib.parent/'build.json')['optics']
+        current=read(lib.parent/'build.json')
+        optical_mode=current.get('mode')
+        assert ids(m,optical_mode)==current['optics']
         obs=once(obs,'    from 光学接口 import install','    install=install_angular(m_path)')
     local=dict(__file__=str(src),__name__='pilot',m_path=m)
-    if 'install_angular'in obs:local['install_angular']=install_angular
+    if 'install_angular'in obs:local['install_angular']=lambda path:install_angular(path,optical_mode)
     exec(compile(obs,str(src),'exec'),local)
     os.environ.update(J35_WINDOW_THREAD='1',J35_BEARING_LOG=str(target/'bearing.f64'),J35_REPLAY_DISPLAY=str(W/'交付件/校正双环境/回放数据'))
     for x in ['KCG_ORIGINAL','J35_COMPARE_MOTOR','F_ORBIT_LEDGER','F_ORBIT','J35_REPLAY_END','F_LESS_SUPPORT']:os.environ.pop(x,None)

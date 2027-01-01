@@ -4,6 +4,7 @@ pilots only. Velocity, pose and pressure are not used to drive a later run.
 from 进度 import *
 from 控制身份 import identity
 from 接触扇区 import get
+from 分支复查 import audit as branch_check
 from 受力全窗 import worst
 import os
 page=W/'交付件/满针统一'
@@ -29,7 +30,7 @@ def records():
     # Label every same-origin comparison individually. When a longer
     # replay exists require the identical turn, and show just its continuation.
     from 起握与换面 import sources
-    titles={'effort_entry':'圆柱估算','takeup_rate':'起握减速','palm_credit':'掌轴限差','flank_entry':'槽面预压','live_support':'实时共担','flank_normal':'按扭矩调压','flank_spring':'起握调压后稳握','coherent_return':'复核重新承载','coherent_rate':'按共担时长恢复','confirmed_seal':'触测复核握压','settled_share':'静止后查共担'}
+    titles={'effort_entry':'圆柱估算','takeup_rate':'起握减速','palm_credit':'掌轴限差','flank_entry':'槽面预压','live_support':'实时共担','flank_normal':'按扭矩调压','flank_spring':'起握调压后稳握','coherent_return':'复核重新承载','coherent_rate':'按共担时长恢复','confirmed_seal':'触测复核握压','settled_share':'静止后查共担','rim_reserve':'带量化余量的复测','paired_window':'等待复核并选择视角','paired_view':'复测后选择视角','guided_unload':'按实测退腕量开指','clear_lift':'提早退腕后开指','sector_load':'按未确认角程调整握压','ready_load':'预热后按未确认角程调整握压'}
     labs={'C_L05':'地面 1864','C_L17':'地面 2037','C_L03':'微重力 1693','C_L13':'地面 2034','C_L09':'地面 1867','C_L01':'地面 1693'}
     for v,t,a,b,lo,hi,j in sources():
         for name,title in titles.items():
@@ -41,6 +42,22 @@ def records():
                 turn=lambda h:next(u for u in h['grips']if u['index']==j)
                 assert all(turn(y)==turn(data[0])for y in data)
             yield v,opts[-1].relative_to(O/v).with_suffix('').as_posix(),j,f'{labs[t]} · {title} · 动作 {j}'
+    yield 'P60','同抓/phase_grid/confirmed_seal/C_L09_208_228',223,'地面 1867 · P63 下一抓'
+    yield 'P60','同抓/phase_grid/paired_view/C_L09_208_228',223,'地面 1867 · 复测后选择视角 · 下一抓'
+    for v,tag,actions,place in [
+      ('P57','indexed_seal/confirmed_seal/C_L13_238_273',[238,253,268],'地面 2034 · 连续触测'),
+      ('P59','confirmed_seal/guided_unload/C_L17_223_228',[223],'地面 2037 · 失载后静止复核'),
+      ('P59','confirmed_seal/paired_view/C_L17_224_258',[238,253],'地面 2037 · 换抓后观测'),
+      ('P59','confirmed_seal/sector_load/C_L17_208_228',[208,223],'地面 2037 · 按未确认角程握压'),
+      ('P56','seal_mode/ready_load/C_L01_193_198',[193],'地面 1693 · 预热后按未确认角程握压')]:
+        for step in actions:yield v,'同抓/'+tag,step,place+' · 动作 '+str(step)
+    yield 'P56','同抓/seal_mode/confirmed_seal/C_L01_193_198',193,'地面 1693 · P63 同起点'
+    yield 'P59','试段/live_support/C_L17_178_213',208,'地面 2037 · 实时共担跨抓'
+    yield 'P55','试段/flank_entry/C_L05_178_213',208,'地面 1864 · 始终槽面预压'
+    for start in (193,208):
+        yield 'P55','试段/confirmed_seal/C_L05_178_213',start,f'地面 1864 · P63 动作 {start}'
+    for start in (193,208,223):
+        yield 'P59','试段/confirmed_seal/C_L17_178_228',start,f'地面 2037 · P63 动作 {start}'
 def record(v,tag,j,name):
     folder=D/v/tag;d=folder/'记录'
     path=O/v/(tag+'.json')
@@ -92,7 +109,9 @@ def record(v,tag,j,name):
         if any(int(k['index'])>j and int(k['event'])>0 for k in alarms):slot='抵肩后触发保护' if hit else '后续动作触发保护'
         elif hit and not proof:slot='已抵肩，未测撤手'
 
-    return dict(label=name,task=entry['case'],index=j,steps=n,closure=ok,state=slot,high=peak.tolist(),span=mean,
+    branch=branch_check(v,d,a,q)
+    if branch['veto']:ok=False;slot=branch['veto']+'，已剔除'
+    return dict(**branch,label=name,task=entry['case'],index=j,steps=n,closure=ok,state=slot,high=peak.tolist(),span=mean,
         segment_peak=float(a[:,[19,13,7]].max()),after_peak=float(a[n0+n:,[19,13,7]].max(initial=0.)),
         peak_time=peak_time.tolist(),shoulder=hit,first=float(row['depth0']),end=float(row['depth1']),real=delta[-1],
         yaw=s[0,5]-s[-1,5],hold=h[-23040:,10].min()if ok else None,raw=x.round(6).tolist(),

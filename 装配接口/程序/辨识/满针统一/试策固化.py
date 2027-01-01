@@ -26,8 +26,8 @@ def resolve(parent,mode):
     assert key in old['assembly']and sup in old['assembly']
     if 'install_band('in data[key]:
         from 视觉落指 import ids,files
-        assert ids(base)==trial['optics']
-        data.update(files(base))
+        assert ids(base,mode)==trial['optics']
+        data.update(files(base,mode))
     assert not any(token in data[key]+data[sup]for token in [
         'J35_SLICE','J35_LAST_SLICE','J35_BOUNDARY_IO','trial.id','C_L','J35_INLET_TRACE','J599_INLET_TRACE','F_ORBIT_LEDGER'])
     return data,dict(parent=parent,trial=trial,assembly=h,base=old['root'],check=sha(Path(__file__)))
