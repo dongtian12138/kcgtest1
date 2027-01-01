@@ -1,0 +1,267 @@
+{
+ "entry": {
+  "version": "P74",
+  "case": "C_L15",
+  "source_mode": "bearing_transfer+observable_drive+interval_grip",
+  "locked": "b1c28ce5bf5feae205d4f9c4ac23ef56a2e2afa1a400adcc21a4260b53a07cb9",
+  "start": 298,
+  "at": 171552,
+  "last": 303,
+  "candidate": "lateral_release",
+  "reversed_before": 0,
+  "program": {
+   "base": "56bf6a571300243d38e22b4bf7282a00d649869980bf49d8ae81cf6d7a4d91f3",
+   "mode": "lateral_release",
+   "binary": "24edee15916f8f2c07478a280fbba1ed74670e3449f29a04754cb68016a07ebc",
+   "bounded": "43e8bdad196f255369595cf6cff28b5433646d9e233d9ead19bdfbb591e55162",
+   "program": "06574e7f06100083bd2589fa12c3f0e9c012d02f7196158d173934d181c6375f"
+  },
+  "scored": false,
+  "time": "2027-01-01T22:37:05.268261+00:00",
+  "signals": {
+   "input.json": "afd8c263f13fd846e6ac76572140038fbb0f6045cd700d170f8f4d60f0c3e13a",
+   "harness.json": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+   "wire_contact.json": "c15bc45096a47bed22cfa8a804ca23add82781170df3652e0f33e680a13407b2",
+   "start/live.mjb": "b70e6cbb36868c5457dbe8117b37a8856ae2e00d6834335a9477ede0774bb309",
+   "start/arm.mjb": "79a5591baa9d4116009e04e1723a69e4bcd530ad91012228f772510b9a94f1e3",
+   "start/carry.npz": "8f9f79b42f5a3ceecee513b4c6ea1cb00dd633d3990d41f22bce120bee99c0e2",
+   "pickup/prefix.json": "02e0ca321a82aa0f7d4527f92926cf561ca81392e0ebd17b7bf488f91a0e845e",
+   "pickup/depth.npz": "56afd6d3ad8dd3ca12c0cb24150f0cf12ddf9311aa2144e0e43fe354366d889c",
+   "finish/request.json": "2e6ffaa3a63060087e4cd42124e8b0c37273ccc570a07b338aedbd6ecb27fb3d",
+   "orbit.json": "eacbdf537590b439d485d8512278dc76d103b49edfcebca4a4a52e956bc60540",
+   "finish/trajectory.csv.at_298": "1b7943972219e56db1b2244ceb8c80b01f75546a27afef9003f203fa375a45d8"
+  },
+  "code": "b4439d746964dbeff249e892041e6253efadd8c4003545eac75bf41f0b2ea6d3"
+ },
+ "receipt": "646eb2c79c634360079aad0a767258b4a7b7eaa6d7451fb69ef3dff3b9e4f4a3",
+ "steps": 62458,
+ "prefix": 25089,
+ "matched_packets": 795,
+ "scored": false,
+ "depth": 15.011608702650676,
+ "stop_N": 31.30540783409555,
+ "contact": 128,
+ "held3": false,
+ "open": false,
+ "alerts": [
+  {
+   "step": "3508704",
+   "index": "299",
+   "event": "2",
+   "peak_N": "30.76074470757429",
+   "fast_N": "30.5573704020009",
+   "bend_Nm": "1.814652076785426",
+   "flag": "1",
+   "quiet_ticks": "0"
+  }
+ ],
+ "grips": [
+  {
+   "index": 298,
+   "mode": 6,
+   "start": 1,
+   "end": 34272,
+   "depth_mm": 15.011619606602,
+   "advance_mm": 0.05025822403399971,
+   "relative_deg": 2.4114298413785202,
+   "play0_mm": 0.528032270604558,
+   "play1_mm": 0.5288902585892289,
+   "ring_axis_approx_mm": 0.05111621201867056,
+   "min_pins": 128,
+   "max_pins": 128,
+   "min_stop": 0.0,
+   "max_stop": 32.941071455467,
+   "hand_peak_N": [
+    28.054571675029578,
+    31.07848222473361,
+    31.810027229664307
+   ],
+   "hand_100ms_N": [
+    27.24340017116818,
+    29.484420031008842,
+    28.22820332002372
+   ],
+   "over30_ms": 37.890625,
+   "drive_peak_Nm": [
+    2.4905059337615967,
+    3.556267023086548,
+    3.6920158863067627
+   ],
+   "drive_at_ceiling_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "torque_window_begin": 33432,
+   "torque100_Nm": 1.7351718346393423,
+   "per": [
+    0.5446946127234096,
+    0.5824011514555508,
+    0.6080760704603821
+   ],
+   "normal": [
+    0.37268203593945753,
+    0.4618366157325606,
+    0.43117877926367026
+   ],
+   "friction": [
+    0.17201257696918523,
+    0.12056453549303114,
+    0.1768972912686877
+   ],
+   "motion_N": [
+    27.082195661303672,
+    29.48296697392186,
+    28.22766715589438
+   ],
+   "fixture_samples": 0,
+   "error": 2.2193142990012404e-08,
+   "contact_F123": [
+    {
+     "center_mm": [
+      15.893911986813231,
+      15.949578513086356,
+      15.985534137554362
+     ],
+     "nominal_land_or_shoulder_fraction": 0.9999999999999964,
+     "single_face_steps": 34262,
+     "integrated_slip_speed_mm": 0.4180857206354674
+    },
+    {
+     "center_mm": [
+      15.423613265096693,
+      15.546526964179789,
+      15.710118708393429
+     ],
+     "nominal_land_or_shoulder_fraction": 1.0,
+     "single_face_steps": 34243,
+     "integrated_slip_speed_mm": 1.6941908182906487
+    },
+    {
+     "center_mm": [
+      15.199588102613642,
+      15.40521212991171,
+      15.725213078709055
+     ],
+     "nominal_land_or_shoulder_fraction": 0.9999999999999973,
+     "single_face_steps": 34269,
+     "integrated_slip_speed_mm": 0.7371087941303152
+    }
+   ]
+  },
+  {
+   "index": 300,
+   "mode": 5,
+   "start": 36192,
+   "end": 36960,
+   "depth_mm": 15.011611416873,
+   "advance_mm": -1.2450999875568414e-07,
+   "relative_deg": -7.353781547006007e-06,
+   "play0_mm": 0.5288721444746272,
+   "play1_mm": 0.5288718894594284,
+   "ring_axis_approx_mm": -3.795251974914038e-07,
+   "min_pins": 128,
+   "max_pins": 128,
+   "min_stop": 31.712529569275,
+   "max_stop": 31.73120484705,
+   "hand_peak_N": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hand_100ms_N": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "over30_ms": 0.0,
+   "drive_peak_Nm": [
+    0.1624460369348526,
+    0.12113960832357407,
+    0.03293520584702492
+   ],
+   "drive_at_ceiling_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "torque_window_begin": 36192,
+   "torque100_Nm": 0.0,
+   "per": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "normal": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "friction": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "motion_N": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixture_samples": 0,
+   "error": 0.0,
+   "contact_F123": [
+    null,
+    null,
+    null
+   ]
+  }
+ ],
+ "peak": [
+  28.054571675029578,
+  31.07848222473361,
+  31.810027229664307
+ ],
+ "mean100": [
+  27.24340017116818,
+  29.484420031008842,
+  28.22820332002372
+ ],
+ "fixture": 0,
+ "result": "recorded",
+ "transfer": [
+  {
+   "turn": "298",
+   "step": "3536858",
+   "condition": "0",
+   "prior": "0",
+   "eligible": "0",
+   "total_capacity": "0.4247999976907585",
+   "balanced_capacity": "0.4247999976907584",
+   "early": "1",
+   "above_work": "0",
+   "old_vote": "0",
+   "retry": "0",
+   "stop": "0",
+   "current": "0",
+   "reverse_count": "0",
+   "reduce_support": "0",
+   "settle_blocks": "0",
+   "request_support": "0",
+   "beyond_detent": "1",
+   "ambiguous": "0",
+   "pressure_test": "0",
+   "observed_decrease": "0",
+   "delta_load_N": "0",
+   "approach_peak_Nm": "1.705167328455012",
+   "pulse_peak_Nm": "0",
+   "required_Nm": "1.697213203435596",
+   "actual_work_J": "0",
+   "required_J": "0.001972222054753593",
+   "moving_Nm": "0",
+   "reference_Nm": "0.5650000000000001",
+   "extent_deg": "28",
+   "approach_n": "746",
+   "challenge_n": "0"
+  }
+ ]
+}

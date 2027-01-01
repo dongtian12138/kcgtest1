@@ -24,7 +24,7 @@ def check(v,t,branch=None):
     starts=[int(y['index'])for y in lines(q/(c+'forces')) if int(y['act'])==6]
     # This check counts a superset. It does not assume positive loss,
     # three-finger backing or a valid independent torque test.
-    chances=[];context=[]
+    chances=[];interval=[];context=[]
     for r in lines(q/(c+'datum')):
         j=int(r['index']);earlier=[x for x in starts if x<j]
         if not earlier or int(r['reject']) or float(r['success'])!=1:continue
@@ -40,13 +40,15 @@ def check(v,t,branch=None):
           delta_mm=delta,wrist_deg=possible,above_takeup_mm=spare)
         context.append(act)
         if 0.<spare<=tick:chances.append(act)
-    print(v,t,branch or '-',[(r['datum'],round(r['wrist_deg'],3),round(r['delta_mm'],4))for r in chances])
+        if 0.<spare<=delta+tick:interval.append(act)
+    print(v,t,branch or '-',[(r['datum'],round(r['wrist_deg'],3),round(r['delta_mm'],4))for r in interval])
     return dict(origin=origin,tag=t,version=v,pilot=branch,unresolved_height=context,
-      may_change=chances,sensing=hashlib.sha256(memoryview(a)).hexdigest(),
+      may_change=chances,interval_may_change=interval,sensing=hashlib.sha256(memoryview(a)).hexdigest(),
       marks=sha(q/(c+'datum')))
 def main(tags):
     rows=[check(*x.split('/'))for x in tags]
     rows.append(check('P74','C_L15','试段/bearing_transfer/C_L15_253_273'))
+    rows.append(check('P74','C_L15','同抓/bearing_transfer/observable_drive/C_L15_268_288'))
     write(O/'P75/重握余程筛查.json',dict(source=sha(Path(__file__)),sensor_only=True,
        labels_are_for_review=True,scored=False,upper_bound=True,rows=rows))
 if __name__=='__main__':assert __debug__;main(sys.argv[1:])

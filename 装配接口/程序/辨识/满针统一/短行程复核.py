@@ -45,6 +45,28 @@ def scan(v,branch,j):
         assert summary['first']<j and name not in keys
         value=sha(d/('trace.csv.at_'+str(j)))
     return summary,metric,value
+def switched(a,b):
+    # The new squeeze acts on the very first 240 Hz packet. Verify
+    # its entire input separately from the newly requested motor output.
+    assert a['case']==b['case'] and a['first']<=b['first']<=a['last']
+    def directory(z):return D/z['version']/z['source']/'记录'
+    x,y=map(directory,[a,b])
+    start=sum(int(m['steps']) for m in lines(x/'trace.csv.forces') if 0<=int(m['index'])<b['first'])
+    evidence={}
+    for name,w,q in sources:
+        f=pilot(a['version'],x/name,w);g=pilot(b['version'],y/name,w)
+        off=start if q==1 else int(np.searchsorted(f[:,0],g[0,0]))
+        r=f[off:];n=diff(r,g)
+        if q==1:assert len(f)==a['samples'] and len(g)==b['samples'] and n>=32
+        if name=='trace.csv.sensing':assert n>=1
+        if name=='trace.csv.guard':
+            changes=np.flatnonzero(r[0].view('u8')!=g[0].view('u8')).tolist()
+            assert n==0 and changes and min(changes)>=64 and set(changes)<={64,65,66,67,68,69,77}
+            evidence['first_change']=dict(step=int(g[0,0]),same_inputs=43,same_estimates=21,
+              input_hash=hashlib.sha256(memoryview(g[0,:43])).hexdigest(),output_columns=changes)
+        evidence[name]=dict(row_offset=off,identical=n,command_hop=q)
+    return evidence
+
 def same():
     v='P74';j=268
     a,x,key=scan(v,'试段/bearing_transfer/C_L15_253_273',j)
@@ -56,10 +78,10 @@ def same():
     assert set(c)=={'finish/continuous.cpp'} and not controller_difference(spec('P75'),spec(v)['assembly'],a['code'])
     assert abs(x['body_begin']-y['body_begin'])<1.e-13
     doc=dict(j=j,scored=False,from_tray=False,activation=key,reference=x,candidate=y,
-        compare=compare(a,b,False),reader=sha(Path(__file__)))
+        compare=switched(a,b),reader=sha(Path(__file__)))
     write(O/'P75/短行程同握.json',doc)
     for z in (x,y):
-        print(z['order']['j'],round(z['minimum_reference'],4),round(z['order']['advance_mm'],6),
-              round(z['order']['relative_deg'],5),np.round(z['peak_all'],3),np.round(z['peak_100'],3),
+        print(z['order']['j'],round(z['minimum_reference'],4),round(z['order']['body_mm'],6),
+              round(z['order']['ring_vs_shell_deg'],5),np.round(z['peak_all'],3),np.round(z['peak_100'],3),
               round(z['order']['max_shoulder_N'],2),len(z['order']['alarms']))
 if __name__=='__main__':assert __debug__;same()

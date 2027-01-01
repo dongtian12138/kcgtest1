@@ -35,6 +35,39 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('lateral_release','approach_slow','tangent_equal','torque_yield','resultant_share'):
+        from 承载减速 import regulate
+        return regulate(variant('interval_grip',s),mode)
+    if mode=='shared_drive':
+        src=variant('interval_grip',s)
+        return once(src,'                        const double lift=-(2./3.)*rad*turning_speed*tripod::radius*inertial[k];',
+        '''                        // A compressed seal may need differential hand
+                        // motion even as the common wrist drive comes to
+                        // rest. Use remaining speed for redistribution,
+                        // only when a low-pressure re-grip has used up
+                        // its common load reserve. Preserve the zero-sum
+                        // directions, angular budget and independent trips.
+                        const double used=unresolved_drive && repeated_support &&
+                            !mark.reject && measured>=compression ?
+                            std::clamp((tripod::avg(e.risk)-26.2)/(27.6-26.2),0.,1.):0.;
+                        const double rate=turning_speed+used*std::max(0.,transport-turning_speed);
+                        const double lift=-(2./3.)*rad*rate*tripod::radius*inertial[k];''')
+    if mode=='interval_grip':
+        s=variant('observable_drive',s)
+        return once(s,'''        // A wrist stroke can exceed the take-up allowance yet leave
+        // less nominal feed than a pair of encoder readings can resolve.
+        // Use this only to start a new purchase with less squeeze.
+        // The wrist is NOT an observation of ring angle or insertion.
+        const bool unresolved_drive=motion.n>=24 && motion.loading>=0. &&
+            mark.increment<=trial.quant &&
+            std::max(0.,motion.seen-across::tooth)*across::lead<=trial.quant;''',
+        '''        // Is the nominal stroke compatible with a small rim reading?
+        // Two quantized endpoints give a full bin of difference error.
+        // Use the intervals only to start with lower pressure. A wrist
+        // excursion is never evidence of ring rotation or insertion.
+        const double projected=std::max(0.,motion.seen-across::tooth)*across::lead;
+        const bool unresolved_drive=motion.n>=24 && motion.loading>=0. &&
+            mark.increment<=trial.quant && projected<=mark.increment+trial.quant;''')
     if mode=='observable_drive':
         # For squeeze, the old angular exclusion and axial measurement
         # quantization belong in the same units. Preserve the independent

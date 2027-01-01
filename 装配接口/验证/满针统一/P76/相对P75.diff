@@ -1,0 +1,54 @@
+--- P75/finish/continuous.cpp
++++ P76/finish/continuous.cpp
+@@ -575,8 +575,15 @@
+         const bool short_loading=motion.n>=24 && motion.loading>=0. &&
+                                  motion.seen<=across::tooth;
+         const bool reindex=mode==6 && motion.n>=24 && history.forward &&
+             motion.seen-std::max(0.,motion.loading)>=hand_sector+.20;
++        // Is the nominal stroke compatible with a small rim reading?
++        // Two quantized endpoints give a full bin of difference error.
++        // Use the intervals only to start with lower pressure. A wrist
++        // excursion is never evidence of ring rotation or insertion.
++        const double projected=std::max(0.,motion.seen-across::tooth)*across::lead;
++        const bool unresolved_drive=motion.n>=24 && motion.loading>=0. &&
++            mark.increment<=trial.quant && projected<=mark.increment+trial.quant;
+         if(mode==6)axial_relief=false;
+         if(mode==6){grasp_pose=a.goal;recover=false;touch={};collar_visible=false;}
+         // The grip forecast uses a measured advance and the absence of
+         // lost purchase. The retained output slots below contain only
+@@ -624,9 +631,9 @@
+                 mark.samples>=60. && !mark.reject && mark.increment<=trial.quant &&
+                 (short_loading || rim_lower>observed_limit);
+         tripod::recontact=unconfirmed_feed || (mark.count>=2. && !mark.reject &&
+             ((reindex && std::min(measured,measured-mark.increment)>=compression+trial.quant) ||
+-             (repeated_support && measured<compression)));
++             (repeated_support && (measured<compression || unresolved_drive))));
+         N+=int(std::lround(build_time/dt));
+         if(mode==12)mark.begin(a.goal[2],a.digits);
+         if(release.station>=0 && j==release.station+3 && (mode==2||mode==7)){
+             const double light=table[COL*release.station+19];
+@@ -1763,9 +1770,23 @@
+                         // The three tangents sum to zero. The minimum norm
+                         // planar component affects only the load differences.
+                         const auto inertial=tripod::apply(tripod::rot(sensor.q),
+                              tripod::apply(tripod::rot(channel.offset),planar,true));
+-                        const double lift=-(2./3.)*rad*turning_speed*tripod::radius*inertial[k];
++                        double lift=-(2./3.)*rad*turning_speed*tripod::radius*inertial[k];
++                        if(unresolved_drive && repeated_support && !mark.reject &&
++                           measured>=compression && tripod::avg(e.risk)>26.2){
++                            // Form the two independent errors at fixed
++                            // net operating torque. The tangent triad has
++                            // Gram matrix 1.5 I in the horizontal plane.
++                            tripod::V excess{};
++                            for(int h=0;h<3;++h)
++                                excess=tripod::sum(excess,tripod::scale(
++                                     (2./3.)*(e.side[h]-tripod::avg(e.side)),tripod::t[h]));
++                            const double alpha=std::clamp((tripod::avg(e.risk)-26.2)/(27.6-26.2),0.,1.);
++                            const auto velocity=tripod::apply(tripod::rot(sensor.q),
++                                  tripod::apply(tripod::rot(channel.offset),excess,true));
++                            lift+=alpha*(.45*velocity[k]-lift);
++                        }
+                         // Keep the unloaded reference. Clip the drift term
+                         // to a single calibrated rib opening on either side.
+                         const double rim=tripod::radius*rad*1.84;
+                         speed=actual-a.goal[k]+lift+2.*(track-tripod::bound(track,rim));
