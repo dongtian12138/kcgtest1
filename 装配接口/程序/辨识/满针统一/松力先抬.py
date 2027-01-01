@@ -43,3 +43,18 @@ def early(s):
                         const double now=tau<rise?ramp(tau):
                             (tau<=duration-rise?cap*(tau-.5*rise):
                              amount-ramp(duration-tau));''')
+
+def recovery(s):
+    """Measure the outward part of the trajectory after elastic rebound.
+    Limit the adjustment to one tick. A one-tick difference between
+    position packets still yields zero permission from the low point.
+    """
+    k='        double clear_origin=0.;'
+    s=once(s,k,k+'\n        double lowest_arm=0.;')
+    k='                        clear_origin=sensor.q[2];'
+    s=once(s,k,'                        lowest_arm=clear_origin=sensor.q[2];')
+    return once(s,'                    const double lift=std::max(0.,sensor.q[2]-clear_origin-trial.quant);',
+      '''                    if(transition.drain)
+                        lowest_arm=std::clamp(std::min(lowest_arm,sensor.q[2]),
+                                              clear_origin-trial.quant,clear_origin);
+                    const double lift=std::max(0.,sensor.q[2]-lowest_arm-trial.quant);''')

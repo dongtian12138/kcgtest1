@@ -1,12 +1,102 @@
 {
  "version": "P64",
  "identity": "22e8c09fc4f99b6111e1f980c3dddae744be6a6aa8ec62eac6785450ce05e1dc",
- "cases": [],
- "pairs": [],
+ "cases": [
+  {
+   "t": "C_L01",
+   "scene": "地面",
+   "quality": "原条件",
+   "supply": "1693_uniform",
+   "program": "22e8c09fc4f99b6111e1f980c3dddae744be6a6aa8ec62eac6785450ce05e1dc",
+   "motion": "c507fc415cc64627c2897a3448defb22148cb5c5ae2ea3ea937ce458b7a43bfc",
+   "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+   "external": {
+    "cable_turn_deg": 45.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 39.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 405.0
+   },
+   "input": "c852f0e53fb8cfe87327bcb9b3bc45fb3f2ba433e9c38b46ff28422b31c5d743",
+   "recipe": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+   "manifest": "5406a8bf41f6a2b5d0a25eb4821fb72685c30c801b7b8b10e282e868d73930b0",
+   "original": "SEATED_AND_LOADED",
+   "short": true,
+   "hold": null,
+   "complete": false,
+   "unsupported_vote": false,
+   "body_final": 15.011623552845634,
+   "stop_final": 33.532919524099,
+   "active_pairs": 128,
+   "alarms": 0,
+   "grip_max": [
+    32.53702436296574,
+    33.852863079484415,
+    31.969974878202066
+   ],
+   "mean100": [
+    31.114430827248725,
+    31.19232578165247,
+    31.68357367659822
+   ],
+   "above30_ms": [
+    142.96875,
+    481.77083333333337,
+    120.3125
+   ],
+   "turns": 13,
+   "handoff_mm": 8.722466813097242,
+   "withdrawal_mm": 39.0,
+   "observed_clear_mm": 39.40000000000001,
+   "normal_sum_max": [
+    35.449677798040646,
+    33.00268361686271,
+    34.923448116273775
+   ],
+   "single_point_max": [
+    29.638940505573007,
+    29.832115959365378,
+    29.341634377749788
+   ],
+   "cable_peak_N": 0.30621055169235634,
+   "wire_contacts": 0,
+   "fixture_steps": 0,
+   "minimum_60_N": null,
+   "eligibility": [
+    {
+     "turn": 193,
+     "available": 0.5530195156540019,
+     "threshold": 1.6972132034355965,
+     "observed": 1.7104548121379821,
+     "work": 0.04447359998175109,
+     "required": 0.03944444109507183,
+     "raw_approval": true,
+     "check_passed": true,
+     "supported": true,
+     "visual": 1,
+     "opening": 198
+    }
+   ],
+   "evidence": "42b3fd5316337ae222aa48bb5f210d34aa2ba54217d16d5018fa3439853a04a3",
+   "env": "bd445e9703da0bc5b89d4cc52fa2e2bc82b0692c861661cbc501e9f438cc0449"
+  }
+ ],
+ "pairs": [
+  {
+   "keys": [
+    "C_L01",
+    "C_L03"
+   ],
+   "supply": "1693_uniform",
+   "quality": "原条件",
+   "both_present": false,
+   "both_confirmed": false
+  }
+ ],
  "by_scene": {
   "地面": {
-   "checked": 0,
-   "native": 0,
+   "checked": 1,
+   "native": 1,
    "held60": 0,
    "solver_abort": 0,
    "unsupported": 0
@@ -21,12 +111,6 @@
  },
  "pending": [
   {
-   "t": "C_L01",
-   "lab": "地面",
-   "case": "1693_uniform",
-   "input": "c852f0e53fb8cfe87327bcb9b3bc45fb3f2ba433e9c38b46ff28422b31c5d743"
-  },
-  {
    "t": "C_L05",
    "lab": "地面",
    "case": "1864_uniform",
@@ -35,5 +119,5 @@
  ],
  "input_list": "9fd88600c84fed7b42fae6c6a628fb0d72bb9b77e49fa0deac31d2fd2b5f64d5",
  "source": "c22f1a39e8a3391c6905a60e82bcbffd6c9612e98ebb4f0d09320cce5ff098ad",
- "csv": "0e14e477110f8f843f125f4ab20b827400ed0e96746f730e0864879bb46611e9"
+ "csv": "ceecb345e50a55bf45d577e494556fdef7739631cecf6c1520c4e3dd94acac9f"
 }

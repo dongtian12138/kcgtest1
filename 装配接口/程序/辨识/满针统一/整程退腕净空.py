@@ -4,6 +4,7 @@ of a single independent whole trial. Official scores do not depend on it.
 from 法兰间距 import *
 from 封存 import reference_rows
 from 退腕复验 import gap
+from 步间界限 import bounded
 def detail(v,t):
     p,g,o=paths(v,t);base=p/'finish';doc=read(o/'整程.json')
     marks=lines(base/'trajectory.csv.transfer_state')
@@ -41,14 +42,15 @@ def detail(v,t):
             w=gap(model,data,pos[l+k,1:],ids)
             assert abs(w-margin[k,f])<2.e-6,(v,t,turn,w,margin[k,f])
             near.append(dict(mm=float(margin[k,f]),independent_mm=w,faces=ids,after_ms=(k+l+off-h)/7.68))
-        outcome.append(dict(turn=turn,final=turn in hitset,trigger=h+1,first_step=off+l+1,steps=r-l,pieces=ng,plates=256,
+        sweep=bounded(model,data,pos[l:r,1:],margin)
+        outcome.append(dict(conditional=sweep,turn=turn,final=turn in hitset,trigger=h+1,first_step=off+l+1,steps=r-l,pieces=ng,plates=256,
             signed_min_mm=margin.min(0).tolist(),pairs=near,overlap_steps=int((margin<0).any(1).sum()),
             force_steps=int((loads>0).any(1).sum()),unclipped_candidates=calls))
     if doc['short_verified']:
         assert sum(k['final'] for k in outcome)==1 and not doc['fixture_count']
         assert all(not k['force_steps']for k in outcome)
     write(dest,dict(script=sha(Path(__file__)),finite=sha(HERE/'法兰间距.cpp'),hull=sha(HERE/'有限面间隙.hpp'),
-          crosscheck=sha(HERE/'退腕复验.py'),official=sha(o/'整程.json'),registration=sha(o/'登记.json'),
+          bound_reader=sha(HERE/'步间界限.py'),crosscheck=sha(HERE/'退腕复验.py'),official=sha(o/'整程.json'),registration=sha(o/'登记.json'),
           user='analysis_only',version=v,case=t,clipped_mm=1.,order=['F1','F2','F3'],rows=outcome))
     for x in outcome:print(v,t,x['turn'],x['final'],np.round(x['signed_min_mm'],5),x['overlap_steps'],x['force_steps'])
 if __name__=='__main__':assert __debug__;detail(*sys.argv[1:])

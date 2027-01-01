@@ -14,7 +14,7 @@ from 共同带载 import release,approach
 from 齿面传力 import purchase
 
 pressures={'effort_entry','flank_entry','live_support','flank_normal','flank_spring','coherent_return','coherent_rate','confirmed_seal','settled_share','rim_reserve'}
-views={'paired_view':'confirmed_seal','paired_window':'rim_reserve','guided_unload':'rim_reserve','clear_lift':'rim_reserve','sector_load':'rim_reserve','ready_load':'rim_reserve'}
+views={'paired_view':'confirmed_seal','paired_window':'rim_reserve','guided_unload':'rim_reserve','clear_lift':'rim_reserve','sector_load':'rim_reserve','ready_load':'rim_reserve','rebound_lift':'rim_reserve'}
 control=pressures|{'phase_grid','takeup_rate','palm_credit'}|set(views)
 def sources():
     return [
@@ -54,15 +54,18 @@ def confirm(v,mode,program):
     if original in views:
         from 终检视角 import select
         driver=select(driver)
-        if original in ('guided_unload','clear_lift','sector_load','ready_load'):
+        if original in ('guided_unload','clear_lift','sector_load','ready_load','rebound_lift'):
             from 松力先抬 import synchronized
             driver=synchronized(driver)
-            if original in ('clear_lift','sector_load','ready_load'):
+            if original in ('clear_lift','sector_load','ready_load','rebound_lift'):
                 from 松力先抬 import early
                 driver=early(driver)
-                if original in ('sector_load','ready_load'):
+                if original in ('sector_load','ready_load','rebound_lift'):
                     from 承力行程 import gate
                     driver=gate(driver)
+                    if original=='rebound_lift':
+                        from 松力先抬 import recovery
+                        driver=recovery(driver)
     assert mode in control
     if mode in pressures:
         changed=change_pinch(mode,header)
@@ -82,7 +85,7 @@ def confirm(v,mode,program):
         if original in views and k=='finish/光学接口.py':
             from 终检视角 import estimate
             src=estimate(f.read_text())
-            if original=='ready_load':
+            if original in ('ready_load','rebound_lift'):
                 from 终检视角 import prepared
                 src=prepared(src)
             assert hashlib.sha256(src.encode()).hexdigest()==q

@@ -1,0 +1,30 @@
+--- P65/finish/continuous.cpp
++++ P66/finish/continuous.cpp
+@@ -808,8 +808,9 @@
+         bool yielding=false;
+         double recede=0.;
+         tripod::V aperture{};
+         double clear_origin=0.;
++        double lowest_arm=0.;
+         double light_origin=0.;
+         transfer_j::Window before_brake{},brake_block{};
+         int settle_blocks=0;
+         bool waiting_for_rest=false;
+@@ -1657,11 +1658,14 @@
+                     // also moves a pad axially towards the flange. Grant
+                     // only the clearance that has already been measured.
+                     if(transition.drain && step==transition.trigger){
+                         aperture=finger_packet;
+-                        clear_origin=sensor.q[2];
+-                    }
+-                    const double lift=std::max(0.,sensor.q[2]-clear_origin-trial.quant);
++                        lowest_arm=clear_origin=sensor.q[2];
++                    }
++                    if(transition.drain)
++                        lowest_arm=std::clamp(std::min(lowest_arm,sensor.q[2]),
++                                              clear_origin-trial.quant,clear_origin);
++                    const double lift=std::max(0.,sensor.q[2]-lowest_arm-trial.quant);
+                     const double allow=held_pressure>0.?
+                         std::min(3.*tripod::tick,lift/78.03):3.*tripod::tick;
+                     for(int k=0;k<3;++k){
+                         const double safe=aperture[k]-allow;

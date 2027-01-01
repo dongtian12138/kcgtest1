@@ -101,11 +101,12 @@ def optical(src):
     sdk.install_band.argtypes=[band_type];sdk.install_band.restype=None;sdk.install_band(angular)
     return wrapped,sdk,projected,angular''')
 def files(m,mode=None):
+    if mode=="probe_fall_rebound_lift":mode="rebound_lift"
     source=optical((m/'finish/光学接口.py').read_text())
-    if mode in ('paired_view','paired_window','guided_unload','clear_lift','sector_load','ready_load'):
+    if mode in ('paired_view','paired_window','guided_unload','clear_lift','sector_load','ready_load','rebound_lift'):
         from 终检视角 import estimate
         source=estimate(source)
-        if mode=='ready_load':
+        if mode in ('ready_load','rebound_lift'):
             from 终检视角 import prepared
             source=prepared(source)
     return {'finish/光学接口.py':source,

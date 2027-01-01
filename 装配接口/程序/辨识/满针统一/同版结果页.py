@@ -68,7 +68,7 @@ def page(v):
                 final,=[y for y in side['rows']if y['final']]
                 margin=min(final['signed_min_mm'])
                 label='至少 1.00' if margin>=1 else f'{margin:.4f}'
-                out.append(f"  - [最终卸力窗口](记录/{t}/卸力法兰.json)内，指尖等部件与有限法兰的最小间距为{label} mm。整次记录的法兰接触条目数为 {z['fixture_count']}。")
+                out.append(f"  - [最终卸力窗口](记录/{t}/卸力法兰.json)内，采样姿态下手指与有限法兰的最小间距为{label} mm，负间距 {final['overlap_steps']} 步。整次记录的法兰接触条目数为 {z['fixture_count']}。")
             if x['hold']is not None:
                 a=read(f/'保持60秒.json');y=a['summary']
                 out.append(f"  - [离手观察](记录/{t}/保持60秒.json)回读 {a['matched']:,} 个重叠步。60 秒共 {y['total']:,} 步，异常 {y['bad_steps']} 步，牙面法向力合计最低 {y['low_thread_N']:.2f} N。")

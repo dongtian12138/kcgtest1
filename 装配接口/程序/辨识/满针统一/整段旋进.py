@@ -35,6 +35,9 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='rebound_lift':
+        from 松力先抬 import recovery
+        return recovery(variant('ready_load',s))
     if mode in ('sector_load','ready_load'):
         from 承力行程 import gate
         return gate(variant('clear_lift',s))
