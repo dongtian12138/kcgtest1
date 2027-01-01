@@ -14,7 +14,10 @@ archive.widths['trace.csv.ticks']=(29,8)
 completed_digits=frozenset('主试/digits.f32'+x for x in ('','.hand','.split','.contact'))
 def trial(v,t,digits=False):
     assert len(v)<13 and v.startswith('P')and v[1:].isdigit()
-    assert t.startswith('C_L')and t[3:].isdigit()and len(t)==5
+    if t.startswith('C_H'):
+        from 独立来料 import templates
+        assert t in templates
+    else:assert t.startswith('C_L')and t[3:].isdigit()and len(t)==5
     p,m,o=paths(v,t)
     doc=read(o/'整程.json')
     assert doc['version']==v and doc['trial']==t

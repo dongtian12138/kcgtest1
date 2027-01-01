@@ -3,6 +3,13 @@ noise calibration. Neither record labels nor a trajectory are policy inputs."""
 from 公用 import *
 import time
 def item(t):
+    if t.startswith('C_H'):
+        from 独立来料 import supply
+        source,case,_=supply(t)
+        lab,qual,key,old,original=item(source)
+        # This path supplies *only* hardware, duty, orbit setup and noise.
+        # Do not change the baseline manifest or relabel its old measurements.
+        return lab,qual,str(case['id'])+'_edge',old,original
     n=int(t[-2:]);assert t==f'C_L{n:02d}'and 1<=n<=32
     with (L/'结果/逐次核验摘要.csv').open(encoding='utf-8-sig') as file:
         vals={tuple(y[1:4]) for y in csv.reader(file)if y[0]==t[-2:]}
@@ -24,6 +31,9 @@ def configuration(v,t):
         assert tomllib.loads(ctl)['seek']['white_force']==read(L/'条件/协议.json')['inputs'][qual]['sigma_N']
     return common(ctl,b['settings']['cell'])
 def target(v,t):
+    if t.startswith('C_H'):
+        from 独立来料 import target_from
+        return target_from(v,t,target)
     m=cmodel(v);z=spec(v);u,g,q=paths(v,t)
     lab,qual,key,old,b=item(t);c=read(L/'baseline.json')['cases'][key]
     assert b['scene']['id']==c['id'] and b['scene']['mode']==('earth_' if lab=='地面' else 'iss_')+c['supply']+'_dress'
