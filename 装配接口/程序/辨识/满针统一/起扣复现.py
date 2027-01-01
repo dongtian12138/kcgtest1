@@ -4,12 +4,13 @@ up to the activation point against the predecessor that furnished the state.
 These tests are never allowed to fill in missing parts of a trajectory.
 """
 from 进度 import *
+from 短段复用 import unpack as restore_stream
 def pilot(pv,path,width):
     if path.exists():return raw(path,width)
     from 封存 import archive,io
     ref=read(D/pv/'试段存储/清单.json')[path.relative_to(D/pv).as_posix()]
     out=io.BytesIO()
-    archive.unpack(ref,out)
+    restore_stream(ref,out)
     return np.frombuffer(out.getbuffer(),dtype='<f8').reshape(-1,width)
 def verify(v,t,pv,m,j,last,preview=False):
     p,g,o=paths(v,t);u,a,f=paths(pv,t)

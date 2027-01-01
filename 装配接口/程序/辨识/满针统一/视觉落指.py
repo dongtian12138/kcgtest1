@@ -115,3 +115,45 @@ def demonstrated(s):
     # Express the phase to the existing quarter-degree observation grid.
     return once(proposed(s),'repeat=360./8.,landing=38.25;',
                  'repeat=360./8.,landing=40.50;')
+
+def traction(s):
+    """A single pose prior in two states of the *previous* grip.
+    If purchase was unresolved, land directly on the carrying region.
+    Otherwise allow one observed take-up interval before full loading.
+    """
+    source=proposed(s)
+    k='            constexpr double repeat=360./8.,landing=38.25;'
+    return once(source,k,'''            constexpr double repeat=360./8.,entry=38.25,grid=.25;
+            // Probe a full flute plus encoder uncertainty, rounded to
+            // the angular resolution of the two depth observations.
+            const double takeup=grid*std::round((1.98+.20)/grid);
+            const double landing=entry+(touch.reliable()?0.:takeup);''')
+
+def sector(s):
+    """Only motion planning, no changes to angular limits. An open-hand
+    return may use either end of the same available 56 degree arc. The
+    previous 12+5.5 degree preference left an uncovered band on a surface
+    that repeats after 45 degrees. Reserve a full test and the duration of
+    deceleration plus room for a full flute under encoder uncertainty.
+    """
+    k='            const double sweep_need=std::min(r[7],12.+last_unload[10]);'
+    return once(s,k,'''            constexpr double max_rate=1.875*transfer_j::stroke/transfer_j::move_s;
+            constexpr double overrun=(4.*.045+2.*tripod::dt)*max_rate;
+            const double sweep_need=last_unload[10]+1.98+.20+overrun;''')
+
+def observed(s):
+    # The acquisition grid is finer than a V-pitch. An error smaller
+    # than half a flute can still transfer one pad onto its neighbouring
+    # bevel. Retain the prior command only inside the optical resolution.
+    s=once(s,'// Do not chase an apparent offset smaller than half a flute.',
+           '// Leave the grip unchanged inside one observation bin.')
+    return once(s,'std::abs(std::remainder(prediction-candidate,repeat))>.5*1.98',
+                  'std::abs(std::remainder(prediction-candidate,repeat))>grid')
+
+def common_pose(s):
+    # Compare the empirically carrying pose, uniformly across all opportunities,
+    # with the two-state choice. No per-digit or per-trial angular offset.
+    i=s.index('            constexpr double repeat=360./8.,entry=38.25,grid=.25;')
+    j=s.index('            const double wanted=',i)
+    return s[:i]+'''            constexpr double repeat=360./8.,landing=40.50,grid=.25;
+'''+s[j:]

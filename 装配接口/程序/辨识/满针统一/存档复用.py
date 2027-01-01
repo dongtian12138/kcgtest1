@@ -34,7 +34,15 @@ def merge(v,t,*base):
     from 前缀字节 import prefix
     trial(v,t)
     target=D/v/'存储'/t;catalog=target/'清单.json'
-    assert all(x.startswith('P')and x[1:].isdigit()and 50<=int(x[1:])<int(v[1:]) for x in base)
+    assert all(x.startswith('P') and x[1:].isdigit() and x!=v for x in base)
+    # Physical identity, closure and direct-file dependencies matter.
+    # A historical baseline may have closed before its long-term keeper.
+    current=read(O/v/'定版.json')
+    for x in base:
+        trial(x,t);locked=read(O/x/'定版.json')
+        assert (locked['model'],locked['baseline'])==(current['model'],current['baseline'])
+    keepers={q['lead']for index in D.glob('P*/存储/C_L*/清单.json')
+             for q in read(index).values() if q.get('method')=='pin-zstd'}
     heads=[read(D/x/'存储'/t/'清单.json')for x in base]
     assert heads
     gain=0
@@ -42,7 +50,7 @@ def merge(v,t,*base):
         fcntl.flock(handle,fcntl.LOCK_EX)
         table=read(catalog)
         for k,r in table.items():
-            if r['method']!='diff-zstd':continue
+            if r['method']!='diff-zstd' or r['store']in keepers:continue
             f=cold(archive,r['store'])
             assert f.parent==target
             a=f.stat()

@@ -3,7 +3,7 @@ real regrasp. The first run must reproduce the original whole stroke and
 the second must reproduce the full suffix, without adjusting any signals.
 No scores. Zero template images are used to drive a simulated arm action.
 """
-from 同抓 import from_probe
+from 同抓 import from_probe,closed_rows
 from 瞬态对照 import *
 from 受力全窗 import worst
 from 抵肩窗口 import compile_one
@@ -66,7 +66,7 @@ def window(v,t,a,b,begin,last,j,mode,offset=0,end=0):
     original=next(x for x in lines(prior/'trace.csv.forces')if int(x['index'])==j)
     n=int(original['steps']);signals={}
     for name,w,s in sources:
-        a=raw(prior/name,w)
+        a=closed_rows(v,prior/name,w)
         if s==1:u=a[skip+offset:skip+n]
         else:
             i0,i1=np.searchsorted(a[:,1],[j,j+1])

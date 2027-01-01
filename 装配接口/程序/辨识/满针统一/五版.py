@@ -87,8 +87,12 @@ def build5(v,mode,parent=None):
     assert fifth(v)and mode.isidentifier()
     import inspect
     import 构建
-    safety(D,310)
+    # Compilation is bounded by a single copy of the published model
+    # and six artifacts. The separate run launcher still monitors its own
+    # growing high-rate logs. Keep the 300 GiB reserve plus room for both.
     src=published(v)
+    source_size=sum(x.stat().st_size for x in src.rglob('*') if x.is_file()and 'bin'not in x.parts)
+    safety(D,306+2.*source_size/2**30)
     m=cmodel(v);out=O/v
     if (out/'定版.json').exists():
         assert spec(v)['mode']==mode

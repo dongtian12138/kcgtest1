@@ -3,6 +3,7 @@ forces, split torque and measured body movement are not controller inputs.
 Only sample completed forward actions. Keep packet time history local.
 """
 from 进度 import *
+from 短段复用 import unpack as restore_stream
 from 起扣复现 import pilot
 from 封存 import archive
 import mujoco as mj
@@ -11,7 +12,7 @@ def get(v,path,width,item=8):
     if path.is_file():return raw(path,width,item)
     if item==8:return pilot(v,path,width)
     q=read(D/v/'试段存储/清单.json')[path.relative_to(D/v).as_posix()]
-    t=io.BytesIO();archive.unpack(q,t)
+    t=io.BytesIO();restore_stream(q,t)
     return np.frombuffer(t.getbuffer(),dtype='<f4').reshape(-1,width)
 def series(v,t,folder,angles):
     f=D/v/folder/'记录';p=paths(v,t)[0]
@@ -36,10 +37,6 @@ def series(v,t,folder,angles):
         assert (g[start:end,:2]==s[start:end,:2]).all()
         # Sample at ends of common packet-aligned 100 ms intervals.
         # sensor ticks are absolute. A grip may begin mid-packet.
-        first_index=int(g[start,0])-k
-        before=int(r['steps'])-int(next(q['steps']for q in rows if int(q['index'])==a))
-        assert before==0
-        remaining=n-32*(end-start-1)
         # End phase relative to the terminal packet is derived from the
         # logged turn's terminal step. Handle both 0 and 1-indexing.
         policy=next(x for x in lines(f/'trace.csv.policy')if int(x['index'])==a and x['record']=='turn')

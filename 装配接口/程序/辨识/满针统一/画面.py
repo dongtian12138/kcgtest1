@@ -50,6 +50,9 @@ def scene(v):
     (y/'装配.js').write_text(js)
     return dest,e
 def prepare(v,t):
+    if (D/v/'存储'/t/'回放副本.json').exists():
+        from 回放副本 import run as restore_view
+        restore_view('restore',v,t)
     p,g,o=paths(v,t);m=cmodel(v)
     x=read(o/'实际装载.json');a=read(o/'整程.json')
     raw=D/v/'回放记录'/t

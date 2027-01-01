@@ -35,6 +35,57 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='pressure_cone':
+        from 齿面传力 import allocate
+        return allocate(variant('phase_grid',s))
+    if mode.startswith('probe_early_'):
+        from 测功节奏 import pressure_lead
+        return pressure_lead(variant(mode.removeprefix('probe_early_'),s))
+    if mode=='pressure_lead':
+        from 测功节奏 import pressure_lead
+        return pressure_lead(variant('phase_grid',s))
+    if mode=='common_pose':
+        from 视觉落指 import common_pose
+        return common_pose(variant('phase_grid',s))
+    if mode=='phase_advance':
+        from 测功节奏 import ahead
+        return ahead(variant('phase_grid',s))
+    if mode=='phase_grid':
+        from 视觉落指 import observed
+        return observed(variant('grip_work',s))
+    if mode=='filtered_profile':
+        from 先停后卸 import matched
+        return matched(variant('filtered_return',s))
+    if mode in ('governed','grip_work'):
+        from 先停后卸 import filtered,matched
+        s=filtered(variant('full_sector',s))
+        return matched(s) if mode=='grip_work' else s
+    if mode=='steady_profile':
+        from 先停后卸 import matched
+        return matched(variant('steady_hold',s))
+    if mode in ('filtered_return','speed_profile'):
+        from 先停后卸 import filtered,matched
+        return filtered(variant('support_view',s)) if mode=='filtered_return' else matched(variant('monotone_stop',s))
+    if mode in ('indexed_hold','measured_hold'):
+        from 先停后卸 import hold
+        return hold(variant('indexed_span'if mode=='indexed_hold'else 'full_sector',s))
+    if mode=='recovery_power':
+        from 连续握持角 import recovery
+        return recovery(variant('index_view',s))
+    if mode=='delayed_return':
+        from 先停后卸 import soft_return
+        return soft_return(variant('support_view',s))
+    if mode in ('full_sector','full_entry'):
+        from 视觉落指 import sector
+        return sector(variant('traction_view'if mode=='full_sector'else 'indexed_seal',s))
+    if mode in ('steady_hold','shared_hold'):
+        from 先停后卸 import hold
+        return hold(variant('support_view'if mode=='steady_hold' else 'index_view',s))
+    if mode=='traction_view':
+        from 视觉落指 import traction
+        return traction(variant('seal_mode',s))
+    if mode=='shear_rate':
+        return variant('index_view',s)
     if mode in ('support_view','support_span','support_seal'):
         from 视觉落指 import demonstrated
         base={'support_view':'monotone_stop','support_span':'flank_span','support_seal':'seal_mode'}[mode]

@@ -2,6 +2,7 @@
 Leave all station checkpoints, comparison evidence and input files intact.
 Use 'restore VERSION [mode...]' before a downstream branch needs a raw stream."""
 from 封存 import *
+from 短段复用 import unpack as restore_stream
 allowed={'2.f64','pressure.f64','thread.f64','digits.f32','digits.f32.hand','digits.f32.split','digits.f32.contact','bearing.f64',
     'trace.csv.mesh','trace.csv.poses','trace.csv.guard','trace.csv.allocation','trace.csv.sensing','loom.f64','separation.f64',
     'trace.csv','trace.csv.ticks','trace.csv.bridge','orbit.f64','trace.csv.side'}
@@ -89,7 +90,7 @@ def find(v,modes):
 
     # Only secondary, closed diagnostic streams of explicitly named
     # earlier controllers. No files in a live or graded trajectory.
-    for cat in ('瞬态','邻握','抵肩窗口','测功节奏'):
+    for cat in ('瞬态','邻握','抵肩窗口','测功节奏','旋进快窗'):
         subset={z.split('/')[1]for z in modes if z.startswith(cat+'/')and z.count('/')==1}
         if cat not in modes and not subset:continue
         for report in sorted((O/v/cat).glob('*.json'if cat=='邻握'else '*/*.json')):
@@ -105,6 +106,7 @@ def find(v,modes):
                 if x.get('uninterrupted'):proof,keys,signals,digest='score','prior','streams','sha'
                 else:proof,keys,signals,digest='graded','record','streams','raw'
             if cat=='测功节奏':proof,keys,signals,digest='scored','source','channels','stamp'
+            if cat=='旋进快窗':proof,keys,signals,digest='scored','registration','signals','sha'
             assert not x[proof] and x[keys]==sha(f/'登记.json') and len(x[signals])==6
             for name in sorted(allowed):
                 item=d/name
@@ -140,7 +142,7 @@ def execute(op,v,*modes):
                     tmp.rename(target)
                 row['packed']=sha(target)
                 if base in doc:assert doc[base]['sha']==h and doc[base]['packed']==row['packed']
-                archive.unpack(row)
+                restore_stream(row)
                 c=f.stat()
                 assert a.st_ino==c.st_ino and c.st_nlink==1 and c.st_mtime_ns==a.st_mtime_ns and archive.closed(f)and sha(f)==h
                 doc[base]=row;archive.save(table,doc);f.unlink()
@@ -150,11 +152,11 @@ def execute(op,v,*modes):
                 f=D/v/base
                 if modes and f.parents[2].name not in modes and Path(base).parts[0]not in modes and '/'.join(Path(base).parts[:2])not in modes:continue
                 assert f.resolve()==f and f.is_relative_to(D/v) and f.parent.name=='记录'and f.name in allowed
-                if op=='verify':archive.unpack(row);continue
+                if op=='verify':restore_stream(row);continue
                 if f.exists():assert sha(f)==row['sha'];continue
                 assert shutil.disk_usage(D).free-row['size']>305*2**30
                 temp=f.with_name(f.name+'.restore')
-                with temp.open('xb')as h:archive.unpack(row,h);h.flush();os.fsync(h.fileno())
+                with temp.open('xb')as h:restore_stream(row,h);h.flush();os.fsync(h.fileno())
                 assert sha(temp)==row['sha']
                 os.chmod(temp,row['mode']);os.utime(temp,ns=(row['atime'],row['mtime']));temp.rename(f)
         print(op,v,len(doc),'free GiB',round(shutil.disk_usage(D).free/2**30,3))

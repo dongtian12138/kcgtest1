@@ -1,6 +1,7 @@
 """Isolate a shorter branch within a bounded diagnostic. Keep the actual
 checkpoint and all loads in the source, hard-disable trial grading."""
 from 试段 import *
+from 起扣复现 import pilot as closed_rows
 def from_probe(v,t,parent,start,last,j,end,mode):
     u,g,out=paths(v,t)
     point,origin,_=points(v,t,start,last,parent)
@@ -8,7 +9,7 @@ def from_probe(v,t,parent,start,last,j,end,mode):
     if '+'in parent:
         # An independent regrasp has its own saved history and a signed-in
         # initial record. Accept only a fully registered, ungraded ancestor.
-        a,b=parent.split('+');assert a.isidentifier()and b.isidentifier()
+        a,b=parent.rsplit('+',1);assert all(z.isidentifier()for z in a.split('+'))and b.isidentifier()
         point=D/v/'同抓'/a/b/idname(t,start,last);origin=point/'记录'
         stub=read(point/'登记.json');receipt=read(origin/'receipt.json')
         summary=read((O/point.relative_to(D)).with_suffix('.json'))
@@ -17,7 +18,7 @@ def from_probe(v,t,parent,start,last,j,end,mode):
         assert receipt['registration']==sha(point/'登记.json') and receipt['lib']==stub['program']['binary']
         assert stub['version']==v and stub['case']==t and stub['source_mode']==a and stub['candidate']==b
         assert stub['start']==start and stub['last']==last and start<j<=last
-        assert summary['steps']==(origin/'2.f64').stat().st_size//176
+        assert summary['steps']==len(closed_rows(v,origin/'2.f64',22))
         shared=dict(parent=v,case=t,scored=False,reverse=0,inputs={k:key for k,key in stub['signals'].items() if 'trajectory.csv.'not in k})
     elif not point.exists() and earlier:
         # A verified in-grasp branch. The first action was shortened from
@@ -31,7 +32,7 @@ def from_probe(v,t,parent,start,last,j,end,mode):
         receipt=read((O/point.relative_to(D)).with_suffix('.json'))
         assert not receipt['scored'] and receipt['registration']==sha(point/'登记.json')
         assert receipt['source']==stub['source']
-        assert sha(origin/'2.f64')==receipt['channels']['2.f64']['sha']
+        assert hashlib.sha256(memoryview(closed_rows(v,origin/'2.f64',22))).hexdigest()==receipt['channels']['2.f64']['sha']
         names=['input.json','start/live.mjb','start/arm.mjb','start/carry.npz','harness.json',
             'wire_contact.json','pickup/prefix.json','pickup/depth.npz','finish/request.json']
         if (u/'orbit.json').exists():names.append('orbit.json')
@@ -76,7 +77,9 @@ def launch2(v,t,parent,start,last,j,end,mode):
     x,ev,r,begin,prior,f,src=from_probe(v,t,parent,start,last,j,end,mode)
     root=x/t;d=x/'记录';m=cmodel(v)
     assert not d.exists()
-    safety(D,307 if end-j<=5 else 309)
+    # A regrasp and its post-turn readback fit in the single-grip
+    # storage envelope, including the possible 3 s unladen tail.
+    safety(D,307 if end-j<=20 else 309)
     lib=tool(v,mode)
     y={}
     for k,z in r['inputs'].items():
@@ -109,10 +112,10 @@ def compare(v,t,parent,start,last,j,end,mode):
     event=read(x/'登记.json');assert event['signals'][f'finish/trajectory.csv.at_{j}']==sha(f)
     d=x/'记录';a=raw(d/'2.f64',22);h=raw(d/'thread.f64',18)
     assert len(a)==len(h)
-    b=raw(origin/'2.f64',22)[begin:]
+    b=closed_rows(v,origin/'2.f64',22)[begin:]
     assert len(a)and len(b)and np.array_equal(a[0],b[0])
     w=raw(d/'trace.csv.guard',78)
-    old=raw(origin/'trace.csv.guard',78);offset=int(np.searchsorted(old[:,0],w[0,0]));old=old[offset:]
+    old=closed_rows(v,origin/'trace.csv.guard',78);offset=int(np.searchsorted(old[:,0],w[0,0]));old=old[offset:]
     common=min(len(a),len(b));diff=np.flatnonzero((a[:common].view('u8')!=b[:common].view('u8')).any(1))
     initial=int(diff[0])if len(diff)else common
     n=min(len(w),len(old));dif=np.flatnonzero((w[:n].view('u8')!=old[:n].view('u8')).any(1))

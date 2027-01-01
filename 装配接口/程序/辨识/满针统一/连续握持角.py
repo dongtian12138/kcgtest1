@@ -71,3 +71,16 @@ def wind(s):
                             saved+=takeup;
                         const double full=360./8.;
                         prefer=saved+full*std::floor((hi-saved)/full);''')
+
+def recovery(s):
+    # A drop in resistance is not permission to accelerate through a
+    # weak remaining contact. Bound re-engagement power by the existing
+    # light proof at nominal rate. The original angular and effort limits
+    # as well as the loss veto remain in effect.
+    k='''                    const double room=high_effort?0.:std::min(transfer_room,
+                        std::clamp((tripod::limit-tripod::max3(reg.model.risk))/(tripod::limit-26.2),0.,1.));'''
+    return once(s,k,'''                    const double slow=packet.moment-reference.ref_m;
+                    const bool dip=recent_packets>=6 && recent_sum/6.+3.*std::hypot(reference.sm,reference.sm)<slow;
+                    if(touch.useful && !touch.lost && (dip || touch.positive<24))
+                        transfer_room=std::min(transfer_room,service()/std::max(service(),approach_window.crest));
+'''+k)

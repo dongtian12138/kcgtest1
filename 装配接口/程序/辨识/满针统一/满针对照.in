@@ -13,7 +13,7 @@ a.button,button,select{font:inherit;border-radius:7px;background:white;color:inh
 </style></head><body><main>
 <header class="head"><div><b class="brand">J599 · S5-C　/　128 对接触件</b>
 <h1>满针装配的地面与微重力验证</h1>
-<p class="quiet">只纳入从托盘独立启动的试验。每行固定一个程序，配对通过需要同一行、同一来料与同一测量条件下的两个环境都通过。</p></div><a class="button" href="跨环境整程.csv" download>导出整程 CSV</a></header>
+<p class="quiet">只纳入从托盘独立启动的试验。每行固定一个程序，配对通过需要同一行、同一来料与同一测量条件下的两个环境都通过。</p></div><div class="links"><a class="button" href="末段时序.html">查看局部接触曲线</a><a class="button" href="跨环境整程.csv" download>导出整程 CSV</a></div></header>
 <div class="toolbar"><div class="pills"><label for="version">当前程序</label><select id="version"></select></div>
 <div id="sensor" class="pills"><button aria-pressed="true" data-noise="0">原测量条件</button><button aria-pressed="false" data-noise="1">放宽测量条件</button></div>
 <div id="suite" class="pills"><button aria-pressed="true" data-scope="0">五组来料</button><button aria-pressed="false" data-scope="1">预留三组</button></div></div>
@@ -30,7 +30,7 @@ a.button,button,select{font:inherit;border-radius:7px;background:white;color:inh
 const data=@BUNDLE@;
 const el=id=>document.getElementById(id),vs=data.profiles.slice().reverse(),rs=data.records;
 const titles={pass:'通过',failed:'未通过',abort:'求解中止',none:'未运行',wait:'待复核',hold:'保持待核'};
-const modeNames={pulse_speed:'末端测功',power_hold:'测功后卸力',capture_once:'起扣交接',acquired:'进给确认',neutral:'卸握回弹控制',continuous_drive:'受力后连续旋进',monotone_stop:'三指载荷转移与腕部卸力',indexed_seal:'双相机观测外环与力觉换抓',seal_mode:'根据触测区分旋进与密封压缩',locating_load:'轻载寻找共同承力位置',flank_span:'按持续承载角换抓',flank_return:'按持续承载角重新落指'};
+const modeNames={pulse_speed:'末端测功',power_hold:'测功后卸力',capture_once:'起扣交接',acquired:'进给确认',neutral:'卸握回弹控制',continuous_drive:'受力后连续旋进',monotone_stop:'三指载荷转移与腕部卸力',phase_grid:'按承载状态选位与测功',indexed_seal:'双相机观测外环与力觉换抓',seal_mode:'根据触测区分旋进与密封压缩',locating_load:'轻载寻找共同承力位置',flank_span:'按持续承载角换抓',flank_return:'按持续承载角重新落指'};
 let current=vs[0].version,noise=0,scope=0,id='';
 const rows=v=>rs.filter(x=>x.v===v&&(x.group>=5)===Boolean(scope)&&(x.i%2===0)===Boolean(noise));
 const anchor=(dest,title)=>'<a class="button" href="'+encodeURI(dest)+'">'+title+'</a>';

@@ -20,6 +20,9 @@ def reader(v):
     exec(compile(code+'\n'+second,'<S5 registered mass and terminal>','exec'),scope)
     return scope['extract']
 def main(v,t):
+    if (D/v/'存储'/t/'回放副本.json').exists():
+        from 回放副本 import run as restore_view
+        restore_view('restore',v,t)
     p,g,o=paths(v,t);m=cmodel(v)
     rec=read(o/'实际装载.json')
     assert rec['program']==spec(v)['root']and rec['manifest']==sha(p/'manifest.json')

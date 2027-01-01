@@ -3,6 +3,9 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode in ('shear_rate','shared_hold'):
+        from 剪力带宽 import match
+        return match(src)
     if mode=='locating_load':
         from 轻载找力 import guard
         return guard(src)

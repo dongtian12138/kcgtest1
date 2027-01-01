@@ -3,6 +3,7 @@ Check all six numerical streams. Only assess the finished grip. Do not
 read a future arm target or extend any acceptance to the whole run.
 """
 from 瞬态对照 import *
+from 起扣复现 import pilot
 from 受力全窗 import worst
 
 def check(v,t,j,last,method,lo,hi):
@@ -22,14 +23,16 @@ def check(v,t,j,last,method,lo,hi):
     n=branch['stop'];samples={}
     for file,cols,stride in sources:
         origin=old/'记录'/file;cut=r/'记录'/file
-        assert sha(origin)==prev['physical'][file]['test']and sha(cut)==branch['physical'][file]['test']
+        q=pilot(v,origin,cols);a=pilot(v,cut,cols)
+        assert hashlib.sha256(memoryview(q)).hexdigest()==prev['physical'][file]['test']
+        assert hashlib.sha256(memoryview(a)).hexdigest()==branch['physical'][file]['test']
         start=(spec0['pre_steps']+lo)//stride-spec0['pre_steps']//stride
-        b=raw(origin,cols)[:start];a=raw(cut,cols)
-        full=raw(d/file,cols)[:start+len(a)]
+        b=q[:start]
+        full=pilot(v,d/file,cols)[:start+len(a)]
         assert np.array_equal(full[:start].view('u8'),b.view('u8')) and np.array_equal(full[start:].view('u8'),a.view('u8')),file
         samples[file]=dict(prior=len(b),resumed=len(a),total=len(full),digest=hashlib.sha256(memoryview(full)).hexdigest())
-    z=raw(d/'2.f64',22)[:n]
-    y=raw(d/'thread.f64',18)[:n]
+    z=pilot(v,d/'2.f64',22)[:n]
+    y=pilot(v,d/'thread.f64',18)[:n]
     assert len(z)==n==len(y)
     f=z[:,[19,13,7]]
     result=dict(v=v,t=t,index=j,assembled=False,from_tray=False,scored=False,observer=sha(Path(__file__)),controller=tag,

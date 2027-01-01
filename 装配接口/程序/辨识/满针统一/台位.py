@@ -42,7 +42,11 @@ def environment(meter):
     if fifth(meter.parent.parent.name):e['J599_INLET_TRACE']=str(meter/'inlet.f64')
     return e
 def start(v,t):
-    safety(D)
+    # Reserve 5.5 GiB for one fresh log on top of the 304 GiB live
+    # cutoff. The completed full-pin ground and orbital logs occupy
+    # about 3.6 to 4.4 GiB. This gate only controls disk admission.
+    # Keep the RAM check, 300 GiB user floor and live cutoff unchanged.
+    safety(D,309.5)
     r,cfg,case,old=target(v,t);m=cmodel(v);u,g,o=paths(v,t)
     assert not u.exists()and not g.exists() and not o.exists()
     g.mkdir(parents=True);(g/'camera').mkdir();o.mkdir(parents=True)

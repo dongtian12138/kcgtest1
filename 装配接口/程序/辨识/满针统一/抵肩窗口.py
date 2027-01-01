@@ -32,6 +32,7 @@ def compile_one(mode):
                   '-I'+str(m/'control'),c,sdk/'libmujoco.so.3.3.7','-Wl,-rpath,'+str(sdk),*flags(f),'-o',so],check=True)
         assert c.read_text()==src
         reg=dict(observer=sha(c),lib=sha(so),driver=want['assembly']['program'])
+        if 'optics'in want['assembly']:reg['optics']=want['assembly']['optics']
         if not(where/'build.json').exists():write(where/'build.json',reg)
         assert read(where/'build.json')==reg
     return so
@@ -68,11 +69,13 @@ def run(which,method,offset=0,limit=193):
     call(cmodel(version),root,d,193,so)
     traces={}
     for k,w,stride in sources:
-        A=raw(old/k,w)[offset//stride:];B=raw(d/k,w)[(15360 if not offset else 0)//stride:]
+        from 起扣复现 import pilot
+        original=pilot(version,old/k,w)
+        A=original[offset//stride:];B=raw(d/k,w)[(15360 if not offset else 0)//stride:]
         L=min(len(A),len(B))
         dif=np.flatnonzero((A[:L].view('u8')!=B[:L].view('u8')).any(1))
         n=int(dif[0])if len(dif)else L
-        traces[k]=dict(n=n,expected=len(A),actual=len(B),raw=sha(d/k),peer=sha(old/k))
+        traces[k]=dict(n=n,expected=len(A),actual=len(B),raw=sha(d/k),peer=hashlib.sha256(memoryview(original)).hexdigest())
     equal=all(x['n']==x['expected']==x['actual']for x in traces.values())
     h=raw(d/'thread.f64',18);b=raw(d/'2.f64',22);s=raw(d/'trace.csv.guard',78)
     assert len(h)==len(b) and len(s)>0

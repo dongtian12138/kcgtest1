@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>满针装配 · 接触与传矩</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#18344a;font:14px/1.65 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1200px;padding:30px 32px;margin:auto}h1{font-size:29px;letter-spacing:.5px;margin:4px 0}h2{font-size:16px;margin:0 0 6px}p{margin:5px 0 9px}small,.sub{font-size:13px;color:#536b7a}b{font-weight:680}.top,.bar,.links,.keys{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tag{color:#087862;font-weight:760;letter-spacing:1px;font-size:12px}section,aside{background:white;border:1px solid #d7e1e8;border-radius:12px;padding:18px 20px;margin:15px 0}.area{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:16px}.area>section,.area>aside{margin:0}.top{align-items:flex-start}
+a{color:#155f90;text-decoration:none}a:hover{text-decoration:underline}button,select{font:inherit;color:#18344a;border:1px solid #b9cbd7;cursor:pointer;background:white;padding:7px 11px;border-radius:7px;max-width:100%}button:hover,button:focus,select:hover{border-color:#097766}label{font-weight:650}select{margin-left:8px}.badge{color:#95410f;background:#fff1df;border-radius:7px;padding:5px 12px;font-weight:600}.badge.ok{background:#d9f3eb;color:#04735c}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-top:1px solid #e3e9ef;margin-top:14px;padding-top:11px;gap:12px}.metrics b{display:block;font-weight:620;font-size:22px;margin-top:1px;letter-spacing:-.4px}.metrics span{color:#536b7a;font-size:13px}.keys{justify-content:flex-start;gap:7px 18px}.keys span{display:inline-flex;align-items:center;gap:6px;font-size:13px}.keys i{width:13px;height:3px;border-radius:2px}#plots{width:100%;display:block;touch-action:none;cursor:crosshair}input{width:100%;accent-color:#087862;cursor:pointer}.time{font-size:21px;color:#087862}.grid{border-top:1px solid #e1e9ee;margin:10px 0;padding-top:8px}.reading{display:flex;justify-content:space-between;gap:4px;padding:5px 0}.reading b{font-size:15px}.jumps{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}.jumps button{font-size:13px;padding:4px 6px}.jumps button.sel{background:#e7f1f3;border-color:#337492}code{overflow-wrap:anywhere;font-size:12px}canvas{min-height:1px}
+@media(max-width:950px){main{padding:15px}.area{grid-template-columns:1fr}aside .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}aside .jumps{justify-content:start}section,aside{padding:13px}select{margin:4px 0 0;display:block}.metrics{grid-template-columns:1fr 1fr}.metrics b{font-size:19px}h1{font-size:24px}.area{gap:10px}}@media(max-width:460px){aside .grid{grid-template-columns:1fr}.sub{font-size:12px}.keys{gap:6px 10px}main{padding:12px}.metrics{gap:5px 12px}#pick{width:100%}}
+</style></head><body><main>
+<div class="top"><div><div class="tag">J599 · S5-C　/　局部闭环对照</div><h1>手腕和螺套各转了多少度</h1></div><a href="满针对照.html">查看独立整程结果 ↗</a></div>
+<div class="sub">选择一段正旋动作，将三指受力、螺套传矩和运动放在同一时间轴上核对。这里只显示动作存档起步的试验，不计入整程通过数。</div>
+<section>
+<div class="bar"><label id="pick">局部试验 <select aria-label="局部试验" id="cases"></select></label><span class="badge" id="flag"></span></div>
+<div class="metrics" id="metrics"></div></section>
+<div class="area"><section><div class="keys" id="key"></div><canvas id="plots" height="499" role="img" aria-label="三指接触合力、螺套传矩和两种转角的同步曲线"></canvas>
+<input type="range" min="0" value="0" aria-label="移动时间游标" id="cursor"><div class="bar"><span class="sub">滑动或用左右键逐窗核对</span><span id="window" class="sub"></span></div></section>
+<aside><h2>游标读数</h2><b class="time" id="clock"></b><div id="now"></div><div class="grid"><h2>定位到单指真峰</h2><div class="jumps" id="jump"></div></div><p class="sub" id="means"></p><div class="grid"><h2>本抓之后</h2><div id="review" class="sub"></div></div></aside>
+</div>
+<section><h2>读数口径</h2><p class="sub">接触区以 7680 Hz 求解。每 32 步为一窗，末窗可以更短。力曲线取每指窗内合力最大值，传矩取同窗平均值。浅灰虚线为 30 N 参考，保护逻辑另用带噪声及滤波的估计值。止口初触和保护事件在对应时刻标注。</p>
+<p class="sub">腕转为编码器读数，螺套转角相对于插头本体，两者之差还受弹性变形与本体运动影响。测功使用另一次腕部运动，不能从图上的螺套传矩积分直接推得。保持需要完成后续检查、开手、撤离和 3 秒无手接触。</p>
+<div class="links"><small id="method"></small><a id="original">查看对应试段摘要 ↗</a></div></section>
+</main><script>
+const records=@SIGNAL@;
+const get=id=>document.getElementById(id), canvas=get('plots'),ctx=canvas.getContext('2d')
+const col=['#087864','#2264ba','#b45515','#7648a2','#213e5a','#c77317']
+let a,s,n,chosen=0,active=0
+const cache=document.createElement('canvas')
+function num(x,d=2){return x==null?'—':Number(x).toFixed(d)}
+function width(){return canvas.clientWidth}
+function layout(){const w=width(),ratio=Math.min(devicePixelRatio||1,2),h=489;canvas.style.height=h+'px';canvas.width=cache.width=w*ratio;canvas.height=cache.height=h*ratio
+const c=cache.getContext('2d');c.scale(ratio,ratio);const left=40,right=w-13,x=t=>left+t/a.span_s*(right-left)
+function line(x0,y0,x1,y1,color,dash=[]){c.setLineDash(dash);c.lineWidth=1;c.strokeStyle=color;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.setLineDash([])}
+const plots=[['接触合力  /  N',35,162,0,Math.max(40,Math.ceil(Math.max(...a.high)/5)*5),[1,2,3]],['传给螺套的扭矩  /  N·m',199,300,Math.min(-.5,Math.floor(Math.min(...s.map(v=>v[4]))*2)/2),Math.max(2,Math.ceil(Math.max(...s.map(v=>v[4]))*2)/2),[4]],['相对起始位置的转角  /  °',337,450,Math.min(-1,Math.floor(Math.min(...s.map(v=>Math.min(v[7],v[8]))))),Math.max(4,Math.ceil(Math.max(...s.map(v=>Math.max(v[7],v[8]))))+1),[7,8]]]
+c.font='12px system-ui'; for(const [label,y1,y2,l,h,k] of plots){c.textAlign='left';c.fillStyle='#23475d';c.font='bold 12px system-ui';c.fillText(label,0,y1-12);c.font='11px system-ui';const yt=v=>y2-(v-l)/(h-l)*(y2-y1)
+for(const v of [l,.5*(h+l),h]){const y=yt(v);c.fillStyle='#677d88';c.textAlign='right';c.fillText(Number(v.toFixed(2)).toString(),left-7,y+4);line(left,y,right,y,'#e2e9ee')}
+if(k[0]===1)line(left,yt(30),right,yt(30),'#9babb6',[4,5])
+if(l<0)line(left,yt(0),right,yt(0),'#bdcdd8')
+for(const q of k){c.save();c.beginPath();c.rect(left-2,y1-1,right-left+4,y2-y1+2);c.clip();c.lineWidth=q===8?1.6:1.45;c.strokeStyle=col[q<5?q-1:q-3];if(q===8)c.setLineDash([5,4]);c.beginPath();s.forEach((u,i)=>{const px=x(u[0]),py=yt(u[q]);if(i===0)c.moveTo(px,py);else c.lineTo(px,py)});c.stroke();c.restore()}}
+for(const [time,tag,color] of [[a.shoulder,'止口初触','#006f62'],[a.event[0],'保护','#9d4018']])if(time!=null){
+ line(x(time),35,x(time),450,color,[2,4]);c.fillStyle=color;c.textAlign='right';c.fillText(tag,x(time)-3,21)}
+c.fillStyle='#577080';c.textAlign='center';const ticks=w>460?6:4;for(let i=0;i<=ticks;i++)c.fillText(num(a.span_s*i/ticks,1),x(a.span_s*i/ticks),467);c.fillText('本抓时间  /  s',(right+left)/2,484);move(active)}
+function move(i){active=Math.min(n-1,Math.max(0,Math.round(i)));const t=s[active];get('cursor').value=active;const w=width();const r=canvas.width/w
+ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(cache,0,0)
+ctx.setTransform(r,0,0,r,0,0);const x=40+(w-53)*t[0]/a.span_s
+ctx.strokeStyle='#8297a5';ctx.beginPath();ctx.moveTo(x,35);ctx.lineTo(x,450);ctx.stroke()
+const map=[['F1',num(t[1])+' N'],['F2',num(t[2])+' N'],['F3',num(t[3])+' N'],['螺套传矩',num(t[4],3)+' N·m'],['止口力峰',num(t[5])+' N'],['本体深度',num(t[6],4)+' mm'],['螺套实转',num(t[7])+'°'],['腕部转角',num(t[8])+'°']]
+get('clock').textContent=num(t[0],4)+' s';get('window').textContent='第 '+(active+1)+' / '+n+' 窗'
+get('now').innerHTML='<div class="grid">'+map.map(([k,v],j)=>'<div class="reading" style="color:'+(col[j]&&j<4?col[j]:'#294153')+'"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'
+for(const [k,b]of Array.from(get('jump').children).entries())b.classList.toggle('sel',Math.floor(a.peak_time[k]*240-1e-6)===active)}
+function render(i){chosen=+i;a=records[chosen];s=a.raw;n=s.length;a.span_s=a.steps/7680
+get('cases').value=chosen;get('flag').textContent=a.state;get('flag').className='badge'+(a.closure?' ok':'')
+get('metrics').innerHTML=[['本次正旋单指峰值',num(Math.max(...a.high))+' N'],['腕转 / 螺套实转',num(a.yaw,1)+'° / '+num(a.real,1)+'°'],['本体进给',num(a.end-a.first,4)+' mm'],['动作末深度',num(a.end,4)+' mm']].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')
+get('jump').innerHTML=a.high.map((v,k)=>'<button data-k="'+k+'" style="color:'+col[k]+'">F'+(k+1)+' · '+num(v,2)+'</button>').join('')
+get('means').textContent='三指 100 ms 均值峰依次为 '+a.span.map(x=>num(x)).join('、')+' N。'
+const z=a.proof,more=!z?'本段没有完整的测功记录。':Number(z.challenge_n)===600?'腕部测功 '+num(+z.actual_work_J*1000)+' mJ，要求超过 '+num(+z.required_J*1000)+' mJ。':'本抓未完成 600 包测功。'
+get('review').textContent='含前后动作的整段峰值 '+num(a.segment_peak)+' N。'+more+(a.closure?'撤手后 3 秒最低止口力 '+num(a.hold)+' N。':'')
+get('method').innerHTML=a.task+'　动作 '+a.index+'　<code>'+a.method+' · '+a.actuator.slice(0,12)+'</code>'
+get('original').href=encodeURI(a.source);get('cursor').max=n-1
+active=Math.floor(a.peak_time[a.high.indexOf(Math.max(...a.high))]*240-1e-6);layout()}
+get('key').innerHTML=['F1','F2','F3','螺套传矩','螺套实转','腕转'].map((x,k)=>'<span><i style="background:'+col[k]+'"></i>'+x+'</span>').join('')
+get('cases').innerHTML=records.map((x,i)=>'<option value="'+i+'">'+x.label+'</option>').join('')
+get('cases').onchange=e=>render(e.target.value);get('cursor').oninput=e=>move(+e.target.value)
+get('jump').onclick=e=>{const j=e.target.dataset.k;if(j!=null)move(Math.floor(a.peak_time[+j]*240-1e-6))}
+canvas.onpointermove=canvas.onpointerdown=e=>{if(e.type==='pointermove'&&e.pointerType==='touch'&&!e.buttons)return;move((e.offsetX-40)/(width()-53)*(n-1))}
+window.onresize=layout;render(0)
+</script></body></html>
