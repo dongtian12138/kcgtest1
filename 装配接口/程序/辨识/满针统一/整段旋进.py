@@ -35,6 +35,17 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='loss_hold':
+        # If the existing 3-pad observation has already declared loss
+        # then the brake is a dwell. Do not spend any more rotation or
+        # command additional squeeze on a flank we can no longer trust.
+        s=variant('lead_guard',s) if 'bool axial_relief=false;'not in s else s
+        return once(s,'const double recovery=!reacquiring?1.:','const double recovery=touch.lost?0.:!reacquiring?1.:')
+    if mode in ('work_cap','work_after_lead','work_after_support'):
+        from 测功随载 import budget
+        if mode=='work_after_lead':s=variant('lead_guard',s)
+        if mode=='work_after_support':s=variant('support_effort',s)
+        return budget(s)
     if mode=='tactile_span':
         from 张指退腕 import tactile_span
         return tactile_span(s)

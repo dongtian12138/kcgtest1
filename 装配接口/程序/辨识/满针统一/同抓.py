@@ -37,6 +37,20 @@ def from_probe(v,t,parent,start,last,j,end,mode):
             'wire_contact.json','pickup/prefix.json','pickup/depth.npz','finish/request.json']
         if (u/'orbit.json').exists():names.append('orbit.json')
         shared=dict(parent=v,case=t,scored=False,reverse=None,inputs={k:sha(u/k) for k in names})
+    elif not point.exists() and (D/v/'接续试段'/parent/idname(t,start,last)).is_dir():
+        # Only a closed extension with its two-sided overlap receipt
+        # may be used as a source. It remains outside the scored group.
+        point=D/v/'接续试段'/parent/idname(t,start,last);origin=point/'记录'
+        stub=read(point/'登记.json');report=read((O/point.relative_to(D)).with_suffix('.json'))
+        assert not stub['scored'] and not report['scored'] and not read(origin/'run.json')['warnings']
+        assert report['registration']==sha(point/'登记.json') and report['version']==v
+        assert stub['trial']==t and stub['activation']==start and stub['limit']==last and start<j<=last
+        assert stub['assembly']['mode']==parent and len(report['streams'])==6
+        for key,width in [('2.f64',22),('trace.csv.guard',78)]:
+            data=closed_rows(v,origin/key,width)
+            assert 0<report['streams'][key]['prefix']<=len(data)==report['streams'][key]['total']
+            assert hashlib.sha256(memoryview(data)).hexdigest()==report['streams'][key]['sha']
+        shared=dict(parent=v,case=t,scored=False,reverse=None,inputs=stub['inputs'])
     elif not point.exists():
         # The continuation replays a hold, exactly one slot after its
         # original pilot began. Use only that earlier registration.

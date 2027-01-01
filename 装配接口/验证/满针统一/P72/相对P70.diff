@@ -1,0 +1,86 @@
+--- P70/finish/continuous.cpp
++++ P72/finish/continuous.cpp
+@@ -419,8 +419,10 @@
+     bool positive_gap=false;
+     std::ofstream gap_log(std::string(log)+".gap");
+     gap_log<<"open,reacquire,repeated,clear,alarm,reliable,work,permit"<<std::endl;
+     int shoulder=-1;
++    double advance_lift=0.;
++    bool axial_relief=false;
+     if(at && table[at*COL]==6. && mark.high && mark.bearing && (mark.chosen==26.6||mark.chosen==27.8000))shoulder=at;
+     std::ofstream pairs(std::string(log)+".pair");
+     pairs<<"open,turn,step,moving,stationary,prior_work,work,ok,regular,opposite,permission"<<std::setprecision(16)<<std::endl;
+     double moving_estimate=0.;
+@@ -565,8 +567,9 @@
+         constexpr double hand_sector=360./(3.*8.);
+         const bool repeated_support=clamp.enabled && clamp.high.n>=24;
+         const bool reindex=mode==6 && motion.n>=24 && history.forward &&
+             motion.seen-std::max(0.,motion.loading)>=hand_sector+.20;
++        if(mode==6)axial_relief=false;
+         if(mode==6){grasp_pose=a.goal;recover=false;touch={};collar_visible=false;}
+         // The grip forecast uses a measured advance and the absence of
+         // lost purchase. The retained output slots below contain only
+         // the stop reason and encoder displacement, never a simulated depth.
+@@ -1090,8 +1093,17 @@
+                     const double aim=engaged?std::min(old[k],r[k+2]):r[k+2];
+                     if(!reg.active)a.digits[k]=old[k]+ramp*(aim-old[k]);
+                 }
+                 a.carried=load+ramp*(r[5]-load);
++                // Share the 4 mm withdrawal between partial opening and
++                // the usual clearance motion. Never lift through an alarm,
++                // final proof or an unreliable bridge signal.
++                if(flat && mark.chosen>26.6 && !clamp.challenge.active &&
++                   j==shoulder+3 && axial_relief && !reg.active && !bridge.bad){
++                    const double credit=mark.chosen-26.6;
++                    advance_lift=credit*ramp;
++                    a.goal[2]=start[2]+advance_lift;
++                }
+             }else if(approach_guard&&reg.active){
+                 // Continue applying the opening law without moving the wrist.
+             }else if(mode==3 && r[11]>0.){
+                 // Restore measured axial support before applying torsion.
+@@ -1119,8 +1131,10 @@
+                     for(int k=0;k<2;k++)a.goal[k]=start[k]+ramp*(reg.anchor[k]+reg.adjust[k]-start[k]);
+                 if(open_test && !reg.active && !bridge.bad && free_reference && mark.count>=2. && !mark.bearing && mark.advance<2.*article::half){
+                     a.goal[3]=(1.-ramp)*start[3];a.goal[4]=(1.-ramp)*start[4];
+                 }
++                if(open_test && advance_lift>0.)
++                    a.goal[2]-=ramp*std::min(advance_lift,r[4]);
+                 if(spread)a.goal[2]=start[2]-ramp*tripod::hover;
+                 if(spread)a.goal[5]=start[5]+smooth(age/(.5*r[1]))*(channel.center-start[5]);
+                 else if(r[7]!=0.)a.goal[5]=start[5]+ramp*(window_start-start[5]);
+                 else if(inspect_open && center_open && age>r[1] && !reg.active && !bridge.bad)
+@@ -1298,8 +1312,23 @@
+                     // Bleed axial loading under the existing speed
+                     // envelope. A fresh grip will retest the entrance.
+                     const double light=std::max(r[19]*.25,3.*reference.sf);
+                     v=std::clamp(.26*(light+reference.ref_f-f[2])+.65*(a.goal[2]-sensor.q[2]),-r[5],0.);
++                }
++                // Pressure following can advance the wrist faster than the
++                // nut. Use the *measured* wrist arc as a generous allowance
++                // even with slip. Never infer thread depth or seating here.
++                if(flat && support && !repeated_support && mark.samples>=60. &&
++                   !mark.reject && !reg.active && !bridge.bad){
++                    const double arc=std::max(0.,twist_start-sensor.q[5]);
++                    const double plunge=held_start-sensor.q[2]-arc*7.62/(2.*M_PI);
++                    const double spread=std::max(2.*trial.quant,mark.dispersal);
++                    if(plunge>spread){
++                        // Decompress the excess over one wrist observation
++                        // window. Keep the existing speed and alarm limits.
++                        v=std::clamp(v-(plunge-spread)/.10,-r[5],r[5]);
++                        axial_relief=true;
++                    }
+                 }
+                 a.goal[2]-=dt*v;
+                 sample_height=r[16]>0.;
+                 if(sample_height){
+@@ -1897,8 +1926,9 @@
+         rec.out.flush();
+         ledger.phase.output(j,mode,ledger.log);
+         if(j==count-1&&ledger.end.n)ledger.end.output(-1,mode,ledger.log);
+         ledger.log.flush();
++        if(open_test)advance_lift=0.;
+         if(open_test && reg.active){
+             if(reg.quiet<20. || (reg.reconfigure(mark.advance) && !release.passed))
+                 denied=true;
+         }

@@ -44,3 +44,20 @@ def pulse(s,version):
                                 std::min(1.,2.*moved/transfer_j::stroke);''')
     else:raise KeyError(version)
     return once(s,key,replacement)
+
+def budget(s):
+    # Reduce the velocity-scheduled grip on surplus work, only while the
+    # existing independent probe is active. All powered movements, actual
+    # encoder readback, time, work, observability and release tests remain.
+    k='''                    const double smooth=.55/(.003*tripod::radius*tripod::mu);
+                    tripod::probe_pressure=held_pressure+share*(smooth-held_pressure);'''
+    return once(s,k,'''                    // Ignore apparent extra budget due to the last
+                    // two encoder bins. Under a deficit keep the old
+                    // envelope. Never ask for more than smooth-pad load.
+                    const double progress=std::max(0.,test.start-test.prev);
+                    const double target=service()*rad*(transfer_j::stroke+.20);
+                    const double remaining=rad*std::max(.20,transfer_j::stroke-progress);
+                    const double unit=.003*tripod::radius*tripod::mu;
+                    const double demand=std::max(held_pressure,(target-test.work)/(remaining*unit));
+                    const double smooth=std::min(.55/unit,demand);
+                    tripod::probe_pressure=held_pressure+share*(smooth-held_pressure);''')
