@@ -35,6 +35,22 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='observable_drive':
+        # For squeeze, the old angular exclusion and axial measurement
+        # quantization belong in the same units. Preserve the independent
+        # braking test, rearm and proof unchanged.
+        if 'const bool rising=fast>'not in s:s=variant('bearing_transfer',s)
+        key='        if(mode==6)axial_relief=false;'
+        s=once(s,key,'''        // A wrist stroke can exceed the take-up allowance yet leave
+        // less nominal feed than a pair of encoder readings can resolve.
+        // Use this only to start a new purchase with less squeeze.
+        // The wrist is NOT an observation of ring angle or insertion.
+        const bool unresolved_drive=motion.n>=24 && motion.loading>=0. &&
+            mark.increment<=trial.quant &&
+            std::max(0.,motion.seen-across::tooth)*across::lead<=trial.quant;
+'''+key)
+        return once(s,'(repeated_support && measured<compression)',
+                    '(repeated_support && (measured<compression || unresolved_drive))')
     if mode=='lagging_pad':
         from 口沿差动定位 import register
         return register(s if 'const bool rising=fast>'in s else variant('bearing_transfer',s))
