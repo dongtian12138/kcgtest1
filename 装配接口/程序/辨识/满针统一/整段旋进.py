@@ -35,6 +35,15 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('support_pair','support_effort','support_grip'):
+        from 受载换相 import return_control
+        return return_control(s,mode)
+    if mode=='loaded_return':
+        from 受载换相 import regrip
+        return regrip(s)
+    if mode in ('overlap_shear','overlap_palm','overlap_both'):
+        from 受载换相 import trial
+        return trial(s,mode)
     if mode=='supported_tilt':
         from 起扣基准 import supported_tilt
         return supported_tilt(s)

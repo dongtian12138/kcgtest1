@@ -13,10 +13,24 @@ def run(v,t,previous,mode,entry,up_to,grip,end):
     if previous=='dynamic':
         k,=list((D/v/'跨抓'/mode).glob(f'{t}_{entry}_*_{up_to}'))
         s=k.relative_to(D/v)
+    if previous=='slice':
+        s=Path('试段')/mode/idname(t,entry,up_to)
     prior=D/v/s;src=prior/'记录'
     old=(O/v/s).with_suffix('.json');r=read(old)
     lib=tool(v,mode);build=read(lib.parent/'build.json')
-    assert not r['scored'] and build['binary']==sha(lib)
+    assert build['binary']==sha(lib)
+    if previous=='slice':
+        # The original post-turn branch must be complete and unscored.
+        registration=read(prior/'登记.json');receipt=read(src/'receipt.json')
+        assert r['score'] is False and r['plan']==registration
+        assert not registration['scored'] and not registration['from_tray']
+        assert registration['program']==build and receipt['program']==build and not receipt['scored']
+        assert receipt['registration']==r['inputs']==sha(prior/'登记.json')
+        assert registration['case']==t and registration['parent']==v and registration['reverse']==0
+        assert not r['release'] and not any(int(x['event'])>0 for x in r['alerts'])
+        assert len(r['streams'])==6 and all(sha(src/k)==v0['sha'] for k,v0 in r['streams'].items())
+        signals=registration['inputs']
+    else:assert not r['scored']
     if previous=='dynamic':
         witness=read(prior/'登记.json')
         assert r['registration']==sha(prior/'登记.json') and w_match(r,src)
@@ -27,7 +41,7 @@ def run(v,t,previous,mode,entry,up_to,grip,end):
               'pickup/prefix.json','pickup/depth.npz','finish/request.json']
         if (p/'orbit.json').is_file():names.append('orbit.json')
         signals={k:sha(p/k)for k in names}
-    else:
+    elif previous!='slice':
         assert not r['open']and r['receipt']==sha(src/'receipt.json')
         assert read(src/'receipt.json')['registration']==sha(prior/'登记.json')
         assert r['entry']['program']==build
