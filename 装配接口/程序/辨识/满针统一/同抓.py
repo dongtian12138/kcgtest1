@@ -175,7 +175,20 @@ def compare(v,t,parent,start,last,j,end,mode):
     n=min(len(w),len(old));dif=np.flatnonzero((w[:n].view('u8')!=old[:n].view('u8')).any(1))
     clean=int(dif[0])if len(dif)else n
     if mode==parent:
-        assert initial==len(a) and clean==len(w)
+        if end<=last:
+            assert initial==len(a) and clean==len(w)
+        else:
+            # Same-policy continuations must match the *entire* remainder
+            # of their predecessor and cross the previous boundary.
+            assert len(a)>len(b)==initial and len(w)>len(old)==clean
+            from 临界复算 import sources
+            for name,width,div in sources:
+                xref=closed_rows(v,origin/name,width)
+                add=raw(d/name,width)
+                cut=begin if div==1 else int(np.searchsorted(xref[:,0],add[0,0]))
+                assert len(add)>len(xref)-cut>0
+                assert np.array_equal(xref[cut:].view('u8'),add[:len(xref)-cut].view('u8'))
+
     r=lines(d/'trace.csv.forces')
     assert sum(int(y['steps'])for y in r if int(y['index'])>=0)==len(a)
     a0=a[:,[19,13,7]]

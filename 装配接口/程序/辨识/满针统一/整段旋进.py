@@ -35,6 +35,44 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='lagging_pad':
+        from 口沿差动定位 import register
+        return register(s if 'const bool rising=fast>'in s else variant('bearing_transfer',s))
+    if mode=='fresh_landing':
+        # Use one of the existing camera registrations. A long interval
+        # of support before loss is not evidence of current support.
+        if 'const bool rising=fast>'not in s:s=variant('bearing_transfer',s)
+        return once(s,'            const double landing=entry+(touch.reliable()?0.:takeup);',"""            // Discard an old grip phase if independent tactile progress
+            // is unresolved on repeated low-feed measurements and the
+            // three-point purchase has since been lost. A new grasp then
+            // uses the same one-flute take-up as first acquisition.
+            const bool reset=touch.lost && mark.stalled>=2. &&
+                 mark.increment<=trial.quant && !attained();
+            const double landing=entry+(touch.reliable() && !reset?0.:takeup);""")
+    if mode=='exchange_phase':
+        # The optical return overrides the open-hand prediction. Change
+        # its destination once the last purchase is no longer informative.
+        if 'const bool rising=fast>'not in s:s=variant('bearing_transfer',s)
+        return once(s,'            const double landing=entry+(touch.reliable()?0.:takeup);',"""            // Two unresolved rim readings by themselves do not say a
+            // grasp is bad. Require independent loss of three-pad purchase
+            // and no completed drive proof. Change the open placement by
+            // half of the three-finger / eight-land sector, not the
+            // measured ring angle or the available wrist travel.
+            const bool lost_face=touch.lost && mark.stalled>=2. &&
+                 mark.increment<=trial.quant && !attained();
+            const double shift=lost_face?.5*hand_sector:0.;
+            const double landing=entry+(touch.reliable()?0.:takeup)-shift;""")
+    if mode=='reselect_land':
+        # A previously useful purchase may already have failed before
+        # the open rewind. Fall back to the existing alternate grasp
+        # instead of rewarding it for the length of earlier support.
+        if 'const bool rising=fast>'not in s:s=variant('bearing_transfer',s)
+        return once(s,'                    if(touch.useful && touch.reliable()){','''                    // A measured loss of purchase overrides old span
+                    // only when repeat rim samples cannot resolve feed.
+                    // Reuse the ordinary alternate open-hand placement.
+                    const bool worn=touch.lost && mark.stalled>=2. &&
+                        mark.increment<=trial.quant && !attained();
+                    if(touch.useful && touch.reliable() && !worn){''')
     if mode=='bearing_transfer':
         from 载荷回稳 import working
         return working(s if 'bool unsettled_grip=false;'in s else variant('continuous_feed',s))

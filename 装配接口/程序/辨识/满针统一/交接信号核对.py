@@ -35,6 +35,11 @@ def compare(v,t,prior,relative):
         ('trace.csv.poses','trajectory.csv.poses',31,1),('trace.csv.mesh','trajectory.csv.mesh',4,1)]:
         file=p/'finish'/label if label else g/name
         new=reference_rows(v,t,file,w,offset//hop,(offset+length)//hop)
+        # The meter has its own output buffer. A phase summary can
+        # precede the last few samples until the process closes. Never
+        # record the temporary length mismatch as a controller difference.
+        if hop==1 and len(new)<length and not (g/'summary.json').is_file():
+            raise BlockingIOError(f"{name}: {len(new)} of {length} samples visible, check after meter closes")
         saved=get(prior,d/name,w);assert np.isfinite(saved).all()
         assert len(saved)==sum(int(a['steps'])for a in phases)if hop==1 else len(saved)>0
         overlap=int(diff(new,saved))

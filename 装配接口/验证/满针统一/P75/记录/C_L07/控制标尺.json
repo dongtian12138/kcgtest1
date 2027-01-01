@@ -1,0 +1,297 @@
+{
+ "plan": {
+  "entries": [
+   {
+    "turn": 13,
+    "open": 18,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 28,
+    "open": 33,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 43,
+    "open": 48,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 58,
+    "open": 63,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 73,
+    "open": 78,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 88,
+    "open": 93,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 103,
+    "open": 108,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 118,
+    "open": 123,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 133,
+    "open": 138,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 148,
+    "open": 153,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 163,
+    "open": 168,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 178,
+    "open": 183,
+    "valid": true,
+    "strong": false,
+    "work": true,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 193,
+    "open": 198,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": false,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 208,
+    "open": 213,
+    "valid": true,
+    "strong": true,
+    "work": true,
+    "balanced": true,
+    "alarm": false,
+    "views": 1,
+    "eligible": true,
+    "permitted": true
+   }
+  ],
+  "permitted": {
+   "turn": 208,
+   "open": 213
+  }
+ },
+ "check": [
+  {
+   "turn": 178,
+   "available": 0.656190103257551,
+   "threshold": 1.6972132034355965,
+   "observed": 0.9961358108450232,
+   "work": 0.0574148227727852,
+   "required": 0.03747221904031831,
+   "raw_approval": false,
+   "check_passed": false,
+   "supported": false,
+   "visual": -2,
+   "opening": 183
+  },
+  {
+   "turn": 208,
+   "available": 0.5529102081308794,
+   "threshold": 1.6972132034355965,
+   "observed": 1.7058925069411448,
+   "work": 0.04179667129885986,
+   "required": 0.039690968851916066,
+   "raw_approval": true,
+   "check_passed": true,
+   "supported": true,
+   "visual": 1,
+   "opening": 213
+  }
+ ],
+ "diagnosis": {
+  "manifest": "681712301d64969367e3181d4de56f47c1ec205e87cadd25e3f3acc0e294c72e",
+  "sensing": "173922b430e6b11cf5037db32a9ea8756df31e491b2dab49777a7e471cb405a5",
+  "script": "646d166d08657a8def1531ff67d44853c2342ee5306ebb6cb7e1a19bdc7546f1",
+  "reference": "28519f8efd32d8f2fe507bc5b4333a2a437cb76fc36ac83d7677f8d8ca138b0d",
+  "data": [
+   {
+    "turn": 178,
+    "probe": 180,
+    "observations": 600,
+    "preload_until_s": 1.4,
+    "approach_samples": 3169,
+    "opening": 183,
+    "measured_peaks": [
+     0.8358077033834471,
+     0.9961358108450232
+    ],
+    "torque_ref": 1.6972132034355965,
+    "work_J": 0.0574148227727852,
+    "min_work_J": 0.03747221904031831,
+    "signal_min_Nm": 0.015,
+    "arm_roll_deg": 3.600000000000005,
+    "moving_Nm": 0.9033963345821653,
+    "load_ref_Nm": 0.5650000000000001,
+    "margin": {
+     "preload": -0.7010773925905732,
+     "moving": 0.8883963345821653,
+     "work": 0.01994260373246689,
+     "balance": 0.10619010325755174
+    },
+    "proposed_before_camera": false,
+    "actual_permit": false,
+    "actual_views": -2,
+    "stop_N": 0.0,
+    "thread_N": 193.24330976138,
+    "hand_steps": 0
+   },
+   {
+    "turn": 208,
+    "probe": 210,
+    "observations": 600,
+    "preload_until_s": 1.3375,
+    "approach_samples": 839,
+    "opening": 213,
+    "measured_peaks": [
+     1.7058925069411448,
+     1.5810658242986986
+    ],
+    "torque_ref": 1.6972132034355965,
+    "work_J": 0.04179667129885986,
+    "min_work_J": 0.039690968851916066,
+    "signal_min_Nm": 0.015,
+    "arm_roll_deg": 3.8250000000000015,
+    "moving_Nm": 0.578368189289303,
+    "load_ref_Nm": 0.5650000000000001,
+    "margin": {
+     "preload": 0.008679303505548353,
+     "moving": 0.563368189289303,
+     "work": 0.0021057024469437954,
+     "balance": 0.002910208130879499
+    },
+    "proposed_before_camera": true,
+    "actual_permit": true,
+    "actual_views": 1,
+    "stop_N": 17.622634290925,
+    "thread_N": 337.85066315416,
+    "hand_steps": 0
+   }
+  ],
+  "simulation_only": true
+ },
+ "calibration": {
+  "reference_Nm": 1.676,
+  "bench": "bc1548039f08d9a4f68bc7929f8d4e0337d65998ae8f09abe6002442d04194c1"
+ },
+ "encoder_packets": 84202,
+ "alerts": [],
+ "camera": [
+  {
+   "open": 213,
+   "compatible": true
+  }
+ ],
+ "action_evidence": "c891419b7a5d2f8a35145e21589aeb827dc9743c7e3878486aa565589725f930",
+ "overguard": 0,
+ "release": {
+  "turn": 208,
+  "open": 213
+ },
+ "independent": true,
+ "scored": false
+}

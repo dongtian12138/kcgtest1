@@ -2,8 +2,13 @@
 No field produced here is used by the online control procedure."""
 from 进度 import *
 from 受力全窗 import worst
-def blocks(trial,meter=None):
-    grip_half=half(trial.relative_to(D).parts[0])
+def blocks(trial,meter=None,*,source_version=None):
+    if source_version is None:source_version=trial.relative_to(D).parts[0]
+    else:
+        assert meter is None and trial.resolve()==trial and trial.parent.parent==Path('/dev/shm')
+        assert trial.parent.name.startswith('closed-grips-')and trial.parent.stat().st_uid==os.getuid()
+        assert spec(source_version)['model']=='S5-C'
+    grip_half=half(source_version)
     pr=trial/'finish'if meter else trial;bp=pr/('trajectory.csv' if meter else 'trace.csv')
     g=meter or trial
     rows=lines(bp.with_suffix('.csv.forces'))

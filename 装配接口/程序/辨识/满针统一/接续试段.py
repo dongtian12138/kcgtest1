@@ -84,6 +84,12 @@ def run(v,t,previous,mode,entry,up_to,grip,end,buffer=False):
     os.environ.update(J35_LAST_SLICE=str(end),J35_SLICE=str(prior_reverse))
     print(mode,'recovery',grip+1,end,flush=True)
     call(cmodel(v),root,d,grip+1,lib)
+    finish(v,x,d,key,src,baseline,buffer)
+def finish(v,x,d,key,src,baseline,buffer):
+    reg=read(x/'登记.json')
+    assert not reg['scored'] and reg['prefix']==baseline and x==D/v/key
+    assert read(d/'run.json')['warnings']==[]
+    if buffer:assert d==Path(read(x/'暂存.json')['directory'])/'记录'
     first=raw(d/'trace.csv.guard',78)[0,0]
     orig=raw(src/'trace.csv.guard',78)
     packet=int(np.searchsorted(orig[:,0],first))
@@ -95,11 +101,11 @@ def run(v,t,previous,mode,entry,up_to,grip,end,buffer=False):
         streams[label]=dict(prefix=len(a),total=len(b),sha=sha(d/label))
     h=raw(d/'thread.f64',18);b=raw(d/'2.f64',22);u=lines(d/'trace.csv.forces')
     assert len(b)==len(h)==sum(int(row['steps'])for row in u if int(row['index'])>=0)
-    turns=blocks(d);alerts=lines(d/'trace.csv.events');votes=lines(d/'trace.csv.regrasp')
+    turns=blocks(d,source_version=v if buffer else None);alerts=lines(d/'trace.csv.events');votes=lines(d/'trace.csv.regrasp')
     held=bool(u[-1]['index']=='-1'and int(u[-1]['steps'])==23040 and any(int(row['release'])for row in votes) and
        (h[-23040:,9:11]>0).all()and (h[-23040:,13]==128).all()and not b[-23040:,[4,10,16,9,15,21]].any())
     output=x/'待封存.json' if buffer else (O/v/key).with_suffix('.json')
-    write(output,dict(registration=sha(x/'登记.json'),version=v,scored=False,streams=streams,turns=turns,
+    write(output,dict(registration=sha(x/'登记.json'),review=sha(Path(__file__)),version=v,scored=False,streams=streams,turns=turns,
        alerts=alerts,votes=votes,peaks=b[:,[19,13,7]].max(0).tolist(),end_depth=h[-1,16],stop=h[-1,10],retained=held,
        result=read(d/'run.json')['decision']))
     print('matching',streams['2.f64']['prefix'],'last',h[-1,16],'seat',h[-1,10],'held',held,'alerts',len(alerts))
