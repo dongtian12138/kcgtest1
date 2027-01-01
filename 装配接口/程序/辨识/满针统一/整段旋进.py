@@ -35,6 +35,28 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='advance_budget':
+        from 入口失步 import extend_turn
+        return extend_turn(variant('feed_float',s))
+    if mode in ('feed_retry','float_open','feed_float'):
+        from 重复受载 import retouch,share_recovery
+        x=variant('forward_budget',s)
+        if mode in ('feed_retry','feed_float'):x=retouch(x)
+        return share_recovery(x) if mode!='feed_retry' else x
+    if mode=='extend_entry':
+        from 入口失步 import extend_turn
+        return extend_turn(s)
+    if mode in ('light_entry','level_entry','light_level'):
+        from 入口失步 import shape
+        return shape(s,mode)
+    if mode in ('forward_start','forward_budget'):
+        from 失载制动 import forward_start
+        return forward_start(variant('encoder_release' if mode=='forward_start' else 'encoder_budget',s))
+    if mode in ('encoder_release','encoder_budget'):
+        from 失载制动 import encoder_release
+        from 测功随载 import budget
+        x=encoder_release(variant('release_loss',s))
+        return budget(x) if mode=='encoder_budget' else x
     if mode in ('hold_plane','held_budget'):
         from 失载制动 import hold_plane
         from 测功随载 import budget

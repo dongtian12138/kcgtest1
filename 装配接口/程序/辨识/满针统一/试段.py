@@ -98,7 +98,10 @@ def launch(v,t,j,last,mode):
     # A bounded single stroke plus its short decision sequence needs
     # less than a GiB. Preserve the 300 GiB hard floor and headroom for
     # other supervised runs even while closing earlier records.
-    safety(D,307 if last-j<=5 else 309)
+    # The existing continuation launcher also admits up to two more
+    # drive cycles at 307 GiB. Use the same reserve when starting in
+    # a clearance phase that has no post-turn checkpoint available.
+    safety(D,307 if last-j<=35 else 309)
     m=cmodel(v);u,g,info=paths(v,t);x,d,path=points(v,t,j,last,mode)
     first=u/'finish';past=lines(first/'trajectory.csv.policy');stamp=first/f'trajectory.csv.at_{j}'
     assert j>0 and last>=j and stamp.stat().st_size>8192 and not x.exists()

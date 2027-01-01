@@ -23,7 +23,15 @@ def archive(v):
     records={i['t']:i for i in doc['cases']}
     assert not set(records)&set(extra)
     records.update(extra)
-    assert set(ix['checks'])==set(records)=={k['id']for k in cases}
+    stopped={key for key,z in records.items() if z.get('partial')}
+    assert set(ix['checks'])==set(records)
+    assert set(records)-stopped=={k['id']for k in cases}
+    for key in stopped:
+        f=info/'记录'/key/'求解中止.json';q=read(f)
+        assert q['assessment']=='solver_abort'and not q['complete']and q['native_score']is None
+        assert not records[key]['short'] and not records[key]['complete']
+        assert records[key]['evidence']==ix['checks'][key]==sha(f)
+        assert not (media/(key+'.js')).exists()
     for row in cases:
         tag=row['id'];val=records[tag];q=info/'记录'/tag
         assert val['program']==menu['root'] and val['supply']==row['key']
@@ -45,7 +53,7 @@ def archive(v):
     assert all(p.is_file() and p.resolve()==p and p.is_relative_to(W)for p in items.values())
     name=v+'-实手回放与试验记录.zip';dest=out/name;temp=out/(name+'.partial')
     assert not temp.exists()and shutil.disk_usage(out).free>305*2**30
-    notes=['# J599 第五版满针机械装配 · '+v,'','完整解压到同一文件夹，再用本机浏览器打开「满针验证.html」。每次试验可跳到手臂、腕座、抓持面、线缆和末态回放。回放数据按时间抽取，只用于查看动作。原生结果和接触峰值按积分步独立复核。','',
+    notes=['# J599 第五版满针机械装配 · '+v,'','完整解压到同一文件夹，再用本机浏览器打开「满针验证.html」。有完整轨迹的试验可跳到手臂、腕座、抓持面、线缆和末态回放。若求解中止，仅列已测范围和原因，不补画后续动作。回放数据按时间抽取，只用于查看动作。原生结果和接触峰值按积分步独立复核。','',
         '「试验记录」中提供同版条件、整程、判定与持续保持记录。完整模型和仿真入口在本包内的「'+program['archive']+'」，它有单独的运行说明。未打包体积较大的高频原始日志和动作断点，它们在原研究工作区单独保留。','',
         '以下每项均为独立仿真。两类任务角程分开设置。没有进行实机操作。手册指尖操作力 15 N 与多点接触合力并非同一测量口径。','',
         '| 环境 | 来料 | 腕力噪声 N | 原生判定 | 3 秒 | 60 秒 | 三指最高合力 N |','|---|---|---:|---|---|---|---:|']
@@ -53,6 +61,9 @@ def archive(v):
         if extra and k['t']==next(iter(extra)):
             notes+=['','### 单独预登记的来料','','以下未混入原 L 条件统计。使用历史见「试验记录/独立供件结果.md」。','',
             '| 环境 | 来料 | 腕力噪声 N | 原生判定 | 3 秒 | 60 秒 | 三指最高合力 N |','|---|---|---:|---|---|---|---:|']
+        if k['t']in stopped:
+            notes.append(f"| {k['scene']} | {k['supply']} | {0.1 if k['quality']=='原条件'else 0.2:.2f} | 求解中止 | 未执行 | 未执行 | {max(k['grip_max']):.2f}（中止前） |")
+            continue
         held=('通过'if k['complete']else '未通过')if k['hold']is not None else '未执行'
         notes.append(f"| {k['scene']} | {k['supply']} | {0.1 if k['quality']=='原条件'else 0.2:.2f} | {k['original']} | {'通过'if k['short']else '未通过'} | {held} | {max(k['grip_max']):.2f} |")
     notes+=['','控制摘要 `'+registered(v)+'`','', '程序清单 `'+menu['root']+'`']
@@ -71,7 +82,7 @@ def archive(v):
     digest=sha(dest)
     dest.with_suffix('.sha256').write_text(digest+'  '+name+'\n')
     write(info/'离线验证集.json',dict(archive=name,sha256=digest,bytes=dest.stat().st_size,source=sha(Path(__file__)),
-         scored=ix['total'],outside_L=sorted(extra),hold60=ix['complete'],program=program['sha'],profile=sha(info/'同版整程.json'),
+         registered=ix['total'],scored=ix['total']-len(stopped),stopped=sorted(stopped),outside_L=sorted(extra),hold60=ix['complete'],program=program['sha'],profile=sha(info/'同版整程.json'),
          page=sha(page),all_files=hashlib.sha256(bag).hexdigest()))
     print(v,digest,dest.stat().st_size,len(index),sorted(records))
 if __name__=='__main__':assert __debug__;archive(sys.argv[1])

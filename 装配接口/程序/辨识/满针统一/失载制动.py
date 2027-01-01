@@ -59,3 +59,28 @@ def hold_plane(s):
                 }
             }
 '''+k)
+
+def encoder_release(s):
+    # In a timed-out handoff the measured joint can cross a Hall bin
+    # while the flexure still unloads at a fixed actuator reference.
+    # Reserve a single bin, consumed by the same measured lift. The
+    # existing min(previous_command,...) prevents renewed closure.
+    s=hold_plane(s)
+    k='''                    const bool follow=held_pressure>0. ||
+                        (transition.drain && !transition.witness);
+                    const double allow=follow?
+                        std::min(3.*tripod::tick,lift/78.03):3.*tripod::tick;'''
+    return once(s,k,'''                    const bool timed_out=transition.drain && !transition.witness;
+                    const double credit=lift/78.03-(timed_out?tripod::tick:0.);
+                    const double allow=(held_pressure>0. || timed_out)?
+                        std::min(3.*tripod::tick,credit):3.*tripod::tick;''')
+
+def forward_start(s):
+    # A wrist start on the negative side of the angular window can
+    # still belong to a forward purchase. Do not infer drive direction
+    # from the sign of the start relative to the cable centre.
+    k='            else if(rescue.shift==0. && grasp_pose[5]<channel.center)sense=-1.;'
+    return once(s,k,'''            else if(rescue.shift==0. && grasp_pose[5]<channel.center &&
+                    !(channel.valid && mark.high && mark.bearing && !reg.active &&
+                      !reg.off_crown && !bridge.bad && !reverse_next &&
+                      (touch.useful || clamp.challenge.active)))sense=-1.;''')

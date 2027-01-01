@@ -1,0 +1,162 @@
+{
+ "complete": false,
+ "native_score": null,
+ "trial": "C_L07",
+ "version": "P72",
+ "assessment": "solver_abort",
+ "message": "RuntimeError: distributed patch outside local separation test",
+ "trajectory": "5cb7545cd6a43c544bb7bf4b7a7df0f77816c4fa6cd102d75098e397b87c6da2",
+ "program": "737ba487e71807bc1f0371682daef9341b25f7e9499e2c4195776b13a0f4e62d",
+ "controller": "2e4e03cadc21833698beba95733485ef6b2a3f5f4a272c31cd1520f6cfdb114d",
+ "config": "c507fc415cc64627c2897a3448defb22148cb5c5ae2ea3ea937ce458b7a43bfc",
+ "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+ "registered": "e33d4473060c9d625419a867a730ba9bba6145742d598c96829ca6a81aa5dd21",
+ "scene": {
+  "condition": "standard",
+  "id": 1864,
+  "mode": "iss_uniform_dress",
+  "rule": "sweep"
+ },
+ "from_tray": true,
+ "reader": "695033ff66811167936ca417806a669ca805306418ee0de24ef48856ce4f05c1",
+ "full_before_step": 723808,
+ "first_unfinished": 58,
+ "matched": {
+  "2.f64": {
+   "rows": 33019,
+   "main": "e48619e63f169103ad813e594ddd2ce3433881ecfda89db5b980f981da326d57",
+   "repeat": "c3a5ad7de3a162483b84ee52f3523958a7aaa0bbb0867fc26b9e3f11bedf5948"
+  },
+  "thread.f64": {
+   "rows": 33019,
+   "main": "e388e6ed922d8e4c0ebc457ce06da7d6eca63fc5e57dd93dc9b70aa06bbb209f",
+   "repeat": "b8a238b8d02dda3e87999c5afa7a6b224f8c982b096cc26850c1b6c6930e6c42"
+  },
+  "trace.csv.guard": {
+   "rows": 1031,
+   "main": "ce8948c7cc1f4aac3c507b474d48c86683459c59090130e24e7ce8fc43800284",
+   "repeat": "339ef5251b40f138bccd4e08391c7f27514fafeb4cefda72ff9c8cb0572b54de"
+  },
+  "trace.csv.sensing": {
+   "rows": 1031,
+   "main": "7dff80b541cc3946fc31e516e43b638a104ab2301fb581e363fa2ce85c08f85f",
+   "repeat": "3be03ef9aaec56e4f0af6668340857a2712294a9e78217a7fd5d9f561e2a7a97"
+  },
+  "trace.csv.poses": {
+   "rows": 33019,
+   "main": "0b3a09911d5029381a0b90aff0989b45fab6f25296c5d6d6dd5ec6acec8c8152",
+   "repeat": "6ce2858a098403dd23b893c5cd511028024b6b4cb78f7ba24b57d4ee2f0f4551"
+  },
+  "trace.csv.mesh": {
+   "rows": 33019,
+   "main": "5b00328e0ec00fb735fa85d09558e0a8f305a004217ce37203735c1eca12098c",
+   "repeat": "f1b1455f309c6b9ddb24c58bb1056ff034a4995531555a4060a646afac0183a5"
+  }
+ },
+ "reference": "764f0f59da7da3e2c07aaf8e43606dba3db03daf259875d7dc7c3b3769e19c6f",
+ "station": "fcc03f6180acd8720f202a839c932034725908cc5c94530e227fa35f3c0109cd",
+ "partial_peak": [
+  {
+   "id": "F1",
+   "levels": [
+    31.991571531317803,
+    28.85007842331783,
+    28.541871974205485,
+    27.945794831422972
+   ],
+   "at": 230.84596354166666,
+   "above30_ms": 1.5625
+  },
+  {
+   "id": "F2",
+   "levels": [
+    32.1451800804125,
+    29.916825510432684,
+    29.096952300446418,
+    27.089311769026
+   ],
+   "at": 230.95963541666666,
+   "above30_ms": 1.6927083333333335
+  },
+  {
+   "id": "F3",
+   "levels": [
+    32.74561318803678,
+    28.486989712435985,
+    28.167035348794602,
+    26.638734507279878
+   ],
+   "at": 230.86809895833332,
+   "above30_ms": 2.34375
+  }
+ ],
+ "load_count": 756827,
+ "first_controller_vote": false,
+ "alerts": [],
+ "partial_end": {
+  "depth_mm": 8.137400009736666,
+  "time": 230.9696614576019,
+  "thread_N": 272.8523262314328,
+  "tilt_deg": 2.059131192538907,
+  "min_gap_mm": -0.07898516806610378,
+  "stop_N": 0.0,
+  "loaded_pairs": 0,
+  "net_relative_deg": 8.12966788911827
+ },
+ "environment": {
+  "v": "P72",
+  "trial": "C_L07",
+  "complete_record": false,
+  "scene": {
+   "condition": "standard",
+   "id": 1864,
+   "mode": "iss_uniform_dress",
+   "rule": "sweep"
+  },
+  "orbit": true,
+  "field": {
+   "samples": 55433,
+   "height_m": 400000.0,
+   "rate": 0.0011313666536110225,
+   "record": null,
+   "residual_peak_m_s2": 0.0007098065711026463,
+   "harness_tip_peak_m_s2": 0.0007097507829433293,
+   "base_rms_micro_g": 40.01459672363946,
+   "max_abs_error_m_s2": {
+    "field": 2.579532961744565e-18,
+    "centrifugal": 2.117582368135751e-22,
+    "coriolis": 2.710505431213761e-20,
+    "residual": 1.8850718241144454e-16,
+    "vibration": 1.8850718241144454e-16,
+    "base": 1.8850718241144454e-16
+   },
+   "force_model": "simulated rotating frame with prescribed disturbance, not measured flight data"
+  },
+  "recorded_harness_samples": 55433,
+  "model_gravity_mm_s2": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "harness_gravity_m_s2": 0.0,
+  "wire_flag": 1.0,
+  "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+  "cable_length_mm": [
+   549.9999999999992,
+   550.0000000000008
+  ],
+  "twist_peak_deg": 16.620596388077065,
+  "peak_wire_load_N": 0.14008833531205464,
+  "time_s": [
+   0.0,
+   230.96666666593526
+  ],
+  "program": "737ba487e71807bc1f0371682daef9341b25f7e9499e2c4195776b13a0f4e62d",
+  "review": "a19efad8e47d1314d9a6c3be4745720ab5498959663547347d39483607f652a3",
+  "recipe": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+  "actuator": "3df0cd260c9b00fc90e51dfff90b6568bab7c0df769ea6b3c6a298f237a0b316",
+  "source": "e33d4473060c9d625419a867a730ba9bba6145742d598c96829ca6a81aa5dd21"
+ },
+ "fixture": 0,
+ "wire_count": 0
+}
