@@ -35,6 +35,10 @@ def instrument(c):
         extra=extra.replace('touch.wrist,touch.positive','touch.eccentricity,touch.wrist,touch.positive')
     if 'double origin=0.,usable_angle='in c:
         extra=extra.replace('touch.wrist,touch.positive','touch.origin,touch.usable_angle,touch.best_margin,touch.continuous,touch.trail,touch.sum_margin,touch.wrist,touch.positive')
+    if 'bool axial_relief=false;' in c:
+        # Only these bounded continuations add a latch to the saved state.
+        # They must always resume from the identical pilot program.
+        extra=once(extra,'cache.fields(shoulder,','cache.fields(axial_relief,advance_lift,shoulder,')
     return once(c,k,extra)
 
 def recovery_point(c):

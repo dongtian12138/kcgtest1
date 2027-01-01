@@ -35,9 +35,24 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('proof_ceiling',):
+        from 测功随载 import pulse
+        return pulse(variant('share_lift',s),mode)
+    if mode=='lead_guard':
+        from 张指退腕 import excess_slide
+        return excess_slide(s,mode)
+    if mode in ('span_lift',):
+        from 张指退腕 import sweep
+        return sweep(s,mode)
+    if mode in ('share_lift','load_lift'):
+        from 张指退腕 import share_lift
+        return share_lift(s,mode)
+    if mode in ('catch_open','opening_arc'):
+        from 张指退腕 import applying
+        return applying(s,mode)
     if mode=='direct_flank':
         from 受载换相 import return_control
-        return return_control(s,'support_effort')
+        return s if 'const bool repeated_support='in s else return_control(s,'support_effort')
     if mode=='cone_preview':
         from 随载握压 import plan
         return plan(s)
