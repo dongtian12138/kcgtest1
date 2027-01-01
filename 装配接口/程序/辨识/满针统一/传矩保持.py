@@ -70,3 +70,32 @@ def power_scan(s):
                     const double power=touch.lost?service()/resisting:1.;
                     fraction=room*std::min(1.,test_rate*power/std::max(.001,requested_rate));
                     drive_fraction=scale_time*room*power;''')
+
+def paired_power(s):
+    """The grip is still ineligible for proof after a loss. Estimate the
+    remaining drive if the largest *excess* tangential load is discarded.
+    This is a search criterion, not a claim of guaranteed traction."""
+    s=power_scan(s)
+    k='            positive=share && observed>service?positive+1:0;'
+    return once(s,k,'''            if(lost){
+                const auto extra=tripod::sub(e.side,tripod::scale(tripod::mu,e.normal));
+                const double others=3.*tripod::avg(extra)-tripod::max3(extra);
+                share=tripod::min3(e.side)>noise && others>2.*noise;
+            }
+'''+k)
+
+def bounded(s):
+    # A loss deauthorizes the grip. A normal loaded advance may use the
+    # measured extended sector, but a search should not buy extra wrist
+    # travel once the nominal positive stroke has already been spent.
+    s=power_scan(s)
+    key='''                    if(last_contact_command<0. || touch.positive>=24)
+                        last_contact_command=rotation;
+                    const double left=1.98-(rotation-last_contact_command);'''
+    s=once(s,key,'''                    const double available=table[j*COL+2]-rotation;
+                    if(available>transport*(.5*brake_time+2.*dt) &&
+                       (last_contact_command<0. || touch.positive>=24))
+                        last_contact_command=rotation;
+                    const double left=std::min(available,1.98-(rotation-last_contact_command));''')
+    return once(s,'const double power=touch.lost?service()/resisting:1.;',
+                  'const double power=last_contact_command>=0.?service()/resisting:1.;')

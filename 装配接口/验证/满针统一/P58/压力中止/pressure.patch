@@ -1,0 +1,21 @@
+--- a/physics/coupling.hpp
++++ b/physics/coupling.hpp
+@@ -330,11 +330,17 @@
+         // stick/slip release on the coarse check step it may need more
+         // corrections. Extend the inner solve only. Never accept a missed
+         // residual or adjust time, position, loads or material coefficients.
+-        constexpr int max_iter=640;
++        constexpr int max_iter=4096;
+         if(!max_iter)return;
+         mj_fwdActuation(m,d);mj_fwdAcceleration(m,d);
+         for(int iter=0;iter<max_iter;++iter){
+             mj_fwdConstraint(m,d);
++            if(iter>=640){
++                static thread_local FreeBearingBalance review;
++                review.m=m; review.d=d; review.first=thrust;
++                review.elastic_start=elastic_start;
++                review.balance();
++            }
+             mj_mulJacVec(m,d,jac_acc.data(),d->qacc);
+             double sum=0.;
+             for(int i=thrust;i<limit;++i){

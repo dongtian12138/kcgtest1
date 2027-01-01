@@ -4,7 +4,7 @@ Use 'restore VERSION [mode...]' before a downstream branch needs a raw stream.""
 from 封存 import *
 allowed={'2.f64','pressure.f64','thread.f64','digits.f32','digits.f32.hand','digits.f32.split','digits.f32.contact','bearing.f64',
     'trace.csv.mesh','trace.csv.poses','trace.csv.guard','trace.csv.allocation','trace.csv.sensing','loom.f64','separation.f64',
-    'trace.csv','trace.csv.ticks','trace.csv.bridge','orbit.f64'}
+    'trace.csv','trace.csv.ticks','trace.csv.bridge','orbit.f64','trace.csv.side'}
 def find(v,modes):
     assert v.startswith('P')and v[1:].isdigit()
     for cat in ('试段','同抓'):
@@ -68,6 +68,25 @@ def find(v,modes):
                     if name=='trace.csv.side':assert sha(f)==doc['record']
                     yield f
 
+    # Closed continuations on the exact same control snapshot.
+    # Keep station checkpoints, release logs and their provenance.
+    for cat,field in [('跨抓','channels'),('接续试段','streams')]:
+        selected={x.split('/')[1]for x in modes if x.startswith(cat+'/') and x.count('/')==1}
+        if cat not in modes and not selected:continue
+        for report in sorted((O/v/cat).glob('*/*.json')):
+            if selected and report.parent.name not in selected:continue
+            folder=D/report.relative_to(O).with_suffix('')
+            log=folder/'记录'
+            e=read(report)
+            assert e['scored']==False and sha(folder/'登记.json')==e['registration']
+            assert not read(log/'run.json')['warnings'] and len(e[field])==6
+            for name in sorted(allowed):
+                q=log/name
+                if q.is_file() and q.stat().st_blocks*512>2**20:
+                    assert q.resolve()==q and q.parent.is_relative_to(D/v) and not q.is_symlink()
+                    if name in e[field]:assert sha(q)==e[field][name]['sha']
+                    yield q
+
 def execute(op,v,*modes):
     assert v.startswith('P')and v[1:].isdigit()and op in ('pack','restore','verify')
     folder=D/v/'试段存储';folder.mkdir(exist_ok=True)
@@ -103,7 +122,7 @@ def execute(op,v,*modes):
         else:
             for base,row in doc.items():
                 f=D/v/base
-                if modes and f.parents[2].name not in modes:continue
+                if modes and f.parents[2].name not in modes and Path(base).parts[0]not in modes and '/'.join(Path(base).parts[:2])not in modes:continue
                 assert f.resolve()==f and f.is_relative_to(D/v) and f.parent.name=='记录'and f.name in allowed
                 if op=='verify':archive.unpack(row);continue
                 if f.exists():assert sha(f)==row['sha'];continue

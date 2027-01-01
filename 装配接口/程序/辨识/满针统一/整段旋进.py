@@ -63,6 +63,53 @@ def variant(mode,s):
         from 卸手回退 import unloading
         s=pitch(s)
         return s if 'const bool free_drive='in s else unloading(s,'neutral')
+    if mode in ('continuous_drive','continuous_scan'):
+        from 连续传力 import stroke
+        return stroke(s,mode)
+    if mode in ('monotone_stop','moment_servo'):
+        from 末端限功 import settle
+        return settle(variant('slip_damper',s),mode)
+    if mode=='slip_damper':
+        from 指间转移 import slip_damper
+        return slip_damper(variant('continuous_drive',s))
+    if mode=='load_transfer':
+        from 指间转移 import strain_release
+        return strain_release(variant('continuous_drive',s))
+    if mode=='strain_release':
+        from 指间转移 import strain_release
+        return strain_release(variant('bounded_scan',s))
+    if mode=='handover_rate':
+        from 指间转移 import budget
+        return budget(variant('bounded_scan',s))
+    if mode=='inner_land':
+        from 换握保持 import inner_land
+        return inner_land(variant('bounded_scan',s))
+    if mode=='refresh_pose':
+        # Continue to remember the latest independently demonstrated
+        # three-pad contact in a valley. Proof veto stays latched.
+        return once(variant('bounded_scan',s),'if(positive>=24 && !lost){',
+                    'if(positive>=24){')
+    if mode=='bounded_scan':
+        from 传矩保持 import bounded
+        from 卸手回退 import unloading
+        s=bounded(s)
+        return s if 'const bool free_drive='in s else unloading(s,'neutral')
+    if mode=='steady_power':
+        # One continuous power ceiling from the first established
+        # traction, including both the pre-loss and reacquisition phases.
+        return once(variant('power_scan',s),'const double power=touch.lost?service()/resisting:1.;',
+                   'const double power=touch.useful?service()/resisting:1.;')
+    if mode=='paired_power':
+        from 传矩保持 import paired_power
+        from 卸手回退 import unloading
+        s=paired_power(s)
+        return s if 'const bool free_drive='in s else unloading(s,'neutral')
+    if mode=='scan_swivel':
+        from 掌差反馈 import during_scan
+        return during_scan(variant('power_scan',s))
+    if mode=='palm_balance':
+        from 掌差反馈 import unload_strong
+        return unload_strong(variant('power_scan',s))
     if mode=='power_scan':
         from 传矩保持 import power_scan
         from 卸手回退 import unloading

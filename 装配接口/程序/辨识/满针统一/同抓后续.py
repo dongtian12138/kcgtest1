@@ -4,10 +4,11 @@ or regrasp, and require the complete first action to match the short trial.
 No monitored quantity enters the controller or a scored trajectory.
 """
 from 瞬态对照 import *
-def branch(v,t,j,mode,lo,hi,last):
+def branch(v,t,j,mode,lo,hi,last,peer=None):
     p,g,o=paths(v,t);m=cmodel(v)
     assert last>j and lo>0
-    base,out=address(v,t,j,mode,lo,hi)
+    assert peer is None or (mode=='refresh_pose'and peer=='power_scan')
+    base,out=address(v,t,j,peer or mode,lo,hi)
     short=read(out);inputs=read(base/'登记.json')
     assert not short['scored']and not short['events'] and short['admission']=='recorded'
     assert short['registration']==sha(base/'登记.json') and short['station']==sha(p/f'finish/trajectory.csv.at_{j}')
@@ -23,12 +24,18 @@ def branch(v,t,j,mode,lo,hi,last):
         f=Path(str(seed)+f'.dynamic_{lo}'+a)
         assert sha(f)==table['states'][f.name]
     binary=lib(v,mode)
-    assert sha(binary)==inputs['candidate']['lib']
+    if peer is None:assert sha(binary)==inputs['candidate']['lib']
+    else:
+        assert sha(lib(v,peer))==inputs['candidate']['lib']
+        # Before the roll loss both programs are algebraically identical.
+        # Test, rather than assume, equality of all physical and command
+        # samples through the complete last pre-regrasp stroke.
+        assert read(binary.parent/'构建.json')['assembly']['program']==hashlib.sha256(control(v,mode).encode()).hexdigest()
     safety(D,306)
     key=Path('跨抓')/mode/f'{t}_{j}_{lo}_{last}'
     x=D/v/key;d=x/'记录';d.mkdir(parents=True)
     write(x/'登记.json',dict(v=v,t=t,method=mode,action=j,start=lo,end=last,seed=sha(z0),
-        source=sha(out),binary=sha(binary),script=sha(Path(__file__)),scored=False,time=now()))
+        source=sha(out),observer_reference=peer,binary=sha(binary),script=sha(Path(__file__)),scored=False,time=now()))
     os.environ.update(LOCAL_DIAGNOSTIC_OFFSET=str(lo),LOCAL_DIAGNOSTIC_LAG='0',LOCAL_DIAGNOSTIC_SEED=str(seed),
         J35_LAST_SLICE=str(last),J35_SLICE='0',REVIEW_TO='999999')
     print(mode,'unscored continuation',t,j,lo,last,flush=True)
@@ -51,5 +58,5 @@ def branch(v,t,j,mode,lo,hi,last):
     for s in z:print(s['index'],round(s['advance_mm'],5),round(s['relative_deg'],3),round(s['torque100_Nm'],3))
 if __name__=='__main__':
     assert __debug__
-    v,t,j,mode,lo,hi,last=sys.argv[1:]
-    branch(v,t,int(j),mode,int(lo),int(hi),int(last))
+    v,t,j,mode,lo,hi,last=sys.argv[1:8]
+    branch(v,t,int(j),mode,int(lo),int(hi),int(last),*sys.argv[8:])

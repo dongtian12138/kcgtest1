@@ -105,3 +105,20 @@ def renewed(s):
                     if(settled_time>0. && !reg.active && !bridge.bad &&
                        std::abs(sensor.q[5]-(start[5]+renewal))<2.*rad)
                         reg.off_crown=0.;''')
+
+def inner_land(s):
+    # After transmission was lost within the positive sector, target the
+    # textured side of the rear chamfer by half the measured total end play,
+    # after the open fingers have registered a new height. A completed
+    # regular stroke preserves the original placement. End-of-travel and
+    # pressure checks apply normally; verify actual clearance offline.
+    z='(27.8000+article::half)'
+    s=once(s,'(mark.chosen==26.6||mark.chosen==27.8000)','(mark.chosen==26.6||mark.chosen==27.8000||mark.chosen=='+z+')')
+    s=once(s,'(mark.chosen!=26.6 && mark.chosen!=27.8000)','(mark.chosen!=26.6 && mark.chosen!=27.8000 && mark.chosen!='+z+')')
+    k='                            loaded<<j<<'
+    s=once(s,k,'''                            const bool slipped=touch.useful && touch.lost && release.station>=0 &&
+                              out[COL*release.station+16]<table[COL*release.station+2];
+                            const double level=27.8+(slipped?article::half:0.);
+'''+k)
+    s=once(s,'<<27.8000<<std::endl;','<<level<<std::endl;')
+    return once(s,'                            mark.chosen=27.8000;', '                            mark.chosen=level;')

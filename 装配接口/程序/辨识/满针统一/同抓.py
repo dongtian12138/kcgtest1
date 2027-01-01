@@ -38,6 +38,11 @@ def from_probe(v,t,parent,start,last,j,end,mode):
     assert shared['parent']==v and shared['case']==t and not shared['scored']
     assert start<=j<=last and j<=end
     f=origin/f'trace.csv.at_{j}'
+    if not f.is_file()and (origin/f'trace.csv.rest_{j}').is_file():
+        row=read(u/'finish/request.json')['actions']
+        assert j>0 and row[j][0]==0 and row[j-1][0]==6
+        f=origin/f'trace.csv.rest_{j}'
+        assert Path(str(f)+'.ctrl').is_file()
     if not f.is_file()and (origin/f'trace.csv.recover_{j}').is_file():
         assert read(u/'finish/request.json')['actions'][j][0]==12
         f=origin/f'trace.csv.recover_{j}'
@@ -57,7 +62,7 @@ def launch2(v,t,parent,start,last,j,end,mode):
     x,ev,r,begin,prior,f,src=from_probe(v,t,parent,start,last,j,end,mode)
     root=x/t;d=x/'记录';m=cmodel(v)
     assert not d.exists()
-    safety(D,309)
+    safety(D,307 if end-j<=5 else 309)
     lib=tool(v,mode)
     y={}
     for k,z in r['inputs'].items():
@@ -70,7 +75,7 @@ def launch2(v,t,parent,start,last,j,end,mode):
     if not h.exists():h.symlink_to(f)
     assert sha(h)==sha(f)
     y['finish/'+h.name]=sha(h)
-    if '.recover_'in f.name:
+    if '.recover_'in f.name or '.rest_'in f.name:
         assert 'J35_BOUNDARY_IO'in (lib.parent/'slice.cpp').read_text()
         ext=Path(str(f)+'.ctrl');dest=Path(str(h)+'.ctrl')
         if not dest.exists():dest.symlink_to(ext)

@@ -3,6 +3,58 @@
  "identity": "c7a71d6e17b7a799327b042ea5fed3ec77375c5c2d7c5a132aebfdfaa094683c",
  "cases": [
   {
+   "t": "C_L03",
+   "scene": "轨道",
+   "quality": "原条件",
+   "supply": "1693_uniform",
+   "program": "c7a71d6e17b7a799327b042ea5fed3ec77375c5c2d7c5a132aebfdfaa094683c",
+   "motion": "c507fc415cc64627c2897a3448defb22148cb5c5ae2ea3ea937ce458b7a43bfc",
+   "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+   "external": {
+    "cable_turn_deg": 45.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 39.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 405.0
+   },
+   "input": "3215aae05e645e2fb0e8b95829ae0f43ae5c39bd92821397d2da7ce74fc54d63",
+   "recipe": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+   "manifest": "5a86e6d024086c45af3058898d76a90bb977ede3c0bf3b8af2e8bbc9099d6214",
+   "original": "STOP_GUARD",
+   "short": false,
+   "hold": null,
+   "complete": false,
+   "unsupported_vote": false,
+   "body_final": 14.6429137924803,
+   "stop_final": 0.0,
+   "active_pairs": 128,
+   "alarms": 2,
+   "grip_max": [
+    30.716354323462436,
+    34.9770987773762,
+    32.7486114926202
+   ],
+   "mean100": [
+    25.818562836546334,
+    32.61905405702904,
+    29.97786547727689
+   ],
+   "above30_ms": [
+    0.13020833333333334,
+    762.109375,
+    103.515625
+   ],
+   "turns": 23,
+   "lifter_mm": null,
+   "cable_peak_N": 0.10049554213878659,
+   "wire_contacts": 0,
+   "fixture_steps": 0,
+   "minimum_60_N": null,
+   "eligibility": [],
+   "evidence": "101671373780531ddbbe526de5821787d5b61cecb1fca80268b6163fe089b826",
+   "env": "53b571ef3e7ac9855ada630665ecf24396793f0cf757f188b1f7dbee63f5abdc"
+  },
+  {
    "t": "C_L13",
    "scene": "地面",
    "quality": "原条件",
@@ -58,6 +110,16 @@
  "pairs": [
   {
    "keys": [
+    "C_L01",
+    "C_L03"
+   ],
+   "supply": "1693_uniform",
+   "quality": "原条件",
+   "both_present": false,
+   "both_confirmed": false
+  },
+  {
+   "keys": [
     "C_L13",
     "C_L15"
    ],
@@ -76,22 +138,15 @@
    "unsupported": 0
   },
   "轨道": {
-   "checked": 0,
+   "checked": 1,
    "native": 0,
    "held60": 0,
    "solver_abort": 0,
    "unsupported": 0
   }
  },
- "pending": [
-  {
-   "t": "C_L03",
-   "lab": "轨道",
-   "case": "1693_uniform",
-   "input": "3215aae05e645e2fb0e8b95829ae0f43ae5c39bd92821397d2da7ce74fc54d63"
-  }
- ],
+ "pending": [],
  "input_list": "0d722d3a73df86825b963a88aa2416c87b79a4a6d7423872bc3cc69450b59e47",
  "source": "a5b279132f58cd58e70c27c7841ed7a47990c5a7f87dee62cece2b4c4b9ed777",
- "csv": "a39a268e834c99fe5abb684a0abcfd598d853bfb911b25c5ad202ada91fc7fdf"
+ "csv": "f59cfe76dc02a90b49937c8fed3b86c609e9a2323dec62fa9f03f2a1846b944e"
 }

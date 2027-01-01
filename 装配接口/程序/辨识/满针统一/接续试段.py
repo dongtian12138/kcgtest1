@@ -3,20 +3,40 @@ post-turn-to-release overlap at integration rate. The time limit bounds
 the number of prospective grasps only. No passed segment is grafted."""
 from 试段 import *
 from 临界复算 import sources
+def w_match(r,src):
+    assert len(r['channels'])==6
+    return all(sha(src/k)==y['sha']for k,y in r['channels'].items())
+
 def run(v,t,previous,mode,entry,up_to,grip,end):
     assert entry<=grip and up_to>=grip+5 and up_to<end
     p,g,o=paths(v,t);s=Path('同抓')/previous/mode/idname(t,entry,up_to)
+    if previous=='dynamic':
+        k,=list((D/v/'跨抓'/mode).glob(f'{t}_{entry}_*_{up_to}'))
+        s=k.relative_to(D/v)
     prior=D/v/s;src=prior/'记录'
     old=(O/v/s).with_suffix('.json');r=read(old)
-    assert not r['open']and not r['scored']and r['receipt']==sha(src/'receipt.json')
-    assert read(src/'receipt.json')['registration']==sha(prior/'登记.json')
     lib=tool(v,mode);build=read(lib.parent/'build.json')
-    assert r['entry']['program']==build and build['binary']==sha(lib)
+    assert not r['scored'] and build['binary']==sha(lib)
+    if previous=='dynamic':
+        witness=read(prior/'登记.json')
+        assert r['registration']==sha(prior/'登记.json') and w_match(r,src)
+        instrument=D/v/'局部仪表'/mode
+        assert read(instrument/'构建.json')['assembly']==build and sha(instrument/'transient.so')==witness['binary']
+        assert not any(int(y['release'])for y in r['entry'])
+        names=['input.json','harness.json','wire_contact.json','start/live.mjb','start/arm.mjb','start/carry.npz',
+              'pickup/prefix.json','pickup/depth.npz','finish/request.json']
+        if (p/'orbit.json').is_file():names.append('orbit.json')
+        signals={k:sha(p/k)for k in names}
+    else:
+        assert not r['open']and r['receipt']==sha(src/'receipt.json')
+        assert read(src/'receipt.json')['registration']==sha(prior/'登记.json')
+        assert r['entry']['program']==build
+        signals=r['entry']['signals']
     safety(D,307)
     key=Path('接续试段')/mode/idname(t,grip+1,end)
     x=D/v/key;d=x/'记录';root=x/t;d.mkdir(parents=True)
     inputs={}
-    for name,stamp in r['entry']['signals'].items():
+    for name,stamp in signals.items():
         if 'trajectory.csv.at_' in name:continue
         y=root/name;y.parent.mkdir(exist_ok=True,parents=True);y.symlink_to(p/name)
         assert sha(y)==stamp;inputs[name]=stamp
