@@ -1,0 +1,107 @@
+{
+ "input": "524babdf56a7cb29605db2495590164da983c2f8ef1f873632376474504e0f9e",
+ "code": "ea8281a2049af18d82f2a1ce10ff1ee68a24104bd52df53639baad1c3be97bca",
+ "reference": null,
+ "who": "near",
+ "scored": false,
+ "source": "24144a9018e6f63b2f649581dd804350a47d3f0f296a4b4626f4aa086f4d8b72",
+ "history": {
+  "input.json": "7fde1e89fb7b0117d64dbf567202617002c3e506f83cdbd8c5d31625413beebc",
+  "harness.json": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+  "wire_contact.json": "c15bc45096a47bed22cfa8a804ca23add82781170df3652e0f33e680a13407b2",
+  "start/live.mjb": "3ab1547782d9f874d1120d85661614f89d96ade79439dc80ecf635d63d7c4f66",
+  "start/arm.mjb": "f96e6416cc804e4a22145cebae5f1be9b02382ae4d418380051b89f3c3ae4063",
+  "start/carry.npz": "1eb4e0d536ece023d09d062407cff24276956bd2f32cf916c041f3ee28b6b641",
+  "pickup/prefix.json": "ceda47e07d4030edfde28b1524fb3302b13162f32354801158b37e1383b7be43",
+  "pickup/depth.npz": "33360efad93fd9bb80ceb091185f624ee85966e8e1b36e597ebe38f83d732562",
+  "finish/request.json": "065cba4ada7576498525ac35e625bd4b212cdfe00c0ef233925928f71d74b96c",
+  "finish/trajectory.csv.at_194": "6cc588b44ed653371e543a240ed68a44c429e2e30864db8f2c329f2df043547d",
+  "finish/trajectory.csv.at_194.ctrl": "4dec2f1511364e2948674a90d08f3020bdefd9a04f79223c79c51fccb9fc4cdb"
+ },
+ "channels": {
+  "2.f64": {
+   "same": 33185,
+   "prior": 33185,
+   "new": 33185,
+   "stamp": "f3f5ecc8ccea5529dc472002aca171b09989aa1d6d06525cb86c8d96e69a943e"
+  },
+  "thread.f64": {
+   "same": 33185,
+   "prior": 33185,
+   "new": 33185,
+   "stamp": "b611d573e4cb56495dc4686bd3f588136578c45286618027e78fb419e6524108"
+  },
+  "trace.csv.guard": {
+   "same": 1037,
+   "prior": 1037,
+   "new": 1037,
+   "stamp": "0df2eb2597c6caa1738be68f991993565e13259daa233c614fb6d2e8263dbc44"
+  },
+  "trace.csv.sensing": {
+   "same": 1037,
+   "prior": 1037,
+   "new": 1037,
+   "stamp": "fcb4f1d5ef87ffaf4b6150e58bb1188d05da78f5ae9a9f1079754462fb1d9dec"
+  },
+  "trace.csv.poses": {
+   "same": 33185,
+   "prior": 33185,
+   "new": 33185,
+   "stamp": "648df7488f9458e526d03e417326f1279eb5f4fd1f8c1c8f8edc070816ba861d"
+  },
+  "trace.csv.mesh": {
+   "same": 33185,
+   "prior": 33185,
+   "new": 33185,
+   "stamp": "a14e39fd80a86785c9158de480eb6e6b0d2c7d0b4712257dfc276b7324e29f82"
+  }
+ },
+ "equal": true,
+ "pre_s": 1920,
+ "final_mm": 15.01153356277382,
+ "min_shoulder": 20.034377357320455,
+ "min_thread": 335.98702605656194,
+ "min_pairs": 128.0,
+ "events": [],
+ "peak": [
+  25.316006503302795,
+  26.179536451793453,
+  23.135518890555808
+ ],
+ "max_100ms": [
+  23.67381706734982,
+  23.50288101888778,
+  21.778511040928493
+ ],
+ "net_J": 0.04097735824851802,
+ "required_J": 0.039444441095071864,
+ "gap_mJ": 1.5329171534461534,
+ "diagnostic": {
+  "index": "195",
+  "turn": "193",
+  "step": "2308609",
+  "active": "1",
+  "valid": "1",
+  "alarm": "0",
+  "pulse_deg": "3.75",
+  "total_deg": "4.1335300638355",
+  "room_deg": "5.5",
+  "force_target_N": "5.480509015141811",
+  "arm_roll_deg": "3.800000000000001",
+  "net_work_J": "0.04097735824851802",
+  "drive_N": "3.216778533837991",
+  "drive_Nm": "0.5752050545259634",
+  "braked_N": "4.15259475058365",
+  "braked_Nm": "-0.07559104931630288",
+  "weak_root_Nm": "0.9833559883333334",
+  "lever_mm": "18.20332920896712",
+  "spread_mm": "4.429751320380272",
+  "excess_mm": "6.193185591257174",
+  "positive": "1",
+  "elastic_relief": "0",
+  "release_cmd_mm": "0.3733574608799017",
+  "encoder_out_mm": "-0.09999999999999432"
+ },
+ "hold_packets": 2476,
+ "duration_steps": 33185
+}

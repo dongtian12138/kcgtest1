@@ -35,6 +35,30 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('support_view','support_span','support_seal'):
+        from 视觉落指 import demonstrated
+        base={'support_view':'monotone_stop','support_span':'flank_span','support_seal':'seal_mode'}[mode]
+        return demonstrated(variant(base,s))
+    if mode in ('indexed_span','indexed_seal'):
+        from 视觉落指 import proposed
+        return proposed(variant('flank_span' if mode=='indexed_span'else 'seal_mode',s))
+    if mode in ('index_view','seal_view'):
+        from 视觉落指 import proposed
+        from 连续握持角 import entered
+        b=s if 'bool high_effort=false;'in s else variant('monotone_stop',s)
+        return proposed(entered(b) if mode=='seal_view' else b)
+    if mode=='prewind':
+        from 连续握持角 import wind
+        return wind(variant('seal_mode',s))
+    if mode=='seal_mode':
+        from 连续握持角 import entered
+        return entered(s if 'double support_from=0.'in s else variant('flank_span',s))
+    if mode=='locating_load':
+        from 轻载找力 import light
+        return light(s if 'double support_from=0.'in s else variant('flank_span',s))
+    if mode=='proof_lead':
+        from 测功节奏 import ahead
+        return ahead(s if 'bool high_effort=false;'in s else variant('monotone_stop',s))
     if mode in ('flank_span','flank_return'):
         from 连续握持角 import choose
         return choose(s if 'bool high_effort=false;'in s else variant('monotone_stop',s),mode=='flank_span')
@@ -66,6 +90,8 @@ def variant(mode,s):
         from 卸手回退 import unloading
         s=pitch(s)
         return s if 'const bool free_drive='in s else unloading(s,'neutral')
+    if mode=='continuous_drive' and 'const bool settling=mark.phase==2.;'in s and 'reference.opened && mark.bearing))'in s:
+        return s
     if mode in ('continuous_drive','continuous_scan'):
         from 连续传力 import stroke
         return stroke(s,mode)

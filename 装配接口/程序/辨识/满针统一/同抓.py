@@ -5,7 +5,21 @@ def from_probe(v,t,parent,start,last,j,end,mode):
     u,g,out=paths(v,t)
     point,origin,_=points(v,t,start,last,parent)
     earlier=list((D/v/'跨抓'/parent).glob(f'{t}_{start}_*_{last}'))
-    if not point.exists() and earlier:
+    if '+'in parent:
+        # An independent regrasp has its own saved history and a signed-in
+        # initial record. Accept only a fully registered, ungraded ancestor.
+        a,b=parent.split('+');assert a.isidentifier()and b.isidentifier()
+        point=D/v/'同抓'/a/b/idname(t,start,last);origin=point/'记录'
+        stub=read(point/'登记.json');receipt=read(origin/'receipt.json')
+        summary=read((O/point.relative_to(D)).with_suffix('.json'))
+        assert not receipt['scored'] and not stub['scored'] and not summary['scored']
+        assert summary['receipt']==sha(origin/'receipt.json') and summary['entry']==stub
+        assert receipt['registration']==sha(point/'登记.json') and receipt['lib']==stub['program']['binary']
+        assert stub['version']==v and stub['case']==t and stub['source_mode']==a and stub['candidate']==b
+        assert stub['start']==start and stub['last']==last and start<j<=last
+        assert summary['steps']==(origin/'2.f64').stat().st_size//176
+        shared=dict(parent=v,case=t,scored=False,reverse=0,inputs={k:key for k,key in stub['signals'].items() if 'trajectory.csv.'not in k})
+    elif not point.exists() and earlier:
         # A verified in-grasp branch. The first action was shortened from
         # the front, never stitched into a grade. Only the later independent
         # activation point is eligible for another bounded experiment.

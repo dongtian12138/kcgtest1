@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J599 满针装配 · 双环境试验记录</title>
+<style>
+:root{font:15px/1.58 "Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:#162f42;background:#f4f6f8;font-variant-numeric:tabular-nums;--line:#dbe2e7;--muted:#576b7c;--teal:#006858}
+*{box-sizing:border-box}body{margin:0}main{max-width:1224px;margin:auto;padding:30px 30px 52px}h1{font-size:30px;letter-spacing:-.4px;margin:5px 0 7px}h2{font-size:19px;margin:0 0 3px}h3{font-size:16px;margin:0 0 12px}p{margin:5px 0 12px}small,.quiet,.note{color:var(--muted);font-size:13px}.note{line-height:1.8}.brand{font-size:12px;color:#008371;font-weight:800;letter-spacing:1.4px}.head,.toolbar,.wide,.links,.pills,.legend{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.head{align-items:flex-start}.toolbar{margin:20px 0 12px}.links{justify-content:flex-start}.pills,.legend{justify-content:flex-start;gap:7px}.legend>span{font-size:12px;display:flex;align-items:center;gap:5px}.legend{gap:15px;margin-top:16px}.legend b{width:10px;height:10px;border:1px solid #0001;border-radius:3px}
+a{color:#005b94;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+a.button,button,select{font:inherit;border-radius:7px;background:white;color:inherit;border:1px solid #c9d4dd;padding:6px 12px;cursor:pointer}a.button{display:inline-block;font-size:14px}button:hover,select:hover,a.button:hover{border-color:#257f80}button:focus-visible,select:focus-visible{outline:3px solid #307cb5}button[aria-pressed=true]{background:#183e54;color:white;border-color:#183e54}button{font-size:13px}button.cell{font-size:12px;min-width:67px;padding:5px 7px;line-height:1.55;border-color:transparent;font-weight:650}button.cell[disabled]{cursor:auto;font-weight:400;background:#f9fafb;color:#9ba9b4}button.active{box-shadow:0 0 0 2px #244c68;border-color:#fff}button.cell:hover:not(:disabled){box-shadow:0 0 0 2px #257f80}
+.pass{background:#ccefe2;color:#005a42}.failed{background:#fae0d8;color:#953b28}.wait,.hold{background:#dceaf9;color:#134b83}.abort{background:#f8eabf;color:#7a5017}.none{background:#edf0f3;color:#6c7c89}.badge{display:inline-block;padding:3px 9px;font-size:13px;border-radius:5px;font-weight:bold}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:21px 22px}.scroll{overflow-x:auto;margin-top:12px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}th,td{text-align:center;white-space:nowrap;border-bottom:1px solid #e5ebef;padding:7px 5px}th:first-child,td:first-child{text-align:left}th{font-weight:550;color:#466174;background:#f8fafc}tbody tr:last-child td{border-bottom:0}#grid thead tr:nth-child(2) th:first-child{text-align:center}table tr.chosen td{background:#f1f6f8}#grid tbody tr:hover td{background:#f6fafb}#grid td:nth-child(even){border-left:1px solid var(--line)}#grid .v{text-align:left;font-weight:750;letter-spacing:.4px;padding:6px 8px}#grid th.group{border-left:1px solid var(--line)}#grid th .quiet{font-size:11px;font-weight:normal}#grid td:first-child,#grid thead tr:first-child th:first-child{position:sticky;left:0;background:white;z-index:3;padding-right:12px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);margin:21px 0 0;gap:1px;background:#d6e2e6;border:1px solid #d6e2e6;border-radius:9px;overflow:hidden}.summary>div{background:#fff;padding:13px 19px}.summary b{font-size:24px;line-height:1.3;margin-right:9px}.summary span{display:block;color:var(--muted);font-size:13px}
+#card{margin:15px 0}.chart{display:grid;grid-template-columns:1.15fr 1fr;gap:30px;margin:13px 0}#cardhead{border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:15px}#values{display:grid;grid-template-columns:1fr 1fr;gap:10px 15px}#values span{display:block;font-size:13px;color:var(--muted)}#values b{font-size:18px}#bars td{padding:10px 2px}#bars th{background:white}#bars tr td:first-child{font-weight:bold}.track{display:block;height:10px;width:100%;background:#edf2f4;border-radius:2px;position:relative}.fill{display:block;height:10px;background:#8cacc9;border-radius:2px}.strong{background:#256784;position:absolute;left:0;top:0;height:100%;border-radius:2px}code{font:12px/1.6 monospace;overflow-wrap:anywhere}.evidence{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}details summary{cursor:pointer}details{margin-top:12px}.copy{font-size:13px;color:var(--muted);line-height:1.9}summary{color:#324d63;font-weight:600}
+@media(max-width:830px){main{padding:16px 13px 34px}h1{font-size:25px}.panel{padding:16px 12px}.chart{grid-template-columns:1fr;gap:15px}.summary{grid-template-columns:1fr 1fr}.summary>div{padding:10px 14px}.head{gap:0}.summary b{font-size:20px}.legend{gap:6px 13px}.pills button{padding:6px 9px}#grid th,#grid td{padding:6px 4px}}
+</style></head><body><main>
+<header class="head"><div><b class="brand">J599 · S5-C　/　128 对接触件</b>
+<h1>满针装配的地面与微重力验证</h1>
+<p class="quiet">只纳入从托盘独立启动的试验。每行固定一个程序，配对通过需要同一行、同一来料与同一测量条件下的两个环境都通过。</p></div><a class="button" href="跨环境整程.csv" download>导出整程 CSV</a></header>
+<div class="toolbar"><div class="pills"><label for="version">当前程序</label><select id="version"></select></div>
+<div id="sensor" class="pills"><button aria-pressed="true" data-noise="0">原测量条件</button><button aria-pressed="false" data-noise="1">放宽测量条件</button></div>
+<div id="suite" class="pills"><button aria-pressed="true" data-scope="0">五组来料</button><button aria-pressed="false" data-scope="1">预留三组</button></div></div>
+<section class="panel"><div id="intro" class="wide"></div><div id="stats" class="summary"></div>
+<div class="scroll"><table id="grid" aria-label="同一程序下的来料和环境配对记录"></table></div>
+<div class="legend" id="legend"></div><p class="note" id="params"></p></section>
+<section id="card" class="panel" aria-live="polite"></section>
+<section class="panel copy"><h2>判定与复核</h2>
+<p>从带线插头抓取、力觉寻键、入牙和多次换抓开始，直至抵肩、测功卸载、开手、撤离。原生判定和独立读数都通过后，另查无手接触的 60 秒保持。红色格子保留相应失败记录。力和位置取自物理步回读，控制只使用规定的传感器和执行器接口。</p>
+<p>每根手指分别取全程实际接触合力的峰值。三指未必同时达到峰值。100 ms 值取整段最大滑动平均。控制器的风险估计有滤波和误差，未触发保护时实际合力仍可能高于 30 N。所有数值均来自仿真，尚无实机力矩标定。</p>
+<details><summary>研究范围与早期运行</summary><p>从 P54 的首个完整正例开始逐版列出。更早的 P51 在第一次旋进前因光学入口缺失辅助函数而终止，P52 地面 C_L01 触发保护，P53 只作短段。不同版本的重复成功不合并计数。1867 采用 L 原有的宽角程预设。其他四组遵循原有的普通角程。预留组一旦参与调试，须将它作为开发用例说明。</p></details></section></main>
+<script>
+'use strict';
+const data=@BUNDLE@;
+const el=id=>document.getElementById(id),vs=data.profiles.slice().reverse(),rs=data.records;
+const titles={pass:'通过',failed:'未通过',abort:'求解中止',none:'未运行',wait:'待复核',hold:'保持待核'};
+const modeNames={pulse_speed:'末端测功',power_hold:'测功后卸力',capture_once:'起扣交接',acquired:'进给确认',neutral:'卸握回弹控制',continuous_drive:'受力后连续旋进',monotone_stop:'三指载荷转移与腕部卸力',indexed_seal:'双相机观测外环与力觉换抓',seal_mode:'根据触测区分旋进与密封压缩',locating_load:'轻载寻找共同承力位置',flank_span:'按持续承载角换抓',flank_return:'按持续承载角重新落指'};
+let current=vs[0].version,noise=0,scope=0,id='';
+const rows=v=>rs.filter(x=>x.v===v&&(x.group>=5)===Boolean(scope)&&(x.i%2===0)===Boolean(noise));
+const anchor=(dest,title)=>'<a class="button" href="'+encodeURI(dest)+'">'+title+'</a>';
+const fmt=(x,n=2)=>x==null?'—':x.toFixed(n);
+el('version').innerHTML=vs.map(p=>'<option>'+p.version+'</option>').join('');
+el('legend').innerHTML=Object.entries(titles).map(([k,x])=>'<span><b class="'+k+'"></b>'+x+'</span>').join('');
+function render(){
+ const p=vs.find(x=>x.version===current),set=rows(current),all=set.filter(x=>x.state!=='none'),ok=all.filter(x=>x.state==='pass');
+ if(!all.find(x=>x.id===id)) id=all[0]?.id||'';
+ el('version').value=current;
+ el('intro').innerHTML='<h2>'+current+'　'+(modeNames[p.mode]||p.mode)+'</h2><small>程序摘要　<code>'+p.root.slice(0,16)+'</code></small>';
+ const count=axis=>ok.filter(x=>x.environment===axis).length;
+ const pairs=set.filter(x=>x.environment==='ground'&&x.state==='pass'&&ok.some(y=>y.group===x.group&&y.environment==='orbit')).length;
+ const num=set.length/2;el('stats').innerHTML=[['地面已通过',count('ground')+' / '+num],['微重力已通过',count('orbit')+' / '+num],['同版配对已通过',pairs+' / '+num],['本页已登记',all.length+' / '+set.length]].map(([label,n])=>'<div><b>'+n+'</b><span>'+label+'</span></div>').join('');
+ let head='<thead><tr><th rowspan="2">版本</th>',sub='<tr>';
+ for(const x of set.filter(q=>q.environment==='ground')){
+  const [name,...type]=x.supply.split('_');
+  const tag=type.includes('preset')?'宽角程':type[0]==='local'?'局部':type[0]==='edge'?'边界':'均匀';
+  head+='<th class="group" colspan="2">'+name+' <small class="quiet">'+tag+'</small></th>';
+  sub+='<th class="group">地面</th><th>微重力</th>';
+ }
+ const body=vs.map(q=>'<tr class="'+(q.version===current?'chosen':'')+'"><td><button class="v" data-v="'+q.version+'" aria-pressed="'+(q.version===current)+'">'+q.version+'</button></td>'+
+ rows(q.version).map(x=>'<td><button title="'+[x.v,x.id,x.supply,x.mode,titles[x.state]].join(' ')+'" class="cell '+x.state+(x.id===id&&q.version===current?' active':'')+'" data-v="'+x.v+'" data-t="'+x.id+'" '+(x.state==='none'?'disabled':'')+'>'+titles[x.state]+'</button></td>').join('')+'</tr>').join('');
+ el('grid').innerHTML=head+'</tr>'+sub+'</tr></thead><tbody>'+body+'</tbody>';
+ el('params').textContent='分母表示所选计划的工况总数。未运行和待复核单列。腕力噪声标准差为 '+fmt(set[0].noise)+' N。点击有记录的格子可查看该次证据。';
+ const r=all.find(x=>x.id===id),panel=el('card');
+ let card='<div class="wide" id="cardhead"><h2>'+(r?current+' · '+r.id+'　'+r.supply+'　'+(r.environment==='ground'?'地面':'微重力'):current+'　当前分组尚未登记')+'</h2>'+(r?'<span class="badge '+r.state+'">'+titles[r.state]+'</span>':'')+'</div>';
+ if(r?.peak){
+  const high=Math.max(...r.peak,1);
+  const tr=r.peak.map((v,k)=>'<tr><td>F'+(k+1)+'</td><td>'+fmt(v)+'</td><td><div class="track"><b class="fill" style="width:'+(v/high*100)+'%"></b><b class="strong" style="width:'+(r.avg[k]/high*100)+'%"></b></div></td><td>'+fmt(r.avg[k])+'</td></tr>').join('');
+  let values=[['本体末深',fmt(r.body,5)+' mm'],['末端止口力',fmt(r.stop)+' N'],['末端承载对数',r.pins+' / 128'],['60 秒最低止口力',r.hold==null?'—':fmt(r.hold)+' N'],['保护事件',r.alarms+' 次'],['法兰接触',r.clearance+' 步']];
+  card+='<div class="chart"><div><h3>各指接触合力 · N</h3><table id="bars"><thead><tr><th>手指</th><th>瞬时</th><th style="width:44%"></th><th>100 ms</th></tr></thead><tbody>'+tr+'</tbody></table><small>浅色为瞬时峰值，深色为 100 ms 均值峰。条长按本次最大值归一。</small></div><div id="values">'+values.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div></div>';
+  card+='<p class="quiet">原生记录　<code>'+r.result+'</code>'+(r.state==='abort'?'　仅显示中止前的数据。':'')+'</p>';
+ }else if(r){card+='<p>这次启动已登记，整程复核尚未完成。完成前不计为通过。</p>'}
+ card+='<div class="links">'+(r?.detail?anchor(current+'/满针验证.html?case='+r.id,'查看本次复核'):'')+(r?.replay?anchor(current+'/实手回放.html?case='+r.id,'打开实手回放'):'')+(p.package?anchor(p.package,'下载该版仿真程序'):'')+'</div>';
+ card+='<details class="evidence"><summary>版本和记录摘要</summary>'+[['程序',p.root],['控制器',p.driver],['启动登记',r?.registration],['复核',r?.proof]].filter(x=>x[1]).map(x=>'<div>'+x[0]+'　<code>'+x[1]+'</code></div>').join('')+'</details>';
+ panel.innerHTML=card;
+}
+el('version').onchange=e=>{current=e.target.value;render()};
+el('grid').onclick=e=>{const x=e.target.closest('[data-v]');if(x&& !x.disabled){current=x.dataset.v;id=x.dataset.t||id;const v=x.dataset.v,t=x.dataset.t;render();const next=el('grid').querySelector(t?'button[data-v="'+v+'"][data-t="'+t+'"]':'button.v[data-v="'+v+'"]');next?.focus({preventScroll:true})}};
+for(const [bar,field]of [['sensor','noise'],['suite','scope']]){
+ el(bar).onclick=e=>{if(e.target.tagName!=='BUTTON')return;const v=Number(e.target.dataset[field]);if(field==='noise')noise=v;else scope=v;for(const b of el(bar).children)b.setAttribute('aria-pressed',String(e.target===b));render()}
+}
+render()
+</script></body></html>

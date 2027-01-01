@@ -53,6 +53,9 @@ def tool(v,mode):
         assert c.read_text()==cut
         specdoc=dict(base=sha(O/v/'定版.json'),mode=mode,binary=sha(lib),bounded=sha(c),program=hashlib.sha256(src.encode()).hexdigest())
         if desired!=stock:specdoc['regulator']=sha(header)
+        if 'install_band('in src and not (m/'finish/外环角观测.py').exists():
+            from 视觉落指 import ids
+            specdoc['optics']=ids(m)
         if not (where/'build.json').exists():write(where/'build.json',specdoc)
         assert read(where/'build.json')==specdoc
     return lib
@@ -73,7 +76,12 @@ def call(m,u,target,at,lib):
     obs=once(obs,"    if rc and msg.value!=b'rotation exhausted':raise ValueError(msg.value)",
              "    if rc and not msg.value:raise ValueError('missing reason')")
     obs=once(obs,"    (path/'run.json').write_text(","    np.savetxt(path/'motion.csv',result,delimiter=',')\n    (path/'run.json').write_text(")
-    local=dict(__file__=str(src),__name__='pilot')
+    if (lib.parent/'build.json').exists() and 'optics'in read(lib.parent/'build.json'):
+        from 视觉落指 import local as install_angular,ids
+        assert ids(m)==read(lib.parent/'build.json')['optics']
+        obs=once(obs,'    from 光学接口 import install','    install=install_angular(m_path)')
+    local=dict(__file__=str(src),__name__='pilot',m_path=m)
+    if 'install_angular'in obs:local['install_angular']=install_angular
     exec(compile(obs,str(src),'exec'),local)
     os.environ.update(J35_WINDOW_THREAD='1',J35_BEARING_LOG=str(target/'bearing.f64'),J35_REPLAY_DISPLAY=str(W/'交付件/校正双环境/回放数据'))
     for x in ['KCG_ORIGINAL','J35_COMPARE_MOTOR','F_ORBIT_LEDGER','F_ORBIT','J35_REPLAY_END','F_LESS_SUPPORT']:os.environ.pop(x,None)
@@ -82,6 +90,7 @@ def call(m,u,target,at,lib):
     os.chdir(m)
     local['run'](m,u,target,at,4,lib)
     assert ctypes.CDLL(None).fflush(None)==0
+    assert not(target/'camera/band.error').exists()
     assert not read(target/'run.json')['warnings']
 def launch(v,t,j,last,mode):
     # A bounded single stroke plus its short decision sequence needs

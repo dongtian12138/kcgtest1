@@ -3,6 +3,9 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode=='locating_load':
+        from 轻载找力 import guard
+        return guard(src)
     if mode in ('yield_roll','anticipate_roll','rate_roll','continuous_return','power_hold','torque_change'):
         if 'const double duty=1.12*avg(e.side)/ratio;'in src:return src
         from 三指分担 import supported

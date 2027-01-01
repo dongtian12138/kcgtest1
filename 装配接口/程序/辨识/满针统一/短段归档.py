@@ -87,6 +87,32 @@ def find(v,modes):
                     if name in e[field]:assert sha(q)==e[field][name]['sha']
                     yield q
 
+    # Only secondary, closed diagnostic streams of explicitly named
+    # earlier controllers. No files in a live or graded trajectory.
+    for cat in ('瞬态','邻握','抵肩窗口','测功节奏'):
+        subset={z.split('/')[1]for z in modes if z.startswith(cat+'/')and z.count('/')==1}
+        if cat not in modes and not subset:continue
+        for report in sorted((O/v/cat).glob('*.json'if cat=='邻握'else '*/*.json')):
+            if subset and report.parent.name not in subset:continue
+            f=D/report.relative_to(O).with_suffix('')
+            d=f/'记录'
+            if not (d/'run.json').is_file():continue
+            x=read(report)
+            assert not read(d/'run.json')['warnings'] and d.resolve()==d
+            if cat=='瞬态':proof,keys,signals,digest='scored','registration','physical','test'
+            if cat=='邻握':proof,keys,signals,digest='scored','record','streams','test'
+            if cat=='抵肩窗口':
+                if x.get('uninterrupted'):proof,keys,signals,digest='score','prior','streams','sha'
+                else:proof,keys,signals,digest='graded','record','streams','raw'
+            if cat=='测功节奏':proof,keys,signals,digest='scored','source','channels','stamp'
+            assert not x[proof] and x[keys]==sha(f/'登记.json') and len(x[signals])==6
+            for name in sorted(allowed):
+                item=d/name
+                if item.is_file() and item.stat().st_blocks*512>2**20:
+                    assert item.resolve()==item and not item.is_symlink()
+                    if name in x[signals]:assert sha(item)==x[signals][name][digest]
+                    yield item
+
 def execute(op,v,*modes):
     assert v.startswith('P')and v[1:].isdigit()and op in ('pack','restore','verify')
     folder=D/v/'试段存储';folder.mkdir(exist_ok=True)

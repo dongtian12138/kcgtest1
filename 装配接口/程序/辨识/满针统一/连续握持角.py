@@ -44,3 +44,30 @@ def choose(s,end_on_loss=True):
     # Only the measured return length can change the motion duration.
     return once(s,'if(mode==3 && engaged && r[7]>0. && mark.high && touch.useful && channel.valid){',
                  'if(mode==3 && engaged && r[7]>0. && mark.high && (touch.useful||clamp.challenge.active) && channel.valid){')
+
+def entered(s):
+    # The three-bridge damper is a compression control, not an indicator
+    # of useful torque. Apply it to a grip whose preceding rim observation
+    # already reached the nominal seal approach. Keep the transport reflex
+    # and all of the independent original protection on earlier approaches.
+    k='                    transfer_room=std::clamp(2.-swing/band,0.,1.);'
+    return once(s,k,'''                    // A rim observation, latched while open for
+                    // this whole stroke. Do not infer compression from
+                    // accumulated wrist degrees or unobserved shell depth.
+                    if(mark.advance>=14.605-7.85)
+                        transfer_room=std::clamp(2.-swing/band,0.,1.);''')
+
+def wind(s):
+    # When just one resolved interval accounts for the entire supporting
+    # roll (apart from a subpitch take-up), the unloaded grasp should lead
+    # its last loaded position by the observed take-up. If motion outside
+    # that interval is too large to identify, keep the ordinary regrasp.
+    k='''                        const double saved=(touch.wrist-channel.center)/rad;
+                        const double full=360./8.;
+                        prefer=saved+full*std::floor((hi-saved)/full);'''
+    return once(s,k,'''                        double saved=(touch.wrist-channel.center)/rad;
+                        const double takeup=prev-saved-touch.span_max/rad;
+                        if(touch.lost && takeup>.20 && takeup<1.98+.20)
+                            saved+=takeup;
+                        const double full=360./8.;
+                        prefer=saved+full*std::floor((hi-saved)/full);''')
