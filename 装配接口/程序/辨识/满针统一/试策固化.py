@@ -10,6 +10,10 @@ def resolve(parent,mode):
     old=spec(parent)
     pilot=D/parent/'短测库'/mode
     trial=read(pilot/'build.json')
+    # The ordinary recipe is for controller-only changes. A diagnostic
+    # local header must never disappear from a promoted program's identity.
+    assert 'isolated_contact' not in trial and not (pilot/'plant.hpp').exists()
+
     assert trial['mode']==mode and trial['base']==sha(O/parent/'定版.json')
     assert trial['binary']==sha(pilot/'slice.so')and trial['bounded']==sha(pilot/'slice.cpp')
     data=generate('efficiency')

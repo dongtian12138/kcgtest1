@@ -28,3 +28,20 @@ def select(s):
     x=level_first(budget(project(proposed(x))))
     return once(x,'if(tripod::recontact && touch.useful && !touch.lost &&',
            'if(unconfirmed_feed && touch.useful && !touch.lost &&')
+
+def whole_contact(s):
+    """The travel estimate is a difference of two height readings,
+    each quantized to half a tick either way. Require the discrepancy
+    at the least advanced pad, not merely at the estimated centre."""
+    s=select(s)
+    return once(s,'''        const bool unconfirmed_feed=repeated_support && mark.count>=2. &&
+                !mark.reject && mark.increment<=trial.quant &&
+                mark.advance>observed_limit;''',
+       '''        // The highest pad is the least advanced toward the socket.
+        // Two differenced wrist height readings cost one bin in total.
+        const double rim_offset=(tripod::max3(mark.cumulative)-
+                                tripod::avg(mark.cumulative))/std::max(1.,mark.samples);
+        const double rim_lower=measured-rim_offset-trial.quant;
+        const bool unconfirmed_feed=repeated_support && mark.count>=2. &&
+                mark.samples>=60. && !mark.reject && mark.increment<=trial.quant &&
+                rim_lower>observed_limit;''')

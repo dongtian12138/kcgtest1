@@ -21,6 +21,11 @@ def controller_difference(cfg,src,prog):
     measured['finish/continuous.cpp']=prog['program']
     measured['control/load_guard.hpp']=prog.get('regulator',src['control/load_guard.hpp'])
     measured.update(prog.get('optics',{}))
+    if 'isolated_contact' in prog:
+        header=prog['isolated_contact']
+        assert header['base']==src['finish/plant.hpp']
+        measured['finish/plant.hpp']=header['variant']
+
     keys=('finish/continuous.cpp','control/load_guard.hpp','control/wrench.hpp',
           'control/traction.hpp','finish/plant.hpp','physics/coupling.hpp',
           'physics/rod.hpp','finish/evaluate.py','physics/root_bridge.hpp',

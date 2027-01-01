@@ -35,6 +35,30 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='pressure_axis':
+        from 进口卸载 import loaded
+        return loaded(s)
+    if mode=='witness_span':
+        return variant('spanning_axis',s)
+    if mode=='spanning_axis':
+        from 进口卸载 import span
+        return span(s)
+    if mode=='steady_axis':
+        from 进口卸载 import consistent
+        return consistent(s)
+    if mode=='crest_line':
+        from 进口卸载 import line
+        return line(s)
+    if mode=='crest_nose':
+        from 进口卸载 import nose
+        return nose(s)
+    if mode=='whole_contact':
+        from 承载一致性 import whole_contact
+        x=variant('lead_guard',s) if 'bool axial_relief=false;' not in s else s
+        return whole_contact(x)
+    if mode=='crest_seek':
+        from 进口卸载 import seek
+        return seek(s)
     if mode=='crest_clear':
         from 进口卸载 import clear
         return clear(s)

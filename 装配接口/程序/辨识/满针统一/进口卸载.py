@@ -60,3 +60,135 @@ def clear(s):
                         ramp=(blocked_goal-return_arc*smooth((age-inhibited)/return_time))/r[2];
                     }else ramp=rotation/r[2];
                     speed=0.;drive_fraction=0.;''')
+
+def seek(s):
+    """Continue this grasp after a light, compliant realignment.
+    No extension of the wrist sector. A second resistance ends the stroke."""
+    s=clear(s)
+    s=once(s,'        double inhibited=-1.,blocked_goal=0.,return_arc=0.,return_time=0.;',
+       '''        double inhibited=-1.,blocked_goal=0.,return_arc=0.,return_time=0.;
+        double resume=0.,repeat_time=0.;''')
+    s=once(s,'''                        N=hanging?std::min(N,stop_at):stop_at;''',
+        '''                        N=hanging?std::min(N,stop_at):stop_at;
+                        if(return_arc>0.){
+                            resume=inhibited+return_time+transfer_j::move_s;
+                            repeat_time=1.875*(r[2]-blocked_goal+return_arc)/11.;
+                            N=int(std::lround((resume+repeat_time)/dt));
+                            edge_packets=0;
+                        }''')
+    s=once(s,'''                    if(!reg.active && !bridge.bad && return_time>0.){
+                        ramp=(blocked_goal-return_arc*smooth((age-inhibited)/return_time))/r[2];
+                    }else ramp=rotation/r[2];
+                    speed=0.;drive_fraction=0.;''',
+        '''                    speed=0.;drive_fraction=0.;
+                    if(!reg.active && !bridge.bad && return_time>0.){
+                        ramp=(blocked_goal-return_arc*smooth((age-inhibited)/return_time))/r[2];
+                        if(age>=resume && repeat_time>0.){
+                            const double x=std::clamp((age-resume)/repeat_time,0.,1.);
+                            const double left=r[2]-blocked_goal+return_arc;
+                            ramp+=left*smooth(x)/r[2];
+                            speed=left*30.*x*x*(1.-x)*(1.-x)/repeat_time;
+                            if(delivered){
+                                const double load=sensor.measured[5]-a.bias[5]-1000.*reference.ref_m;
+                                const double support_m=tripod::radius*std::max(r[3],f[2]-reference.ref_f);
+                                edge_packets=load>support_m+3000.*std::sqrt(2.)*reference.sm?edge_packets+1:0;
+                                if(edge_packets>=6){
+                                    return_time=0.;
+                                    N=std::min(N,i+1+int(std::lround(4.*.045/dt)));
+                                }
+                            }
+                        }
+                    }else ramp=rotation/r[2];''')
+    s=once(s,'''                if(inhibited>=0.){
+                    // Bleed axial loading''','''                if(inhibited>=0. && return_time>0. && age>=inhibited+return_time){
+                    const double settle=smooth((age-inhibited-return_time)/1.5);
+                    const double push=settle*r[3]+reference.ref_f-f[2];
+                    v=std::clamp((7.62/360.)*speed+.26*push+.65*(a.goal[2]-sensor.q[2]),-r[5],r[5]);
+                }else if(inhibited>=0.){
+                    // Bleed axial loading''')
+    return s
+
+def nose(s):
+    # The wrist wrench is transported to the arm's tool datum.
+    # Use the last low-load touch to locate the ring nose, not the
+    # grip centre, as the compliant pivot during unjamming.
+    x=seek(s)
+    return once(x,'''                if(release_edge&&!following&&!bridge.bad){
+                    const double h=42.6;''',
+      '''                if(release_edge&&!following&&!bridge.bad){
+                    const double h=(!hanging && mark.samples>=60. && !mark.reject)?
+                                    mark.chosen:42.6;''')
+
+def line(s):
+    """Estimate a direction from the *loaded* reaction at the guide.
+    Once the ring is backed off there may be too little force to measure
+    direction. Sweep one guide clearance during the existing light dwell."""
+    s=seek(s)
+    s=once(s,'        double resume=0.,repeat_time=0.;','''        double resume=0.,repeat_time=0.;
+        tripod::V tip_correction{};
+        const double guide_plane=mark.chosen+7.85;''')
+    s=once(s,'                            resume=inhibited+return_time+transfer_j::move_s;', '''                            const double h=guide_plane;
+                            tripod::V moment={f[3]+h*f[1],f[4]-h*f[0],0.};
+                            const double clearance=2.*(17.9705-17.837147)/7.85;
+                            const double threshold=3.*std::hypot(1000.*reference.sm,h*reference.sf);
+                            tip_correction=tripod::scale(clearance/std::max(threshold,tripod::norm(moment)),moment);
+                            resume=inhibited+return_time+transfer_j::move_s;''')
+    k='''                if(release_edge&&!following&&!bridge.bad){
+                    const double h=42.6;'''
+    s=once(s,k,'''                if(!hanging && inhibited>=0. && !bridge.bad){
+                    const double x=age-inhibited-return_time;
+                    const double ds=return_time>0.?smooth(x/transfer_j::move_s)-smooth((x-dt)/transfer_j::move_s):0.;
+                    for(int k=0;k<2;k++){
+                        const double pivot=(k?1.:-1.)*guide_plane*tip_correction[1-k]*ds;
+                        a.goal[k]=std::clamp(a.goal[k]+pivot,origin[k]-1.5*dt,origin[k]+1.5*dt);
+                        a.goal[k+3]+=ds*tip_correction[k];
+                    }
+                }else if(hanging&&!following&&!bridge.bad){
+                    const double h=42.6;''')
+    return s
+
+def consistent(s):
+    """The same overhung bending and torsion test guards both spins.
+    Torque alone can come from a normally aligned working flank."""
+    s=line(s)
+    k='            if(capturing && (hanging || !lead_observed) && !reg.active && !bridge.bad){'
+    s=once(s,k,'''            auto off_axis=[&](){
+                const double R=tripod::radius;
+                const double F=std::max(0.,f[2]-reference.ref_f);
+                const double noise=3000.*std::hypot(reference.sm,reference.sm);
+                const double M=sensor.measured[5]-a.bias[5]-1000.*reference.ref_m;
+                return std::hypot(f[3],f[4])>R*std::max(0.,f[2])+noise &&
+                       F>3.*reference.sf && M>R*std::max(r[3],F)+noise;
+            };
+'''+k)
+    s=once(s,'''                        outside>0. && F>3.*reference.sf &&
+                        M-1000.*reference.ref_m>R*std::max(r[3],F)+noise;''',
+        '                        off_axis();')
+    return once(s,'''                                const double load=sensor.measured[5]-a.bias[5]-1000.*reference.ref_m;
+                                const double support_m=tripod::radius*std::max(r[3],f[2]-reference.ref_f);
+                                edge_packets=load>support_m+3000.*std::sqrt(2.)*reference.sm?edge_packets+1:0;''',
+        '                                edge_packets=off_axis()?edge_packets+1:0;')
+
+def span(s):
+    # The wrench alone cannot locate the axial plane where transverse
+    # load passes from the grip to the guide. The midpoint minimizes
+    # maximum moment error for a plane in this interval. The geometric
+    # pivot is still the socket entrance. No fitted station coefficient.
+    x=consistent(s)
+    return once(x,'                            const double h=guide_plane;',
+      '''                            // Estimate eccentricity over the loaded span.
+                            const double h=.5*(guide_plane+42.6);''')
+
+def loaded(s):
+    """Use the available angular clearance only until the loaded rim
+    can carry the original light thrust. The servo's existing four-filter
+    interval brings the tilt speed to zero before the next rotation."""
+    x=span(s)
+    x=once(x,'        tripod::V tip_correction{};',
+        '        tripod::V tip_correction{};\n        double bearing_time=-1.;')
+    return once(x,'''                    const double ds=return_time>0.?smooth(x/transfer_j::move_s)-smooth((x-dt)/transfer_j::move_s):0.;''',
+    '''                    if(delivered && bearing_time<0. && x>=1.5 &&
+                       f[2]-reference.ref_f>=r[3])bearing_time=x;
+                    const double carry=bearing_time<0.?1.:1.-smooth((x-bearing_time)/(4.*.045));
+                    const double ds=return_time>0.?carry*(smooth(x/transfer_j::move_s)-
+                                                     smooth((x-dt)/transfer_j::move_s)):0.;''')

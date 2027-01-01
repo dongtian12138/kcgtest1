@@ -27,6 +27,33 @@ def find(v,modes):
                     if name in z.get('streams',{}):assert sha(f)==z['streams'][name]['sha']
                     yield f
 
+    # A complete acquisition can be followed by a rejected contact
+    # input. No native grade or completed-trial report exists in this
+    # situation. Verify each partial stream against the separate audit.
+    if '初握中止' in modes:
+        for report in (O/v/'初握核对').glob('*.json'):
+            audit=read(report)
+            if audit['complete']:continue
+            mode=audit['mode']
+            assert audit['unfinished']>0 and not audit['scored'] and mode.isidentifier()
+            assert report.stem.startswith(mode+'-')
+            name=report.stem[len(mode)+1:]
+            run=D/v/'试段'/mode/name
+            ledger=run/'记录'
+            assert ledger.resolve()==ledger and run.parent.parent==D/v/'试段'
+            reg=read(run/'登记.json')
+            assert not reg['scored'] and not reg['from_tray'] and reg['mode']==mode and reg['parent']==v
+            assert sha(run/'登记.json')==audit['registration']==read(ledger/'receipt.json')['registration']
+            assert sha(ledger/'receipt.json')==audit['receipt'] and not (O/v/'试段'/mode/(name+'.json')).is_file()
+            result=read(ledger/'run.json')
+            assert result['code']<0 and not result['warnings'] and result['decision']==audit['reason']
+            for filename in sorted(allowed):
+                f=ledger/filename
+                if f.exists()and f.stat().st_blocks*512>2**20:
+                    assert f.resolve()==f and not f.is_symlink()
+                    if filename in audit['prefix']:assert sha(f)==audit['prefix'][filename]['sha']
+                    yield f
+
     # Extra ungraded branches have two-sided seam checks in lieu of
     # receipt.json. Only pack a named, closed, audited output. Preserve
     # every activation point, optical decision, event and source artifact.
