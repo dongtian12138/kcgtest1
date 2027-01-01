@@ -20,8 +20,13 @@ def check(v,t):
     rec=read(case/'整程.json')
     assert rec['record']==cfg['result'] and rec['original']==cfg['grade']and rec['environment']==cfg['lab']
     assert rec['outcome']==(cfg['grade']=='SEATED_AND_LOADED')
+    if conf.get('pressure_solver'):
+        from 压力版本 import check as check_numeric
+        assert check_numeric(conf)=='balance_after_limit'
+        assert sha(directory/'数值求解差异.patch')==conf['pressure_solver']['patch']
+    else:assert conf['assembly']['physics/coupling.hpp']==conf['original']['physics/coupling.hpp']
     for k in ['main.py','data/grasp.xml','data/surfaces.npz','physics/rod.hpp','physics/contact.hpp',
-              'physics/orbit.hpp','physics/coupling.hpp','physics/mate_tables.hpp','physics/root_bridge.hpp',
+              'physics/orbit.hpp','physics/mate_tables.hpp','physics/root_bridge.hpp',
               'finish/plant.hpp','finish/insert_load.hpp','finish/evaluate.py','inspection.py','twin/sensor.py']:
         assert conf['assembly'][k]==conf['original'][k]
     assert rec['input']==sha(case/'实际装载.json') and rec['proof']==sha(case/'控制标尺.json')

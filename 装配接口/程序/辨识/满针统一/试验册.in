@@ -55,8 +55,8 @@ function select(i){
  $('current').textContent=a.t+'　'+lab(a)+' · '+a.case;
  $('play').hidden=!a.movie;$('play').href='实手回放.html?case='+encodeURIComponent(a.t);
  $('status').textContent=(literal[a.grade]||a.grade)+(a.passed?'，开手与撤离复核通过。':a.grade==='SEATED_AND_LOADED'?'，有复核项未通过。':'，本次没有完成装配。')+'　保护触发 '+a.alerts+' 次。';
- if(a.partial)$('status').textContent='动作 '+a.partial+' 碰牙时几何求解中止，未产生原生评分。以下为中止前读数。';
- $('stats').innerHTML=box('记录末深度 / mm',fine(a.end,4))+box('记录末止口力 / N',fine(a.stop))+box('记录末承载对数',a.pairs+' / 128')+box('单指瞬时峰 / N',mx(a.peak));
+ if(a.partial)$('status').textContent=a.partial==='entry'?'寻键后试插时接触压力迭代未收敛，未产生原生评分。以下为中止前读数。':'动作 '+a.partial+' 碰牙时几何求解中止，未产生原生评分。以下为中止前读数。';
+ $('stats').innerHTML=box('记录末深度 / mm',fine(a.end,4))+box('记录末止口力 / N',a.stop==null?'—':fine(a.stop))+box('记录末承载对数',a.pairs==null?'—':a.pairs+' / 128')+box('单指瞬时峰 / N',mx(a.peak));
  $('loads').innerHTML=a.forces.map((r,k)=>'<tr><td>'+r.id+'</td>'+r.levels.map(z=>'<td>'+fine(z)+'</td>').join('')+'<td>'+fine(a.duration[k],1)+'</td></tr>').join('');
  $('hold').innerHTML='<p>开手许可 '+a.release.length+' 次。记录中手指与法兰接触 '+a.fixture+' 步。</p>'+(a.release.length?'<p>开手观察期止口力最低 '+fine(a.release[0].shoulder_min_N)+' N，螺纹法向力之和最低 '+fine(a.release[0].thread_min_N)+' N。</p>':'')+(a.hold?'<p>离手 60 秒内止口力最低 <b>'+fine(a.hold.low_stop_N)+' N</b>，螺纹法向力之和最低 '+fine(a.hold.low_thread_N)+' N，最少 '+a.hold.pair_min+' 对承载。异常 '+a.hold.bad_steps+' 步。</p>':a.passed?'尚无 60 秒保持结论。':'未进入延长保持。');
  $('steps').hidden=!a.turns.length;$('sel').max=Math.max(0,a.turns.length-1);chart(a.turns.length-1);

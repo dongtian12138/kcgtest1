@@ -23,7 +23,7 @@ def stats(v):
                 manifest=None,original=log['assessment'],short=False,hold=None,complete=False,unsupported_vote=None,
                 body_final=last['depth_mm'],stop_final=last['stop_N'],active_pairs=last['loaded_pairs'],alarms=len(log['alerts']),
                 grip_max=[j['levels'][0]for j in digits],mean100=[j['levels'][3]for j in digits],
-                above30_ms=[j['above30_ms']for j in digits],turns=None,handoff_mm=None,partial=True,
+                above30_ms=[j['above30_ms']for j in digits],turns=None,handoff_mm=None,partial=True,aborted_stage=log.get('stage','turn'),
                 cable_peak_N=log['environment']['peak_wire_load_N'],wire_contacts=log['wire_count'],fixture_steps=log['fixture'],
                 evidence=sha(p/'求解中止.json'),env=sha(p/'求解中止.json'),reason=log['message']))
             continue
@@ -92,7 +92,7 @@ def stats(v):
         for x in data:
             fmt=lambda z:''if z is None else '通过'if z else '未通过'
             w.writerow([x['t'],x['scene'],x['supply'],x['quality'],x['original'],fmt(x['short']),fmt(x['hold']),
-                        round(x['body_final'],7),round(x['stop_final'],5),x['active_pairs'],*[round(j,4)for j in x['grip_max']+x['mean100']],
+                        round(x['body_final'],7),None if x['stop_final']is None else round(x['stop_final'],5),x['active_pairs'],*[round(j,4)for j in x['grip_max']+x['mean100']],
                         x['alarms'],''if x['unsupported_vote']is None else int(x['unsupported_vote']),round(x['cable_peak_N'],4),x['program'],
                         x.get('handoff_mm'),x.get('withdrawal_mm'),x.get('observed_clear_mm'),*(x.get('normal_sum_max')or [None]*3),*(x.get('single_point_max')or [None]*3)])
     doc=dict(version=v,identity=config['root'],cases=data,pairs=matrix,by_scene=groups,pending=pending,

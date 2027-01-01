@@ -86,7 +86,14 @@ def audit(v,t):
     assert (p/'orbit.json').exists()==(x['lab']=='轨道')
     if x['lab']=='轨道':assert read(p/'orbit.json')==read(item(t)[3]/'orbit.json')
     h=read(p/'input.json')['source']
-    for key in ('main.py','finish/plant.hpp','physics/coupling.hpp','finish/insert_load.hpp','data/grasp.xml',
+    config=spec(v);coupling='physics/coupling.hpp'
+    assert h[coupling]==sha(b/coupling)==config['assembly'][coupling]
+    if config.get('pressure_solver'):
+        from 压力版本 import verified_text,check as check_numeric
+        assert check_numeric(config)=='balance_after_limit'
+        assert (b/coupling).read_text()==verified_text((published(v)/coupling).read_text())
+    else:assert h[coupling]==sha(published(v)/coupling)
+    for key in ('main.py','finish/plant.hpp','finish/insert_load.hpp','data/grasp.xml',
                 'physics/rod.hpp','physics/orbit.hpp','finish/evaluate.py','inspection.py'):
         assert h[key]==sha(published(v)/key)
     common=dict(scoring=sha(b/'finish/evaluate.py'),app=sha(b/'main.py'),code=sha(Path(__file__)),

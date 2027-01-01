@@ -14,7 +14,9 @@ def collect():
         if not (home/'配对条件.json').is_file():continue
         version=read(home/'定版.json')
         if version['model']!='S5-C':continue
-        assert version['pairs']==128 and version['unmodified_physics']
+        from 压力版本 import check as check_numeric
+        numerical=check_numeric(version)
+        assert version['pairs']==128
         menu=read(home/'配对条件.json')
         assert menu['code']==version['root']and menu['drive']==version['assembly']['finish/continuous.cpp']
         assert len({s['instruction']for s in menu['matrix']})==1
@@ -42,7 +44,7 @@ def collect():
             if target.is_file():
                 assert sha(target)==build['sha']
                 package=v+'/'+target.name
-        profiles.append(dict(version=v,driver=menu['drive'],root=version['root'],mode=version['mode'],
+        profiles.append(dict(version=v,pressure=numerical,driver=menu['drive'],root=version['root'],mode=version['mode'],
                        digest=sha(index),external=menu['matrix'][0]['instruction'],package=package))
         for item in menu['matrix']:
             t=item['label'];i=int(t[-2:]);a=actual.get(t);w=waits.get(t)
@@ -68,7 +70,7 @@ def collect():
                         assert a['hold'] and a['stop_final']>0. and a['active_pairs']==128 and a['minimum_60_N']>0.
                         assert not a['unsupported_vote'] and not a['wire_contacts']
                 assert state!='pass'or (not a.get('partial')and a['original']=='SEATED_AND_LOADED')
-                entry.update(state=state,result=a['original'],peak=a['grip_max'],avg=a['mean100'],pins=a['active_pairs'],
+                entry.update(state=state,result=a['original'],stopped_at=a.get('aborted_stage'),peak=a['grip_max'],avg=a['mean100'],pins=a['active_pairs'],
                   normal=a.get('normal_sum_max'),point=a.get('single_point_max'),
                   attempts=a['turns'],body=a['body_final'],stop=a['stop_final'],hold=a.get('minimum_60_N'),alarms=a['alarms'],
                   clearance=a['fixture_steps'],wire=a['wire_contacts'],base=a['input'],proof=a['evidence'],

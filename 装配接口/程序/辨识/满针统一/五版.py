@@ -83,8 +83,9 @@ def generate(mode):
     data[key]=controller(mode,data[key]);data[sup]=change_pinch(mode,data[sup])
     return data
 
-def build5(v,mode,parent=None):
+def build5(v,mode,parent=None,numeric="published"):
     assert fifth(v)and mode.isidentifier()
+    assert numeric in ('published','balance_after_limit')
     import inspect
     import 构建
     # Compilation is bounded by a single copy of the published model
@@ -95,7 +96,8 @@ def build5(v,mode,parent=None):
     safety(D,306+2.*source_size/2**30)
     m=cmodel(v);out=O/v
     if (out/'定版.json').exists():
-        assert spec(v)['mode']==mode
+        from 压力版本 import check as check_numeric
+        assert spec(v)['mode']==mode and check_numeric(spec(v))==numeric
         print('already locked',v);return
     assert not (D/v/'整程').exists()
     if parent:
@@ -110,6 +112,11 @@ def build5(v,mode,parent=None):
     assert not geo['diff']and geo['native']==geo['accelerated']
     assert all(geo['header'][k]==hashlib.sha256(change['finish/'+k].encode()).hexdigest()for k in geo['header'])
     out.mkdir(parents=True,exist_ok=True)
+    pressure=None
+    if numeric=='balance_after_limit':
+        from 压力版本 import register
+        change['physics/coupling.hpp'],pressure=register((src/'physics/coupling.hpp').read_text(),out,
+                            O/'P66/记录/C_L19/试插求解对照.json')
     if not m.exists():shutil.copytree(src,m,ignore=shutil.ignore_patterns('bin','__pycache__','*.log','*.pyc'))
     if (m/'bin').is_dir()and any((m/'bin').iterdir()):
         assert not (D/v/'整程').exists()and not (out/'定版.json').exists()
@@ -123,9 +130,13 @@ def build5(v,mode,parent=None):
     before=names(src);after=names(m)
     assert all(after[k]==h for k,h in before.items()if k not in change)
     assert set(after)==set(before)|set(change)|{'finish/overlap.o'}
+    from 压力版本 import verified_text
+    h='physics/coupling.hpp'
+    if pressure is None:assert before[h]==after[h]
+    else:assert (m/h).read_text()==verified_text((src/h).read_text())
     assert all(before[k]==after[k]for k in ['finish/plant.hpp','finish/insert_load.hpp','finish/station.hpp','finish/socket.bin',
         'main.py','inspection.py','finish/evaluate.py','data/grasp.xml','data/surfaces.npz','twin/design.py','twin/dynamics.py','twin/inhand.py',
-        'twin/sequence.py','twin/tray.py','physics/coupling.hpp','physics/mate_tables.hpp','physics/rod.hpp','physics/root_bridge.hpp'])
+        'twin/sequence.py','twin/tray.py','physics/mate_tables.hpp','physics/rod.hpp','physics/root_bridge.hpp'])
     assert len(buildids(m))==6
     card=dict(baseline=before['model_provenance.json'],source=after,changes={k:n for k,n in after.items() if n!=before.get(k)})
     write(m.parent/'build.json',card)
@@ -140,7 +151,7 @@ def build5(v,mode,parent=None):
         controls_vs_S5=sorted(card['changes']),settings=sha(D/v/'控制.toml'),controller_changes=sha(out/'控制差异.patch'),
         ground_control=sha(V/'统一登记.json'),reference=ref(v),bench=sha(benchmark(v)),script=sha(Path(__file__)),
         sector_evidence=sha(O/'五版几何对照.json'),release=sha(S5/'文件清单.sha256'),manifest=sha(src/'运行清单.json'),
-        unmodified_physics=True,brake_scale=ref(v),promoted=origin))
+        unmodified_physics=pressure is None,pressure_solver=pressure,brake_scale=ref(v),promoted=origin))
     print('locked',v,mode,spec(v)['root'])
 
 if __name__=='__main__':

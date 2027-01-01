@@ -48,6 +48,13 @@ def test(v,prior,seq):
     result.update(activated=j+1,matching_prefixes=matches,common_through_before_release=count,
        prior_digest=sha(p1),raw_check=trial,prior_transfer=old,sweep=bound,local_clean=bool(
        result['local_clean'] and bound['within_sample_box_clear']and int(trial['new_ready'])))
+    file=O/v/'分段余量'/('-'.join(seq.split('/'))+'.json')
+    if not file.is_file():
+        sp.run([sys.executable,'-Bu','短段净空.py',v,t,seq],check=True)
+    geometry=read(file)
+    assert geometry['trace']==sha(p2) and geometry['reader']==sha(HERE/'短段净空.py')
+    result.update(distal_evidence=sha(file),distal_lower_mm=geometry['lower_mm'],
+            distal_budget_ok=geometry['eligible_distal_screen'])
     return result
 def report():
     cases=[z for z in (test(*a)for a in previous())if z]
@@ -56,8 +63,8 @@ def report():
        controller=registered('P66'),results=cases))
     page=['# 从已旋到末抓的同一断点复查卸载','',
       '每一行都从该次正旋结束时保存的物理状态和控制历史开始。原动作和新动作从同一文件读取，复核六路记录至少一致到卸力触发前。表中力峰仅覆盖正旋之后的短段。这些试验不替代托盘起步，也不把前一抓或上次独立试验的成绩拼入本次。','',
-      '| 来料与环境编号 | 起始动作 | 卸力前同状态步数 | 原卸力核验 | 新卸力核验 | 三指对插头合力峰 N | 法兰最小间距 mm | 3 秒最低止口 N | 短段 |',
-      '|---|---:|---:|---|---|---|---:|---:|---|']
+      '| 来料与环境编号 | 起始动作 | 卸力前同状态步数 | 原卸力核验 | 新卸力核验 | 三指对插头合力峰 N | 卸力窗口最小间距 mm | 3 秒最低止口 N | 卸力及保持 | 原预算下末节余量 mm | 追加筛查 |',
+      '|---|---:|---:|---|---|---|---:|---:|---|---:|---|']
     for z in cases:
         stamp=lambda x:'通过' if int(x['new_ready'])else'未通过'
         f='../'+z['v']+'/'+z['source']+'.json'
@@ -66,7 +73,9 @@ def report():
           stamp(z['prior_transfer']),stamp(z['raw_check']),' / '.join(f'{x:.2f}' for x in z['peak_N']),
           f'{low:.4f}' if low<1 else '≥ 1.00',f"{z['physical']['seat_min_N']:.2f}" if z['physical'] else '—',
           '通过'if z['local_clean']else'未通过'])+' |')
-    page+=['','法兰检查以卸力触发前 100 ms 至后 600 ms 的实际姿态为准。步间另按各关节角在相邻样本端点之间的条件，给出点位移上界。间距大于 1 mm 时只报告下界。原始碰撞记录覆盖整条短段。','',
+    page+=['',f"卸力及保持通过 {sum(q['local_clean']for q in cases)} / {len(cases)}。加入原分组误差预算后的末节筛查通过 {sum(q['local_clean'] and q['distal_budget_ok']for q in cases)} / {len(cases)}。两列分开保留。后者也只检查短段，不替代整程评分。",'',
+     '追加筛查采用整程的 CAD 末节表面、分组算法及 0.32 mm 位移预算。余量为负表示这个预算下没有正下界，不能据此认定实物发生穿透。见[1867 的完整复查](../P65/1867净空复核.md)。','',
+     '法兰检查以卸力触发前 100 ms 至后 600 ms 的实际姿态为准。步间另按各关节角在相邻样本端点之间的条件，给出点位移上界。间距大于 1 mm 时只报告下界。原始碰撞记录覆盖整条短段。','',
      '[逐条测功、线束、间距及时间数据](卸力断点.json) · [P65 的未预热与预热对照](../P65/开发短段.md)']
     (out/'卸力断点.md').write_text('\n'.join(page)+'\n')
 if __name__=='__main__':assert __debug__;report()

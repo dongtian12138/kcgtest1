@@ -23,9 +23,15 @@ def trial(v,t,digits=False):
     assert meta['original_result']==sha(p/'result.json')==doc['record']
     assert sha(o/'指力.json')==doc['force_record'] and (o/'接触分解.json').exists()
     if digits:
-        assert doc['short_verified'] and doc['outcome']and doc['retained3']==23040
-        assert (o/'撤手观测.json').exists() and (o/'指力口径.json').exists()
+        assert doc['steps']==read(o/'指力口径.json')['physical_steps']
+        assert doc['original']==read(o/'实际装载.json')['grade']
         assert (o/'回放提取.json').exists()
+        if doc['short_verified']:
+            assert doc['outcome'] and doc['retained3']==23040 and (o/'撤手观测.json').exists()
+        else:
+            # The four digit files of a closed, explicitly unsuccessful
+            # episode may also be archived. They are not clearance inputs.
+            assert not doc['outcome'] and doc['original']=='INCOMPLETE'
     elif doc['short_verified']:assert (o/'保持60秒.json').exists()
     if (o/'回放提取.json').exists():
         assert (O/v/'帧核对/显示回读'/(t+'.json')).is_file()

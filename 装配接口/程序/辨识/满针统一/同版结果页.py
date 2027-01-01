@@ -21,7 +21,7 @@ def page(v):
             e=cases[t];sub=d/'记录'/t
             assert e['program']==r['identity']
             if e.get('partial'):
-                label='求解中止';lo3=None
+                label='试插求解中止' if e.get('aborted_stage')=='entry'else '求解中止';lo3=None
             else:
                 z=read(sub/'整程.json')
                 label='通过' if e['short'] else '未通过'
@@ -29,7 +29,7 @@ def page(v):
             held='通过' if e['complete']else ('待复核'if e['short']and e['hold']is None else '未通过'if e.get('hold') is False else '—')
             path='求解中止'if e.get('partial')else '整程'
             fmt=lambda a:'—' if a is None else f'{a:.2f}'
-            fields=[f'[{label}](记录/{t}/{path}.json)',held,str(int(e['active_pairs'])),fmt(lo3),
+            fields=[f'[{label}](记录/{t}/{path}.json)',held,'—'if e['active_pairs']is None else str(int(e['active_pairs'])),fmt(lo3),
                 fmt(e.get('minimum_60_N')),fmt(max(e['grip_max'])),fmt(max(e['mean100'])),str(e['alarms'])]
         table.append('| '+' | '.join([t,k['lab'],k['supply'],f"{k['noise']:.2f}"]+fields)+' |')
     top=sum(x['short']for x in cases.values())

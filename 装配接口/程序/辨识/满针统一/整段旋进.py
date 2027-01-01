@@ -35,6 +35,24 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='pivot_rim':
+        from 抵肩不复压 import orient
+        return orient(variant('rebound_lift',s))
+    if mode in ('rim_median','rim_radius'):
+        from 抵肩不复压 import vote
+        return vote(variant('rebound_lift',s),mode.removeprefix('rim_'))
+    if mode in ('rim_exchange','rim_between'):
+        from 抵肩不复压 import sector
+        return sector(variant('rebound_lift',s),mode=='rim_between')
+    if mode in ('rim_vote','rim_envelope'):
+        from 抵肩不复压 import vote
+        return vote(variant('rebound_lift',s),'float' if mode=='rim_vote' else 'spread')
+    if mode=='shallower_land':
+        from 抵肩不复压 import higher
+        return higher(variant('rebound_lift',s))
+    if mode=='proof_no_feed':
+        from 抵肩不复压 import neutral
+        return neutral(variant('rebound_lift',s))
     if mode=='rebound_lift':
         from 松力先抬 import recovery
         return recovery(variant('ready_load',s))

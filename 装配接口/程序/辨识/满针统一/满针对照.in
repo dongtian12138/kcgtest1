@@ -62,12 +62,12 @@ function render(){
  if(r?.peak){
   const high=Math.max(...r.peak,1);
   const tr=r.peak.map((v,k)=>'<tr><td>F'+(k+1)+'</td><td>'+fmt(v)+'</td><td><div class="track"><b class="fill" style="width:'+(v/high*100)+'%"></b><b class="strong" style="width:'+(r.avg[k]/high*100)+'%"></b></div></td><td>'+fmt(r.avg[k])+'</td></tr>').join('');
-  let values=[['本体末深',fmt(r.body,5)+' mm'],['末端止口力',fmt(r.stop)+' N'],['末端承载对数',r.pins+' / 128'],['60 秒最低止口力',r.hold==null?'—':fmt(r.hold)+' N'],['保护事件',r.alarms+' 次'],['法兰接触',r.clearance+' 步']];
+  let values=[[r.stopped_at==='entry'?'试插末次记录深度':'本体末深',fmt(r.body,5)+' mm'],['末端止口力',r.stop==null?'—':fmt(r.stop)+' N'],['末端承载对数',r.pins==null?'—':r.pins+' / 128'],['60 秒最低止口力',r.hold==null?'—':fmt(r.hold)+' N'],['保护事件',r.alarms+' 次'],['法兰接触',r.clearance+' 步']];
   card+='<div class="chart"><div><h3>各指接触合力 · N</h3><table id="bars"><thead><tr><th>手指</th><th>瞬时</th><th style="width:44%"></th><th>100 ms</th></tr></thead><tbody>'+tr+'</tbody></table><small>浅色为瞬时峰值，深色为 100 ms 均值峰。条长按本次最大值归一。</small></div><div id="values">'+values.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div></div>';
   if(r.normal && r.point){
     card+='<div class="chart"><div><h3>各指法向载荷峰值 · N</h3><table id="normal"><thead><tr><th>手指</th><th>法向力之和</th><th>单点法向力</th></tr></thead><tbody>'+r.normal.map((v,k)=>'<tr><td>F'+(k+1)+'</td><td>'+fmt(v)+'</td><td>'+fmt(r.point[k])+'</td></tr>').join('')+'</tbody></table></div><p>每一指可以同时接触多个面。合力先做矢量相加，法向力之和直接累加各点的正压力，单点值只保留最大一处。这三种峰值可能发生在不同时间。法兰接触单列。</p></div>';
   }
-  card+='<p class="quiet">原生记录　<code>'+r.result+'</code>'+(r.state==='abort'?'　仅显示中止前的数据。':'')+'</p>';
+  card+='<p class="quiet">原生记录　<code>'+r.result+'</code>'+(r.stopped_at==='entry'?'　试插时压力迭代未收敛。末次记录发生在进入螺纹阶段前，无最终评分。':r.state==='abort'?'　仅显示中止前的数据。':'')+'</p>';
  }else if(r){card+='<p>这次启动已登记，整程复核尚未完成。完成前不计为通过。</p>'}
  card+='<div class="links">'+(r?.detail?anchor(current+'/满针验证.html?case='+r.id,'查看本次复核'):'')+(r?.replay?anchor(current+'/实手回放.html?case='+r.id,'打开实手回放'):'')+(p.package?anchor(p.package,'下载该版仿真程序'):'')+'</div>';
  card+='<details class="evidence"><summary>版本和记录摘要</summary>'+[['程序',p.root],['控制器',p.driver],['启动登记',r?.registration],['复核',r?.proof]].filter(x=>x[1]).map(x=>'<div>'+x[0]+'　<code>'+x[1]+'</code></div>').join('')+'</details>';

@@ -5,7 +5,7 @@ from 指令 import once
 def change_pinch(mode,src):
     if mode.startswith('probe_fall_'):
         return change_pinch(mode.removeprefix('probe_fall_'),src)
-    if mode in ('confirmed_seal','settled_share','rim_reserve','paired_view','paired_window','guided_unload','clear_lift','sector_load','ready_load','rebound_lift'):
+    if mode in ('confirmed_seal','settled_share','rim_reserve','paired_view','paired_window','guided_unload','clear_lift','sector_load','ready_load','rebound_lift','proof_no_feed','shallower_land','rim_vote','rim_envelope','rim_exchange','rim_between','rim_median','rim_radius','pivot_rim'):
         from 共同带载 import confirmed
         return confirmed(src)
     if mode in ('flank_normal','flank_spring','coherent_return','coherent_rate'):
