@@ -35,6 +35,26 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='axis_hold':
+        from 进口卸载 import remember
+        return remember(variant('purchase_ramp',s))
+    if mode=='purchase_ramp':
+        from 载荷回稳 import before_drive
+        return before_drive(variant('rising_feed',s))
+    if mode=='retain_room':
+        from 载荷回稳 import retain
+        return retain(variant('rising_feed',s))
+    if mode in ('guided_feed','rising_feed'):
+        # Build-time source normalization only. The P73 numerical
+        # checkpoint can test the same policy as the preceding sources.
+        # Discard the earlier tentative regrasp patch in its entirety.
+        from 进口卸载 import loaded,rise
+        if 'const double allowed=repeated_support?'in s:
+            from 公用 import cmodel
+            base=(cmodel('P72')/'finish/continuous.cpp').read_text()
+            assert variant('wrist_rise',base)==s
+            s=base
+        return (loaded if mode=='guided_feed'else rise)(variant('whole_contact',s))
     if mode=='pressure_axis':
         from 进口卸载 import loaded
         return loaded(s)

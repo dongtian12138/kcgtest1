@@ -1,0 +1,258 @@
+{
+ "plan": {
+  "entries": [
+   {
+    "turn": 13,
+    "open": 18,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 28,
+    "open": 33,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 43,
+    "open": 48,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 58,
+    "open": 63,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 73,
+    "open": 78,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 88,
+    "open": 93,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 103,
+    "open": 108,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 118,
+    "open": 123,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 133,
+    "open": 138,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 148,
+    "open": 153,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 163,
+    "open": 168,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 178,
+    "open": 183,
+    "valid": true,
+    "strong": false,
+    "work": true,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 193,
+    "open": 198,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": true,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 208,
+    "open": 213,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": true,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   }
+  ],
+  "permitted": null
+ },
+ "check": [
+  {
+   "turn": 178,
+   "available": 0.656190103257551,
+   "threshold": 1.6972132034355965,
+   "observed": 0.9961358108450232,
+   "work": 0.0574148227727852,
+   "required": 0.03747221904031831,
+   "raw_approval": false,
+   "check_passed": false,
+   "supported": false,
+   "visual": -2,
+   "opening": 183
+  }
+ ],
+ "diagnosis": {
+  "manifest": "8371571d887d5b68219ea0f1bb85941d8f8ddd6e116ddebfd73fd4c07ea6d7aa",
+  "sensing": "079b65c77dee175faba0ae4a1a83596f439ea84a58074be2719da184c35bdc23",
+  "script": "646d166d08657a8def1531ff67d44853c2342ee5306ebb6cb7e1a19bdc7546f1",
+  "reference": "28519f8efd32d8f2fe507bc5b4333a2a437cb76fc36ac83d7677f8d8ca138b0d",
+  "data": [
+   {
+    "turn": 178,
+    "probe": 180,
+    "observations": 600,
+    "preload_until_s": 1.4,
+    "approach_samples": 3169,
+    "opening": 183,
+    "measured_peaks": [
+     0.8358077033834471,
+     0.9961358108450232
+    ],
+    "torque_ref": 1.6972132034355965,
+    "work_J": 0.0574148227727852,
+    "min_work_J": 0.03747221904031831,
+    "signal_min_Nm": 0.015,
+    "arm_roll_deg": 3.600000000000005,
+    "moving_Nm": 0.9033963345821653,
+    "load_ref_Nm": 0.5650000000000001,
+    "margin": {
+     "preload": -0.7010773925905732,
+     "moving": 0.8883963345821653,
+     "work": 0.01994260373246689,
+     "balance": 0.10619010325755174
+    },
+    "proposed_before_camera": false,
+    "actual_permit": false,
+    "actual_views": -2,
+    "stop_N": 0.0,
+    "thread_N": 193.24330976138,
+    "hand_steps": 0
+   }
+  ],
+  "simulation_only": true
+ },
+ "calibration": {
+  "reference_Nm": 1.676,
+  "bench": "bc1548039f08d9a4f68bc7929f8d4e0337d65998ae8f09abe6002442d04194c1"
+ },
+ "encoder_packets": 78269,
+ "alerts": [
+  {
+   "step": 2303296,
+   "action": 193,
+   "cause": 2
+  },
+  {
+   "step": 2347296,
+   "action": 202,
+   "cause": -1
+  },
+  {
+   "step": 2476384,
+   "action": 208,
+   "cause": 2
+  }
+ ],
+ "camera": [],
+ "action_evidence": "a243f7cc3cd0a71e234e3f26bbe028304a3c8665023fa9786bccf700c779aa01",
+ "overguard": 2,
+ "release": null,
+ "independent": true,
+ "scored": false
+}

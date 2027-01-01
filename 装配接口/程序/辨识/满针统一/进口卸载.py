@@ -192,3 +192,23 @@ def loaded(s):
                     const double carry=bearing_time<0.?1.:1.-smooth((x-bearing_time)/(4.*.045));
                     const double ds=return_time>0.?carry*(smooth(x/transfer_j::move_s)-
                                                      smooth((x-dt)/transfer_j::move_s)):0.;''')
+
+def rise(s):
+    """Require a growing torsional event before changing the insertion
+    axis. Merely holding above the tangential threshold is insufficient.
+    The ordinary protective brakes and the stop on a second bind remain."""
+    s=loaded(s)
+    x=once(s,'        int edge_packets=0;','''        int edge_packets=0;
+        double onset_torque=0.;''')
+    return once(x,'''                    edge_packets=blocked?edge_packets+1:0;
+                    if(edge_packets>=6){''','''                    if(blocked && !edge_packets)onset_torque=M;
+                    edge_packets=blocked?edge_packets+1:0;
+                    if(edge_packets>=6 && (hanging || M-onset_torque>noise)){''')
+
+def remember(s):
+    """Keep the measured correction through a lost supporting grip.
+    Do not reset the command to its original tilt until there is at
+    least one encoder bin of forward motion at the rim."""
+    k='if(open_test && !reg.active && !bridge.bad && free_reference && mark.count>=2. && !mark.bearing && mark.advance<2.*article::half){'
+    return once(s,k,'''if(open_test && !reg.active && !bridge.bad && free_reference && mark.count>=2. &&
+                   !mark.bearing && mark.advance>trial.quant && mark.advance<2.*article::half){''')
