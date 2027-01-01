@@ -35,6 +35,16 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode in ('entry_plane','lead_conflict'):
+        from 起扣基准 import align
+        return align(s,mode)
+    if mode in ('lever_metric','park_axis'):
+        # A tilting wrist about a contact centre h below it requires
+        # both axial pad travel R*theta and translation h*theta. Use
+        # the squared motion norm for a torque-to-rate admittance.
+        k='const double rate=.26*std::max(0.,size-3.*sigma)/(tripod::radius*tripod::radius);'
+        return once(s,k,'const double rate=.26*std::max(0.,size-3.*sigma)/(tripod::radius*tripod::radius+h*h);'
+                        if mode=='lever_metric'else 'const double rate=0.;')
     if mode=='pivot_rim':
         from 抵肩不复压 import orient
         return orient(variant('rebound_lift',s))

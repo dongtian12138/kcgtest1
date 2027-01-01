@@ -1,0 +1,31 @@
+--- P67/finish/continuous.cpp
++++ P68/finish/continuous.cpp
+@@ -1771,6 +1771,28 @@
+             if(mode!=0||(consolidate&&!reg.active&&!bridge.bad)){
+                 const double blend=spread?smooth(age/(.5*r[1])):j>5?1.:0.;
+                 auto target=channel.command(a.goal,blend);
++                if(mode==5 && flat && held_pressure>0. && test.active && !reg.active &&
++                   !bridge.bad && channel.valid && mark.samples>=60. && !mark.reject &&
++                   mark.minB<=.5*flexion::quant){
++                    // Fit the tilt vector to three height residuals. A
++                    // small rotation changes a pad height by y*wx-x*wy.
++                    tripod::V tilt{};
++                    for(int c=0;c<3;++c){
++                        const double dh=(mark.cumulative[c]-tripod::avg(mark.cumulative))/mark.samples;
++                        tilt=tripod::sum(tilt,tripod::scale(-2.*dh/(3.*tripod::radius),tripod::t[c]));
++                    }
++                    const double blend_in=smooth(age/(.5*transfer_j::move_s));
++                    const double blend_out=transition.drain?smooth((step-transition.trigger)*dt/.6):0.;
++                    const double gain=blend_in*(1.-blend_out)*std::min(1.,rad/std::max(1.e-9,tripod::norm(tilt)));
++                    Vec pivot{};pivot[2]=42.6;
++                    Vec axis{};axis[3]=gain*tilt[0];axis[4]=gain*tilt[1];
++                    const auto q=Pose::from(pivot);
++                    const auto adjust=q*Pose::from(axis)*q.inverse();
++                    const auto t=Pose::from(channel.offset);
++                    auto offset=(Pose::from(target)*t.inverse()*adjust*t).values();
++                    offset[5]+=2.*M_PI*std::nearbyint((target[5]-offset[5])/(2.*M_PI));
++                    target=offset;
++                }
+                 if(!p.servo.update(d->ctrl,target))throw std::runtime_error("arm travel");
+             }
+             m[2]=age;m[3]=-((p.socket_inv*p.body).p[2]);m[4]=d->qpos[28];m[5]=d->qpos[29]/rad;
