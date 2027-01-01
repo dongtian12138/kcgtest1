@@ -60,10 +60,19 @@ def from_probe(v,t,parent,start,last,j,end,mode):
             # already completed comparison window, with a later row.
             from 临界复算 import sources
             assert end<last and not (origin/'run.json').exists()
-            first=O/v/'试段'/parent/(idname(t,start-1,start+4)+'.json')
-            assert stub['source']==sha(first) and not read(first)['score']
-            oldroot=D/first.relative_to(O).with_suffix('')/'记录'
-            assert stub['assembly']==read(first)['plan']['program']
+            stem=idname(t,start-1,start+4)+'.json'
+            choices=[O/v/'试段'/parent/stem]+list((O/v/'同抓').glob('*/'+parent+'/'+stem))
+            first,=[f for f in choices if f.is_file()and sha(f)==stub['source']]
+            entry=read(first);oldroot=D/first.relative_to(O).with_suffix('')/'记录'
+            rec=read(oldroot/'receipt.json')
+            assert rec['registration']==sha(oldroot.parent/'登记.json')and not rec['scored']
+            assert not read(oldroot/'run.json')['warnings']
+            if 'plan' in entry:
+                assert not entry['score'] and entry['inputs']==rec['registration']
+                assert stub['assembly']==entry['plan']['program']
+            else:
+                assert not entry['scored'] and entry['entry']==read(oldroot.parent/'登记.json')
+                assert stub['assembly']==entry['entry']['program']and entry['receipt']==sha(oldroot/'receipt.json')
             assert sha(D/v/'短测库'/parent/'slice.so')==stub['assembly']['binary']
             act=lines(origin/'trace.csv.forces')
             assert max(int(rr['index'])for rr in act)>end
@@ -71,7 +80,9 @@ def from_probe(v,t,parent,start,last,j,end,mode):
             assert n>0 and not any(int(r['release'])for r in lines(origin/'trace.csv.regrasp')if int(r['open'])<=end)
             for key,width,hop in sources:
                 a=closed_rows(v,oldroot/key,width)
-                assert hashlib.sha256(a).hexdigest()==read(first)['streams'][key]['sha']
+                if 'streams'in entry:
+                    assert hashlib.sha256(a).hexdigest()==entry['streams'][key]['sha']
+                elif hop==1:assert len(a)==entry['steps']
                 y=raw(origin/key,width)
                 i=stub['prefix']if hop==1 else int(np.searchsorted(a[:,0],y[0,0]))
                 assert len(y)>=n//hop>len(a)-i>0

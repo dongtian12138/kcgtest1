@@ -35,6 +35,14 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='wrist_rise':
+        from 腕矩先行 import project
+        return project(variant('measured_step',s))
+    if mode=='measured_step':
+        # A retreat in the next low-load reading cannot confirm positive
+        # screw feed. Keep the same re-contact law for negative increments.
+        return once(variant('advance_budget',s),
+              'std::abs(mark.increment)<=trial.quant','mark.increment<=trial.quant')
     if mode=='advance_budget':
         from 入口失步 import extend_turn
         return extend_turn(variant('feed_float',s))
