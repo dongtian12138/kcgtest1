@@ -35,10 +35,19 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='coherent_rate':
+        from 载荷恢复 import gradual
+        return gradual(variant('phase_grid',s))
+    if mode=='coherent_return':
+        from 载荷恢复 import synchronized
+        return synchronized(variant('phase_grid',s))
+    if mode=='live_support':
+        from 共同带载 import release
+        return release(variant('phase_grid',s))
     if mode=='takeup_rate':
         from 共同带载 import approach
         return approach(variant('phase_grid',s))
-    if mode in ('effort_entry','flank_entry'):return variant('phase_grid',s)
+    if mode in ('effort_entry','flank_entry','flank_normal','flank_spring'):return variant('phase_grid',s)
     if mode=='palm_credit':
         from 齿面传力 import purchase
         return purchase(variant('phase_grid',s))

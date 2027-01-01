@@ -19,7 +19,7 @@ def from_probe(v,t,parent,start,last,j,end,mode):
         assert stub['version']==v and stub['case']==t and stub['source_mode']==a and stub['candidate']==b
         assert stub['start']==start and stub['last']==last and start<j<=last
         assert summary['steps']==len(closed_rows(v,origin/'2.f64',22))
-        shared=dict(parent=v,case=t,scored=False,reverse=0,inputs={k:key for k,key in stub['signals'].items() if 'trajectory.csv.'not in k})
+        shared=dict(parent=v,case=t,scored=False,reverse=None,inputs={k:key for k,key in stub['signals'].items() if 'trajectory.csv.'not in k})
     elif not point.exists() and earlier:
         # A verified in-grasp branch. The first action was shortened from
         # the front, never stitched into a grade. Only the later independent
@@ -36,7 +36,7 @@ def from_probe(v,t,parent,start,last,j,end,mode):
         names=['input.json','start/live.mjb','start/arm.mjb','start/carry.npz','harness.json',
             'wire_contact.json','pickup/prefix.json','pickup/depth.npz','finish/request.json']
         if (u/'orbit.json').exists():names.append('orbit.json')
-        shared=dict(parent=v,case=t,scored=False,reverse=0,inputs={k:sha(u/k) for k in names})
+        shared=dict(parent=v,case=t,scored=False,reverse=None,inputs={k:sha(u/k) for k in names})
     elif not point.exists():
         # The continuation replays a hold, exactly one slot after its
         # original pilot began. Use only that earlier registration.
@@ -67,8 +67,11 @@ def from_probe(v,t,parent,start,last,j,end,mode):
     turns=lines(origin/'trace.csv.policy')
     assert max(int(x['index'])for x in r)>=j-1
     begin=sum(int(a['steps'])for a in r if 0<=int(a['index'])<j)
-    assert not any(float(a['command_deg'])<0 for a in turns if a['record']=='turn'and int(a['index'])<j)
-    prior=shared['reverse']
+    # Nested rollouts may begin after a reversal that is absent
+    # from the immediate parent's trace. Read all preceding commands
+    # in this exact station, then check the overlapping local record.
+    from 回退历史 import history
+    prior=history(f,read(u/'finish/request.json')['actions'],j,turns,shared['reverse'])
     work=D/v/'同抓'/parent/mode/idname(t,j,end)
     k=O/v/'同抓'/parent/mode/(idname(t,j,end)+'.json')
     return work,k,shared,begin,prior,f,origin
@@ -99,7 +102,7 @@ def launch2(v,t,parent,start,last,j,end,mode):
         y['finish/'+dest.name]=sha(ext)
         assert sha(dest)==sha(ext)
     doc=dict(version=v,case=t,source_mode=parent,locked=sha(src.parent/'登记.json'),start=j,at=begin,
-       last=end,candidate=mode,program=read(lib.parent/'build.json'),scored=False,time=now(),signals=y,code=sha(Path(__file__)))
+       last=end,candidate=mode,reversed_before=prior,program=read(lib.parent/'build.json'),scored=False,time=now(),signals=y,code=sha(Path(__file__)))
     write(x/'登记.json',doc)
     d.mkdir()
     os.environ.update(J35_LAST_SLICE=str(end),J35_SLICE=str(prior))

@@ -2,6 +2,7 @@
 own physically continuous run from a recorded point. Never merge trials
 or credit these rows to a controller that only shares a subroutine."""
 from 进度 import *
+from 控制身份 import identity
 from 接触扇区 import get
 from 受力全窗 import worst
 from 落指观测复算 import evaluate
@@ -44,7 +45,7 @@ def summary(v,x):
         a0=next((z for z in release if z['turn']==str(j)),None)
         r=dict(version=v,path=name.as_posix(),supply=t,start=first['start'],action=j,mode=mode,
             duration=len(h),origin=anchor,drive=first['program']['program'],sensor=seen['estimator'],optics=seen['camera'],
-            controller_bundle=canonical({k:first['program'].get(k,spec(v)['assembly']['control/load_guard.hpp'])for k in ('program','regulator','optics')}),
+            controller_bundle=identity(v,first['program']),
             new_view=bool(key),angle=key['contact_phase']if key else None,phase_error=key['err']if key else None,
             advance_mm=m['advance_mm'],depth_mm=m['depth_mm'],motion_deg=m['relative_deg'],maximum_shoulder_N=m['max_stop'],
             maximum_100ms_torque_Nm=m['torque100_Nm'],geometry=m['normal'],friction=m['friction'],peak=m['hand_peak_N'],

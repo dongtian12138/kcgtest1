@@ -13,6 +13,20 @@ def diff(a,b):
         e=np.flatnonzero((a[i:j].view('u8')!=b[i:j].view('u8')).any(1))
         if len(e):return i+int(e[0])
     return n
+def controller_difference(cfg,src,prog):
+    # The same continuous.cpp can be compiled against a different
+    # pressure law. A driver hash alone does not identify the algorithm.
+    requested=cfg['assembly']
+    measured=dict(src)
+    measured['finish/continuous.cpp']=prog['program']
+    measured['control/load_guard.hpp']=prog.get('regulator',src['control/load_guard.hpp'])
+    measured.update(prog.get('optics',{}))
+    keys=('finish/continuous.cpp','control/load_guard.hpp','control/wrench.hpp',
+          'control/traction.hpp','finish/plant.hpp','physics/coupling.hpp',
+          'physics/rod.hpp','finish/evaluate.py','physics/root_bridge.hpp',
+          'finish/光学接口.py','finish/外环角观测.py')
+    return {k:measured.get(k)for k in keys if requested.get(k)!=measured.get(k)}
+
 def verify(v,t):
     home=O/v
     cfg=spec(v)
@@ -22,7 +36,7 @@ def verify(v,t):
     report=read(o/'整程.json')
     x=read(o/'登记.json')
     assert x['from_tray'] and x['controller']==cfg['assembly']['finish/continuous.cpp']
-    runs=[]
+    runs=[];separate=[]
     hist=lines(p/'finish/trajectory.csv.forces')
     for group in ('同抓','试段'):
         for p0 in sorted(O.glob('P*/'+group+'/**/'+t+'_*.json')):
@@ -38,8 +52,10 @@ def verify(v,t):
             reg=read(O/previous/'记录'/t/'登记.json')
             assert reg['case']==x['case']and reg['harness']==x['harness']and reg['recipe']==x['recipe']
             prog=meta['program'];src=spec(previous)['assembly']
-            assert prog.get('regulator',src['control/load_guard.hpp'])==cfg['assembly']['control/load_guard.hpp']
-            assert all(cfg['assembly'][k]==d for k,d in prog.get('optics',{}).items())
+            changed=controller_difference(cfg,src,prog)
+            if changed:
+                separate.append(dict(archived=p0.relative_to(O).as_posix(),evidence=sha(p0),differences=changed))
+                continue
             m=sum(int(a['steps'])for a in hist if 0<=int(a['index'])<start)
             size=int(doc.get('count',doc.get('steps')))
             pairs={}
@@ -57,6 +73,6 @@ def verify(v,t):
                         start_step=m,count=size,station_equal=(sha(point)==A if point.is_file()and A else None),
                         comparison=pairs,identical=all(r['identical']for r in pairs.values())))
     write(o/'同控制器轨迹评价.json',dict(official=sha(o/'整程.json'),method=sha(Path(__file__)),control=x['controller'],
-             program=x['program'],fresh=True,solver_steps=report['steps'],sources=runs,evaluation_only=True))
+             program=x['program'],fresh=True,solver_steps=report['steps'],sources=runs,other_builds=separate,evaluation_only=True))
     print(v,t,'pilot agreements',[(x['start'],x['count'],x['identical'])for x in runs])
 if __name__=='__main__':assert __debug__;verify(*sys.argv[1:])

@@ -52,7 +52,7 @@ get('jump').innerHTML=a.high.map((v,k)=>'<button data-k="'+k+'" style="color:'+c
 get('means').textContent='三指 100 ms 均值峰依次为 '+a.span.map(x=>num(x)).join('、')+' N。'
 const z=a.proof,more=!z?'本段没有完整的测功记录。':Number(z.challenge_n)===600?'腕部测功 '+num(+z.actual_work_J*1000)+' mJ，要求超过 '+num(+z.required_J*1000)+' mJ。':'本抓未完成 600 包测功。'
 get('review').textContent='含前后动作的整段峰值 '+num(a.segment_peak)+' N。'+more+(a.closure?'撤手后 3 秒最低止口力 '+num(a.hold)+' N。':'')
-get('method').innerHTML=a.task+'　动作 '+a.index+'　<code>'+a.method+' · '+a.actuator.slice(0,12)+'</code>'
+get('method').innerHTML=a.task+'　动作 '+a.index+'　<code>'+a.method+' · 控制组合 '+a.controller.slice(0,12)+'</code>'
 get('original').href=encodeURI(a.source);get('cursor').max=n-1
 active=Math.floor(a.peak_time[a.high.indexOf(Math.max(...a.high))]*240-1e-6);layout()}
 get('key').innerHTML=['F1','F2','F3','螺套传矩','螺套实转','腕转'].map((x,k)=>'<span><i style="background:'+col[k]+'"></i>'+x+'</span>').join('')

@@ -3,7 +3,10 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
-    if mode=='flank_entry':
+    if mode in ('flank_normal','flank_spring','coherent_return','coherent_rate'):
+        from 共同带载 import projected
+        return projected(src,mode=='flank_spring')
+    if mode in ('flank_entry','live_support'):
         k='                    if(turn)nominal=19.6;'
         return once(src,k,"""                    if(turn){
                         // During the first approach, reserve radial space

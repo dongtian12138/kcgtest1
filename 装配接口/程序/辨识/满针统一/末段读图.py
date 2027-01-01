@@ -2,6 +2,7 @@
 pilots only. Velocity, pose and pressure are not used to drive a later run.
 """
 from 进度 import *
+from 控制身份 import identity
 from 接触扇区 import get
 from 受力全窗 import worst
 import os
@@ -25,6 +26,21 @@ def records():
     yield 'P59','同抓/seal_mode+full_sector/phase_grid/C_L17_209_228',223,'地面 2037 · P62 再握'
     for j in (193,208,223):
         yield 'P60','试段/phase_grid/C_L09_178_228',j,'地面 1867 · P62 动作 %d'%j
+    # Label every same-origin comparison individually. When a longer
+    # replay exists require the identical turn, and show just its continuation.
+    from 起握与换面 import sources
+    titles={'effort_entry':'圆柱估算','takeup_rate':'起握减速','palm_credit':'掌轴限差','flank_entry':'槽面预压','live_support':'实时共担','flank_normal':'按扭矩调压','flank_spring':'起握调压后稳握','coherent_return':'复核重新承载','coherent_rate':'按共担时长恢复'}
+    labs={'C_L05':'地面 1864','C_L17':'地面 2037','C_L03':'微重力 1693','C_L13':'地面 2034','C_L09':'地面 1867','C_L01':'地面 1693'}
+    for v,t,a,b,lo,hi,j in sources():
+        for name,title in titles.items():
+            base=O/v/'同抓'/((a+'+' if a else '')+b)/name
+            opts=sorted(base.glob(f'{t}_{j}_*.json'),key=lambda k:int(k.stem.split('_')[-1]))
+            if not opts:continue
+            if len(opts)>1:
+                data=[read(q)for q in opts]
+                turn=lambda h:next(u for u in h['grips']if u['index']==j)
+                assert all(turn(y)==turn(data[0])for y in data)
+            yield v,opts[-1].relative_to(O/v).with_suffix('').as_posix(),j,f'{labs[t]} · {title} · 动作 {j}'
 def record(v,tag,j,name):
     folder=D/v/tag;d=folder/'记录'
     path=O/v/(tag+'.json')
@@ -72,11 +88,15 @@ def record(v,tag,j,name):
         assert len(h)>=23040 and (h[-23040:,13]==128).all()and (h[-23040:,9:11]>0).all()
         assert not a[-23040:,[4,10,16,9,15,21]].any()
     slot='通过本段保持'if ok else '本抓触发保护'if event else '已抵肩，未通过保持'if hit else'本抓未抵肩'
+    if not ok and not event:
+        if any(int(k['index'])>j and int(k['event'])>0 for k in alarms):slot='抵肩后触发保护' if hit else '后续动作触发保护'
+        elif hit and not proof:slot='已抵肩，未测撤手'
+
     return dict(label=name,task=entry['case'],index=j,steps=n,closure=ok,state=slot,high=peak.tolist(),span=mean,
         segment_peak=float(a[:,[19,13,7]].max()),after_peak=float(a[n0+n:,[19,13,7]].max(initial=0.)),
         peak_time=peak_time.tolist(),shoulder=hit,first=float(row['depth0']),end=float(row['depth1']),real=delta[-1],
         yaw=s[0,5]-s[-1,5],hold=h[-23040:,10].min()if ok else None,raw=x.round(6).tolist(),
-        event=[(int(e['step'])-end_tick+n)/7680. for e in event],proof=proof,actuator=entry['program']['program'],
+        event=[(int(e['step'])-end_tick+n)/7680. for e in event],proof=proof,actuator=entry['program']['program'],controller=identity(v,entry['program']),
         method=entry.get('candidate',entry.get('mode')),source=os.path.relpath(path,page),digest=sha(path))
 def build():
     z=[q for q in (record(*a)for a in records())if q is not None]
