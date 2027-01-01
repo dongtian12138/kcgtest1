@@ -7,7 +7,7 @@ def w_match(r,src):
     assert len(r['channels'])==6
     return all(sha(src/k)==y['sha']for k,y in r['channels'].items())
 
-def run(v,t,previous,mode,entry,up_to,grip,end):
+def run(v,t,previous,mode,entry,up_to,grip,end,buffer=False):
     assert entry<=grip and up_to>=grip+5 and up_to<end
     p,g,o=paths(v,t);s=Path('同抓')/previous/mode/idname(t,entry,up_to)
     if previous=='dynamic':
@@ -53,9 +53,17 @@ def run(v,t,previous,mode,entry,up_to,grip,end):
         assert read(src/'receipt.json')['registration']==sha(prior/'登记.json')
         assert r['entry']['program']==build
         signals=r['entry']['signals']
-    safety(D,307)
+    # Only bounded, ungraded diagnostics can elect a short-lived RAM
+    # ledger. The captures and all scored primary records remain on disk.
+    safety(D,305 if buffer else 307)
     key=Path('接续试段')/mode/idname(t,grip+1,end)
-    x=D/v/key;d=x/'记录';root=x/t;d.mkdir(parents=True)
+    x=D/v/key;d=x/'记录';root=x/t
+    if buffer:
+        from 暂存短段 import scratch
+        assert 0<end-grip<=35 and not x.exists()
+        x.mkdir(parents=True)
+        d=scratch(x)
+    d.mkdir(parents=True)
     inputs={}
     for name,stamp in signals.items():
         if 'trajectory.csv.at_' in name:continue
@@ -90,7 +98,8 @@ def run(v,t,previous,mode,entry,up_to,grip,end):
     turns=blocks(d);alerts=lines(d/'trace.csv.events');votes=lines(d/'trace.csv.regrasp')
     held=bool(u[-1]['index']=='-1'and int(u[-1]['steps'])==23040 and any(int(row['release'])for row in votes) and
        (h[-23040:,9:11]>0).all()and (h[-23040:,13]==128).all()and not b[-23040:,[4,10,16,9,15,21]].any())
-    write((O/v/key).with_suffix('.json'),dict(registration=sha(x/'登记.json'),version=v,scored=False,streams=streams,turns=turns,
+    output=x/'待封存.json' if buffer else (O/v/key).with_suffix('.json')
+    write(output,dict(registration=sha(x/'登记.json'),version=v,scored=False,streams=streams,turns=turns,
        alerts=alerts,votes=votes,peaks=b[:,[19,13,7]].max(0).tolist(),end_depth=h[-1,16],stop=h[-1,10],retained=held,
        result=read(d/'run.json')['decision']))
     print('matching',streams['2.f64']['prefix'],'last',h[-1,16],'seat',h[-1,10],'held',held,'alerts',len(alerts))
