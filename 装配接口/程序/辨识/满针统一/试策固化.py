@@ -15,6 +15,17 @@ def resolve(parent,mode):
     data=generate('efficiency')
     base=cmodel(parent)
     key='finish/continuous.cpp';sup='control/load_guard.hpp'
+    # An already registered optical pair is read by the bounded pilot
+    # from this exact model. Preserve both files without applying the
+    # observer transform for the second time.
+    obs=('finish/光学接口.py','finish/外环角观测.py')
+    inherited=obs[1]in old['assembly']
+    if inherited:
+        assert 'optics'not in trial and 'install_band('in (base/key).read_text()
+        for k in obs:
+            assert sha(base/k)==old['assembly'][k]
+            data[k]=(base/k).read_text()
+            assert hashlib.sha256(data[k].encode()).hexdigest()==old['assembly'][k]
     for k,x in data.items():
         if k not in {key,sup}:
             assert (base/k).read_text()==x,k
@@ -24,7 +35,8 @@ def resolve(parent,mode):
     h={k:hashlib.sha256(data[k].encode()).hexdigest()for k in [key,sup]}
     assert h[key]==trial['program']and h[sup]==trial.get('regulator',sha(base/sup))
     assert key in old['assembly']and sup in old['assembly']
-    if 'install_band('in data[key]:
+    if inherited:assert 'install_band('in data[key]
+    elif 'install_band('in data[key]:
         from 视觉落指 import ids,files
         assert ids(base,mode)==trial['optics']
         data.update(files(base,mode))

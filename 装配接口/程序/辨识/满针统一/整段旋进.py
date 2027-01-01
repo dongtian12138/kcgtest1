@@ -35,7 +35,10 @@ def sector(s):
     return s
 
 def variant(mode,s):
-    if mode in ('entry_plane','lead_conflict'):
+    if mode=='supported_tilt':
+        from 起扣基准 import supported_tilt
+        return supported_tilt(s)
+    if mode in ('entry_plane','lead_conflict','feed_witness','plane_witness'):
         from 起扣基准 import align
         return align(s,mode)
     if mode in ('lever_metric','park_axis'):
