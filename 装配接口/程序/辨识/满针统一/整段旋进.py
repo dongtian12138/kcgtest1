@@ -35,6 +35,12 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='settled_share':
+        from 载荷恢复 import settle
+        return settle(variant('confirmed_seal',s))
+    if mode=='confirmed_seal':
+        from 共同带载 import seal_state
+        return seal_state(variant('coherent_rate',s))
     if mode=='coherent_rate':
         from 载荷恢复 import gradual
         return gradual(variant('phase_grid',s))
@@ -54,6 +60,9 @@ def variant(mode,s):
     if mode=='pressure_cone':
         from 齿面传力 import allocate
         return allocate(variant('phase_grid',s))
+    if mode.startswith('probe_fall_'):
+        from 测功节奏 import unwind
+        return unwind(variant(mode.removeprefix('probe_fall_'),s))
     if mode.startswith('probe_early_'):
         from 测功节奏 import pressure_lead
         return pressure_lead(variant(mode.removeprefix('probe_early_'),s))

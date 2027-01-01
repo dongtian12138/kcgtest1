@@ -30,8 +30,9 @@ a.button,button,select{font:inherit;border-radius:7px;background:white;color:inh
 const data=@BUNDLE@;
 const el=id=>document.getElementById(id),vs=data.profiles.slice().reverse(),rs=data.records;
 const titles={pass:'通过',failed:'未通过',abort:'求解中止',none:'未运行',wait:'待复核',hold:'保持待核'};
-const modeNames={pulse_speed:'末端测功',power_hold:'测功后卸力',capture_once:'起扣交接',acquired:'进给确认',neutral:'卸握回弹控制',continuous_drive:'受力后连续旋进',monotone_stop:'三指载荷转移与腕部卸力',phase_grid:'按承载状态选位与测功',indexed_seal:'双相机观测外环与力觉换抓',seal_mode:'根据触测区分旋进与密封压缩',locating_load:'轻载寻找共同承力位置',flank_span:'按持续承载角换抓',flank_return:'按持续承载角重新落指'};
-let current=vs[0].version,noise=0,scope=0,id='';
+const modeNames={confirmed_seal:'复测口沿后按扭矩调压',settled_share:'腕矩回升后复核三指承载',pulse_speed:'末端测功',power_hold:'测功后卸力',capture_once:'起扣交接',acquired:'进给确认',neutral:'卸握回弹控制',continuous_drive:'受力后连续旋进',monotone_stop:'三指载荷转移与腕部卸力',phase_grid:'按承载状态选位与测功',indexed_seal:'双相机观测外环与力觉换抓',seal_mode:'根据触测区分旋进与密封压缩',locating_load:'轻载寻找共同承力位置',flank_span:'按持续承载角换抓',flank_return:'按持续承载角重新落指'};
+const first=vs.find(p=>rs.some(r=>r.v===p.version&&r.group<5&&r.i%2===1&&r.state!=='none'));
+let current=(first||vs[0]).version,noise=0,scope=0,id='';
 const rows=v=>rs.filter(x=>x.v===v&&(x.group>=5)===Boolean(scope)&&(x.i%2===0)===Boolean(noise));
 const anchor=(dest,title)=>'<a class="button" href="'+encodeURI(dest)+'">'+title+'</a>';
 const fmt=(x,n=2)=>x==null?'—':x.toFixed(n);
@@ -39,7 +40,7 @@ el('version').innerHTML=vs.map(p=>'<option>'+p.version+'</option>').join('');
 el('legend').innerHTML=Object.entries(titles).map(([k,x])=>'<span><b class="'+k+'"></b>'+x+'</span>').join('');
 function render(){
  const p=vs.find(x=>x.version===current),set=rows(current),all=set.filter(x=>x.state!=='none'),ok=all.filter(x=>x.state==='pass');
- if(!all.find(x=>x.id===id)) id=all[0]?.id||'';
+ if(!all.find(x=>x.id===id)) id=all.find(x=>x.state!=='wait')?.id||all[0]?.id||'';
  el('version').value=current;
  el('intro').innerHTML='<h2>'+current+'　'+(modeNames[p.mode]||p.mode)+'</h2><small>程序摘要　<code>'+p.root.slice(0,16)+'</code></small>';
  const count=axis=>ok.filter(x=>x.environment===axis).length;
@@ -63,6 +64,9 @@ function render(){
   const tr=r.peak.map((v,k)=>'<tr><td>F'+(k+1)+'</td><td>'+fmt(v)+'</td><td><div class="track"><b class="fill" style="width:'+(v/high*100)+'%"></b><b class="strong" style="width:'+(r.avg[k]/high*100)+'%"></b></div></td><td>'+fmt(r.avg[k])+'</td></tr>').join('');
   let values=[['本体末深',fmt(r.body,5)+' mm'],['末端止口力',fmt(r.stop)+' N'],['末端承载对数',r.pins+' / 128'],['60 秒最低止口力',r.hold==null?'—':fmt(r.hold)+' N'],['保护事件',r.alarms+' 次'],['法兰接触',r.clearance+' 步']];
   card+='<div class="chart"><div><h3>各指接触合力 · N</h3><table id="bars"><thead><tr><th>手指</th><th>瞬时</th><th style="width:44%"></th><th>100 ms</th></tr></thead><tbody>'+tr+'</tbody></table><small>浅色为瞬时峰值，深色为 100 ms 均值峰。条长按本次最大值归一。</small></div><div id="values">'+values.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div></div>';
+  if(r.normal && r.point){
+    card+='<div class="chart"><div><h3>各指法向载荷峰值 · N</h3><table id="normal"><thead><tr><th>手指</th><th>法向力之和</th><th>单点法向力</th></tr></thead><tbody>'+r.normal.map((v,k)=>'<tr><td>F'+(k+1)+'</td><td>'+fmt(v)+'</td><td>'+fmt(r.point[k])+'</td></tr>').join('')+'</tbody></table></div><p>每一指可以同时接触多个面。合力先做矢量相加，法向力之和直接累加各点的正压力，单点值只保留最大一处。这三种峰值可能发生在不同时间。法兰接触单列。</p></div>';
+  }
   card+='<p class="quiet">原生记录　<code>'+r.result+'</code>'+(r.state==='abort'?'　仅显示中止前的数据。':'')+'</p>';
  }else if(r){card+='<p>这次启动已登记，整程复核尚未完成。完成前不计为通过。</p>'}
  card+='<div class="links">'+(r?.detail?anchor(current+'/满针验证.html?case='+r.id,'查看本次复核'):'')+(r?.replay?anchor(current+'/实手回放.html?case='+r.id,'打开实手回放'):'')+(p.package?anchor(p.package,'下载该版仿真程序'):'')+'</div>';

@@ -65,6 +65,7 @@ def collect():
                         assert not a['unsupported_vote'] and not a['wire_contacts']
                 assert state!='pass'or (not a.get('partial')and a['original']=='SEATED_AND_LOADED')
                 entry.update(state=state,result=a['original'],peak=a['grip_max'],avg=a['mean100'],pins=a['active_pairs'],
+                  normal=a.get('normal_sum_max'),point=a.get('single_point_max'),
                   attempts=a['turns'],body=a['body_final'],stop=a['stop_final'],hold=a.get('minimum_60_N'),alarms=a['alarms'],
                   clearance=a['fixture_steps'],wire=a['wire_contacts'],base=a['input'],proof=a['evidence'],
                   detail=(runview/'满针验证.html').exists() and (r/'整程.json').exists(),
@@ -84,12 +85,12 @@ def collect():
     assert text.count('@BUNDLE@')==1
     (view/'满针对照.html').write_text(text.replace('@BUNDLE@',json.dumps(data,ensure_ascii=False,allow_nan=False).replace('</','<\\/')))
     with (O/'跨环境整程.csv').open('w',encoding='utf-8-sig',newline='')as g:
-        w=csv.writer(g,lineterminator='\n');w.writerow('版本 场景 工况 来料 条件 复核 原生 F1_N F2_N F3_N F1_100ms_N F2_100ms_N F3_100ms_N 末深_mm 末止口_N 保持最低止口_N 末承载对数 保护次数 程序SHA256'.split())
+        w=csv.writer(g,lineterminator='\n');w.writerow('版本 场景 工况 来料 条件 复核 原生 F1_N F2_N F3_N F1_100ms_N F2_100ms_N F3_100ms_N 末深_mm 末止口_N 保持最低止口_N 末承载对数 保护次数 程序SHA256 F1法向和_N F2法向和_N F3法向和_N F1单点法向_N F2单点法向_N F3单点法向_N'.split())
         for p in profiles:
             for a in trial:
                 if a['v']!=p['version'] or a['state']=='none':continue
                 w.writerow([a['v'],a['mode'],a['id'],a['supply'],a['quality'],a['state'],a.get('result'),
-                 *a.get('peak',[None]*3),*a.get('avg',[None]*3),a.get('body'),a.get('stop'),a.get('hold'),a.get('pins'),a.get('alarms'),p['root']])
+                 *a.get('peak',[None]*3),*a.get('avg',[None]*3),a.get('body'),a.get('stop'),a.get('hold'),a.get('pins'),a.get('alarms'),p['root'],*(a.get('normal')or [None]*3),*(a.get('point')or [None]*3)])
     shutil.copy2(O/'跨环境整程.csv',view/'跨环境整程.csv')
     print('independently registered',len(profiles),len([a for a in trial if a['state']!='none']))
 if __name__=='__main__':assert __debug__;collect()

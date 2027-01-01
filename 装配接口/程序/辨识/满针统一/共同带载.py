@@ -44,3 +44,23 @@ def projected(s,constant_spring=False):
     if constant_spring:return s
     return once(s,'const double gap=(.16282*19.6-.07803*z)/stiff[k];',
                  'const double gap=(.16282*nominal-.07803*z)/stiff[k];')
+
+def seal_state(driver):
+    """Switch only after two adjacent, low-force tactile registrations
+    show travel into compression. No additional sensor or state."""
+    k='        tripod::fresh_proof=flat && support;'
+    return once(driver,k,k+'''
+        // Before first contact, follow the established grip. Re-engaging
+        // an already compressed seal needs the force reserve for a loaded
+        // flank. The previous and current depths are both tactile.
+        const double measured=mark.origin-mark.last;
+        constexpr double compression=14.605-7.85;
+        tripod::recontact=mark.count>=2. && !mark.reject &&
+            std::min(measured,measured-mark.increment)>=compression;''')
+
+def confirmed(s):
+    s=projected(s)
+    k='inline thread_local bool fresh_proof=false;'
+    s=once(s,k,k+'\ninline thread_local bool recontact=false;')
+    return once(s,'nominal=std::clamp(X,entry,19.6);',
+                'nominal=recontact?std::clamp(X,entry,19.6):19.6;')

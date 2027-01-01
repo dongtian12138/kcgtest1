@@ -44,6 +44,13 @@ def stats(v):
             pack=read(p/'保持60秒.json')
             cont=pack['observed']
             assert cont==z['approved']and pack['metal_pairs']==128 and pack['history_128']
+        measured={}
+        if (p/'指力口径.json').exists():
+            contact=read(p/'指力口径.json')
+            assert contact['evidence']==sha(p/'整程.json') and contact['order']==['F1','F2','F3']
+            measured=contact['maximum_N']
+            if not a['fixture_count']:
+                assert max(abs(u-w)for u,w in zip(measured['resultant'],a['peak']))<1.e-4
         withdrawal={}
         if (p/'撤手观测.json').is_file():
             withdrawal=read(p/'撤手观测.json')
@@ -59,6 +66,7 @@ def stats(v):
             body_final=a['end_depth_mm'],stop_final=a['end_seat_N'],active_pairs=a['end_pairs'],alarms=a['alarms'],
             grip_max=a['peak'],mean100=a['peak100'],above30_ms=a['over30_ms'],turns=a['num_rotations'],handoff_mm=a.get('handoff'),
             withdrawal_mm=withdrawal.get('command_mm'),observed_clear_mm=withdrawal.get('minimum_mm'),
+            normal_sum_max=measured.get('normal'),single_point_max=measured.get('point'),
             cable_peak_N=e['peak_wire_load_N'],wire_contacts=a['wire_entries'],fixture_steps=a['fixture_count'],
             minimum_60_N=pack['summary']['low_stop_N']if cont else None,eligibility=approvals,
             evidence=sha(p/'整程.json'),env=sha(p/'环境核对.json')))
@@ -80,13 +88,13 @@ def stats(v):
     output=home/'同版整程.csv'
     with output.open('w',encoding='utf-8-sig',newline='')as fp:
         w=csv.writer(fp,lineterminator='\n')
-        w.writerow('工况 环境 来料 条件 原生结果 独立复核3秒 延长60秒 末深度_mm 末止口_N 承载对数 F1瞬时_N F2瞬时_N F3瞬时_N F1百毫秒_N F2百毫秒_N F3百毫秒_N 保护次数 无承载许可 线束力峰_N 程序 交接深度_mm 撤手指令_mm 撤手窗最小实测位移_mm'.split())
+        w.writerow('工况 环境 来料 条件 原生结果 独立复核3秒 延长60秒 末深度_mm 末止口_N 承载对数 F1瞬时_N F2瞬时_N F3瞬时_N F1百毫秒_N F2百毫秒_N F3百毫秒_N 保护次数 无承载许可 线束力峰_N 程序 交接深度_mm 撤手指令_mm 撤手窗最小实测位移_mm F1法向和_N F2法向和_N F3法向和_N F1单点法向_N F2单点法向_N F3单点法向_N'.split())
         for x in data:
             fmt=lambda z:''if z is None else '通过'if z else '未通过'
             w.writerow([x['t'],x['scene'],x['supply'],x['quality'],x['original'],fmt(x['short']),fmt(x['hold']),
                         round(x['body_final'],7),round(x['stop_final'],5),x['active_pairs'],*[round(j,4)for j in x['grip_max']+x['mean100']],
                         x['alarms'],''if x['unsupported_vote']is None else int(x['unsupported_vote']),round(x['cable_peak_N'],4),x['program'],
-                        x.get('handoff_mm'),x.get('withdrawal_mm'),x.get('observed_clear_mm')])
+                        x.get('handoff_mm'),x.get('withdrawal_mm'),x.get('observed_clear_mm'),*(x.get('normal_sum_max')or [None]*3),*(x.get('single_point_max')or [None]*3)])
     doc=dict(version=v,identity=config['root'],cases=data,pairs=matrix,by_scene=groups,pending=pending,
              input_list=sha(home/'配对条件.json'),source=sha(Path(__file__)),csv=sha(output))
     (home/'同版整程.json').write_text(json.dumps(doc,ensure_ascii=False,allow_nan=False,indent=1)+'\n')

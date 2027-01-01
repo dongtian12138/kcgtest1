@@ -29,7 +29,7 @@ def records():
     # Label every same-origin comparison individually. When a longer
     # replay exists require the identical turn, and show just its continuation.
     from 起握与换面 import sources
-    titles={'effort_entry':'圆柱估算','takeup_rate':'起握减速','palm_credit':'掌轴限差','flank_entry':'槽面预压','live_support':'实时共担','flank_normal':'按扭矩调压','flank_spring':'起握调压后稳握','coherent_return':'复核重新承载','coherent_rate':'按共担时长恢复'}
+    titles={'effort_entry':'圆柱估算','takeup_rate':'起握减速','palm_credit':'掌轴限差','flank_entry':'槽面预压','live_support':'实时共担','flank_normal':'按扭矩调压','flank_spring':'起握调压后稳握','coherent_return':'复核重新承载','coherent_rate':'按共担时长恢复','confirmed_seal':'触测复核握压','settled_share':'静止后查共担'}
     labs={'C_L05':'地面 1864','C_L17':'地面 2037','C_L03':'微重力 1693','C_L13':'地面 2034','C_L09':'地面 1867','C_L01':'地面 1693'}
     for v,t,a,b,lo,hi,j in sources():
         for name,title in titles.items():

@@ -46,3 +46,36 @@ def gradual(src):
                     const double room=(high_effort || paused)?0.:std::min(transfer_room,'''
     return once(cold,k,'''                    const double recovery=reacquiring?smooth(touch.positive/24.):1.;
                     const double room=high_effort?0.:recovery*std::min(transfer_room,''')
+
+def settle(src):
+    """Allow the filtered fingers to catch up at zero commanded drive.
+    A fast torque recovery can enter a stationary check. It cannot
+    enable a forward motion until the latest six pad reports agree.
+    No motion or opening permission may survive an unverified timeout.
+    """
+    s=once(src,'        int fresh_share=0;', '        int fresh_share=0,renew_ticks=0;')
+    k='''                // Compare the slow history with six newly received raw
+                // packets. A torque spike alone never preserves purchase.
+                if(coherent>=6 && recent>std::max(cone,service))renew=true;
+                else lost=true;'''
+    s=once(s,k,'''                // The two sensor paths have different response times.
+                // Hold still while verifying a recent torque recovery.
+                if(!lost && recent>std::max(cone,service))renew=true;
+                else lost=true;''')
+    k='                         recent_packets>=6?recent_sum/6.:0.,fresh_share,reacquiring);'
+    s=once(s,k,k+'''
+                if(delivered){
+                    renew_ticks=reacquiring?renew_ticks+1:0;
+                    // At most one window of sensor delay and one for
+                    // the new sustained measurement. No repeated drive.
+                    if(renew_ticks>=2*24)touch.lost=true;
+                }''')
+    k='                    const double recovery=reacquiring?smooth(touch.positive/24.):1.;'
+    s=once(s,k,'''                    const double recovery=!reacquiring?1.:
+                        (fresh_share>=6 && !touch.lost?smooth(touch.positive/24.):0.);''')
+    k='                tripod::braced=mode==6 && flat && touch.useful && !touch.lost &&'
+    s=once(s,k,k+'''
+                                (!reacquiring || fresh_share>=6) &&''')
+    k='                    const double change=velocity*tripod::dt*transfer_room;'
+    return once(s,k,'''                    const double change=reacquiring && fresh_share<6 ? 0.:
+                                        velocity*tripod::dt*transfer_room;''')

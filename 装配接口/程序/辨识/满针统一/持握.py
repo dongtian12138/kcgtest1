@@ -3,6 +3,11 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode.startswith('probe_fall_'):
+        return change_pinch(mode.removeprefix('probe_fall_'),src)
+    if mode in ('confirmed_seal','settled_share'):
+        from 共同带载 import confirmed
+        return confirmed(src)
     if mode in ('flank_normal','flank_spring','coherent_return','coherent_rate'):
         from 共同带载 import projected
         return projected(src,mode=='flank_spring')

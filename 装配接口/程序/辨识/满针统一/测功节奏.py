@@ -17,3 +17,13 @@ def pressure_lead(s):
     # envelope, challenge, and unloaded entry and exit positions.
     s=ahead(s)
     return once(s,'(age+.09)/transfer_j::move_s','(age+.09+.095)/transfer_j::move_s')
+
+def unwind(src):
+    """Follow the falling velocity envelope using the existing target
+    and pressure time constants. The rising edge, probe motion, maximum
+    pressure and all measured thresholds are unchanged.
+    """
+    k='                    const double share=16.*u*u*(1.-u)*(1.-u);'
+    return once(src,k,'''                    const double weight=16.*u*u*(1.-u)*(1.-u);
+                    const double rate=32.*u*(1.-u)*(1.-2.*u)/transfer_j::move_s;
+                    const double share=std::max(0.,weight+(.090+.095)*std::min(rate,0.));''')

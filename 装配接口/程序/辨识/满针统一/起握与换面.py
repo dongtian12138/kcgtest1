@@ -12,7 +12,7 @@ from 持握 import change_pinch
 from 共同带载 import release,approach
 from 齿面传力 import purchase
 
-pressures={'effort_entry','flank_entry','live_support','flank_normal','flank_spring','coherent_return','coherent_rate'}
+pressures={'effort_entry','flank_entry','live_support','flank_normal','flank_spring','coherent_return','coherent_rate','confirmed_seal','settled_share'}
 control=pressures|{'phase_grid','takeup_rate','palm_credit'}
 def sources():
     return [
@@ -32,17 +32,26 @@ def confirm(v,mode,program):
     if mode=='palm_credit':driver=purchase(driver)
     if mode=='takeup_rate':driver=approach(driver)
     if mode=='live_support':driver=release(driver)
-    if mode=='coherent_rate':
+    if mode in ('coherent_rate','confirmed_seal','settled_share'):
         from 载荷恢复 import gradual
         driver=gradual(driver)
     if mode=='coherent_return':
         from 载荷恢复 import synchronized
         driver=synchronized(driver)
+    if mode in ('confirmed_seal','settled_share'):
+        from 共同带载 import seal_state
+        driver=seal_state(driver)
+    if mode=='settled_share':
+        from 载荷恢复 import settle
+        driver=settle(driver)
     assert mode in control
     if mode in pressures:
         changed=change_pinch(mode,header)
+        if mode in ('confirmed_seal','settled_share'):
+            key='inline thread_local bool fresh_proof=false;'
+            header=once(header,key,key+'\ninline thread_local bool recontact=false;')
         assert changed!=header and header[:header.index('                    if(turn)nominal=19.6;')]==changed[:header.index('                    if(turn)nominal=19.6;')]
-        if mode in ('flank_normal','coherent_return','coherent_rate'):
+        if mode in ('flank_normal','coherent_return','coherent_rate','confirmed_seal','settled_share'):
             old='const double gap=(.16282*19.6-.07803*z)/stiff[k];'
             header=once(header,old,old.replace('19.6','nominal'))
         assert changed[changed.index('                    if(x.proof){\n                        // Equal tangential'):]==header[header.index('                    if(x.proof){\n                        // Equal tangential'):]
@@ -104,6 +113,7 @@ def read_action(v,t,d,j,kind):
        origin=sha(q/f'trace.csv.at_{j}')if off else p['signals'][f'finish/trajectory.csv.at_{j}'],program=info,
        time_s=n/7680,first_depth_mm=float(which[0]['depth0']),end_depth_mm=h[-1,16],advance_mm=observed['advance_mm'],
        measured_turn_deg=w[0,5]-w[-1,5],ring_deg=observed['relative_deg'],stop_max_N=h[:,10].max(),stop_end_N=h[-1,10],
+       contact_sum_N=x[:,[16,10,4]].max(0).tolist(),contact_point_N=x[:,[18,12,6]].max(0).tolist(),
        hand_N=peak.tolist(),hand100_N=avg,above30_ms=(np.count_nonzero(f>30.,0)/7.68).tolist(),
        safety=event,arm_witness_Nm=credited,whole_stroke_peak_Nm=meter['peak'],arm_tail_Nm=w[-24:,3].mean()-reference,
        wrench_first=digest(x[:32]),thread_first=digest(h[:32]),controller_start=digest(guard[0,:43]),actual_steps=sha(q/'trace.csv.forces'),
@@ -143,10 +153,10 @@ def run():
     write(folder/'同一抓复核.json',dict(source=sha(Path(__file__)),authority=spec('P62')['root'],fixed=fixed,graded=False,rows=summary))
     with (folder/'同一抓复核.csv').open('w',encoding='utf-8-sig',newline='')as f:
         out=csv.writer(f,lineterminator='\n')
-        out.writerow('工况 动作 方案 步数 起点深度_mm 末深度_mm 腕部转角_deg 环实转_deg F1_N F2_N F3_N F1_100ms_N F2_100ms_N F3_100ms_N 末止口_N 本抓保护 后续保护 测功包数 完成测功 本分支获准 本分支保持3秒 物理起点 控制摘要 校验文件'.split())
+        out.writerow('工况 动作 方案 步数 起点深度_mm 末深度_mm 腕部转角_deg 环实转_deg F1_N F2_N F3_N F1_100ms_N F2_100ms_N F3_100ms_N 末止口_N 本抓保护 后续保护 测功包数 完成测功 本分支获准 本分支保持3秒 物理起点 控制摘要 校验文件 F1法向和_N F2法向和_N F3法向和_N F1单点法向_N F2单点法向_N F3单点法向_N'.split())
         for r in summary:
             out.writerow([r['t'],r['j'],r['method'],r['steps'],*[round(k,6)for k in (r['first_depth_mm'],r['end_depth_mm'],
                 r['measured_turn_deg'],r['ring_deg'],*r['hand_N'],*r['hand100_N'],r['stop_end_N'])],
                 len(r['safety']),r['later_protection'],r['pulse_packets'],
-                *[int(r[q]) if r[q] is not None else None for q in ('pulse_complete','release_in_branch','free3s_in_branch')],r['origin'],r['program']['bundle'],r['experiment']])
+                *[int(r[q]) if r[q] is not None else None for q in ('pulse_complete','release_in_branch','free3s_in_branch')],r['origin'],r['program']['bundle'],r['experiment'],*r['contact_sum_N'],*r['contact_point_N']])
 if __name__=='__main__':assert __debug__;run()

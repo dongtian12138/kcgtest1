@@ -26,6 +26,11 @@ const data=JSON.parse(fs.readFileSync(decl,'utf8'))
      const selected=avail.filter(x=>x.v===r.v),pass=selected.filter(x=>x.state==='pass')
      assert.deepEqual(b.stat,[pass.filter(x=>x.environment==='ground').length,pass.filter(x=>x.environment==='orbit').length,pass.filter(x=>x.environment==='ground'&&pass.some(q=>q.environment==='orbit'&&q.group===x.group)).length,selected.length])
      if(r.peak)for(const f of r.peak)assert.ok(b.text.includes(f.toFixed(2)))
+     if(r.normal){
+      const vals=await p.locator('#normal tbody tr').allTextContents()
+      assert.equal(vals.length,3)
+      for(let n=0;n<3;n++){assert.ok(vals[n].includes(r.normal[n].toFixed(2)));assert.ok(vals[n].includes(r.point[n].toFixed(2)))}
+     }
      for(const url of b.links){const f=fileURLToPath(url);assert.ok(f.startsWith(base+path.sep)&&fs.existsSync(f),f)}
      if(!seen.has(r.state)){await p.screenshot({path:path.join(folder,r.state+'.png'),fullPage:true});seen.add(r.state)}
      checked++
