@@ -37,13 +37,29 @@ def check(v,t):
     verify=['finish/station.hpp','finish/plant.hpp','finish/insert_load.hpp','finish/socket.bin','finish/evaluate.py','main.py',
             'physics/coupling.hpp','physics/mate_tables.hpp','twin/tray.py','twin/sequence.py','twin/inhand.py','twin/dynamics.py',
             'physics/rod.hpp','physics/orbit.hpp','inspection.py','data/grasp.xml','data/surfaces.npz']
-    for key in verify:assert sha(m/key)==sha(master/key)==doc['original'][key]
+    # Numerical revision must have exactly the registered edit, its own
+    # build hash, and its own input trace. The published branch remains
+    # an exact byte match; this does not modify any scoring predicates.
+    from 压力版本 import check as solver,verified_text,key as pressure
+    mode=solver(doc)
+    for key in verify:
+        assert sha(master/key)==doc['original'][key]
+        assert sha(m/key)==doc['assembly'][key]
+        if key in source['source']:assert sha(m/key)==source['source'][key]
+        if key==pressure and mode=='balance_after_limit':
+            assert sha(O/v/'数值求解差异.patch')==doc['pressure_solver']['patch']
+            assert (m/key).read_text()==verified_text((master/key).read_text())
+            assert source['source'][key]==doc['pressure_solver']['assembled']
+        else:assert sha(m/key)==sha(master/key)
     acc=read(O/'五版几何对照.json')
     assert acc['native']==acc['accelerated']and not acc['diff']
     for k,val in acc['header'].items():assert sha(m/'finish'/k)==val
     result=dict(version=v,case=t,model='S5-C',references={k:sha(m/k)for k in verify},experiment=sha(o/'登记.json'),
         state=state,entry=sha(file),parent=sha(p/'start/carry.npz'),userdata=1016,root=doc['root'],friction=mu,geometry=checks,
         play_mm=model.joint('play').range.tolist(),angular_bins=48,pairs=128)
+    if mode!='published':
+        result.update(solver=mode,pressure_published=doc['original'][pressure],pressure_used=doc['assembly'][pressure],
+                      registered_change=doc['pressure_solver']['patch'],same_as_original=False)
     if (p/'manifest.json').exists():
         rr=g/'inlet.f64'
         if rr.exists():assert rr.stat().st_size%(6*8)==0

@@ -1,8 +1,84 @@
 {
  "version": "P67",
  "identity": "e943bc28f649bafca5c1ee6464dee30e859a377c6a05270a139eb6c75f6a35c0",
- "cases": [],
- "pairs": [],
+ "cases": [
+  {
+   "t": "C_L19",
+   "scene": "轨道",
+   "quality": "原条件",
+   "supply": "2037_local",
+   "program": "e943bc28f649bafca5c1ee6464dee30e859a377c6a05270a139eb6c75f6a35c0",
+   "motion": "c507fc415cc64627c2897a3448defb22148cb5c5ae2ea3ea937ce458b7a43bfc",
+   "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+   "external": {
+    "cable_turn_deg": 45.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 39.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 405.0
+   },
+   "input": "d97e64901a52855a798dcbc5bb698022d958997c02c8a3838cdda6c4dc37ed63",
+   "recipe": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+   "manifest": "283b8a33a284fa2aea8dbe523317541a9cd69abee97460adaa76cd04f7ac9d70",
+   "original": "STOP_GUARD",
+   "short": false,
+   "hold": null,
+   "complete": false,
+   "unsupported_vote": false,
+   "body_final": 14.872064701961591,
+   "stop_final": 0.0,
+   "active_pairs": 128,
+   "alarms": 2,
+   "grip_max": [
+    33.02211286979586,
+    36.122424010067185,
+    32.08314829996166
+   ],
+   "mean100": [
+    28.211756713106297,
+    32.112542885079165,
+    30.041305014058405
+   ],
+   "above30_ms": [
+    11.067708333333334,
+    227.34375,
+    65.49479166666667
+   ],
+   "turns": 26,
+   "handoff_mm": null,
+   "withdrawal_mm": null,
+   "observed_clear_mm": null,
+   "normal_sum_max": [
+    30.113574872286495,
+    38.31817670928318,
+    30.39990374208218
+   ],
+   "single_point_max": [
+    30.113574872286495,
+    31.21475321552941,
+    29.25731288845719
+   ],
+   "cable_peak_N": 0.12936204629556244,
+   "wire_contacts": 0,
+   "fixture_steps": 0,
+   "minimum_60_N": null,
+   "eligibility": [],
+   "evidence": "d66aef8d6461f7e074adb832ba442e78ac614f3aed20743e8135b68e4d9b31cc",
+   "env": "61743002ec4bf5970237497efd9e1e41507c44ddcfd094b741a8afda856678a8"
+  }
+ ],
+ "pairs": [
+  {
+   "keys": [
+    "C_L17",
+    "C_L19"
+   ],
+   "supply": "2037_local",
+   "quality": "原条件",
+   "both_present": false,
+   "both_confirmed": false
+  }
+ ],
  "by_scene": {
   "地面": {
    "checked": 0,
@@ -12,22 +88,15 @@
    "unsupported": 0
   },
   "轨道": {
-   "checked": 0,
+   "checked": 1,
    "native": 0,
    "held60": 0,
    "solver_abort": 0,
    "unsupported": 0
   }
  },
- "pending": [
-  {
-   "t": "C_L19",
-   "lab": "轨道",
-   "case": "2037_local",
-   "input": "d97e64901a52855a798dcbc5bb698022d958997c02c8a3838cdda6c4dc37ed63"
-  }
- ],
+ "pending": [],
  "input_list": "2533d1087366d19ff5ac5abfeb8dab2f33f406810ef5dc0aaab0dddacb97cf5f",
  "source": "2f3896b05789a5dc09c6c7fb1e915085ceb56d36360c275f711e3ce75e7638bc",
- "csv": "0e14e477110f8f843f125f4ab20b827400ed0e96746f730e0864879bb46611e9"
+ "csv": "94743ca23813a40762c64cd0f15ffb57518d999c55bc1ba632c4e40b45dce814"
 }
