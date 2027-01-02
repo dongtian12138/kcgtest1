@@ -9,7 +9,7 @@ allowed={'2.f64','pressure.f64','thread.f64','digits.f32','digits.f32.hand','dig
 def find(v,modes):
     assert v.startswith('P')and v[1:].isdigit()
     for cat in ('试段','同抓'):
-        for x in (O/v/cat).glob(('*/*/'if cat=='同抓'else'*/')+'C_L*.json'):
+        for x in (O/v/cat).glob(('*/*/'if cat=='同抓'else'*/')+'C_[LH]??_*.json'):
             if modes and x.parent.name not in modes:continue
             z=read(x)
             if not ('streams'in z or 'grips'in z):continue

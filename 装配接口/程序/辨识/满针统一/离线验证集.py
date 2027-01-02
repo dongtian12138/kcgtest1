@@ -52,6 +52,11 @@ def archive(v):
         for k,r in matrix['runs'].items():
             if k in records:assert r['approved']==records[k]['complete']
         docs+=['统一实跑表.md','统一实跑表.json','补充核验方案.json']
+        for tag,data in matrix.get('interrupted_launches',{}).items():
+            earlier=info/'外部中断'/tag
+            assert data['subject']==sha(earlier/'现场.json')
+            docs.extend(f'外部中断/{tag}/'+f.name for f in sorted(earlier.iterdir())if f.suffix in {'.json','.toml'})
+
         if (info/'载荷整程表.json').exists():
             digest=read(info/'载荷整程表.json')
             assert digest['program']==menu['root'] and digest['clock']==sha(info/'采样误差汇总.json')

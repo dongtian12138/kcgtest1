@@ -35,6 +35,18 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='fresh_rim':
+        # Invalidate the old placement on overload as before. A new
+        # unloaded reference and independent rim observation end the veto.
+        # Do not grant any credit towards proof, retries or release.
+        a=s.index('                // Rim::sample has just latched one measurement.')
+        b=s.index('mark.bearing && !reverse_next && !reg.active &&',a)
+        assert 'if(reg.off_crown)' in s[a:b] and 'mark.chosen=tripod::barrel' in s[a:b]
+        return s[:a]+'''                // After a verified reset, use the newly accepted
+                // tactile datum on the same terms as any other grip.
+                if(!settling && mark.phase==2. && !mark.reject){
+                    reg.off_crown=0.;
+                    if('''+s[b:]
     if mode=='axial_support':
         # Same tilt law, now enabled by three bending bridges; do not
         # wait for the separate 24-packet torque witness. This leaves

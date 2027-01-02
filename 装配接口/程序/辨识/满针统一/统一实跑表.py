@@ -9,7 +9,9 @@ def cell(v,t,config):
     folder=O/v/'记录'/t
     item=dict(version=v,t=t,status='未启动',approved=False,sampled=False,concluded=False)
     anchor=folder/'登记.json'
-    if not anchor.exists():return item
+    if not anchor.exists():
+        if (O/v/'外部中断'/t/'现场.json').exists():item['status']='曾中断，待重跑'
+        return item
     r=read(anchor)
     assert r['from_tray'] and r['program']==config['root'] and r['lock']==sha(O/v/'定版.json')
     assert r['controller']==config['assembly']['finish/continuous.cpp']and r['guard']==config['assembly']['control/load_guard.hpp']
@@ -47,6 +49,7 @@ def cell(v,t,config):
 
 def description(a):
     if a['status']=='未启动':return '未启动'
+    if a['status']=='曾中断，待重跑':return '[曾中断，待重跑](外部中断/'+a['t']+'/现场.json)'
     href='保持60秒' if 'hold'in a else '整程' if a['sampled'] else '求解中止' if a['concluded']else '登记'
     return '['+a['status']+'](记录/'+a['t']+'/'+href+'.json)'
 def show(a,key,mode=max):
@@ -119,6 +122,37 @@ def build(v):
         for limits,item in envelopes.items():
             table.append('| '+'、'.join(item['supplies'])+' | '+' | '.join(f'{n:g}'for n in limits)+' |')
         table+=['','[原任务与配置](配对条件.json) · [程序、参数和每次运行的摘要](统一实跑表.json)','']
+    stopped={}
+    for file in sorted((home/'外部中断').glob('*/现场.json')):
+        before=file.parent;old=read(file);t=before.name
+        assert t in z and t not in nominal and old['v']==v and old['t']==t and not old['completed']and not old['scored']
+        assert old['registration']==sha(before/'登记.json')and old['loaded']['program']==config['root']
+        meta=read(before/'登记.json')
+        assert old['loaded']['fresh']and meta['recipe']==sha(before/'设定.toml')
+        state='等待从托盘重跑'
+        receipt=before/'重跑核对.json'
+        paired=None
+        if 'enrolled' in z[t]:
+            fresh=read(home/'记录'/t/'登记.json')
+            assert {k:q for k,q in fresh.items()if k!='started'}=={k:q for k,q in meta.items()if k!='started'}
+            assert old['last_log_utc']<fresh['started']
+            state='已重新起步'
+        if receipt.exists():
+            spans=read(receipt)
+            assert not spans['scored'] and spans['ungraded_interruption']==sha(file)
+            assert spans['fresh_registration']==z[t]['enrolled']and spans['source']==sha(before/'信号摘要.json')
+            matched=sum(q['matched'] for q in spans['streams'].values())
+            state='['+str(matched)+' / '+str(len(spans['streams']))+' 路逐字节一致](外部中断/'+t+'/重跑核对.json)'
+            paired=sha(receipt)
+        stopped[t]=dict(last=int(old['last_action']['index']),alerts=old['active_protection'],
+            old=old['registration'],subject=sha(file),audit=paired,state=state)
+    if stopped:
+        table+=['## 中断记录','',
+           '会话中断时，以下补充试验没有生成原生结果，未计入完整试验或成功次数。保留原登记、未完成动作之前的记录和保护事件。重新起步沿用原有模型、控制器、噪声与供件，从托盘开始，不读中断状态。核对列只比较原始信号已有的字节。','',
+           '|工况|中断前最后一条完整动作记录|中断前保护次数|与重跑核对|','|---|---:|---:|---|']
+        for t,d in stopped.items():
+            table.append(f"|[{t}](外部中断/{t}/现场.json)|{d['last']}|{d['alerts']}|{d['state']}|")
+        table+=['']
     baseline=spec('P69')
     assert baseline['baseline']==config['baseline']
     pairs=[]
@@ -141,7 +175,7 @@ def build(v):
     table+=['','试验限于带线 J599 S5-C 满针仿真，未验证无针样件的换向空程、实物扭矩或实机指尖载荷。手册的 15 N 指尖最大操作力与仿真多点接触合力口径不同，不应将 30 N 统计线解读为实机许可。有限个确定性输入不能直接推算现场成功概率。','',
             '冻结程序摘要 `'+config['root']+'`。']
     write(home/'统一实跑表.json',dict(v=v,code=config['root'],main=nominal,extras=extras,runs=z,primary_passed=approved,
-      common_nominal=stamp,nominal_envelopes=list(envelopes.values()),
+      common_nominal=stamp,nominal_envelopes=list(envelopes.values()),interrupted_launches=stopped,
       primary_finished=closed,primary_pending=pending,matched_pairs=complete_pairs,baseline=pairs,reader=sha(Path(__file__))))
     (home/'统一实跑表.md').write_text('\n'.join(table)+'\n')
     print(v,approved,closed,pending,complete_pairs,len(pairs))

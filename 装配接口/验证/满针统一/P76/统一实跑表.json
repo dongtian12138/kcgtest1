@@ -469,28 +469,70 @@
   "C_H01": {
    "version": "P76",
    "t": "C_H01",
-   "status": "待核验",
+   "status": "整程未通过",
    "approved": false,
-   "sampled": false,
-   "concluded": false,
+   "sampled": true,
+   "concluded": true,
    "scenario": "1485_edge",
    "lab": "地面",
-   "enrolled": "39dab4dc27ba9905919d3d3b91de9a833b2b6d2bb1a019c13bef5afa5df2fb39",
+   "enrolled": "31bc13a9c7135e30ced5a3c30691c13a8f6bd1854bc114b3ef7425089d2461c6",
    "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
-   "sensor": "原条件"
+   "sensor": "原条件",
+   "record": "39c9792892c738f4f5b409639eb1e5667cf02218602bc7596fa4c7f48bf64ffc",
+   "grade": "STOP_GUARD",
+   "short": false,
+   "peak_N": [
+    34.50230573570265,
+    34.252444760844426,
+    32.91146491069255
+   ],
+   "mean100_N": [
+    32.37548776762075,
+    32.29998921653411,
+    30.422221695645323
+   ],
+   "duration30_ms": [
+    84.63541666666667,
+    318.75,
+    114.97395833333334
+   ],
+   "alerts": 3,
+   "evidence": "39c9792892c738f4f5b409639eb1e5667cf02218602bc7596fa4c7f48bf64ffc",
+   "aligned": "b4a395010fee79a1dbde16d8e263940058878e475925ce827b67cbb0a1863963"
   },
   "C_H03": {
    "version": "P76",
    "t": "C_H03",
-   "status": "待核验",
+   "status": "整程未通过",
    "approved": false,
-   "sampled": false,
-   "concluded": false,
+   "sampled": true,
+   "concluded": true,
    "scenario": "1485_edge",
    "lab": "轨道",
-   "enrolled": "63dac7654001ed835d331a8cb4b4b58d5b6a40b6988ba05c2e354f91c49c8199",
+   "enrolled": "a1b53809d0fc1a3c3073347a781f1794ceb26f6b01762147c46108ec6b1ad8f5",
    "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
-   "sensor": "原条件"
+   "sensor": "原条件",
+   "record": "3e08ac8b75f73d8b192d185f8e4b6d36368724c3423aea38c5100f582c3ce15b",
+   "grade": "STOP_GUARD",
+   "short": false,
+   "peak_N": [
+    31.847004285740176,
+    34.822868082425735,
+    31.474970471945987
+   ],
+   "mean100_N": [
+    29.527959213402937,
+    32.60494618658171,
+    30.420236627750757
+   ],
+   "duration30_ms": [
+    14.453125,
+    302.47395833333337,
+    84.765625
+   ],
+   "alerts": 2,
+   "evidence": "3e08ac8b75f73d8b192d185f8e4b6d36368724c3423aea38c5100f582c3ce15b",
+   "aligned": "c47cf0ecbfffc7a81233da6c7ef0c854c2d6aaa0d24e2b0de0ee66c09a342e81"
   },
   "C_L10": {
    "version": "P76",
@@ -501,7 +543,7 @@
    "concluded": false,
    "scenario": "1867_uniform_preset",
    "lab": "地面",
-   "enrolled": "f612ec09b9d2fcbfc9adbe3e3cb7e107438607a210d9a1d055b3a5f8781fd99b",
+   "enrolled": "6e8ca957a75f2af491cfa2fb8bc261b409f161192dac90e7db1d07a475a409ee",
    "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
    "sensor": "放宽"
   },
@@ -610,6 +652,32 @@
    ]
   }
  ],
+ "interrupted_launches": {
+  "C_H01": {
+   "last": 201,
+   "alerts": 1,
+   "old": "39dab4dc27ba9905919d3d3b91de9a833b2b6d2bb1a019c13bef5afa5df2fb39",
+   "subject": "d7b2566c5eda03fc1b9fe44c41011355f009b0cb52973845284e49156a921471",
+   "audit": "ce87626f64eeeb4e96376bbd6f0f277d27ca38031494f4018171af77d13d41fa",
+   "state": "[17 / 17 路逐字节一致](外部中断/C_H01/重跑核对.json)"
+  },
+  "C_H03": {
+   "last": 188,
+   "alerts": 0,
+   "old": "63dac7654001ed835d331a8cb4b4b58d5b6a40b6988ba05c2e354f91c49c8199",
+   "subject": "bf9ac865fc5be293a7b0d2c11e0ed67fc52d5f77c6beb6c13303ee5b02bf9ce3",
+   "audit": "76d72b4d35717cb108dbb5f3fdefdd07fba58dca6f77e02afc0b6114656725ee",
+   "state": "[18 / 18 路逐字节一致](外部中断/C_H03/重跑核对.json)"
+  },
+  "C_L10": {
+   "last": 90,
+   "alerts": 0,
+   "old": "f612ec09b9d2fcbfc9adbe3e3cb7e107438607a210d9a1d055b3a5f8781fd99b",
+   "subject": "517c6e050f90eb9d0ed1556f88058f682c9ea2e289a9bf3b3f6df6e3816fefdd",
+   "audit": null,
+   "state": "已重新起步"
+  }
+ },
  "primary_finished": 10,
  "primary_pending": 0,
  "matched_pairs": 5,
@@ -670,5 +738,5 @@
    "ms_now": 390.8854166666667
   }
  ],
- "reader": "1919b1f3c50257c7e03896a45b923066b13e707b4b1db128433df76e5e9ee29e"
+ "reader": "7d99d68624fbb59c7f2d66b8e652b3dcf9f849f7087c42c16f721577daa2005a"
 }
