@@ -35,6 +35,27 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='reenter_frame':
+        # Direct assignment of the measured inclination instead of
+        # interpolation from an earlier experimental frame.
+        return s
+    if mode=='return_on_rise':
+        # One excess term, with the original deadband and displacement
+        # limit. Do not wait for the slow proof channel to catch up before
+        # releasing a fraction of the stored wrist twist. Do not end the
+        # measurement early or relax the independent handoff test.
+        return once(s,"""                        const double deficit=std::max(0.,required_moment()-approach_window.crest);
+                        const double yield=transport*std::clamp((excess-width-deficit)/(4.*width),0.,1.);""",
+                       """                        const double yield=transport*std::clamp((excess-width)/(4.*width),0.,1.);""")
+    if mode=='brake_on_load':
+        # Braking needs neither proof of success nor the slower
+        # stationary confirmation. Release still needs both.
+        return once(s,"""                const bool at_limit=measured_start>=0. && recent_packets>=6 &&
+                        recent_sum/6.>fixture_reference+3.*std::hypot(reference.sm,reference.sm);""",
+                       """                // Stop adding drive at the observed resistance limit.
+                // This does not set attained(), arm release, or relax the guard.
+                const bool at_limit=support && flat && recent_packets>=6 &&
+                        recent_sum/6.>required_moment();""")
     if mode=='survey_transfer':
         src=variant('fresh_rim',variant('float_interval',s))
         return once(src,'            release.station=j;',
