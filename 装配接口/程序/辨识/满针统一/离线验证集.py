@@ -59,6 +59,22 @@ def archive(v):
             for q in digest['trials']:
                 assert q['support_evidence']==sha(info/'记录'/q['t']/'旋进承载复核.json')
             docs+=['载荷整程表.md','载荷整程表.json','采样误差汇总.json']
+        if (info/'实装对照.json').exists():
+            hardware=read(info/'实装对照.json')
+            assert hardware['primary']==matrix['main'] and hardware['patch']==sha(info/'数值求解差异.patch')
+            for row in hardware['rows']:
+                work=info/'记录'/row['t']
+                assert row['model']==menu['root'] and row['environment_sha']==sha(work/'环境核对.json')
+                assert row['force_sha']==sha(work/'操作力量级.json')and row['mechanical_sha']==sha(work/'五版实装核对.json')
+                for a in row['refinement']:
+                    assert a['data']==sha(work/f"换抓法兰-{a['first']}-{a['last']}.json")
+            docs+=['实装对照.md','实装对照.json','数值求解差异.patch']
+            for sub in ('腕部安装.json','腕部贴合.json'):
+                docs.append('帧核对/'+sub)
+            for tag in matrix['main']:
+                for cat in ('手臂安装','腕座视场','腕座净空','显示回读','整程'):
+                    docs.append(f'帧核对/{cat}/{tag}.json')
+
 
 
     if extra:docs+=['独立供件结果.json','独立供件预登记.json','独立供件结果.md']
@@ -85,6 +101,8 @@ def archive(v):
         held=('通过'if k['complete']else '未通过')if k['hold']is not None else '未执行'
         notes.append(f"| {k['scene']} | {k['supply']} | {0.1 if k['quality']=='原条件'else 0.2:.2f} | {k['original']} | {'通过'if k['short']else '未通过'} | {held} | {max(k['grip_max']):.2f} |")
     notes+=['','控制摘要 `'+registered(v)+'`','', '程序清单 `'+menu['root']+'`']
+    if '实装对照.md'in docs:
+        notes[2:2]=['[手臂连接、线束、净空与压力求解设置](试验记录/实装对照.md)','']
     if '载荷整程表.md'in docs:
         notes[2:2]=['[指力峰、承载连续性和传感时差](试验记录/载荷整程表.md)','']
     if have_plan:
