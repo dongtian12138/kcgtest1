@@ -3,6 +3,41 @@ trip, shaft current, holding test, material, or contact solver."""
 from 指令 import once
 
 def change_pinch(mode,src):
+    if mode=='survey_transfer':
+        # The release latch, loss counter, sensing and limits stay intact.
+        # Use the same machined flank and holding load for both entry and
+        # exit from the temporary service-pressure floor.
+        src=once(src,'struct Supervisor {','''inline double working_flank(){
+    static const double h=.5*1.84*3.141592653589793/180.;
+    static const double beta=std::atan2(.355-24.*(1.-std::cos(h)),24.*std::sin(h));
+    return beta;
+}
+inline constexpr double holding_radial=.55/(.003*mu*radius);
+struct Supervisor {''')
+        src=once(src,'''                        static const double h=.5*1.84*3.141592653589793/180.;
+                        static const double beta=std::atan2(.355-24.*(1.-std::cos(h)),24.*std::sin(h));''',
+                     '''                        const double beta=working_flank();''')
+        src=once(src,'''                        static const double a=.5*1.84*3.141592653589793/180.;
+                        static const double flank=std::atan2(.355-24.*(1.-std::cos(a)),24.*std::sin(a));''',
+                     '''                        const double flank=working_flank();''')
+        return once(src,'                        nominal=recontact?std::clamp(X,entry,19.6):19.6;',
+            '''                        // After an overload, use the existing smooth-ring
+                        // holding load until measured support returns.
+                        nominal=reset>0.?std::clamp(X,holding_radial,19.6):
+                                recontact?std::clamp(X,entry,19.6):19.6;''')
+    if mode=='one_rearm':
+        return once(change_pinch('fresh_support',src),
+             'nominal=retrying?std::clamp(X,service,19.6):',
+             'nominal=reset>0.?std::clamp(X,service,19.6):')
+    if mode=='fresh_support':
+        return once(src,'                        nominal=recontact?std::clamp(X,entry,19.6):19.6;',
+            '''                        // A protective release invalidates the previous
+                        // purchase estimate. On the newly surveyed band,
+                        // start from the existing light proof load on a
+                        // smooth ring and recover with observed torque.
+                        const double service=.55/(.003*mu*radius);
+                        nominal=retrying?std::clamp(X,service,19.6):
+                                recontact?std::clamp(X,entry,19.6):19.6;''')
     if mode=='direct_flank':
         # Test the torque-controlled pressure during every loaded drive.
         # The separate evidence for renewing a lost grip is unchanged.

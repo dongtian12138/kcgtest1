@@ -36,13 +36,15 @@ def page(v):
     closed=sum(x['complete']for x in cases.values())
     approved=[q for q in pairs if q['both_confirmed']]
     out=[f'# J599 满针装配 · {v} 地面与轨道独立试验','',
-        f'共登记 {len(keys)} 次托盘起步。原生评分及 3 秒复核已通过 {top} 次。60 秒观察已通过 {closed} 次，{sum(x["short"] and x["hold"] is None for x in cases.values())} 次待复核。同来料、同测量条件在地面和轨道均通过 60 秒的有 {len(approved)} 对。','',
+        f'原 L 系列条件中登记 {len(keys)} 次托盘起步。原生评分及 3 秒复核已通过 {top} 次。60 秒观察已通过 {closed} 次，{sum(x["short"] and x["hold"] is None for x in cases.values())} 次待复核。同来料、同测量条件在地面和轨道均通过 60 秒的有 {len(approved)} 对。','',
         '只列本版独立起步的试验，未启动的条件不计入分母。原条件的腕力白噪声标准差为 0.10 N，增噪试验为 0.20 N。原 L 任务中，1867 使用较宽的寻键和线束角程。','',
         '| 工况 | 场景 | 来料 | 噪声 N | 整程与 3 秒 | 60 秒 | 末承载对数 | 3 秒最低止口 N | 60 秒最低止口 N | 合力瞬时峰 N | 合力百毫秒峰 N | 保护次数 |',
         '|---|---|---|---:|---|---|---:|---:|---:|---:|---:|---:|',*table,'',
         '## 各指接触力','',
         '下表以 F1 / F2 / F3 顺序给出整次轨迹各指各自的峰值。合力按矢量求和，各接触点法向力之和按正值累加，单点法向力取当步最大一处。三者取峰时刻可以不同。法兰接触单独判定。','',
         '| 工况 | 合力 N | 连续 100 ms 合力均值 N | 法向力之和 N | 单点法向力 N |','|---|---|---|---|---|']
+    if (d/'独立供件结果.md').exists():
+        out[2:2]=['[预留供件及复验](独立供件结果.md)单独计数。对照各场景请看[统一实跑表](统一实跑表.md)。','']
     for t,x in cases.items():
         if x.get('partial'):continue
         forces=read(d/'记录'/t/'指力口径.json')

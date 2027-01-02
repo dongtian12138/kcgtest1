@@ -471,6 +471,59 @@
    "env": "29487ff337e5fb78b2ba0fcf7df9371f504b190b03a2ad80694fafff54b05c38"
   },
   {
+   "t": "C_L12",
+   "scene": "轨道",
+   "quality": "放宽",
+   "supply": "1867_uniform_preset",
+   "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
+   "motion": "ff744fe5770f3bb14cfc45962da8fa861755f14ba274922f8cf8c21974520aea",
+   "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+   "external": {
+    "cable_turn_deg": 205.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 180.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 1100.0
+   },
+   "input": "c9b98c3e5e2d6099100427368ccfc5fb57fce5337b2b1b88b6eb74201708c677",
+   "recipe": "9901c8b6c314dcbbe93757e5c2a4c71e9b898216404be5268553e71896ec10f1",
+   "manifest": null,
+   "original": "solver_abort",
+   "short": false,
+   "hold": null,
+   "complete": false,
+   "unsupported_vote": null,
+   "body_final": 8.347782129316897,
+   "stop_final": 0.0,
+   "active_pairs": 0,
+   "alarms": 0,
+   "grip_max": [
+    37.867490810894445,
+    42.81374021777296,
+    37.12966698272547
+   ],
+   "mean100": [
+    23.870461311821902,
+    27.57406518588444,
+    22.94671703389516
+   ],
+   "above30_ms": [
+    0.13020833333333334,
+    2.734375,
+    0.13020833333333334
+   ],
+   "turns": null,
+   "handoff_mm": null,
+   "partial": true,
+   "aborted_stage": "turn",
+   "cable_peak_N": 0.4422493627891943,
+   "wire_contacts": 0,
+   "fixture_steps": 0,
+   "evidence": "4d739f2d99950988ae250cfa0ee5337844ae4028d0f43f12e31703b9c328cf38",
+   "env": "4d739f2d99950988ae250cfa0ee5337844ae4028d0f43f12e31703b9c328cf38",
+   "reason": "RuntimeError: no separation inside B4 geometric search domain"
+  },
+  {
    "t": "C_L13",
    "scene": "地面",
    "quality": "原条件",
@@ -816,6 +869,16 @@
   },
   {
    "keys": [
+    "C_L10",
+    "C_L12"
+   ],
+   "supply": "1867_uniform_preset",
+   "quality": "放宽",
+   "both_present": false,
+   "both_confirmed": false
+  },
+  {
+   "keys": [
     "C_L13",
     "C_L15"
    ],
@@ -844,10 +907,10 @@
    "unsupported": 0
   },
   "轨道": {
-   "checked": 5,
+   "checked": 6,
    "native": 5,
    "held60": 5,
-   "solver_abort": 0,
+   "solver_abort": 1,
    "unsupported": 0
   }
  },
@@ -861,5 +924,5 @@
  ],
  "input_list": "42761c62194fe40a8ab421b9df8d148860da583f8e6115f925670fe22fc80771",
  "source": "2f3896b05789a5dc09c6c7fb1e915085ceb56d36360c275f711e3ce75e7638bc",
- "csv": "121c67cf907f97f72e28b8a21d2f0c26cb51446bbbc6e0fee11e91a2fcc43edb"
+ "csv": "989861d79028ae196422c0282d07f26e5c69c41c8f75b52f09da9d98dae40912"
 }

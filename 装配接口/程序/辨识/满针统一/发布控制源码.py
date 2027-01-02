@@ -16,6 +16,11 @@ def package_sources(v):
     m=cmodel(v);w=O/v;conf=spec(v);doc=read(w/'同版整程.json')
     assert doc['identity']==conf['root']and conf['model']=='S5-C'
     completed=[row for row in doc['cases']if row['complete']]
+    if (w/'独立供件预登记.json').exists():
+        from 独立供件验证 import summarize
+        additional,pending=summarize(v)
+        completed+= [row for row in additional.values()if row['complete']]
+
     assert completed
     for row in completed:
         z=check(v,row['t'])
@@ -65,6 +70,8 @@ def package_sources(v):
 
 本目录用于审查控制实现，独立运行还需要对应版本的仿真模型、实际硬件几何、接触数据和运行环境。配套离线程序与回放单独保留在本机。仿真验证不构成实机许可。
 """
+    if (w/'统一实跑表.md').exists():
+        note=note.replace('[整程结果](../双环境记录.md)','[整程与补充试验](../统一实跑表.md)')
     (source/'README.md').write_text(note)
     print(v,len(raw),len(memory.getvalue()),[k for k,h in inventory.items()if not h['identical']])
 if __name__=='__main__':

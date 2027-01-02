@@ -20,7 +20,8 @@ def cell(v,t,config):
     if (folder/'求解中止.json').exists():
         x=folder/'求解中止.json';z=read(x)
         assert not z['complete']and z['registered']==sha(anchor)
-        item.update(status='求解中止',reason=z['assessment'],evidence=sha(x),concluded=True)
+        item.update(status='求解中止',reason=z['assessment'],evidence=sha(x),concluded=True,
+                  partial=True,peak_N=[r['levels'][0]for r in z['partial_peak']],mean100_N=[r['levels'][3]for r in z['partial_peak']])
         return item
     f=folder/'整程.json'
     if not f.is_file() or not (folder/'环境核对.json').is_file():return item
@@ -53,7 +54,7 @@ def description(a):
     href='保持60秒' if 'hold'in a else '整程' if a['sampled'] else '求解中止' if a['concluded']else '登记'
     return '['+a['status']+'](记录/'+a['t']+'/'+href+'.json)'
 def show(a,key,mode=max):
-    return ('%.2f'%mode(a[key]))if key in a else '—'
+    return ('%.2f'%mode(a[key])+('（中止前）'if a.get('partial')else ''))if key in a else '—'
 def build(v):
     home=O/v;plan=read(home/'补充核验方案.json');config=spec(v)
     assert config['root']==plan['algorithm']
@@ -110,7 +111,7 @@ def build(v):
         table+=['## '+name,'','|供件|地面|微重力|地面合力峰 N|微重力合力峰 N|地面 100 ms 峰 N|微重力 100 ms 峰 N|',
                 '|---|---|---|---:|---:|---:|---:|']
         for u,w,k in data:
-            label=k if data==families else k+(' 独立供件'if u.startswith('C_H') else ' 联合扰动')
+            label=k if data==families else k+((' 复验供件' if plan.get('previous')else ' 预留供件') if u.startswith('C_H') else ' 联合扰动')
             table.append('| '+' | '.join([label,description(z[u]),description(z[w])]+[show(z[n],col)for col in ('peak_N','mean100_N')for n in (u,w)])+' |')
         table+=['']
     table+=['合力峰是整条轨迹中最高的单指合力模，百毫秒列取各指连续 100 ms 均值的最大值。各指法向力之和、单个接触点法向力和合力并不相同。1867 使用 L 任务登记的较宽寻键范围与线束角程，控制器不按照供件编号选动作。扰动会同时改变腕力白噪声和相机测量，不能单项归因。','']

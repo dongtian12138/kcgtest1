@@ -1,0 +1,44 @@
+--- P76/control/load_guard.hpp
++++ P77/control/load_guard.hpp
+@@ -9,6 +9,12 @@
+ inline thread_local bool fresh_proof=false;
+ inline thread_local bool recontact=false;
+ inline thread_local double reference_torque=0.,bridge_uncertainty=0.;
++inline double working_flank(){
++    static const double h=.5*1.84*3.141592653589793/180.;
++    static const double beta=std::atan2(.355-24.*(1.-std::cos(h)),24.*std::sin(h));
++    return beta;
++}
++inline constexpr double holding_radial=.55/(.003*mu*radius);
+ struct Supervisor {
+     Estimate model{};
+     V previous_z{},advance_z{};
+@@ -167,13 +173,15 @@
+                 // has stopped, then taper it with the same unloading law.
+                 if(flat_finish && fresh_proof){
+                     if(turn){
+-                        static const double h=.5*1.84*3.141592653589793/180.;
+-                        static const double beta=std::atan2(.355-24.*(1.-std::cos(h)),24.*std::sin(h));
++                        const double beta=working_flank();
+                         static const double entry=27.6*std::cos(beta+std::atan(mu));
+                         // Follow the load along the nominal normal. At
+                         // light loads, allow a pad to find the next flank.
+                         const double X=T/(.003*radius*std::tan(beta));
+-                        nominal=recontact?std::clamp(X,entry,19.6):19.6;
++                        // After an overload, use the existing smooth-ring
++                        // holding load until measured support returns.
++                        nominal=reset>0.?std::clamp(X,holding_radial,19.6):
++                                recontact?std::clamp(X,entry,19.6):19.6;
+                     }
+                     if(x.proof){
+                         // Equal tangential effort and RMS of individual
+@@ -214,8 +222,7 @@
+                     const double other=std::hypot(e.side[k],e.axial[k]);
+                     double allowance=(x.late||flat_finish)?26.2:27.6;
+                     if(turn && braced && flat_finish){
+-                        static const double a=.5*1.84*3.141592653589793/180.;
+-                        static const double flank=std::atan2(.355-24.*(1.-std::cos(a)),24.*std::sin(a));
++                        const double flank=working_flank();
+                         static const double ratio=std::sin(flank+std::atan(mu));
+                         const double duty=1.12*avg(e.side)/ratio;
+                         allowance=std::clamp(duty,allowance,27.6);

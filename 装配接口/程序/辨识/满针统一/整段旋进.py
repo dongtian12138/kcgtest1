@@ -35,6 +35,35 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='survey_transfer':
+        src=variant('fresh_rim',variant('float_interval',s))
+        return once(src,'            release.station=j;',
+            '''            // Consume the rearm stamp after a completed drive
+            // reaches the intersection of the two pressure laws.
+            // This never qualifies a turn, proof, or final opening.
+            if(reg.reset>0. && flat && support && !reg.active && !bridge.bad){
+                const double load=.003*tripod::radius*tripod::holding_radial*
+                                  std::tan(tripod::working_flank());
+                if(approach_window.crest-3.*reference.sm>=load)reg.reset=0.;
+            }
+            release.station=j;''')
+    if mode=='float_interval':
+        # Two independently quantized wrist heights can differ by one
+        # encoder bin due to rounding alone. A measured rim travel that
+        # overlaps the full collar float cannot establish load transfer.
+        return once(s,'              mark.advance<2.*article::half;',
+                   '''              mark.advance-trial.quant<=2.*article::half;''')
+    if mode=='one_rearm':
+        src=variant('fresh_rim',s)
+        # Consume the current zero-load reset stamp at the end of the
+        # first drive. The independent retry counter and history survive.
+        return once(src,'            release.station=j;',
+         '''            // The pressure command uses the last reset once.
+            // The event, trip history and retry rule are unchanged.
+            reg.reset=0.;
+            release.station=j;''')
+    if mode=='fresh_support':
+        return variant('fresh_rim',s)
     if mode=='fresh_rim':
         # Invalidate the old placement on overload as before. A new
         # unloaded reference and independent rim observation end the veto.
