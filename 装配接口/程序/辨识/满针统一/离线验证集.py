@@ -52,6 +52,14 @@ def archive(v):
         for k,r in matrix['runs'].items():
             if k in records:assert r['approved']==records[k]['complete']
         docs+=['统一实跑表.md','统一实跑表.json','补充核验方案.json']
+        if (info/'载荷整程表.json').exists():
+            digest=read(info/'载荷整程表.json')
+            assert digest['program']==menu['root'] and digest['clock']==sha(info/'采样误差汇总.json')
+            assert [x['t']for x in digest['trials']]==[t for t in matrix['main']if matrix['runs'][t]['sampled']]
+            for q in digest['trials']:
+                assert q['support_evidence']==sha(info/'记录'/q['t']/'旋进承载复核.json')
+            docs+=['载荷整程表.md','载荷整程表.json','采样误差汇总.json']
+
 
     if extra:docs+=['独立供件结果.json','独立供件预登记.json','独立供件结果.md']
     items={'满针验证.html':page,'实手回放.html':screen,program['archive']:folder/program['archive']}
@@ -77,6 +85,8 @@ def archive(v):
         held=('通过'if k['complete']else '未通过')if k['hold']is not None else '未执行'
         notes.append(f"| {k['scene']} | {k['supply']} | {0.1 if k['quality']=='原条件'else 0.2:.2f} | {k['original']} | {'通过'if k['short']else '未通过'} | {held} | {max(k['grip_max']):.2f} |")
     notes+=['','控制摘要 `'+registered(v)+'`','', '程序清单 `'+menu['root']+'`']
+    if '载荷整程表.md'in docs:
+        notes[2:2]=['[指力峰、承载连续性和传感时差](试验记录/载荷整程表.md)','']
     if have_plan:
         notes[2:2]=['[五种来料双环境核对、与 P69 地面对照及独立供件验证](试验记录/统一实跑表.md)','']
     readme=('\n'.join(notes)+'\n').encode()

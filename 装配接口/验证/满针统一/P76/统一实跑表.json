@@ -211,28 +211,82 @@
   "C_L09": {
    "version": "P76",
    "t": "C_L09",
-   "status": "待核验",
-   "approved": false,
-   "sampled": false,
-   "concluded": false,
+   "status": "完整通过",
+   "approved": true,
+   "sampled": true,
+   "concluded": true,
    "scenario": "1867_uniform_preset",
    "lab": "地面",
    "enrolled": "ebdf231a378079dc5444da60c73e584c9ddc0858ab3a6a41a20cbbb7b89305b0",
    "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
-   "sensor": "原条件"
+   "sensor": "原条件",
+   "record": "18ea4e4dfe01fa82f2785da80ecc559c4becc34f0c09e55150e52397c2d62f0e",
+   "grade": "SEATED_AND_LOADED",
+   "short": true,
+   "peak_N": [
+    32.449666468236096,
+    32.32070260395748,
+    31.94946781660522
+   ],
+   "mean100_N": [
+    30.620604466229754,
+    30.41041992532458,
+    31.342457591517206
+   ],
+   "duration30_ms": [
+    247.265625,
+    76.5625,
+    116.40625
+   ],
+   "alerts": 0,
+   "evidence": "18ea4e4dfe01fa82f2785da80ecc559c4becc34f0c09e55150e52397c2d62f0e",
+   "aligned": "a3009b72d2b6f288e95c346e5badcf24e53f470982f75cc4078f287f98843b1e",
+   "hold": "1e8bb3468864d48c43fb2b2df7cfbc321f4627fe08becd394c718d18d5a97076",
+   "low_stop": 44.23784702362657,
+   "low_thread": 365.4774496040902,
+   "pairs": 128.0,
+   "support_bad": 0,
+   "recontact": 0,
+   "sim_s": 592.9639323238741,
+   "turns": 14,
+   "gap": 0.0018345471615219267
   },
   "C_L11": {
    "version": "P76",
    "t": "C_L11",
-   "status": "待核验",
+   "status": "三秒通过，保持待核验",
    "approved": false,
-   "sampled": false,
+   "sampled": true,
    "concluded": false,
    "scenario": "1867_uniform_preset",
    "lab": "轨道",
    "enrolled": "f6eabb5b48ba5ed6f624e981dd15b7cda66177fe72030a1a31ccd60e7adc133f",
    "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
-   "sensor": "原条件"
+   "sensor": "原条件",
+   "record": "df61a36b182dd8bb21e574d9b76a32e643ebccd1530c065d24710d051354e816",
+   "grade": "SEATED_AND_LOADED",
+   "short": true,
+   "peak_N": [
+    31.94420218532974,
+    32.24598370429481,
+    32.13653767619283
+   ],
+   "mean100_N": [
+    29.39850551179067,
+    28.874378128898872,
+    30.132184409031954
+   ],
+   "duration30_ms": [
+    39.192708333333336,
+    21.09375,
+    144.140625
+   ],
+   "alerts": 0,
+   "evidence": "df61a36b182dd8bb21e574d9b76a32e643ebccd1530c065d24710d051354e816",
+   "aligned": "af001d417c28df5ec3ea4c8b49fe9fb154d049337d31dbdb7b796dcaaffc5724",
+   "sim_s": 642.6753906456331,
+   "turns": 16,
+   "gap": 0.03842130637063812
   },
   "C_L13": {
    "version": "P76",
@@ -366,15 +420,39 @@
   "C_L19": {
    "version": "P76",
    "t": "C_L19",
-   "status": "待核验",
+   "status": "三秒通过，保持待核验",
    "approved": false,
-   "sampled": false,
+   "sampled": true,
    "concluded": false,
    "scenario": "2037_local",
    "lab": "轨道",
    "enrolled": "83e35809b43b34c13598a8729dbd6ebe01b8c9297075b8d801c2f35c3082cca1",
    "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
-   "sensor": "原条件"
+   "sensor": "原条件",
+   "record": "201c3b92c69a37b58b870546c37f2c12b845c77bfd3db7cca14aa9a238a46322",
+   "grade": "SEATED_AND_LOADED",
+   "short": true,
+   "peak_N": [
+    33.36923741888919,
+    34.14386864977025,
+    32.875638881967646
+   ],
+   "mean100_N": [
+    29.546339094934712,
+    30.610455189986777,
+    29.503558344120393
+   ],
+   "duration30_ms": [
+    104.55729166666667,
+    320.05208333333337,
+    82.55208333333334
+   ],
+   "alerts": 0,
+   "evidence": "201c3b92c69a37b58b870546c37f2c12b845c77bfd3db7cca14aa9a238a46322",
+   "aligned": "399fa6b85623df556b480a227e3ec04d3ef396abed4f9d73ee9c8aa60fdf47c3",
+   "sim_s": 519.3764323410076,
+   "turns": 14,
+   "gap": 0.12594993790297365
   },
   "C_H01": {
    "version": "P76",
@@ -441,9 +519,72 @@
    "concluded": false
   }
  },
- "primary_passed": 7,
- "primary_finished": 7,
- "primary_pending": 3,
+ "primary_passed": 8,
+ "common_nominal": {
+  "motion": "43353534b28f81c73e4244bd0b279088787209b08fee72cfa254032b53556356",
+  "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
+  "rig": "3a6eba310896ad1573ea9dbc811b110300515641e4fe3e5a51f7673ef53def5c",
+  "controller": "62c50c83608af12cc40dea5893efbc4e64eab3af55226472caa1a5efbcf49b0a",
+  "guard": "3df0cd260c9b00fc90e51dfff90b6568bab7c0df769ea6b3c6a298f237a0b316",
+  "assessment": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+  "contact": "2edc750ccdc5a98c8a705821c8c0ca441a069d16a02f34e43e170cfdc57ffbdf",
+  "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+  "nominal": "d0ccc544e8fe7e2b90a288ee803c37b3ef78d188ee1eb44eed72e17a82d1bd86",
+  "control_without_cell": "43353534b28f81c73e4244bd0b279088787209b08fee72cfa254032b53556356"
+ },
+ "nominal_envelopes": [
+  {
+   "request": {
+    "cable_turn_deg": 45.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 39.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 405.0
+   },
+   "unchanged": {
+    "finger_cap_nm": 4.0,
+    "ring_grip_mu": 0.45
+   },
+   "records": [
+    "C_L01",
+    "C_L03",
+    "C_L05",
+    "C_L07",
+    "C_L13",
+    "C_L15",
+    "C_L17",
+    "C_L19"
+   ],
+   "supplies": [
+    "1693",
+    "1864",
+    "2034",
+    "2037"
+   ]
+  },
+  {
+   "request": {
+    "cable_turn_deg": 205.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 180.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 1100.0
+   },
+   "unchanged": {
+    "finger_cap_nm": 4.0,
+    "ring_grip_mu": 0.45
+   },
+   "records": [
+    "C_L09",
+    "C_L11"
+   ],
+   "supplies": [
+    "1867"
+   ]
+  }
+ ],
+ "primary_finished": 8,
+ "primary_pending": 2,
  "matched_pairs": 3,
  "baseline": [
   {
@@ -469,6 +610,17 @@
    "ms_now": 192.83854166666669
   },
   {
+   "t": "C_L09",
+   "supply": "1867_uniform_preset",
+   "peak_before": 32.449666468236096,
+   "peak_now": 32.449666468236096,
+   "mean_before": 31.342457591517206,
+   "mean_now": 31.342457591517206,
+   "earlier": "c967bd443fcd25b6ca8286632fd3a145f8f0ef8f36049c929c0cfbb58095d96d",
+   "ms_before": 440.234375,
+   "ms_now": 440.234375
+  },
+  {
    "t": "C_L13",
    "supply": "2034_edge",
    "peak_before": 33.463594499315505,
@@ -491,5 +643,5 @@
    "ms_now": 390.8854166666667
   }
  ],
- "reader": "2a17f82fc44250b2bac49ce2b434d60d77104707007ea0fed7055e3a5290bc12"
+ "reader": "2a392b8956c2f771880f19b6bc09be9bb2c8c2147ac95bbda4bb714f503aa96b"
 }

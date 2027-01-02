@@ -69,6 +69,32 @@ def build(v):
         if 'enrolled'in z[u]and'enrolled'in z[w]:
             reg=[read(home/'记录'/n/'登记.json')for n in (u,w)]
             assert all(reg[0][key]==reg[1][key]for key in ('program','recipe','harness','guard','assessment','rig','contact','controller'))
+    # The external seek envelope and the program are different quantities.
+    # Compare command parameters and executed scene settings independently.
+    configs=[(q,read(home/'记录'/q/'登记.json'))for q in nominal if 'enrolled'in z[q]]
+    stamp={};envelopes={}
+    for q,a in configs:
+        assert a['task']==matrix[q]['preset']
+        assert a['harness']==matrix[q]['harness'] and a['original']==matrix[q]['baseline']
+        profile=tomllib.loads((home/'记录'/q/'设定.toml').read_text())
+        assert profile['cell']==a['task']and canonical(profile)==matrix[q]['full']
+        assert canonical({k:profile[k]for k in ('seek','turn')})==a['motion']
+        # The preregistered instruction deliberately factors out the
+        # wrist acquisition noise. The motion stamp above includes it.
+        normalized={k:dict(x) for k,x in profile.items() if k!='cell'}
+        assert normalized['seek'].pop('white_force')==matrix[q]['noise']
+        assert canonical(normalized)==matrix[q]['instruction']
+        core={k:a[k]for k in ('motion','program','rig','controller','guard','assessment','contact','harness','nominal')}
+        core['control_without_cell']=canonical({k:x for k,x in profile.items() if k!='cell'})
+        if not stamp:stamp=core
+        assert stamp==core
+        cell_cfg=a['task']
+        window=tuple(cell_cfg[k]for k in ('half_arc_deg','cable_turn_deg','seconds'))
+        other={k:x for k,x in cell_cfg.items()if k not in ('half_arc_deg','cable_turn_deg','seconds')}
+        if envelopes:assert other==next(iter(envelopes.values()))['unchanged']
+        row=envelopes.setdefault(window,dict(request=cell_cfg,unchanged=other,records=[],supplies=[]))
+        row['records'].append(q);name=a['case'].split('_')[0]
+        if name not in row['supplies']:row['supplies'].append(name)
     approved=sum(z[q]['approved'] for q in nominal)
     complete_pairs=sum(z[x]['approved']and z[y]['approved'] for x,y,_ in families)
     closed=sum(z[q]['concluded']for q in nominal);pending=sum('enrolled'in z[q]and not z[q]['concluded']for q in nominal)
@@ -83,6 +109,14 @@ def build(v):
             table.append('| '+' | '.join([label,description(z[u]),description(z[w])]+[show(z[n],col)for col in ('peak_N','mean100_N')for n in (u,w)])+' |')
         table+=['']
     table+=['合力峰是整条轨迹中最高的单指合力模，百毫秒列取各指连续 100 ms 均值的最大值。各指法向力之和、单个接触点法向力和合力并不相同。1867 使用 L 任务登记的较宽寻键范围与线束角程，控制器不按照供件编号选动作。扰动会同时改变腕力白噪声和相机测量，不能单项归因。','']
+    if configs:
+        table+=['## 同版控制和外部任务设置','',
+             '逐次核对了原条件登记。除 cell 中下列三项外，抓取、寻键与旋紧参数、控制程序、接触模型、线束、保护和评分文件一致。三项设置来自原 L 任务。申请半宽用于生成寻键扫描，整圈时允许在既有余量内扫过起点。寻键时限只约束寻键阶段。实际转角与整程耗时需另看轨迹。','',
+             '|供件|申请寻键半宽 °|线束角程设置 °|寻键时限 s|',
+             '|---|---:|---:|---:|']
+        for limits,item in envelopes.items():
+            table.append('| '+'、'.join(item['supplies'])+' | '+' | '.join(f'{n:g}'for n in limits)+' |')
+        table+=['','[原任务与配置](配对条件.json) · [程序、参数和每次运行的摘要](统一实跑表.json)','']
     baseline=spec('P69')
     assert baseline['baseline']==config['baseline']
     pairs=[]
@@ -105,6 +139,7 @@ def build(v):
     table+=['','试验限于带线 J599 S5-C 满针仿真，未验证无针样件的换向空程、实物扭矩或实机指尖载荷。手册的 15 N 指尖最大操作力与仿真多点接触合力口径不同，不应将 30 N 统计线解读为实机许可。有限个确定性输入不能直接推算现场成功概率。','',
             '冻结程序摘要 `'+config['root']+'`。']
     write(home/'统一实跑表.json',dict(v=v,code=config['root'],main=nominal,extras=extras,runs=z,primary_passed=approved,
+      common_nominal=stamp,nominal_envelopes=list(envelopes.values()),
       primary_finished=closed,primary_pending=pending,matched_pairs=complete_pairs,baseline=pairs,reader=sha(Path(__file__))))
     (home/'统一实跑表.md').write_text('\n'.join(table)+'\n')
     print(v,approved,closed,pending,complete_pairs,len(pairs))
