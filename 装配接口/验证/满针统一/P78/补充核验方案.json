@@ -1,0 +1,346 @@
+{
+ "algorithm": "015a3f19d6926118cf3c8ad9467660f154894806181901f1aff38b4e21a466fb",
+ "selected": 1485,
+ "holdout_inventory": "728fed6235b6d1adc3196d51e86dd5d923ee77bf50a6fdf46da3cf299553d6ab",
+ "protocol": "dc2d9fc9144d72bf7edc1abdf2067ca3320236f1bf05fb3888e03984c4c1bdb8",
+ "at": "2027-01-02T09:50:13.091860+00:00",
+ "source": "db2d2b4977bfb7712f3e1c77f6f6766de3b29b7cdf3fac4819fd46997e30584c",
+ "controller": "0a80249bbfc0a5f58f80ef2b6649c23b7c755faec49a7af7490f14759c66f2b5",
+ "primary": [
+  "C_L01",
+  "C_L03",
+  "C_L05",
+  "C_L07",
+  "C_L09",
+  "C_L11",
+  "C_L13",
+  "C_L15",
+  "C_L17",
+  "C_L19"
+ ],
+ "extras": [
+  {
+   "group": "retest",
+   "conditions": [
+    {
+     "tag": "C_H01",
+     "compare": null,
+     "id": 1485,
+     "lab": "地面",
+     "scene": {
+      "condition": "standard",
+      "id": 1485,
+      "mode": "earth_edge_dress",
+      "rule": "sweep"
+     },
+     "source": "52907797b929cf1f5bee1af39e6a08a80fef99e654012cdcf86a40518668981a",
+     "setup": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+     "sensor": {
+      "tag": "standard",
+      "camera": [
+       0.15,
+       0.1,
+       0.1,
+       0.1,
+       0.04,
+       0.0,
+       0.0,
+       0.1,
+       0.02,
+       0.25,
+       0.0004
+      ],
+      "sigma_N": 0.1
+     },
+     "verdict": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+     "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3"
+    },
+    {
+     "tag": "C_H03",
+     "compare": null,
+     "id": 1485,
+     "lab": "轨道",
+     "scene": {
+      "condition": "standard",
+      "id": 1485,
+      "mode": "iss_edge_dress",
+      "rule": "sweep"
+     },
+     "source": "bb09827e682188921fbf3889db3f2e298172b5073f55e717abb5733cfb3970ca",
+     "setup": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+     "sensor": {
+      "tag": "standard",
+      "camera": [
+       0.15,
+       0.1,
+       0.1,
+       0.1,
+       0.04,
+       0.0,
+       0.0,
+       0.1,
+       0.02,
+       0.25,
+       0.0004
+      ],
+      "sigma_N": 0.1
+     },
+     "verdict": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+     "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3"
+    }
+   ]
+  },
+  {
+   "group": "preset",
+   "conditions": [
+    {
+     "tag": "C_L10",
+     "compare": "C_L09",
+     "id": 1867,
+     "lab": "地面",
+     "scene": {
+      "condition": "uncalibrated",
+      "id": 1867,
+      "mode": "earth_uniform_dress",
+      "rule": "sweep"
+     },
+     "source": "c57d1b30a2d5bd5578c79a1c35fc5521b1390eedc7e405d20aa4eb36e2cee7c6",
+     "setup": "9901c8b6c314dcbbe93757e5c2a4c71e9b898216404be5268553e71896ec10f1",
+     "sensor": {
+      "tag": "uncalibrated",
+      "camera": [
+       0.35,
+       0.1,
+       0.1,
+       0.1,
+       0.04,
+       0.0,
+       0.0,
+       0.3,
+       0.1,
+       1.0,
+       0.002
+      ],
+      "sigma_N": 0.2
+     },
+     "verdict": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+     "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3"
+    },
+    {
+     "tag": "C_L12",
+     "compare": "C_L11",
+     "id": 1867,
+     "lab": "轨道",
+     "scene": {
+      "condition": "uncalibrated",
+      "id": 1867,
+      "mode": "iss_uniform_dress",
+      "rule": "sweep"
+     },
+     "source": "9dcb6fb58ee2292893655b808f587702ad768a126d0204d64a22606e094b5cce",
+     "setup": "9901c8b6c314dcbbe93757e5c2a4c71e9b898216404be5268553e71896ec10f1",
+     "sensor": {
+      "tag": "uncalibrated",
+      "camera": [
+       0.35,
+       0.1,
+       0.1,
+       0.1,
+       0.04,
+       0.0,
+       0.0,
+       0.3,
+       0.1,
+       1.0,
+       0.002
+      ],
+      "sigma_N": 0.2
+     },
+     "verdict": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+     "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3"
+    }
+   ]
+  },
+  {
+   "group": "edge",
+   "conditions": [
+    {
+     "tag": "C_L14",
+     "compare": "C_L13",
+     "id": 2034,
+     "lab": "地面",
+     "scene": {
+      "condition": "uncalibrated",
+      "id": 2034,
+      "mode": "earth_edge_dress",
+      "rule": "sweep"
+     },
+     "source": "ca3ea94c161fa5f70a0c61ddd8e59c2340a6a9f4ddf217d4acce93a58dc6edff",
+     "setup": "1a4c1007589d7388ec586941db37ce0d7f0f324358c05582aa3b43d083809fc0",
+     "sensor": {
+      "tag": "uncalibrated",
+      "camera": [
+       0.35,
+       0.1,
+       0.1,
+       0.1,
+       0.04,
+       0.0,
+       0.0,
+       0.3,
+       0.1,
+       1.0,
+       0.002
+      ],
+      "sigma_N": 0.2
+     },
+     "verdict": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+     "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3"
+    },
+    {
+     "tag": "C_L16",
+     "compare": "C_L15",
+     "id": 2034,
+     "lab": "轨道",
+     "scene": {
+      "condition": "uncalibrated",
+      "id": 2034,
+      "mode": "iss_edge_dress",
+      "rule": "sweep"
+     },
+     "source": "68dcdd9da4991f1a8f38a88de20f731444ae8e6a03b84131b575a687a4471a55",
+     "setup": "1a4c1007589d7388ec586941db37ce0d7f0f324358c05582aa3b43d083809fc0",
+     "sensor": {
+      "tag": "uncalibrated",
+      "camera": [
+       0.35,
+       0.1,
+       0.1,
+       0.1,
+       0.04,
+       0.0,
+       0.0,
+       0.3,
+       0.1,
+       1.0,
+       0.002
+      ],
+      "sigma_N": 0.2
+     },
+     "verdict": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+     "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3"
+    }
+   ]
+  },
+  {
+   "group": "normal_sector",
+   "conditions": [
+    {
+     "tag": "C_L02",
+     "compare": "C_L01",
+     "id": 1693,
+     "lab": "地面",
+     "scene": {
+      "condition": "uncalibrated",
+      "id": 1693,
+      "mode": "earth_uniform_dress",
+      "rule": "sweep"
+     },
+     "source": "683e932c90fb18ad7ec35ce37064703363902c25fa5825ed29390fc5f5077014",
+     "setup": "1a4c1007589d7388ec586941db37ce0d7f0f324358c05582aa3b43d083809fc0",
+     "sensor": {
+      "tag": "uncalibrated",
+      "camera": [
+       0.35,
+       0.1,
+       0.1,
+       0.1,
+       0.04,
+       0.0,
+       0.0,
+       0.3,
+       0.1,
+       1.0,
+       0.002
+      ],
+      "sigma_N": 0.2
+     },
+     "verdict": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+     "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3"
+    },
+    {
+     "tag": "C_L04",
+     "compare": "C_L03",
+     "id": 1693,
+     "lab": "轨道",
+     "scene": {
+      "condition": "uncalibrated",
+      "id": 1693,
+      "mode": "iss_uniform_dress",
+      "rule": "sweep"
+     },
+     "source": "b94285e1e0375246d4a0c700e19a33667d4a1b3ca313f9b5a6fe2c40c8a07150",
+     "setup": "1a4c1007589d7388ec586941db37ce0d7f0f324358c05582aa3b43d083809fc0",
+     "sensor": {
+      "tag": "uncalibrated",
+      "camera": [
+       0.35,
+       0.1,
+       0.1,
+       0.1,
+       0.04,
+       0.0,
+       0.0,
+       0.3,
+       0.1,
+       1.0,
+       0.002
+      ],
+      "sigma_N": 0.2
+     },
+     "verdict": "bb8784877739fdc4dc9d18025499f176b2170dde09b3b045a4682e23d1c42792",
+     "harness": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3"
+    }
+   ]
+  }
+ ],
+ "scored": false,
+ "commands_submitted": 0,
+ "previous": "P76",
+ "previous_plan": "a6e90bff89d2f81cff7d62c7711d81a59a1c71a82b75940bc179cbe1db4e9225",
+ "prior": {
+  "C_H01": {
+   "previous_start": "31bc13a9c7135e30ced5a3c30691c13a8f6bd1854bc114b3ef7425089d2461c6",
+   "previous_outcome": "39c9792892c738f4f5b409639eb1e5667cf02218602bc7596fa4c7f48bf64ffc"
+  },
+  "C_H03": {
+   "previous_start": "a1b53809d0fc1a3c3073347a781f1794ceb26f6b01762147c46108ec6b1ad8f5",
+   "previous_outcome": "3e08ac8b75f73d8b192d185f8e4b6d36368724c3423aea38c5100f582c3ce15b"
+  },
+  "C_L10": {
+   "previous_start": "6e8ca957a75f2af491cfa2fb8bc261b409f161192dac90e7db1d07a475a409ee",
+   "previous_outcome": "a8af99de70d6c2b1b8b7b06ff2d391791de802add0f15372163d1a17144a2c15"
+  },
+  "C_L12": {
+   "previous_start": "c9b98c3e5e2d6099100427368ccfc5fb57fce5337b2b1b88b6eb74201708c677",
+   "previous_outcome": null
+  },
+  "C_L14": {
+   "previous_start": null,
+   "previous_outcome": null
+  },
+  "C_L16": {
+   "previous_start": null,
+   "previous_outcome": null
+  },
+  "C_L02": {
+   "previous_start": null,
+   "previous_outcome": null
+  },
+  "C_L04": {
+   "previous_start": null,
+   "previous_outcome": null
+  }
+ },
+ "untouched_holdout": false
+}

@@ -1,0 +1,282 @@
+{
+ "host": "P77",
+ "trial": "C_L12",
+ "last": 48,
+ "reader": "f7f8909896c6b3692467847998c46f644085ee8e7c16e9569cf345ba95276e1d",
+ "scored": false,
+ "common_controls": {
+  "base": "6595dfa4aec4e0c592177b349246c92b4b6ad0eb464f3e5d4af49f7551f9a42b",
+  "mode": "exact",
+  "binary": "71796b4a72a33fe343bbb4b241d2e8e0a9567fc525ad7d4e4fb291e785557420",
+  "bounded": "1a9c415f5551557980dd5b7642ac87abd8a3dc28ae1ef5db9ec92fb7e7e2febb",
+  "program": "0a80249bbfc0a5f58f80ef2b6649c23b7c755faec49a7af7490f14759c66f2b5"
+ },
+ "common_inputs": {
+  "input.json": "37909d969b4f56cef45dffb7bae521330a28e5065062f767ee95d64f8681d9fb",
+  "start/live.mjb": "8800fcc9b116fb41ee5397497d80cb048c8fc448ab93afa88eed7165cce4296d",
+  "start/arm.mjb": "fec5cbeea68b415d43293d778f977754d63c57c177e175ca7a964606c08c70f3",
+  "start/carry.npz": "ef58fc0a9bc51f9e8fb6d1f1a3a4d848c8d42d8e475b5916e6d9436037108550",
+  "start/packets.npz": "3a95c563d075f4dd65a313c084400f7f2a5da6ea76b4c57a0ade4e867d48fd8f",
+  "pickup/prefix.json": "8733d6f1108d4372d5974b4959c0724bc120af9f17493095e0b7966c9caf70af",
+  "finish/cable_image.npz": "414525275c0cda9c3445e48adf711d1d5e8aea5af2030673752d2ab84632b4d4",
+  "finish/request.json": "c8abd9849a52c754948dfcc1d8173b7f2333f87495782df947e2c2dd4e54a3f3",
+  "harness.json": "8a206039853631f8c1bdd78221b6f2f17b0034e589e8bbcf69a735a382a1c4c3",
+  "wire_contact.json": "c15bc45096a47bed22cfa8a804ca23add82781170df3652e0f33e680a13407b2",
+  "pickup/depth.npz": "111526ca7e9a6469ea70619832032cbf20eed218e6b9a8d465d1becb41c984a6",
+  "orbit.json": "eacbdf537590b439d485d8512278dc76d103b49edfcebca4a4a52e956bc60540"
+ },
+ "equality_prefix": {
+  "2.f64": {
+   "samples": 121430,
+   "interval_steps": 1,
+   "action": 9,
+   "mode": 12
+  },
+  "thread.f64": {
+   "samples": 121430,
+   "interval_steps": 1,
+   "action": 9,
+   "mode": 12
+  },
+  "trace.csv.guard": {
+   "samples": 2005,
+   "interval_steps": 32,
+   "action": 5,
+   "mode": 3
+  },
+  "trace.csv.sensing": {
+   "samples": 2010,
+   "interval_steps": 32,
+   "action": 5,
+   "mode": 3
+  },
+  "trace.csv.poses": {
+   "samples": 63924,
+   "interval_steps": 1,
+   "action": 5,
+   "mode": 3
+  },
+  "trace.csv.mesh": {
+   "samples": 121430,
+   "interval_steps": 1,
+   "action": 9,
+   "mode": 12
+  }
+ },
+ "contact_samples_before_physical_divergence": [
+  0,
+  0
+ ],
+ "branches": [
+  {
+   "program": "dbdb3267ceb3175d8ed104b3d800717101ea81bd1f693fa323b94fbbcadbb8ed",
+   "kind": "direct",
+   "ledger": "57bdb8825fc25d32e71cc1c6d07beed02576f10af5594314cde3a83dccb16a42",
+   "orientation": "d383cb889b23dd4437ae61685c8a6aa38f8c3d76e5abe5d5c20dcdd553e0b066",
+   "distance": "928f3603298e72aac39e76834ac3c351712dd72b7566adf52751ea49be2fd1e9",
+   "samples": 659385,
+   "peak_N": [
+    22.272397109194237,
+    24.269945287257933,
+    23.00414759271953
+   ],
+   "peak100_N": [
+    21.63658613294471,
+    21.02637620463126,
+    22.94671703383483
+   ],
+   "fixture_steps": 0,
+   "alerts": [],
+   "end_mm": 9.043867954118184,
+   "hands": [
+    {
+     "j": 13,
+     "mode": 6,
+     "steps": 24812,
+     "kinematic_samples": 777,
+     "median_tilt_deg": 1.6707363340694756,
+     "peak_tilt_deg": 1.7411955238366326,
+     "end_tilt_deg": 1.6860467707714721,
+     "min_reference_height_mm": -30.622250306490685,
+     "center_error_at_end_mm": 0.6877397412494767,
+     "relative_slide_at_end_mm": -22.57224989493625,
+     "peak_N": [
+      21.804865512068048,
+      24.028282954883313,
+      21.382846018245846
+     ],
+     "triple_fraction": 1.0,
+     "tooth_sum_peak_N": 30.37312184326434,
+     "active_pairs": 0,
+     "seat_N": 0.0,
+     "minimum_gap_mm": -0.012297334820003425,
+     "ring_motion_deg": 42.702511598145236,
+     "end_depth_mm": 8.049210560897052,
+     "advance_mm": -0.0025920023423005034
+    },
+    {
+     "j": 28,
+     "mode": 6,
+     "steps": 53935,
+     "kinematic_samples": 1687,
+     "median_tilt_deg": 0.7908406918612471,
+     "peak_tilt_deg": 1.780858239297991,
+     "end_tilt_deg": 0.33389304955431537,
+     "min_reference_height_mm": -31.851738546831825,
+     "center_error_at_end_mm": 0.2746584822514967,
+     "relative_slide_at_end_mm": -23.36108042287117,
+     "peak_N": [
+      21.275450501741812,
+      22.818197580171006,
+      21.820111950419538
+     ],
+     "triple_fraction": 0.9999258366552332,
+     "tooth_sum_peak_N": 5.138546036286916,
+     "active_pairs": 0,
+     "seat_N": 0.0,
+     "minimum_gap_mm": -0.002612666348368653,
+     "ring_motion_deg": 28.40943749167798,
+     "end_depth_mm": 8.490474049773752,
+     "advance_mm": 0.24872538447460002
+    },
+    {
+     "j": 43,
+     "mode": 6,
+     "steps": 72262,
+     "kinematic_samples": 2260,
+     "median_tilt_deg": 0.658502832559527,
+     "peak_tilt_deg": 1.7295304593573368,
+     "end_tilt_deg": 0.5542644278403657,
+     "min_reference_height_mm": -32.573828912149736,
+     "center_error_at_end_mm": 0.06314242307296182,
+     "relative_slide_at_end_mm": -23.35270812837416,
+     "peak_N": [
+      22.272397109194237,
+      24.269945287257933,
+      21.932468822333906
+     ],
+     "triple_fraction": 0.9999031302759404,
+     "tooth_sum_peak_N": 7.410804676539991,
+     "active_pairs": 0,
+     "seat_N": 0.0,
+     "minimum_gap_mm": -0.0038477300824926453,
+     "ring_motion_deg": 42.27271384539867,
+     "end_depth_mm": 9.203217354546211,
+     "advance_mm": 0.7552747609296002
+    }
+   ],
+   "angle_deg": [
+    0.8,
+    -0.4
+   ],
+   "start_depth_mm": 5.846471999366372,
+   "turn_deg": 113.38466293522188,
+   "nominal_clearance_bound_mm": 3.808647828097952
+  },
+  {
+   "program": "0cba77c4e21e2a5e26215feab8e43e3b9d686d6d2497ff49a3aa14a8f29f4ce2",
+   "kind": "axes",
+   "ledger": "a180d63e714b1fe8c627dec7df2cd0f60b29ef14d13d3dd51362b9589aa8f85d",
+   "orientation": "a490f54f4ee7b8ac20a824666bd47149436332ab72388fc7fa7fb2c065112250",
+   "distance": "f04a1832c1eaa93f2f2f2157a05a60d22f639983bbc4e149ce5bf74a79776c3a",
+   "samples": 625049,
+   "peak_N": [
+    25.269513901492626,
+    22.24319687602123,
+    23.31813578918635
+   ],
+   "peak100_N": [
+    23.064516199129383,
+    21.743299425782727,
+    22.433640890288796
+   ],
+   "fixture_steps": 0,
+   "alerts": [],
+   "end_mm": 8.994391447925523,
+   "hands": [
+    {
+     "j": 13,
+     "mode": 6,
+     "steps": 24812,
+     "kinematic_samples": 777,
+     "median_tilt_deg": 0.08135078458252556,
+     "peak_tilt_deg": 0.11265269152167674,
+     "end_tilt_deg": 0.04438678313901727,
+     "min_reference_height_mm": -30.73704587683733,
+     "center_error_at_end_mm": 0.2832658506466,
+     "relative_slide_at_end_mm": -22.555779308751028,
+     "peak_N": [
+      25.269513901492626,
+      21.602410963562832,
+      23.31813578918635
+     ],
+     "triple_fraction": 1.0,
+     "tooth_sum_peak_N": 23.009724291248517,
+     "active_pairs": 0,
+     "seat_N": 0.0,
+     "minimum_gap_mm": -0.006706836325354509,
+     "ring_motion_deg": 42.86527815519767,
+     "end_depth_mm": 8.181264000067017,
+     "advance_mm": -0.13365540752160143
+    },
+    {
+     "j": 28,
+     "mode": 6,
+     "steps": 72262,
+     "kinematic_samples": 2260,
+     "median_tilt_deg": 0.35750694716062575,
+     "peak_tilt_deg": 0.4759105535413154,
+     "end_tilt_deg": 0.3786944484965181,
+     "min_reference_height_mm": -31.98143590704899,
+     "center_error_at_end_mm": 0.2677150745292686,
+     "relative_slide_at_end_mm": -23.44717150666895,
+     "peak_N": [
+      21.21804475020802,
+      19.62098073493785,
+      21.450869371123513
+     ],
+     "triple_fraction": 1.0,
+     "tooth_sum_peak_N": 4.886882522501144,
+     "active_pairs": 0,
+     "seat_N": 0.0,
+     "minimum_gap_mm": -0.0019075734086579335,
+     "ring_motion_deg": 42.22889960869656,
+     "end_depth_mm": 8.53414072456735,
+     "advance_mm": 0.31104204054009976
+    },
+    {
+     "j": 43,
+     "mode": 6,
+     "steps": 16542,
+     "kinematic_samples": 518,
+     "median_tilt_deg": 0.08457104246523964,
+     "peak_tilt_deg": 0.09436222977319708,
+     "end_tilt_deg": 0.07802918078639817,
+     "min_reference_height_mm": -32.46327076632787,
+     "center_error_at_end_mm": 0.17601058840506364,
+     "relative_slide_at_end_mm": -23.34747281667012,
+     "peak_N": [
+      21.392763904480073,
+      20.594689613248537,
+      22.16300170435767
+     ],
+     "triple_fraction": 1.0,
+     "tooth_sum_peak_N": 8.470773120518805,
+     "active_pairs": 0,
+     "seat_N": 0.0,
+     "minimum_gap_mm": -0.001216327893616198,
+     "ring_motion_deg": 28.47967444911734,
+     "end_depth_mm": 9.115792540329835,
+     "advance_mm": 0.5285109850466991
+    }
+   ],
+   "angle_deg": [
+    -0.5977760064006143,
+    0.6653341343278598
+   ],
+   "start_depth_mm": 5.846471999366372,
+   "turn_deg": 113.57385221301158,
+   "nominal_clearance_bound_mm": 3.8692168598435024
+  }
+ ]
+}

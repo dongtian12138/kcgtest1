@@ -1,0 +1,31 @@
+--- P77/finish/cable_view.py
++++ P78/finish/cable_view.py
+@@ -155,13 +155,27 @@
+     return dict(observed=True,measurement=observation,
+                 parameters=[1.,float(np.deg2rad(mid)),*target.tolist()])
+
++def compensate(packet):
++    """Return X and Y angles of an XYZ command that realigns the z-axis.
++    The z component of the tool command is left to the existing spin policy.
++    """
++    roll,pitch,yaw=packet[6:9]
++    s,c=np.sin([roll,pitch,yaw]),np.cos([roll,pitch,yaw])
++    x=s[0]*s[2]-c[0]*s[1]*c[2]
++    y=s[0]*c[2]+c[0]*s[1]*s[2]
++    z=c[0]*c[1]
++    if not z>0 or packet[2]!=1:raise ValueError('invalid final arm sample')
++    return np.array([np.arctan2(-y,z),np.arctan2(x,np.hypot(y,z))])
++
+ def steering_for(packet,source):
+     import json
+     with (source.parent/'pickup'/'prefix.json').open()as f:
+         data=json.load(f)['observations']
+     bias=(data.get('hover_axis') or {}).get('common_mm',[0.,0.,0.])
+     with np.load(source/'packets.npz')as tap:
+-        tilt=tap['samples'][-1,6:8]
++        # The servo starts a new frame at screw handoff.
++        # Keep the existing steering API, which negates this argument.
++        tilt=-compensate(tap['samples'][-1])
+     return steering(packet,bias,np.array(data['observer_transform']),tilt)
+
+ def capture(qpos,wire,source,dest):

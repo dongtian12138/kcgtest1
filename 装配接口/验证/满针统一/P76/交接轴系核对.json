@@ -1,0 +1,806 @@
+{
+ "v": "P76",
+ "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
+ "reader": "02074820b4d70078104be2c17c52d7d20eb2c6b07f8fb677035ec39653841b7c",
+ "files": {
+  "physics/robot.hpp": "56fde914e807fcc2db9c5427eb57f6336e0be45943d09d460c3ea22a2a988e26",
+  "physics/insert.cpp": "1d0be3f45d77f9aea537e1272ada92edd272c7b86c641d38bbaa4050be13cd3f",
+  "physics/capture.hpp": "30ee17bbcdf5b5dbecafe017aa39287e2b33aa0f48e15158815cdfb028c6260e",
+  "physics/sample.hpp": "dc68a9378a11ba303654b6637932b8d6ae6276b88f52d82c455f0a47bae52bf7",
+  "finish/continuous.cpp": "62c50c83608af12cc40dea5893efbc4e64eab3af55226472caa1a5efbcf49b0a",
+  "finish/cable_view.py": "dbdb3267ceb3175d8ed104b3d800717101ea81bd1f693fa323b94fbbcadbb8ed",
+  "finish/corridor.hpp": "f037ce56878040515e918e2948f2e921b0e61789d99f2ea77351c532d2a6cfd1",
+  "finish/plant.hpp": "f6535f543adee05e3f54d6e706924d3da2acb0a8b4cc2ca6ddb726eca2d968e2",
+  "finish/start.py": "18a7d2cb30d2561beb66be5676b0d427e9b634970ce9bf8ce93b973a50629ea0"
+ },
+ "at_neutral_command": true,
+ "scored": false,
+ "rig_moves": false,
+ "nominal_radius_mm": 23.6,
+ "cases": [
+  {
+   "t": "C_H01",
+   "measure_deg": [
+    0.30000000000000004,
+    -0.30000000000000004,
+    -4.6000000000000005
+   ],
+   "sample": 12877,
+   "files": {
+    "start/poses.npy": "90e2394a9f87b25af8db7c8ba34f1e9f5ada8f629e16206bc2cf085fdd3cd45f",
+    "start/carry.npz": "17cb8c3af7c62dda12fa0cb9bb728adfcf32cf9526ca9646d7d1b7c44ad85746",
+    "start/packets.npz": "0954c7dbd7716e2fa3e82817f3b2e3f745699a2367d911927efbab596d30be32",
+    "pickup/prefix.json": "14dc21198547ed54d7b3c85b5ede55b82dbb8693bf210aebd67e4644a8670b06",
+    "pickup/parameters.json": "9a9f581849ca332a0b4094a831259aab88aaa58cd4f59bf54cfe59c569a63735",
+    "finish/request.json": "d7b590e2b07653d43c59aad065c1fe61c78ade105f4f6c68e1f96da4782f5dba"
+   },
+   "direct": {
+    "command_deg": [
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "in_received_packet": {
+     "deg": 0.03405837767542283,
+     "worst_difference_at_diameter_mm": 0.02805713344456414
+    },
+    "in_encoder": {
+     "deg": 0.043278857785304894,
+     "worst_difference_at_diameter_mm": 0.035652920870806584
+    },
+    "against_fixture": {
+     "deg": 0.05890062454750529,
+     "worst_difference_at_diameter_mm": 0.04852205542182374
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.3230969678176118,
+     0.2749696862492638
+    ],
+    "in_received_packet": {
+     "deg": 9.939233379573487e-17,
+     "worst_difference_at_diameter_mm": 8.18789480661053e-17
+    },
+    "in_encoder": {
+     "deg": 0.021171236067237347,
+     "worst_difference_at_diameter_mm": 0.017440766634578518
+    },
+    "against_fixture": {
+     "deg": 0.02585687616713115,
+     "worst_difference_at_diameter_mm": 0.02130077510131203
+    }
+   },
+   "entry_error_deg": 0.021154486185903425,
+   "max_with_estimated_hand_deg": 3.3865639176687485e-05,
+   "ref_seat_axis_mismatch_deg": 0.03634277503524472
+  },
+  {
+   "t": "C_H03",
+   "measure_deg": [
+    0.30000000000000004,
+    -0.30000000000000004,
+    -4.5
+   ],
+   "sample": 12622,
+   "files": {
+    "start/poses.npy": "34cd4b1b98be4e76a835f725ad3c00def452a18a788a8aa7419a00b64f4987b7",
+    "start/carry.npz": "3e3a915fe60ddc67af4805211a139dcef8e492c3ef2e35eb92f734be61cd600a",
+    "start/packets.npz": "d30509ed075624f39fcb18be8c9be06e1cd80a1d5dd6338137500faff61cf33e",
+    "pickup/prefix.json": "8cefe817156520406575e6d51995e127f3d614a092d6cde8b9891d1de79fb58b",
+    "pickup/parameters.json": "5e17c5c09c277681392ecd17ab6677677890857c36a14b5d2e2c84987433c7d0",
+    "finish/request.json": "71fe53db76f6b293ba1bc83a92987213996f264af24cfcd1f150c0574edddbda"
+   },
+   "direct": {
+    "command_deg": [
+     -0.30000000000000004,
+     0.30000000000000004
+    ],
+    "in_received_packet": {
+     "deg": 0.03331848946933771,
+     "worst_difference_at_diameter_mm": 0.027447617044104443
+    },
+    "in_encoder": {
+     "deg": 0.04421009481244753,
+     "worst_difference_at_diameter_mm": 0.03642006943294271
+    },
+    "against_fixture": {
+     "deg": 0.033788360779806056,
+     "worst_difference_at_diameter_mm": 0.027834694805146814
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.3226165672535792,
+     0.27553317477087363
+    ],
+    "in_received_packet": {
+     "deg": 7.0280993224921e-17,
+     "worst_difference_at_diameter_mm": 5.789715941396421e-17
+    },
+    "in_encoder": {
+     "deg": 0.04870666467234607,
+     "worst_difference_at_diameter_mm": 0.04012432181183017
+    },
+    "against_fixture": {
+     "deg": 0.019834632558103305,
+     "worst_difference_at_diameter_mm": 0.01633967887337551
+    }
+   },
+   "entry_error_deg": 0.048635577449604554,
+   "max_with_estimated_hand_deg": 1.555799470138531e-05,
+   "ref_seat_axis_mismatch_deg": 0.029617276492068027
+  },
+  {
+   "t": "C_L01",
+   "measure_deg": [
+    -0.1,
+    -0.7,
+    -34.50000000000001
+   ],
+   "sample": 19904,
+   "files": {
+    "start/poses.npy": "945b3f9123cbe24fa4fb431d477add8e1c4cf3f401143823c8698675bc0f7b7e",
+    "start/carry.npz": "1eb4e0d536ece023d09d062407cff24276956bd2f32cf916c041f3ee28b6b641",
+    "start/packets.npz": "a265ed61c93d187b53af12df38053f5125a85cc7afabf5d0b8213031db516022",
+    "pickup/prefix.json": "2c641f209ef06c0b09091dddd3de90c973ef65d7bbeeb8749f777dbd3c4a298c",
+    "pickup/parameters.json": "9789734491172dde0c12c3aaecb25a7d192b7a76726351caeee01abdab8fc86a",
+    "finish/request.json": "61f64f27293c105e4e93bf03d1f01f568b90d85336394c71355d3bb52ddfdd9d"
+   },
+   "direct": {
+    "command_deg": [
+     0.1,
+     0.7
+    ],
+    "in_received_packet": {
+     "deg": 0.41935599920748695,
+     "worst_difference_at_diameter_mm": 0.34546046162344085
+    },
+    "in_encoder": {
+     "deg": 0.4431861272376682,
+     "worst_difference_at_diameter_mm": 0.3650910553793241
+    },
+    "against_fixture": {
+     "deg": 0.45601888276757857,
+     "worst_difference_at_diameter_mm": 0.3756622949449655
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.3140820942198504,
+     0.6335266062305475
+    ],
+    "in_received_packet": {
+     "deg": 4.969616689786744e-17,
+     "worst_difference_at_diameter_mm": 4.093947403305265e-17
+    },
+    "in_encoder": {
+     "deg": 0.023921880796435875,
+     "worst_difference_at_diameter_mm": 0.01970673495295776
+    },
+    "against_fixture": {
+     "deg": 0.03667952133318841,
+     "worst_difference_at_diameter_mm": 0.03021641913916231
+    }
+   },
+   "entry_error_deg": 0.023778929647730214,
+   "max_with_estimated_hand_deg": 3.769505403118551e-05,
+   "ref_seat_axis_mismatch_deg": 0.013254851289957615
+  },
+  {
+   "t": "C_L03",
+   "measure_deg": [
+    -0.0,
+    -0.6000000000000001,
+    -34.7
+   ],
+   "sample": 18836,
+   "files": {
+    "start/poses.npy": "3cc3ab1bfa3a22bb1aa8a918dcb6d16a3fdcee11a708dc10e41ad05d7b46ad61",
+    "start/carry.npz": "ee5f3c89ed363af2704e98a5b9eaa479214158b8fd7552a130aa24fda0fab99e",
+    "start/packets.npz": "60a2e5b6a5983011a3fdd466c970919bfbbdf7e82e75a8e5cfb4b3ca7cadfccc",
+    "pickup/prefix.json": "61d74b597eccf6a116f62d7e4e39b7cb8cce5417b5ff867e5cd879dd268f5a17",
+    "pickup/parameters.json": "9174dc03db1db941d0e9bd01d46b04eec2516552b01831f8fbe7f09a1847ae6b",
+    "finish/request.json": "d079a5effabdb7260cb9a46365207686f7cb5340151aaa0c8f51e38ad3439914"
+   },
+   "direct": {
+    "command_deg": [
+     0.0,
+     0.6000000000000001
+    ],
+    "in_received_packet": {
+     "deg": 0.3578435772611159,
+     "worst_difference_at_diameter_mm": 0.29478797888266545
+    },
+    "in_encoder": {
+     "deg": 0.33121205565531536,
+     "worst_difference_at_diameter_mm": 0.27284945053308196
+    },
+    "against_fixture": {
+     "deg": 0.3482268643055385,
+     "worst_difference_at_diameter_mm": 0.2868659253146103
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.3415761535914098,
+     0.49328350269804744
+    ],
+    "in_received_packet": {
+     "deg": 1.111240074048065e-16,
+     "worst_difference_at_diameter_mm": 9.15434469009932e-17
+    },
+    "in_encoder": {
+     "deg": 0.0482813613447884,
+     "worst_difference_at_diameter_mm": 0.03977395900952499
+    },
+    "against_fixture": {
+     "deg": 0.04435992095525513,
+     "worst_difference_at_diameter_mm": 0.03654349548435974
+    }
+   },
+   "entry_error_deg": 0.04819017763047945,
+   "max_with_estimated_hand_deg": 1.004731472110756e-05,
+   "ref_seat_axis_mismatch_deg": 0.017124879223915906
+  },
+  {
+   "t": "C_L05",
+   "measure_deg": [
+    -0.1,
+    -0.7,
+    -37.300000000000004
+   ],
+   "sample": 19363,
+   "files": {
+    "start/poses.npy": "9ae06c38f2f595f7ff6d40dc19cf4ed48644eecbd472e76f5df8c686a666213f",
+    "start/carry.npz": "ad4de37384e4163acc05c8f26a110a21338d528f9035e24dc40f3156a9c38f83",
+    "start/packets.npz": "6d0bb8b67f3d26e5171aa9264b496e8edaa67e27a38e94535c379e4071a7cf38",
+    "pickup/prefix.json": "77e1434b7a287b19e358460c735da0921704197584402216fc723d621fdd0b78",
+    "pickup/parameters.json": "694deb74e36ea2fc9f2c166cc8f66ecbb5719c10a1034b91a3d7035dad19ea6a",
+    "finish/request.json": "401cc1faa8a4cc9fd6571545edc3faec257e08fe4613140e5b2a4618ccf84639"
+   },
+   "direct": {
+    "command_deg": [
+     0.1,
+     0.7
+    ],
+    "in_received_packet": {
+     "deg": 0.4522284083527084,
+     "worst_difference_at_diameter_mm": 0.37253981761315375
+    },
+    "in_encoder": {
+     "deg": 0.48633035080157966,
+     "worst_difference_at_diameter_mm": 0.4006318984674886
+    },
+    "against_fixture": {
+     "deg": 0.46017561111883265,
+     "worst_difference_at_diameter_mm": 0.3790864792196364
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.34465546366680394,
+     0.6174274952868976
+    ],
+    "in_received_packet": {
+     "deg": 1.1112400740480644e-16,
+     "worst_difference_at_diameter_mm": 9.15434469009932e-17
+    },
+    "in_encoder": {
+     "deg": 0.035557004293931604,
+     "worst_difference_at_diameter_mm": 0.029291694941758466
+    },
+    "against_fixture": {
+     "deg": 0.02892574197213316,
+     "worst_difference_at_diameter_mm": 0.023828892366789766
+    }
+   },
+   "entry_error_deg": 0.035080685755987925,
+   "max_with_estimated_hand_deg": 5.776333561260839e-05,
+   "ref_seat_axis_mismatch_deg": 0.03214602742634465
+  },
+  {
+   "t": "C_L07",
+   "measure_deg": [
+    -0.1,
+    -0.8,
+    -37.4
+   ],
+   "sample": 19357,
+   "files": {
+    "start/poses.npy": "3b4e6c9052942c9624b2d5a8cb1c28979a0c32fecafedeab627b2e3a61bd70e3",
+    "start/carry.npz": "9c3c9899da0100dfc151ae6ac1d731c391ee16321919f96b98e5043c6bb8e9dd",
+    "start/packets.npz": "1bcad32573db4ee6e9a474f6215ae8d938cda341fb934754eae403515585524c",
+    "pickup/prefix.json": "184996f34d9684375b344609e8775430d4684707b26ae12738ac871265cb9397",
+    "pickup/parameters.json": "60e90e5af4fdd687098a1a7c9150bd0633b204337e68be4cf24cb46e1496a3aa",
+    "finish/request.json": "da2debfd9fe914dd3dede875f9a685742393846312483ee1dc1f45f16e8fa0b0"
+   },
+   "direct": {
+    "command_deg": [
+     0.1,
+     0.8
+    ],
+    "in_received_packet": {
+     "deg": 0.5169480435838063,
+     "worst_difference_at_diameter_mm": 0.42585364614139504
+    },
+    "in_encoder": {
+     "deg": 0.557086262444985,
+     "worst_difference_at_diameter_mm": 0.4589178734423841
+    },
+    "against_fixture": {
+     "deg": 0.5346937066930743,
+     "worst_difference_at_diameter_mm": 0.44047182623087217
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.4064761439851104,
+     0.6962647683536748
+    ],
+    "in_received_packet": {
+     "deg": 1.4056198644984208e-16,
+     "worst_difference_at_diameter_mm": 1.1579431882792843e-16
+    },
+    "in_encoder": {
+     "deg": 0.04501960337106654,
+     "worst_difference_at_diameter_mm": 0.03708693866323359
+    },
+    "against_fixture": {
+     "deg": 0.019123752729523796,
+     "worst_difference_at_diameter_mm": 0.01575405936955227
+    }
+   },
+   "entry_error_deg": 0.04479731655800965,
+   "max_with_estimated_hand_deg": 6.906794049620168e-07,
+   "ref_seat_axis_mismatch_deg": 0.02606324809507732
+  },
+  {
+   "t": "C_L09",
+   "measure_deg": [
+    -0.30000000000000004,
+    0.2,
+    -158.10000000000002
+   ],
+   "sample": 44929,
+   "files": {
+    "start/poses.npy": "dab1a5458fdf89bd2ae231de90b297720d0661f778d32ed82517209d038879ae",
+    "start/carry.npz": "2069ab6449a8bc106d1dc51183882218743d34136556a35dca21608ea72d1dae",
+    "start/packets.npz": "51434502e639ad3db9e7bfb9efe440d6b6fe3d740f6b4d18ccfdc8f8f571ca44",
+    "pickup/prefix.json": "77be122d2f692e36041d15f0bf84d4e1a2430432a0ca9dfc33f6b4818240922e",
+    "pickup/parameters.json": "d8a72a94c6fb8f66bfe98a266dfe1b235a6f3a5c01a01e74a1dc152e1df5c211",
+    "finish/request.json": "1fa056ae4248fda67e65ee67193e84e75b2c1b9fb8f8b87b735632fe90f0369f"
+   },
+   "direct": {
+    "command_deg": [
+     0.30000000000000004,
+     -0.2
+    ],
+    "in_received_packet": {
+     "deg": 0.7079806947202126,
+     "worst_difference_at_diameter_mm": 0.5832164028090897
+    },
+    "in_encoder": {
+     "deg": 0.7543126555920506,
+     "worst_difference_at_diameter_mm": 0.6213813507100164
+    },
+    "against_fixture": {
+     "deg": 0.7594935068320605,
+     "worst_difference_at_diameter_mm": 0.625648939755738
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.2037563972953846,
+     0.2974614899911466
+    ],
+    "in_received_packet": {
+     "deg": 5.556200370240323e-17,
+     "worst_difference_at_diameter_mm": 4.57717234504966e-17
+    },
+    "in_encoder": {
+     "deg": 0.04975120550646641,
+     "worst_difference_at_diameter_mm": 0.0409848094357074
+    },
+    "against_fixture": {
+     "deg": 0.05476250255108657,
+     "worst_difference_at_diameter_mm": 0.04511309120552699
+    }
+   },
+   "entry_error_deg": 0.04971435770161862,
+   "max_with_estimated_hand_deg": 0.0002149364402536788,
+   "ref_seat_axis_mismatch_deg": 0.005196980200415451
+  },
+  {
+   "t": "C_L10",
+   "measure_deg": [
+    -0.4,
+    0.2,
+    -158.3
+   ],
+   "sample": 47380,
+   "files": {
+    "start/poses.npy": "1c39efe2ae784691318e17fedf5c6f9a1b972dce1bc50535bfa709e19658456a",
+    "start/carry.npz": "e6543ff6b22a2ea0016fe4a2a0489f72e0d36675c1f46ae461326ef6bef90c37",
+    "start/packets.npz": "371964055846e55c0ff37688b5f9e89ed720951ee7a96808a8731b58a048fc19",
+    "pickup/prefix.json": "dc4943578915d7122fc1a3a494cd565c090eade636619c7a02961945b554f681",
+    "pickup/parameters.json": "3f1073752e4a0767d42dc0bbf85b7fb052d23e9e186806eb20a7cf84feda8768",
+    "finish/request.json": "7c879e9ae43c43d6888a3ab8880dedc6433d12c53e8e40c5e392b0e7f1be498a"
+   },
+   "direct": {
+    "command_deg": [
+     0.4,
+     -0.2
+    ],
+    "in_received_packet": {
+     "deg": 0.878437116782837,
+     "worst_difference_at_diameter_mm": 0.7236241123067852
+    },
+    "in_encoder": {
+     "deg": 0.9053178776118925,
+     "worst_difference_at_diameter_mm": 0.7457656766159089
+    },
+    "against_fixture": {
+     "deg": 0.9041387062678263,
+     "worst_difference_at_diameter_mm": 0.7447944017798589
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.29770899993052585,
+     0.333720996913148
+    ],
+    "in_received_packet": {
+     "deg": 4.969616689786744e-17,
+     "worst_difference_at_diameter_mm": 4.093947403305265e-17
+    },
+    "in_encoder": {
+     "deg": 0.026888747696757493,
+     "worst_difference_at_diameter_mm": 0.022150826037910454
+    },
+    "against_fixture": {
+     "deg": 0.04967719426967069,
+     "worst_difference_at_diameter_mm": 0.040923839341724146
+    }
+   },
+   "entry_error_deg": 0.026907143842299083,
+   "max_with_estimated_hand_deg": 0.00021999920613230192,
+   "ref_seat_axis_mismatch_deg": 0.04250897852165274
+  },
+  {
+   "t": "C_L11",
+   "measure_deg": [
+    -0.6000000000000001,
+    0.4,
+    -158.4
+   ],
+   "sample": 46040,
+   "files": {
+    "start/poses.npy": "45fad4b97af62d9b8f308d806d7e2711a1244c4badb60b6c217da808db7459fb",
+    "start/carry.npz": "d2dc1480933efd99a832672f634aff2bcc541465361421c785b566134bcfc3f7",
+    "start/packets.npz": "764b6551faad62ca5116b44c9c4420be4a175c05acaf1509f2d9e830eadcd64d",
+    "pickup/prefix.json": "2612513224191c661ac8907978274ebee4f7ff0d05936c1cb75e91af3946dd49",
+    "pickup/parameters.json": "9157f86bf403831f3861cc83a77a5545e92013d330d91795d2e1881de39a1a59",
+    "finish/request.json": "0c9e7542c9b8fbc72c39498405b9abdba16d7c088e72e7d8a0a81edb6bd262d7"
+   },
+   "direct": {
+    "command_deg": [
+     0.6000000000000001,
+     -0.4
+    ],
+    "in_received_packet": {
+     "deg": 1.4166704789025433,
+     "worst_difference_at_diameter_mm": 1.1669277242911986
+    },
+    "in_encoder": {
+     "deg": 1.4577838824358655,
+     "worst_difference_at_diameter_mm": 1.2007861015064274
+    },
+    "against_fixture": {
+     "deg": 1.4571600752612925,
+     "worst_difference_at_diameter_mm": 1.200272378274962
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.4106406357751855,
+     0.5927684504676564
+    ],
+    "in_received_packet": {
+     "deg": 9.939233379573495e-17,
+     "worst_difference_at_diameter_mm": 8.18789480661053e-17
+    },
+    "in_encoder": {
+     "deg": 0.0534646430569039,
+     "worst_difference_at_diameter_mm": 0.04404392099223957
+    },
+    "against_fixture": {
+     "deg": 0.05069536242420325,
+     "worst_difference_at_diameter_mm": 0.04176260126914985
+    }
+   },
+   "entry_error_deg": 0.05338415968630411,
+   "max_with_estimated_hand_deg": 3.050029025220564e-07,
+   "ref_seat_axis_mismatch_deg": 0.0037700390822825018
+  },
+  {
+   "t": "C_L12",
+   "measure_deg": [
+    -0.8,
+    0.4,
+    -158.5
+   ],
+   "sample": 50862,
+   "files": {
+    "start/poses.npy": "0a3cda40aea70f82cc3e6926193945902d43bbf202f1e8fd4f94b76add36f816",
+    "start/carry.npz": "ef58fc0a9bc51f9e8fb6d1f1a3a4d848c8d42d8e475b5916e6d9436037108550",
+    "start/packets.npz": "3a95c563d075f4dd65a313c084400f7f2a5da6ea76b4c57a0ade4e867d48fd8f",
+    "pickup/prefix.json": "8733d6f1108d4372d5974b4959c0724bc120af9f17493095e0b7966c9caf70af",
+    "pickup/parameters.json": "508a2fbb6c7cc32aaa3a5e5d4496593d3488775b60b3ffa9b6de505cfdd56b93",
+    "finish/request.json": "c8abd9849a52c754948dfcc1d8173b7f2333f87495782df947e2c2dd4e54a3f3"
+   },
+   "direct": {
+    "command_deg": [
+     0.8,
+     -0.4
+    ],
+    "in_received_packet": {
+     "deg": 1.7574549257973366,
+     "worst_difference_at_diameter_mm": 1.4475562805417996
+    },
+    "in_encoder": {
+     "deg": 1.7159573255783476,
+     "worst_difference_at_diameter_mm": 1.4133864519693746
+    },
+    "against_fixture": {
+     "deg": 1.7101234813980684,
+     "worst_difference_at_diameter_mm": 1.408582705770262
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.5977760064006143,
+     0.6653341343278598
+    ],
+    "in_received_packet": {
+     "deg": 2.2224801480961293e-16,
+     "worst_difference_at_diameter_mm": 1.830868938019864e-16
+    },
+    "in_encoder": {
+     "deg": 0.04495565643406829,
+     "worst_difference_at_diameter_mm": 0.03703425948648513
+    },
+    "against_fixture": {
+     "deg": 0.0722160159737988,
+     "worst_difference_at_diameter_mm": 0.05949120651526312
+    }
+   },
+   "entry_error_deg": 0.04491319542787239,
+   "max_with_estimated_hand_deg": 1.109509490854324e-06,
+   "ref_seat_axis_mismatch_deg": 0.037299312784574996
+  },
+  {
+   "t": "C_L13",
+   "measure_deg": [
+    0.1,
+    -0.9,
+    -30.4
+   ],
+   "sample": 18144,
+   "files": {
+    "start/poses.npy": "5e08133bb681f7af6ecdd1667497258e0053123e3ab9aadd94719198d90cf2b8",
+    "start/carry.npz": "f1bc8d53a52c144cd53ac2d537f3e59812c0495f02b317041187a7e05a526fec",
+    "start/packets.npz": "771d2a1762d136edb0636da12079509fa104ab4a62a73e152431e1ef54857c03",
+    "pickup/prefix.json": "2c80374faaa5ef8b02b35ece2224aa47988c65a56b1151bcc4a3eea515fcb444",
+    "pickup/parameters.json": "1bcd0a6c13499fb16d42d110950ffcfbc85c2db08492059fdc0d87de6e051316",
+    "finish/request.json": "52ae183e5a0e9561271f3cb9aaa8054a3144bd3c3a94c2f356a9678c30b2582c"
+   },
+   "direct": {
+    "command_deg": [
+     -0.1,
+     0.9
+    ],
+    "in_received_packet": {
+     "deg": 0.47483812946682924,
+     "worst_difference_at_diameter_mm": 0.39116499236318397
+    },
+    "in_encoder": {
+     "deg": 0.4301772040463472,
+     "worst_difference_at_diameter_mm": 0.3543746754808814
+    },
+    "against_fixture": {
+     "deg": 0.4461736686366408,
+     "worst_difference_at_diameter_mm": 0.36755210413893097
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.5417138034438035,
+     0.7256452459050917
+    ],
+    "in_received_packet": {
+     "deg": 1.4056198644984203e-16,
+     "worst_difference_at_diameter_mm": 1.1579431882792843e-16
+    },
+    "in_encoder": {
+     "deg": 0.057645424796288064,
+     "worst_difference_at_diameter_mm": 0.0474880281667985
+    },
+    "against_fixture": {
+     "deg": 0.050334256189132724,
+     "worst_difference_at_diameter_mm": 0.041465123726896966
+    }
+   },
+   "entry_error_deg": 0.058022427535080724,
+   "max_with_estimated_hand_deg": 8.421383512449452e-05,
+   "ref_seat_axis_mismatch_deg": 0.016502392444245492
+  },
+  {
+   "t": "C_L15",
+   "measure_deg": [
+    0.1,
+    -0.8,
+    -30.100000000000005
+   ],
+   "sample": 18354,
+   "files": {
+    "start/poses.npy": "36659325bd0bf74e34e08b76e66eaa4114c5a84c869254e84a224aa7e977c342",
+    "start/carry.npz": "8f9f79b42f5a3ceecee513b4c6ea1cb00dd633d3990d41f22bce120bee99c0e2",
+    "start/packets.npz": "ed19c061a595c99f1c3be8b7d3c172408b28aab33912a6520627bbb78321a404",
+    "pickup/prefix.json": "537f1ceff9f078d9a8a16e5abf6d2f6a3f8c4a226c561d66f4fad427990618a6",
+    "pickup/parameters.json": "a39f9089551490fcaa422f4754f8525a2a357638db047ff368f96b7aac6d1072",
+    "finish/request.json": "d43ec758cea6eaa5d479eb11207bb6e009a24305db050208dafc04fb8c4a6de3"
+   },
+   "direct": {
+    "command_deg": [
+     -0.1,
+     0.8
+    ],
+    "in_received_packet": {
+     "deg": 0.4186885859196458,
+     "worst_difference_at_diameter_mm": 0.3449106643255687
+    },
+    "in_encoder": {
+     "deg": 0.4256667106646254,
+     "worst_difference_at_diameter_mm": 0.35065905538327324
+    },
+    "against_fixture": {
+     "deg": 0.4441592345062151,
+     "worst_difference_at_diameter_mm": 0.365892672643496
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.487746545942631,
+     0.641959977034204
+    ],
+    "in_received_packet": {
+     "deg": 1.4056198644984206e-16,
+     "worst_difference_at_diameter_mm": 1.1579431882792843e-16
+    },
+    "in_encoder": {
+     "deg": 0.023597547014279824,
+     "worst_difference_at_diameter_mm": 0.019439550295875106
+    },
+    "against_fixture": {
+     "deg": 0.033598783491876186,
+     "worst_difference_at_diameter_mm": 0.02767852193309368
+    }
+   },
+   "entry_error_deg": 0.023677543132674412,
+   "max_with_estimated_hand_deg": 1.51507831825459e-06,
+   "ref_seat_axis_mismatch_deg": 0.018526683004525386
+  },
+  {
+   "t": "C_L17",
+   "measure_deg": [
+    0.6000000000000001,
+    -0.6000000000000001,
+    6.8
+   ],
+   "sample": 29511,
+   "files": {
+    "start/poses.npy": "b432388b464dfa4d9427aec24981fb2e8a05be4cd70e7e88428a6705338b50cd",
+    "start/carry.npz": "75424a9757c2000bcd2a19fc2180b370f724cac0b2aa9bc160d7cf8b45d7c620",
+    "start/packets.npz": "da2051c35193243e32563d2da696f0e95c965dc3bbcc41bbdd9dbaff0ce000bd",
+    "pickup/prefix.json": "577e6fc1485a32d6f9a5646572eb4fb7b923fee063c818dc7192598cce7b532e",
+    "pickup/parameters.json": "adf07ac6a29f1e496b53a62192355dbc64fd7ee4d78828b3f20d9d59f054f135",
+    "finish/request.json": "00cc530e22a28280a5a3bb43dda8e53301f2d8e9391b013066064fb11ace51cc"
+   },
+   "direct": {
+    "command_deg": [
+     -0.6000000000000001,
+     0.6000000000000001
+    ],
+    "in_received_packet": {
+     "deg": 0.10059522503665155,
+     "worst_difference_at_diameter_mm": 0.08286984177040012
+    },
+    "in_encoder": {
+     "deg": 0.09044434301657986,
+     "worst_difference_at_diameter_mm": 0.07450760341755581
+    },
+    "against_fixture": {
+     "deg": 0.05972149934840315,
+     "worst_difference_at_diameter_mm": 0.04919828795015137
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.5247741013802227,
+     0.6667918832357839
+    ],
+    "in_received_packet": {
+     "deg": 9.939233379573487e-17,
+     "worst_difference_at_diameter_mm": 8.18789480661053e-17
+    },
+    "in_encoder": {
+     "deg": 0.0171390556764642,
+     "worst_difference_at_diameter_mm": 0.014119075135019095
+    },
+    "against_fixture": {
+     "deg": 0.04670904972408993,
+     "worst_difference_at_diameter_mm": 0.038478696363176586
+    }
+   },
+   "entry_error_deg": 0.016958732893028378,
+   "max_with_estimated_hand_deg": 4.273944731952761e-05,
+   "ref_seat_axis_mismatch_deg": 0.04429351269796645
+  },
+  {
+   "t": "C_L19",
+   "measure_deg": [
+    0.6000000000000001,
+    -0.6000000000000001,
+    7.0
+   ],
+   "sample": 31515,
+   "files": {
+    "start/poses.npy": "9830f106c91c7c940701b50a3b0becfaec89263a450c70352d3dcd6c9c58a8ce",
+    "start/carry.npz": "2699682bca974d4b1282c886172055f967c69fa1c6352eb2d5c69c8b77f0a1bb",
+    "start/packets.npz": "c7c48728a6baa7b68c5b889474566ba875fca1b77fa3c95cedff51128fa53240",
+    "pickup/prefix.json": "7fa071d00d73f4404b72e897df44550d2b631cafb403225dcec3908920536744",
+    "pickup/parameters.json": "4412cdb7272200a97f12af8595f9474fea7b5807504f049066c0b6fd83308f99",
+    "finish/request.json": "1e8b6b692cb32ee75efb060c59913c18594c826d6bb4f05853e6044e3bb35dd9"
+   },
+   "direct": {
+    "command_deg": [
+     -0.6000000000000001,
+     0.6000000000000001
+    ],
+    "in_received_packet": {
+     "deg": 0.10355164967829131,
+     "worst_difference_at_diameter_mm": 0.08530532694599849
+    },
+    "in_encoder": {
+     "deg": 0.06106681220647314,
+     "worst_difference_at_diameter_mm": 0.050306549887820004
+    },
+    "against_fixture": {
+     "deg": 0.0343252307096032,
+     "worst_difference_at_diameter_mm": 0.02827696570930648
+    }
+   },
+   "rotated": {
+    "command_deg": [
+     -0.522443358104042,
+     0.6686195989163551
+    ],
+    "in_received_packet": {
+     "deg": 2.2224801480961293e-16,
+     "worst_difference_at_diameter_mm": 1.830868938019864e-16
+    },
+    "in_encoder": {
+     "deg": 0.04455199898233455,
+     "worst_difference_at_diameter_mm": 0.03670172843321188
+    },
+    "against_fixture": {
+     "deg": 0.07425967098880841,
+     "worst_difference_at_diameter_mm": 0.06117475875453132
+    }
+   },
+   "entry_error_deg": 0.044991998276975476,
+   "max_with_estimated_hand_deg": 9.034647603117701e-07,
+   "ref_seat_axis_mismatch_deg": 0.03878188519474395
+  }
+ ]
+}

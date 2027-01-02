@@ -29,7 +29,7 @@ def controller_difference(cfg,src,prog):
     keys=('finish/continuous.cpp','control/load_guard.hpp','control/wrench.hpp',
           'control/traction.hpp','finish/plant.hpp','physics/coupling.hpp',
           'physics/rod.hpp','finish/evaluate.py','physics/root_bridge.hpp',
-          'finish/光学接口.py','finish/外环角观测.py')
+          'finish/光学接口.py','finish/外环角观测.py','finish/cable_view.py')
     return {k:measured.get(k)for k in keys if requested.get(k)!=measured.get(k)}
 
 def verify(v,t):

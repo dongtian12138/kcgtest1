@@ -26,7 +26,10 @@ def package_sources(v):
         z=check(v,row['t'])
         assert z['approved']and z['execution']==conf['root']
     raw={}
-    for key in names():
+    files=names()
+    if (conf.get('promoted')or {}).get('frame'):
+        files+=['finish/cable_view.py']
+    for key in files:
         a=m/key;assert a.resolve()==a and a.is_relative_to(m) and not a.is_symlink()
         assert sha(a)==conf['assembly'][key]
         raw[key]=a.read_bytes()
@@ -72,6 +75,8 @@ def package_sources(v):
 """
     if (w/'统一实跑表.md').exists():
         note=note.replace('[整程结果](../双环境记录.md)','[整程与补充试验](../统一实跑表.md)')
+    if 'finish/cable_view.py'in files:
+        note=note.replace('| 控制参数 |', '| 寻键后换轴和线束方向 | [手腕观测与交接坐标变换](finish/cable_view.py) |\n| 控制参数 |')
     (source/'README.md').write_text(note)
     print(v,len(raw),len(memory.getvalue()),[k for k,h in inventory.items()if not h['identical']])
 if __name__=='__main__':
