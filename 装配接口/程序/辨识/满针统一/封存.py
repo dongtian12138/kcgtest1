@@ -58,7 +58,13 @@ def space(v,t,action,*where):
         catalog=read(stem)if stem.exists()else {}
         if early:assert completed_digits <= set(catalog)
         if action!='pack':
-            if early:assert required <= set(catalog)
+            if early:
+                assert required<=set(catalog)
+                # The timing reader compares all three meter stages
+                # and bearing clocks before any new hold can be run.
+                assert all((m/key).is_file()for key in
+                   ('0.f64','1.f64','2.f64','bearing.f64','pressure.f64'))
+                assert not (p/'orbit.json').exists() or (p/'orbit.f64').is_file()
             count=0
             for key,row in catalog.items():
                 if digits and key not in completed_digits:continue
@@ -92,6 +98,11 @@ def space(v,t,action,*where):
             objects={k:x for k,x in objects.items() if k in completed_digits}
             assert completed_digits <= set(objects)|set(catalog)
             assert all(x.parent==p and x.name.startswith('digits.f32') for x in objects.values())
+        if early:
+            objects={k:f for k,f in objects.items()if k in motion}
+            assert required<=set(objects)|set(catalog)
+            assert all(k.startswith('主试/') and f.is_relative_to(p)
+                       and p/k.split('/',1)[1]==f for k,f in objects.items())
         restored=0
         for k,file in sorted(objects.items(),key=lambda y:-y[1].stat().st_size):
             assert file.resolve()==file and file.is_relative_to(d)and file.stat().st_uid==os.getuid()
