@@ -43,6 +43,16 @@ def archive(v):
     assert ix['complete']==sum(r['complete']for r in records.values())
     docs=['同版整程.json','同版整程.csv','定版.json','配对条件.json','整程索引.json','离线复编.json']
     docs += [p.name for p in info.glob('*五种来料.json')]
+    have_plan=(info/'补充核验方案.json').is_file()
+    if have_plan:
+        from 统一实跑表 import build
+        build(v)
+        matrix=read(info/'统一实跑表.json')
+        assert matrix['code']==menu['root'] and not matrix['primary_pending']
+        for k,r in matrix['runs'].items():
+            if k in records:assert r['approved']==records[k]['complete']
+        docs+=['统一实跑表.md','统一实跑表.json','补充核验方案.json']
+
     if extra:docs+=['独立供件结果.json','独立供件预登记.json','独立供件结果.md']
     items={'满针验证.html':page,'实手回放.html':screen,program['archive']:folder/program['archive']}
     items.update({'回放数据/'+p.name:p for p in media.iterdir()if p.is_file()and p.suffix in ('.js','.txt')})
@@ -67,6 +77,8 @@ def archive(v):
         held=('通过'if k['complete']else '未通过')if k['hold']is not None else '未执行'
         notes.append(f"| {k['scene']} | {k['supply']} | {0.1 if k['quality']=='原条件'else 0.2:.2f} | {k['original']} | {'通过'if k['short']else '未通过'} | {held} | {max(k['grip_max']):.2f} |")
     notes+=['','控制摘要 `'+registered(v)+'`','', '程序清单 `'+menu['root']+'`']
+    if have_plan:
+        notes[2:2]=['[五种来料双环境核对、与 P69 地面对照及独立供件验证](试验记录/统一实跑表.md)','']
     readme=('\n'.join(notes)+'\n').encode()
     index={k:sha(f)for k,f in items.items()};index['打开说明.md']=hashlib.sha256(readme).hexdigest()
     bag=''.join(f'{h}  {n}\n'for n,h in sorted(index.items())).encode()
