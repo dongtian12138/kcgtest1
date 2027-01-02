@@ -35,6 +35,14 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='pace_all_load':
+        # Diagnostic only. Use available torque for speed regulation
+        # during every loaded approach, even before a stable angular
+        # hold is established. Keep the independent guard unchanged.
+        if 'const bool unresolved_drive='not in s:s=variant('tangent_equal',s)
+        return once(s,'''                    if(unconfirmed_feed && touch.useful && !touch.lost &&
+                       !reg.active && !bridge.bad && recent_packets>=6){''',
+                     '''                    if(!reg.active && !bridge.bad && recent_packets>=6){''')
     if mode in ('lateral_release','approach_slow','tangent_equal','torque_yield','resultant_share'):
         from 承载减速 import regulate
         return regulate(variant('interval_grip',s),mode)
