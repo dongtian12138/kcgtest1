@@ -112,6 +112,14 @@ def archive(v):
         notes[2:2]=['[指力峰、承载连续性和传感时差](试验记录/载荷整程表.md)','']
     if have_plan:
         notes[2:2]=['[五种来料双环境核对、与 P69 地面对照及独立供件验证](试验记录/统一实跑表.md)','']
+    for tag in sorted(records):
+        if (info/'记录'/tag/'间隙证据复读.json').is_file():
+            folder2=info/'记录'/tag
+            z=read(folder2/'间隙证据复读.json')
+            assert z['official_sha']==sha(folder2/'整程.json')==ix['checks'][tag]
+            assert z['geometry']==sha(folder2/'全姿态净空补查.json')
+            assert not records[tag]['complete']and z['grade_unchanged']and not z['extended']
+            notes+=['',f"补充核对发现 [{tag}](试验记录/记录/{tag}/间隙证据复读.json) 的原生间隙下界为 {z['native_lower_mm']:.6f} mm。复查全部 {z['audited_poses']:,} 个存档姿态后，间隙下界为 {z['rechecked_lower_mm']:.6f} mm。保留原验收未通过，不计入 60 秒保持。"]
     readme=('\n'.join(notes)+'\n').encode()
     index={k:sha(f)for k,f in items.items()};index['打开说明.md']=hashlib.sha256(readme).hexdigest()
     bag=''.join(f'{h}  {n}\n'for n,h in sorted(index.items())).encode()

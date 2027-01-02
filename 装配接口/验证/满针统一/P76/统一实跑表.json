@@ -537,15 +537,36 @@
   "C_L10": {
    "version": "P76",
    "t": "C_L10",
-   "status": "待核验",
+   "status": "整程未通过",
    "approved": false,
-   "sampled": false,
-   "concluded": false,
+   "sampled": true,
+   "concluded": true,
    "scenario": "1867_uniform_preset",
    "lab": "地面",
    "enrolled": "6e8ca957a75f2af491cfa2fb8bc261b409f161192dac90e7db1d07a475a409ee",
    "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
-   "sensor": "放宽"
+   "sensor": "放宽",
+   "record": "a8af99de70d6c2b1b8b7b06ff2d391791de802add0f15372163d1a17144a2c15",
+   "grade": "INCOMPLETE",
+   "short": false,
+   "peak_N": [
+    33.60190358353537,
+    30.08332311968546,
+    32.76012667517183
+   ],
+   "mean100_N": [
+    30.683720916693954,
+    28.28412544276216,
+    29.90232415961024
+   ],
+   "duration30_ms": [
+    156.90104166666669,
+    8.072916666666668,
+    96.35416666666667
+   ],
+   "alerts": 0,
+   "evidence": "a8af99de70d6c2b1b8b7b06ff2d391791de802add0f15372163d1a17144a2c15",
+   "aligned": "a2d41ec84f75bc47413bec6d09a135a92d16c8a610ffaaf2779405fe0b60d30b"
   },
   "C_L12": {
    "version": "P76",
@@ -692,8 +713,8 @@
    "alerts": 0,
    "old": "f612ec09b9d2fcbfc9adbe3e3cb7e107438607a210d9a1d055b3a5f8781fd99b",
    "subject": "517c6e050f90eb9d0ed1556f88058f682c9ea2e289a9bf3b3f6df6e3816fefdd",
-   "audit": null,
-   "state": "已重新起步"
+   "audit": "63c1ae014476f2033986c06872142d847c48a9245b57a0d5b2922e5bf01ff8fd",
+   "state": "[17 / 17 路逐字节一致](外部中断/C_L10/重跑核对.json)"
   }
  },
  "primary_finished": 10,

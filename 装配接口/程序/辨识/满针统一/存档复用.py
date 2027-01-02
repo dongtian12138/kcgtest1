@@ -11,7 +11,12 @@ def cold(archive,path):
     assert len(p.parts)>=len(D.parts)+4 and p.resolve()==p and p.is_relative_to(D)
     parts=p.relative_to(D).parts
     assert parts[0][0]=='P' and parts[0][1:].isdigit() and parts[1]=='存储'
-    assert parts[2].startswith('C_L')and parts[2][3:].isdigit()and len(parts)==4
+    label=parts[2]
+    if label.startswith('C_H'):
+        from 独立来料 import templates
+        assert label in templates
+    else:assert label.startswith('C_L') and label[3:].isdigit()
+    assert len(parts)==4
     return p
 
 def decode(archive,row,target=None):
@@ -44,7 +49,7 @@ def merge(v,t,*base):
     for x in base:
         trial(x,t);locked=read(O/x/'定版.json')
         assert (locked['model'],locked['baseline'])==(current['model'],current['baseline'])
-    keepers={q['lead']for index in D.glob('P*/存储/C_L*/清单.json')
+    keepers={q['lead']for index in D.glob('P*/存储/C_[LH]??/清单.json')
              for q in read(index).values() if q.get('method')=='pin-zstd'}
     heads=[read(D/x/'存储'/t/'清单.json')for x in base]
     assert heads
