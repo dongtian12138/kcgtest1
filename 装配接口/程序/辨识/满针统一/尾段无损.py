@@ -59,6 +59,7 @@ def entries(limit):
             yield ledger,name,z,p
 
 def pairs(limit):
+    from 封存 import archive  # installs the private in-tree archive helpers
     from 前缀字节 import prefix
     groups=defaultdict(list);fixed=set()
     # Include all existing references even if the caller requests an

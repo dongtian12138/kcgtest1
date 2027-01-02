@@ -100,8 +100,8 @@
    "manifest": "ee241af8d0bba5a6dbfba00847876b1ce3a205628d8dfd832c4b5d1ec58b2ced",
    "original": "SEATED_AND_LOADED",
    "short": true,
-   "hold": null,
-   "complete": false,
+   "hold": true,
+   "complete": true,
    "unsupported_vote": false,
    "body_final": 15.01170507453179,
    "stop_final": 45.76123737317644,
@@ -139,7 +139,7 @@
    "cable_peak_N": 0.34112076324168833,
    "wire_contacts": 0,
    "fixture_steps": 0,
-   "minimum_60_N": null,
+   "minimum_60_N": 42.113701744139675,
    "eligibility": [
     {
      "turn": 268,
@@ -157,6 +157,84 @@
    ],
    "evidence": "478d9dabe1236b16f3ffb22855e6e5da462217ac601bdfe98ac88bb0b5a0c181",
    "env": "1628cc1a68ccf198ba629b709d7ead140167ac15e123ff1ff9f9d851a8cfeb84"
+  },
+  {
+   "t": "C_L15",
+   "scene": "轨道",
+   "quality": "原条件",
+   "supply": "2034_edge",
+   "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
+   "motion": "c507fc415cc64627c2897a3448defb22148cb5c5ae2ea3ea937ce458b7a43bfc",
+   "table": "6e54fcdfce7a9e3b5e58ba1afecbea67ab2f2245f37912dc4560ce09d7c074f4",
+   "external": {
+    "cable_turn_deg": 45.0,
+    "finger_cap_nm": 4.0,
+    "half_arc_deg": 39.0,
+    "ring_grip_mu": 0.45,
+    "seconds": 405.0
+   },
+   "input": "d062be3c3aba937270071eb5f5e1bf4c40d9f44ef331825192232f3d7f7885eb",
+   "recipe": "edb8eb7ae5594dbab63b895ed4030258bc95f5995c5eacfd2b8f03c02acccf6b",
+   "manifest": "33680064debac46ba51a0850f3e34acb17b8113871056218159d71f1202da2df",
+   "original": "SEATED_AND_LOADED",
+   "short": true,
+   "hold": true,
+   "complete": true,
+   "unsupported_vote": false,
+   "body_final": 15.011645025370058,
+   "stop_final": 36.753834446222996,
+   "active_pairs": 128,
+   "alarms": 0,
+   "grip_max": [
+    31.14676653245134,
+    33.14405504665922,
+    31.89132811371255
+   ],
+   "mean100": [
+    28.26272805517753,
+    31.23950270312101,
+    29.494415989650104
+   ],
+   "above30_ms": [
+    1.3020833333333335,
+    138.41145833333334,
+    10.416666666666668
+   ],
+   "turns": 20,
+   "handoff_mm": 8.36853419268499,
+   "withdrawal_mm": 39.0,
+   "observed_clear_mm": 39.5,
+   "normal_sum_max": [
+    36.167383141306374,
+    35.71342597263316,
+    32.3961214752945
+   ],
+   "single_point_max": [
+    28.584525946717136,
+    30.224776565756052,
+    29.082387935489933
+   ],
+   "cable_peak_N": 0.12236212256556867,
+   "wire_contacts": 0,
+   "fixture_steps": 0,
+   "minimum_60_N": 33.069338951496555,
+   "eligibility": [
+    {
+     "turn": 298,
+     "available": 0.5538298583185889,
+     "threshold": 1.6972132034355965,
+     "observed": 1.7062190535381205,
+     "work": 0.04100833409543519,
+     "required": 0.03977314477086411,
+     "raw_approval": true,
+     "check_passed": true,
+     "supported": true,
+     "visual": 1,
+     "opening": 303
+    }
+   ],
+   "evidence": "5ecb786f4c8f2b628eca50c325cf5abd9c3184b7b45567289a27973031af4732",
+   "env": "33cf3aaf7fbf053cc9fb8560be847773df63b20b8e547e433cd24dc23a7cacf5"
   }
  ],
  "pairs": [
@@ -177,38 +255,38 @@
    ],
    "supply": "2034_edge",
    "quality": "原条件",
-   "both_present": false,
-   "both_confirmed": false
+   "both_present": true,
+   "both_confirmed": true
   }
  ],
  "by_scene": {
   "地面": {
    "checked": 2,
    "native": 2,
-   "held60": 1,
+   "held60": 2,
    "solver_abort": 0,
    "unsupported": 0
   },
   "轨道": {
-   "checked": 0,
-   "native": 0,
-   "held60": 0,
+   "checked": 1,
+   "native": 1,
+   "held60": 1,
    "solver_abort": 0,
    "unsupported": 0
   }
  },
  "pending": [
   {
+   "t": "C_L01",
+   "lab": "地面",
+   "case": "1693_uniform",
+   "input": "cb9491442a9b4496b05f737c5222681a6e10761b5fa331e68657dc52a35091ce"
+  },
+  {
    "t": "C_L07",
    "lab": "轨道",
    "case": "1864_uniform",
    "input": "b69ffc73cbe2652929aabfd7e83ec265eebc19981d4d9971af14c9f81ad06e29"
-  },
-  {
-   "t": "C_L15",
-   "lab": "轨道",
-   "case": "2034_edge",
-   "input": "d062be3c3aba937270071eb5f5e1bf4c40d9f44ef331825192232f3d7f7885eb"
   },
   {
    "t": "C_L17",
@@ -219,5 +297,5 @@
  ],
  "input_list": "42761c62194fe40a8ab421b9df8d148860da583f8e6115f925670fe22fc80771",
  "source": "2f3896b05789a5dc09c6c7fb1e915085ceb56d36360c275f711e3ce75e7638bc",
- "csv": "0298982c456a3694df385cd37bf84ada203735973a807586e43db5f9880625ae"
+ "csv": "62dbe050f7698d376e46485cbe061b96c3b6115cb5c123ba9722af6056a2b656"
 }
