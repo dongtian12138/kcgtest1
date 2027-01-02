@@ -35,6 +35,57 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='axial_support':
+        # Same tilt law, now enabled by three bending bridges; do not
+        # wait for the separate 24-packet torque witness. This leaves
+        # all motion qualification and hand-off conditions unchanged.
+        return once(variant('axial_admittance',s),
+          'touch.useful && !touch.lost && tripod::min3(bridge.smooth)>bridge.band()){',
+          '!touch.lost && tripod::min3(bridge.smooth)>bridge.band()){')
+    if mode=='axial_admittance':
+        # One alternative to increasing pressure or reducing angular speed.
+        # Move the centre of compliance to the registered pad plane.
+        anchor='''            if(reg.anchored&&!reg.active&&((mode==6&&support)||(mode==5&&test.active))){
+                for(int k=0;k<2;k++){'''
+        s=once(s,anchor,anchor.replace('                for(int k=0;k<2;k++){',
+              '                const double unshifted[]={a.goal[0],a.goal[1]};\n                for(int k=0;k<2;k++){'))
+        end='''                    a.goal[k]+=dt*std::clamp(speed,-4.,4.);
+                }
+            }
+            if(mode==6&&reg.anchored&&!support&&!reg.active){'''
+        return once(s,end,'''                    a.goal[k]+=dt*std::clamp(speed,-4.,4.);
+                }
+                // Keep the mean feed. When the fingers oppose each other
+                // axially, rotate about their common contact plane. Estimate
+                // from the last available packet only. Preserve the original
+                // speed, grip, work, load protection and end conditions.
+                if(mode==6 && flat && support && channel.valid && !bridge.bad &&
+                   touch.useful && !touch.lost && tripod::min3(bridge.smooth)>bridge.band()){
+                    const auto& e=reg.model;
+                    const double h=42.6, R=tripod::radius;
+                    const double sigma=std::hypot(1000.*reference.sm,h*reference.sf);
+                    const double signal=std::min(tripod::max3(e.axial),-tripod::min3(e.axial));
+                    if(!e.uncertain && signal>3.*sigma/R){
+                        tripod::V bias{};
+                        for(int i=0;i<3;++i)
+                            bias=tripod::sum(bias,tripod::scale(-2.*.26*(e.axial[i]-tripod::avg(e.axial))/(3.*R),tripod::t[i]));
+                        const auto omega=tripod::apply(tripod::rot(sensor.q),
+                            tripod::apply(tripod::rot(channel.offset),bias,true));
+                        tripod::V q={a.goal[3],a.goal[4],0.};
+                        const double limit=std::max(rad,tripod::norm(q));
+                        auto w=tripod::sub(tripod::V{omega[0],omega[1],0.},tripod::scale(2.,q));
+                        const double d=dt*std::min(1.,4.*rad/std::max(1.e-9,tripod::norm(w)));
+                        auto next=tripod::sum(q,tripod::scale(d,w));
+                        next=tripod::scale(std::min(1.,limit/std::max(1.e-9,tripod::norm(next))),next);
+                        const double pivot[]={h*(q[1]-next[1]),h*(next[0]-q[0])};
+                        for(int k=0;k<2;k++){
+                            a.goal[k]=std::clamp(a.goal[k]+pivot[k],unshifted[k]-4.*dt,unshifted[k]+4.*dt);
+                            a.goal[3+k]=next[k];
+                        }
+                    }
+                }
+            }
+            if(mode==6&&reg.anchored&&!support&&!reg.active){''')
     if mode=='flank_pressure':
         # Unscored alternative to a fixed radial preload. Use the existing
         # side-wall pressure law on every supported drive. Keep recontact's
