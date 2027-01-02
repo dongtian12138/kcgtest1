@@ -35,6 +35,15 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='flank_pressure':
+        # Unscored alternative to a fixed radial preload. Use the existing
+        # side-wall pressure law on every supported drive. Keep recontact's
+        # other use (permission for rapid torque evidence) exactly as before.
+        assert s.count('tripod::recontact')==2
+        s=once(s,'        tripod::recontact=unconfirmed_feed ||',
+                 '        tripod::recontact=flat && support;\n        const bool early_evidence=unconfirmed_feed ||')
+        return once(s,'tripod::recontact && recent_packets>=6?',
+                      'early_evidence && recent_packets>=6?')
     if mode=='pace_all_load':
         # Diagnostic only. Use available torque for speed regulation
         # during every loaded approach, even before a stable angular

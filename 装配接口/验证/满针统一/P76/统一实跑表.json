@@ -82,15 +82,45 @@
   "C_L03": {
    "version": "P76",
    "t": "C_L03",
-   "status": "待核验",
-   "approved": false,
-   "sampled": false,
-   "concluded": false,
+   "status": "完整通过",
+   "approved": true,
+   "sampled": true,
+   "concluded": true,
    "scenario": "1693_uniform",
    "lab": "轨道",
    "enrolled": "2990b1d67b7a85d05789a9f7841e5d0415767427c49873dfd1de89be4c87487b",
    "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
-   "sensor": "原条件"
+   "sensor": "原条件",
+   "record": "4f83db67eea44d854417e52a891d604c7157474c57a3a47ceec5669893e767ec",
+   "grade": "SEATED_AND_LOADED",
+   "short": true,
+   "peak_N": [
+    33.0323165164168,
+    33.932233562865235,
+    32.380583660385064
+   ],
+   "mean100_N": [
+    31.649880671961,
+    30.259032897093373,
+    30.59775701467879
+   ],
+   "duration30_ms": [
+    110.546875,
+    165.36458333333334,
+    203.64583333333334
+   ],
+   "alerts": 0,
+   "evidence": "4f83db67eea44d854417e52a891d604c7157474c57a3a47ceec5669893e767ec",
+   "aligned": "4b97021c98dee6f452c7763b0cf3d3261e0958b43102cd915f0527f21a3c85ed",
+   "hold": "5878d62e9c14e9c812ac4021f7396ec81c52aed8f7e973002a0003c22d2a8168",
+   "low_stop": 29.173342868350833,
+   "low_thread": 349.46087542392405,
+   "pairs": 128.0,
+   "support_bad": 0,
+   "recontact": 0,
+   "sim_s": 451.9410156638227,
+   "turns": 13,
+   "gap": 0.6000821531943106
   },
   "C_L05": {
    "version": "P76",
@@ -138,10 +168,10 @@
   "C_L07": {
    "version": "P76",
    "t": "C_L07",
-   "status": "三秒通过，保持待核验",
-   "approved": false,
+   "status": "完整通过",
+   "approved": true,
    "sampled": true,
-   "concluded": false,
+   "concluded": true,
    "scenario": "1864_uniform",
    "lab": "轨道",
    "enrolled": "b69ffc73cbe2652929aabfd7e83ec265eebc19981d4d9971af14c9f81ad06e29",
@@ -168,6 +198,12 @@
    "alerts": 0,
    "evidence": "840b443e01af2eb584d8b1577696dbcb079924d1ca3b4f600cc69c83bf098645",
    "aligned": "d3d6a2e0247feaa62cb2cc5fc3b6bad827a6273a8941105714d5cdbff97654f7",
+   "hold": "5b9da418f41db98c37b2f82ea1f12b91e228a8cd378a7dd97f0ed0c5b9281a1e",
+   "low_stop": 14.5238625992464,
+   "low_thread": 332.6227932687063,
+   "pairs": 128.0,
+   "support_bad": 0,
+   "recontact": 0,
    "sim_s": 483.2678385868715,
    "turns": 14,
    "gap": 0.5961503804077937
@@ -330,10 +366,15 @@
   "C_L19": {
    "version": "P76",
    "t": "C_L19",
-   "status": "未启动",
+   "status": "待核验",
    "approved": false,
    "sampled": false,
-   "concluded": false
+   "concluded": false,
+   "scenario": "2037_local",
+   "lab": "轨道",
+   "enrolled": "83e35809b43b34c13598a8729dbd6ebe01b8c9297075b8d801c2f35c3082cca1",
+   "program": "5de7e4aa7227a6332d535c74d154fc9a629ed05c098adfefbec4c55a13e56c2b",
+   "sensor": "原条件"
   },
   "C_H01": {
    "version": "P76",
@@ -400,10 +441,10 @@
    "concluded": false
   }
  },
- "primary_passed": 5,
- "primary_finished": 5,
- "primary_pending": 4,
- "matched_pairs": 1,
+ "primary_passed": 7,
+ "primary_finished": 7,
+ "primary_pending": 3,
+ "matched_pairs": 3,
  "baseline": [
   {
    "t": "C_L01",
