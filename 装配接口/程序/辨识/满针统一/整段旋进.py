@@ -35,6 +35,17 @@ def sector(s):
     return s
 
 def variant(mode,s):
+    if mode=='individual_risk':
+        from 均载分支观察 import candidate
+        return candidate(s)
+    if mode=='gate_readback':
+        from 均载分支观察 import instrument
+        return instrument(s)
+    if mode=='reserve_work':
+        # Counterfactual control input only. Do not change the reference
+        # work, hold timer, acceptance gate or overload supervisor.
+        return once(s,'const double target=service()*rad*(transfer_j::stroke+.20);',
+                      'const double target=service()*rad*(transfer_j::stroke+.20)+.003;')
     if mode=='reenter_frame':
         # Direct assignment of the measured inclination instead of
         # interpolation from an earlier experimental frame.

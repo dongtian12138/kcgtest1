@@ -1,0 +1,320 @@
+{
+ "plan": {
+  "entries": [
+   {
+    "turn": 13,
+    "open": 18,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 28,
+    "open": 33,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 43,
+    "open": 48,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 58,
+    "open": 63,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 73,
+    "open": 78,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 88,
+    "open": 93,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 103,
+    "open": 108,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 118,
+    "open": 123,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 133,
+    "open": 138,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 148,
+    "open": 153,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 163,
+    "open": 168,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 178,
+    "open": 183,
+    "valid": false,
+    "strong": false,
+    "work": true,
+    "balanced": true,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 193,
+    "open": 198,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": false,
+    "alarm": true,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 208,
+    "open": 213,
+    "valid": false,
+    "strong": false,
+    "work": false,
+    "balanced": false,
+    "alarm": false,
+    "views": -2,
+    "eligible": false,
+    "permitted": false
+   },
+   {
+    "turn": 223,
+    "open": 228,
+    "valid": true,
+    "strong": true,
+    "work": true,
+    "balanced": true,
+    "alarm": false,
+    "views": 1,
+    "eligible": true,
+    "permitted": true
+   }
+  ],
+  "permitted": {
+   "turn": 223,
+   "open": 228
+  }
+ },
+ "check": [
+  {
+   "turn": 178,
+   "available": 0.6504178915916669,
+   "threshold": 1.6976296366071424,
+   "observed": 1.3035890093938558,
+   "work": 0.04153903540722003,
+   "required": 0.03749174854744169,
+   "raw_approval": false,
+   "check_passed": false,
+   "supported": false,
+   "visual": -2,
+   "opening": 183
+  },
+  {
+   "turn": 223,
+   "available": 0.5519982092564697,
+   "threshold": 1.6972132034355965,
+   "observed": 1.7132673426280196,
+   "work": 0.0399535913414351,
+   "required": 0.0394444410950719,
+   "raw_approval": true,
+   "check_passed": true,
+   "supported": true,
+   "visual": 1,
+   "opening": 228
+  }
+ ],
+ "diagnosis": {
+  "manifest": "07acd02cf65484a6e02a02b9d4ba554cb38c682cb0c63bd331cb51ef3d15a31d",
+  "sensing": "e3a9725f594b1fe5c31b90bc37922c93b372e573718cfef665d2e5c90be38d86",
+  "script": "646d166d08657a8def1531ff67d44853c2342ee5306ebb6cb7e1a19bdc7546f1",
+  "reference": "28519f8efd32d8f2fe507bc5b4333a2a437cb76fc36ac83d7677f8d8ca138b0d",
+  "data": [
+   {
+    "turn": 178,
+    "probe": 180,
+    "observations": 600,
+    "preload_until_s": 1.2916666666666667,
+    "approach_samples": 3239,
+    "opening": 183,
+    "measured_peaks": [
+     1.3035890093938558,
+     1.1225160927271673
+    ],
+    "torque_ref": 1.6976296366071424,
+    "work_J": 0.04153903540722003,
+    "min_work_J": 0.03749174854744169,
+    "signal_min_Nm": 0.015294462719511195,
+    "arm_roll_deg": 3.6000000000000014,
+    "moving_Nm": 0.6363337382998107,
+    "load_ref_Nm": 0.5652944627195112,
+    "margin": {
+     "preload": -0.3940406272132866,
+     "moving": 0.6210392755802995,
+     "work": 0.004047286859778343,
+     "balance": 0.10041789159166614
+    },
+    "proposed_before_camera": false,
+    "actual_permit": false,
+    "actual_views": -2,
+    "stop_N": 0.0,
+    "thread_N": 234.93851064905,
+    "hand_steps": 0
+   },
+   {
+    "turn": 223,
+    "probe": 225,
+    "observations": 600,
+    "preload_until_s": 1.3791666666666667,
+    "approach_samples": 781,
+    "opening": 228,
+    "measured_peaks": [
+     1.7132673426280196,
+     1.6269988967199491
+    ],
+    "torque_ref": 1.6972132034355965,
+    "work_J": 0.0399535913414351,
+    "min_work_J": 0.0394444410950719,
+    "signal_min_Nm": 0.015,
+    "arm_roll_deg": 3.8000000000000043,
+    "moving_Nm": 0.5651157361882361,
+    "load_ref_Nm": 0.5650000000000001,
+    "margin": {
+     "preload": 0.016054139192423156,
+     "moving": 0.5501157361882361,
+     "work": 0.0005091502463632006,
+     "balance": 0.001998209256469985
+    },
+    "proposed_before_camera": true,
+    "actual_permit": true,
+    "actual_views": 1,
+    "stop_N": 41.634645838694,
+    "thread_N": 366.22051172051,
+    "hand_steps": 0
+   }
+  ],
+  "simulation_only": true
+ },
+ "calibration": {
+  "reference_Nm": 1.676,
+  "bench": "bc1548039f08d9a4f68bc7929f8d4e0337d65998ae8f09abe6002442d04194c1"
+ },
+ "encoder_packets": 88832,
+ "alerts": [
+  {
+   "step": 2352192,
+   "action": 193,
+   "cause": 2
+  },
+  {
+   "step": 2396192,
+   "action": 202,
+   "cause": -1
+  }
+ ],
+ "camera": [
+  {
+   "open": 228,
+   "compatible": true
+  }
+ ],
+ "action_evidence": "d572816549d1af892c02b79709e057dee3c82b80afe5ac3dc7291d0ee9f98874",
+ "overguard": 1,
+ "release": {
+  "turn": 223,
+  "open": 228
+ },
+ "independent": true,
+ "scored": false
+}

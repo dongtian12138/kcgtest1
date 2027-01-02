@@ -50,12 +50,12 @@ def gather(v):
                     clearance_mm=doc['geometry']['min_gap_mm'])
         details.extend(['',f'## {name} 1485','',
            f"第 {actual[0]} 动作触发保护，第 {reset[0]} 动作复位。第 {data['first']} 动作首次抵肩。第 {j} 抓通过做功及卸载复核，第 {row['open']} 动作获得释放许可。保护触发后的重新抓持包含在这一次起步内。", '',
-           f"实测腕部做功为 {work:.3f} mJ，原程序要求超过 {need:.3f} mJ，余量 {work-need:.3f} mJ。整程中原指节与法兰间隙下界为 {data['clearance_mm']:.3f} mm。离手 60 秒中的 460,800 步都保持工作牙、止口、密封和 128 对接合，手指没有再接触。",'',
+           f"仿真腕部信号积分得到的做功为 {work:.3f} mJ，原程序要求超过 {need:.3f} mJ，余量 {work-need:.3f} mJ。整程中原指节与法兰间隙下界为 {data['clearance_mm']:.3f} mm。离手 60 秒中的 460,800 步都保持工作牙、止口、密封和 128 对接合，手指没有再接触。",'',
            f'[保护时序](记录/{t}/保护事件时序.json) · [撤手证据](记录/{t}/撤手观测.json) · [装配和载荷](记录/{t}/整程.json) · [接触力口径](记录/{t}/指力口径.json)'])
         compare=o/'复位整程-P76.json'
         if compare.exists():
             w=read(compare);assert w['prior_and_rerun'][1]['grade']==data['trial']
-            details.append(f" · [新旧轨迹逐步核对](记录/{t}/复位整程-P76.json)")
+            details[-1]+=f" · [新旧轨迹逐步核对](记录/{t}/复位整程-P76.json)"
             data['common']=w['overlap_all_steps'];data['reader']=sha(compare)
     out+=details+['','## 能说明的范围','',
       '表中峰值是单指所有接触力的矢量和模长，包含第一次保护前的历史。法向力的正值合计、单接触点法向力、控制器估计量和手册指尖操作力是不同量。保护后可恢复与全程没有过载是两项不同结果。','',
